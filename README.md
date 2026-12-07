@@ -47,6 +47,18 @@
 
 ---
 
+## Features
+
+While waiting in queue or during champ select, it's common to play another game on the side, reply to messages, or get other things done—only for the League client to pop over everything and hijack your keyboard focus. LoL Focus Guard is built to keep your workflow uninterrupted:
+
+- **Blocks LoL focus stealing without minimizing**: When queue pops or champ select transitions push LoL to the front, it puts LoL straight back behind whatever window was above it (for example, `Other Game -> Notepad -> LoL` stays behind Notepad), so whatever you're doing stays untouched.
+- **Knows when you actually clicked LoL**: Clicking the LoL window, clicking its taskbar icon, or switching with `Alt+Tab` / `Win` passes right through. A click-unlock safeguard prevents you from ever getting locked out if you intentionally click back in.
+- **Post-game stats screen auto-allow**: Once a match ends (detected via LCU `EndOfGame` phases or `League of Legends.exe` exiting), Focus Guard temporarily steps aside so the post-game lobby pops up normally, with a customizable countdown timer in the UI.
+- **Built-in LCU utilities**: Includes optional match Auto-Accept (with adjustable delay), an ARAM bench priority sniper, and per-champion D/F summoner spell rules. Advanced champ-select helpers are off by default.
+- **Trilingual UI & Tray Mode**: Switch between English, Traditional Chinese, and Simplified Chinese live without restarting, minimize to the System Tray, and keep preferences saved automatically in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+
+---
+
 ## How It Works
 
 <div align="center">
@@ -56,16 +68,6 @@
 <br />
 
 LoL Focus Guard listens for Windows foreground events and tracks the normal windows stacked above the League client. When `LeagueClientUx.exe` tries to jump to the front on its own, focus is returned to your active window and LoL is placed right back behind its previous layer without minimizing—while local LCU HTTPS API polling handles ready-check auto-accept, post-game exemption, and optional champ-select helpers.
-
----
-
-## Features
-
-- **Blocks LoL focus stealing without minimizing**: When queue pops or champ select transitions push LoL to the front, it puts LoL straight back behind whatever window was above it (for example, `Other Game -> Notepad -> LoL` stays behind Notepad), so your typing or other games are never interrupted.
-- **Knows when you actually clicked LoL**: Clicking the LoL window, clicking its taskbar icon, or switching with `Alt+Tab` / `Win` passes right through. A click-unlock safeguard prevents you from ever getting locked out if you intentionally click back in.
-- **Post-game stats screen auto-allow**: Once a match ends (detected via LCU `EndOfGame` phases or `League of Legends.exe` exiting), Focus Guard temporarily steps aside so the post-game lobby pops up normally. You can adjust the exemption timer in the UI.
-- **Built-in LCU utilities**: Includes optional match Auto-Accept (with adjustable delay), an ARAM bench priority sniper, and per-champion D/F summoner spell rules. Advanced champ-select helpers are off by default.
-- **Trilingual UI & Tray Mode**: Switch between English, Traditional Chinese, and Simplified Chinese live without restarting, minimize to the System Tray, and keep preferences saved automatically in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
 
 ---
 
