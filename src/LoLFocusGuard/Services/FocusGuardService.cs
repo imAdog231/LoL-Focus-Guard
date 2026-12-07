@@ -1,0 +1,549 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows.Threading;
+using LoLFocusGuard.Models;
+using LoLFocusGuard.Native;
+using static LoLFocusGuard.Native.Win32Api;
+
+namespace LoLFocusGuard.Services;
+
+public sealed class FocusGuardService : IDisposable
+{
+    private readonly Dispatcher _dispatcher;
+    private WinEventDelegate? _procDelegate;
+    private IntPtr _hookFg = IntPtr.Zero;
+
+    private DispatcherTimer? _inputTimer;
+    private DispatcherTimer? _zTimer;
+
+    private IntPtr _lastNormalHwnd = IntPtr.Zero;
+    private IntPtr _lolHwnd = IntPtr.Zero;
+    private bool _userAllowedLol;
+    private string _lastFgClass = string.Empty;
+    private uint _lastFgTick;
+
+    private List<IntPtr> _savedAnchorsAboveLol = new();
+
+    private bool _prevLDown;
+    private bool _prevRDown;
+    private uint _lastIntentTick;
+    private uint _lastAnyClickTick;
+    private bool _lastIntentWasLol;
+    private bool _lastIntentWasTaskbar;
+    private uint _lastSwitchKeyTick;
+
+    private uint _lastBlockTick;
+    private uint _lastZLogTick;
+    private uint _lastFailLogTick;
+
+    private bool _lastLolDetectedState;
+    private bool _disposed;
+
+    public bool IsEnabled { get; set; } = true;
+    public Func<bool>? IsPostGameExempt { get; set; }
+
+    public event Action<LogEntry>? LogEmitted;
+    public event Action<bool>? LolClientStatusChanged;
+
+    public FocusGuardService(Dispatcher dispatcher)
+    {
+        _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+    }
+
+    public void Start()
+    {
+        IntPtr fg = GetRootWindow(GetForegroundWindow());
+        if (fg != IntPtr.Zero && !IsLolProcess(fg))
+        {
+            _lastNormalHwnd = fg;
+        }
+
+        RefreshLolHwnd();
+        if (_lolHwnd != IntPtr.Zero && fg != _lolHwnd)
+        {
+            CaptureAnchorsAboveLol();
+        }
+
+        GetAsyncKeyState(0x01);
+        GetAsyncKeyState(0x02);
+
+        _procDelegate = new WinEventDelegate(WinEventProc);
+        _hookFg = SetWinEventHook(
+            EVENT_SYSTEM_FOREGROUND,
+            EVENT_SYSTEM_FOREGROUND,
+            IntPtr.Zero,
+            _procDelegate,
+            0,
+            0,
+            WINEVENT_OUTOFCONTEXT);
+
+        if (_hookFg == IntPtr.Zero)
+        {
+            EmitLog(LogCategory.Warn, $"Failed to register WinEventHook (Win32 error {Marshal.GetLastWin32Error()}).");
+        }
+
+        _inputTimer = new DispatcherTimer(DispatcherPriority.Input, _dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(25)
+        };
+        _inputTimer.Tick += (_, _) => PollUserIntent();
+        _inputTimer.Start();
+
+        _zTimer = new DispatcherTimer(DispatcherPriority.Normal, _dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(150)
+        };
+        _zTimer.Tick += (_, _) => CheckZOrder();
+        _zTimer.Start();
+
+        EmitLog(LogCategory.Info, "Focus Guard engine started (25ms input poll / 150ms Z-order anchor poll).");
+    }
+
+    private void EmitLog(LogCategory category, string message)
+    {
+        LogEmitted?.Invoke(new LogEntry(category, message));
+    }
+
+    private void UpdateLolDetectedState(bool detected)
+    {
+        if (detected != _lastLolDetectedState)
+        {
+            _lastLolDetectedState = detected;
+            LolClientStatusChanged?.Invoke(detected);
+        }
+    }
+
+    private static IntPtr GetRootWindow(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return IntPtr.Zero;
+        IntPtr root = GetAncestor(hwnd, GA_ROOT);
+        return root != IntPtr.Zero ? root : hwnd;
+    }
+
+    private void RefreshLolHwnd()
+    {
+        try
+        {
+            Process[] procs = Process.GetProcessesByName("LeagueClientUx");
+            foreach (Process p in procs)
+            {
+                if (p.MainWindowHandle != IntPtr.Zero)
+                {
+                    _lolHwnd = p.MainWindowHandle;
+                    UpdateLolDetectedState(true);
+                    return;
+                }
+            }
+        }
+        catch
+        {
+            // Ignore transient process inspection failures
+        }
+
+        if (_lolHwnd == IntPtr.Zero || !IsWindow(_lolHwnd))
+        {
+            _lolHwnd = IntPtr.Zero;
+            UpdateLolDetectedState(false);
+        }
+    }
+
+    private static string GetWinClass(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return string.Empty;
+        StringBuilder sb = new(256);
+        GetClassName(hwnd, sb, sb.Capacity);
+        return sb.ToString();
+    }
+
+    private static bool IsTaskbarClass(string cls)
+    {
+        return cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd" ||
+               cls == "TaskListThumbnailWnd" || cls == "NotifyIconOverflowWindow" ||
+               cls == "TopLevelOverflowWindow";
+    }
+
+    private static bool IsSwitcherClass(string cls)
+    {
+        return cls == "XamlExplorerHostIslandWindow" || cls == "MultitaskingViewFrame" ||
+               cls == "ForegroundStaging" || cls == "TaskSwitcherWnd";
+    }
+
+    private static string GetProcessName(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return string.Empty;
+        GetWindowThreadProcessId(hwnd, out uint pid);
+        if (pid == 0) return string.Empty;
+        try
+        {
+            return Process.GetProcessById((int)pid).ProcessName;
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
+    private static bool IsLolProcess(IntPtr hwnd)
+    {
+        string name = GetProcessName(hwnd);
+        return name.StartsWith("LeagueClientUx", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsPointInWindow(IntPtr hwnd, POINT pt)
+    {
+        if (!GetWindowRect(hwnd, out RECT r)) return false;
+        return pt.X >= r.Left && pt.X <= r.Right && pt.Y >= r.Top && pt.Y <= r.Bottom;
+    }
+
+    private static bool IsCloaked(IntPtr hwnd)
+    {
+        try
+        {
+            int cloaked = 0;
+            if (DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out cloaked, Marshal.SizeOf(typeof(int))) == 0)
+            {
+                return cloaked != 0;
+            }
+        }
+        catch
+        {
+            // Ignore DWM query failure
+        }
+        return false;
+    }
+
+    private bool IsValidAnchorWindow(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || hwnd == _lolHwnd) return false;
+        if (!IsWindow(hwnd) || !IsWindowVisible(hwnd) || IsIconic(hwnd)) return false;
+        if (IsCloaked(hwnd)) return false;
+        if (IsLolProcess(hwnd)) return false;
+
+        int exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
+        if ((exStyle & WS_EX_TOPMOST) != 0) return false;
+        if ((exStyle & WS_EX_TOOLWINDOW) != 0) return false;
+
+        string cls = GetWinClass(hwnd);
+        if (IsTaskbarClass(cls) || IsSwitcherClass(cls)) return false;
+        if (GetWindowTextLength(hwnd) == 0) return false;
+
+        if (!GetWindowRect(hwnd, out RECT r)) return false;
+        if ((r.Right - r.Left) < 50 || (r.Bottom - r.Top) < 50) return false;
+
+        return true;
+    }
+
+    private void CaptureAnchorsAboveLol()
+    {
+        if (_lolHwnd == IntPtr.Zero || !IsWindow(_lolHwnd) || !IsWindowVisible(_lolHwnd) || IsIconic(_lolHwnd))
+            return;
+
+        List<IntPtr> list = new();
+        IntPtr cur = GetWindow(_lolHwnd, GW_HWNDPREV);
+        int guard = 0;
+        while (cur != IntPtr.Zero && guard < 500)
+        {
+            if (IsValidAnchorWindow(cur))
+            {
+                list.Add(cur);
+            }
+            cur = GetWindow(cur, GW_HWNDPREV);
+            guard++;
+        }
+        _savedAnchorsAboveLol = list;
+    }
+
+    private IntPtr GetBestAnchorWindow()
+    {
+        for (int i = 0; i < _savedAnchorsAboveLol.Count; i++)
+        {
+            IntPtr h = _savedAnchorsAboveLol[i];
+            if (IsValidAnchorWindow(h))
+            {
+                return h;
+            }
+        }
+
+        if (IsValidAnchorWindow(_lastNormalHwnd))
+        {
+            return _lastNormalHwnd;
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private void PollUserIntent()
+    {
+        uint now = unchecked((uint)Environment.TickCount);
+
+        short lState = GetAsyncKeyState(0x01);
+        short rState = GetAsyncKeyState(0x02);
+        bool lDown = (lState & 0x8000) != 0;
+        bool rDown = (rState & 0x8000) != 0;
+        bool lTriggered = (!_prevLDown && lDown) || ((lState & 0x0001) != 0);
+        bool rTriggered = (!_prevRDown && rDown) || ((rState & 0x0001) != 0);
+        _prevLDown = lDown;
+        _prevRDown = rDown;
+
+        if (lTriggered || rTriggered)
+        {
+            GetCursorPos(out POINT pt);
+            IntPtr underRoot = GetRootWindow(WindowFromPoint(pt));
+            string cls = GetWinClass(underRoot);
+
+            _lastAnyClickTick = now;
+            _lastIntentTick = now;
+            _lastIntentWasLol = IsLolProcess(underRoot);
+            _lastIntentWasTaskbar = IsTaskbarClass(cls);
+        }
+
+        bool altDown = (GetAsyncKeyState(0x12) & 0x8000) != 0;
+        bool tabDown = (GetAsyncKeyState(0x09) & 0x8000) != 0;
+        bool winDown = ((GetAsyncKeyState(0x5B) & 0x8000) != 0) || ((GetAsyncKeyState(0x5C) & 0x8000) != 0);
+        if ((altDown && tabDown) || winDown)
+        {
+            _lastSwitchKeyTick = now;
+        }
+    }
+
+    private static bool IsWindowAbove(IntPtr upper, IntPtr lower)
+    {
+        if (upper == IntPtr.Zero || lower == IntPtr.Zero) return false;
+        IntPtr cur = GetWindow(lower, GW_HWNDPREV);
+        int guard = 0;
+        while (cur != IntPtr.Zero && guard < 500)
+        {
+            if (cur == upper) return true;
+            cur = GetWindow(cur, GW_HWNDPREV);
+            guard++;
+        }
+        return false;
+    }
+
+    private bool PushLolToOriginalLayer(IntPtr lolHwnd, bool restoreFocus, out IntPtr usedAnchor, out int lastErr)
+    {
+        lastErr = 0;
+        usedAnchor = GetBestAnchorWindow();
+
+        SetWindowPos(lolHwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+        if (restoreFocus && _lastNormalHwnd != IntPtr.Zero && IsWindow(_lastNormalHwnd) && !IsIconic(_lastNormalHwnd))
+        {
+            uint curThread = GetCurrentThreadId();
+            uint fgThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+            uint targetThread = GetWindowThreadProcessId(_lastNormalHwnd, out _);
+
+            bool attFg = false;
+            bool attTarget = false;
+            if (fgThread != 0 && fgThread != curThread) attFg = AttachThreadInput(curThread, fgThread, true);
+            if (targetThread != 0 && targetThread != curThread && targetThread != fgThread) attTarget = AttachThreadInput(curThread, targetThread, true);
+
+            BringWindowToTop(_lastNormalHwnd);
+            SetForegroundWindow(_lastNormalHwnd);
+
+            if (attTarget) AttachThreadInput(curThread, targetThread, false);
+            if (attFg) AttachThreadInput(curThread, fgThread, false);
+        }
+
+        IntPtr reference = usedAnchor != IntPtr.Zero ? usedAnchor : _lastNormalHwnd;
+        if (reference != IntPtr.Zero && IsWindow(reference))
+        {
+            bool ok = SetWindowPos(lolHwnd, reference, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            if (!ok) lastErr = Marshal.GetLastWin32Error();
+
+            if (IsWindowAbove(lolHwnd, reference))
+            {
+                ok = SetWindowPos(lolHwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                if (!ok) lastErr = Marshal.GetLastWin32Error();
+            }
+            return !IsWindowAbove(lolHwnd, reference);
+        }
+
+        return false;
+    }
+
+    private void CheckZOrder()
+    {
+        if (!IsEnabled) return;
+        if (IsPostGameExempt?.Invoke() == true) return;
+        if (_userAllowedLol) return;
+
+        if (_lolHwnd == IntPtr.Zero || !IsWindow(_lolHwnd))
+        {
+            RefreshLolHwnd();
+            if (_lolHwnd == IntPtr.Zero) return;
+        }
+        else
+        {
+            UpdateLolDetectedState(true);
+        }
+
+        if (!IsWindowVisible(_lolHwnd) || IsIconic(_lolHwnd)) return;
+
+        if (((GetAsyncKeyState(0x01) & 0x8000) != 0) || ((GetAsyncKeyState(0x02) & 0x8000) != 0))
+        {
+            GetCursorPos(out POINT pt);
+            if (IsLolProcess(GetRootWindow(WindowFromPoint(pt))))
+            {
+                _userAllowedLol = true;
+                _savedAnchorsAboveLol.Clear();
+                return;
+            }
+        }
+
+        IntPtr anchor = GetBestAnchorWindow();
+        bool aboveAnchor = (anchor != IntPtr.Zero) && IsWindowAbove(_lolHwnd, anchor);
+        bool aboveFg = (_lastNormalHwnd != IntPtr.Zero && IsWindow(_lastNormalHwnd) && !IsIconic(_lastNormalHwnd)) &&
+                       IsWindowAbove(_lolHwnd, _lastNormalHwnd);
+
+        if (aboveAnchor || aboveFg)
+        {
+            bool restoreFocus = GetRootWindow(GetForegroundWindow()) == _lolHwnd;
+            bool pushed = PushLolToOriginalLayer(_lolHwnd, restoreFocus, out IntPtr usedAnchor, out int err);
+            uint now = unchecked((uint)Environment.TickCount);
+            if (unchecked(now - _lastZLogTick) >= 2000)
+            {
+                _lastZLogTick = now;
+                if (pushed)
+                {
+                    string targetName = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : GetProcessName(_lastNormalHwnd);
+                    EmitLog(LogCategory.Block, $"Z-order drift corrected: pushed LoL behind [{targetName}].");
+                }
+                else
+                {
+                    EmitLog(LogCategory.Warn, $"Z-order push failed (Win32 error {err}). Run Admin edition if target window is elevated.");
+                }
+            }
+        }
+        else
+        {
+            CaptureAnchorsAboveLol();
+        }
+    }
+
+    private void WinEventProc(
+        IntPtr hWinEventHook,
+        uint eventType,
+        IntPtr hwnd,
+        int idObject,
+        int idChild,
+        uint dwEventThread,
+        uint dwmsEventTime)
+    {
+        IntPtr root = GetRootWindow(hwnd);
+        if (root == IntPtr.Zero) return;
+
+        uint now = unchecked((uint)Environment.TickCount);
+        string cls = GetWinClass(root);
+
+        if (IsLolProcess(root))
+        {
+            _lolHwnd = root;
+            UpdateLolDetectedState(true);
+
+            if (!IsEnabled)
+            {
+                _lastFgClass = cls;
+                _lastFgTick = now;
+                return;
+            }
+
+            if (IsPostGameExempt?.Invoke() == true)
+            {
+                _userAllowedLol = true;
+                _savedAnchorsAboveLol.Clear();
+                EmitLog(LogCategory.Allow, "Allowed LoL foreground (Post-Game exemption active).");
+                _lastFgClass = cls;
+                _lastFgTick = now;
+                return;
+            }
+
+            short lState = GetAsyncKeyState(0x01);
+            short rState = GetAsyncKeyState(0x02);
+            bool clickNow = ((lState & 0x8001) != 0) || ((rState & 0x8001) != 0);
+            if (clickNow) _lastAnyClickTick = now;
+
+            GetCursorPos(out POINT pt);
+            IntPtr underRoot = GetRootWindow(WindowFromPoint(pt));
+            string cursorCls = GetWinClass(underRoot);
+            bool cursorOnLol = IsLolProcess(underRoot);
+            bool cursorOnTaskbar = IsTaskbarClass(cursorCls);
+
+            bool recentClick = unchecked(now - _lastIntentTick) < 800;
+            bool fromLolClick = (clickNow && cursorOnLol) || (recentClick && _lastIntentWasLol);
+            bool fromTaskbar = (IsTaskbarClass(_lastFgClass) && unchecked(now - _lastFgTick) < 800) ||
+                               (clickNow && cursorOnTaskbar) || (recentClick && _lastIntentWasTaskbar);
+            bool fromKeyboard = (IsSwitcherClass(_lastFgClass) && unchecked(now - _lastFgTick) < 800) ||
+                                unchecked(now - _lastSwitchKeyTick) < 800;
+
+            bool humanRetryUnlock = unchecked(now - _lastBlockTick) < 1500 &&
+                                    IsPointInWindow(root, pt) &&
+                                    (clickNow || unchecked(now - _lastAnyClickTick) < 600);
+
+            if (fromLolClick || fromTaskbar || fromKeyboard || humanRetryUnlock)
+            {
+                _userAllowedLol = true;
+                _savedAnchorsAboveLol.Clear();
+                string reason = humanRetryUnlock ? "retry-click unlock"
+                              : fromLolClick ? "direct click"
+                              : fromTaskbar ? "taskbar click"
+                              : "Alt+Tab/Win switch";
+                EmitLog(LogCategory.Allow, $"Allowed user switch to LoL ({reason}).");
+            }
+            else
+            {
+                _userAllowedLol = false;
+                _lastBlockTick = now;
+                bool pushed = PushLolToOriginalLayer(root, true, out IntPtr usedAnchor, out int err);
+                if (pushed)
+                {
+                    string fgProc = GetProcessName(_lastNormalHwnd);
+                    string anchorProc = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : fgProc;
+                    EmitLog(LogCategory.Block, $"Blocked LoL focus steal -> restored focus to [{fgProc}], LoL behind [{anchorProc}].");
+                }
+                else
+                {
+                    if (unchecked(now - _lastFailLogTick) >= 2000)
+                    {
+                        _lastFailLogTick = now;
+                        string hint = err == 5
+                            ? "Access Denied (error 5): target window may be elevated — use Admin edition."
+                            : $"Win32 error {err}.";
+                        EmitLog(LogCategory.Warn, $"Blocked focus steal but Z-order restore failed ({hint})");
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (!IsTaskbarClass(cls) && !IsSwitcherClass(cls))
+            {
+                _lastNormalHwnd = root;
+                _userAllowedLol = false;
+            }
+        }
+
+        _lastFgClass = cls;
+        _lastFgTick = now;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+
+        _inputTimer?.Stop();
+        _zTimer?.Stop();
+
+        if (_hookFg != IntPtr.Zero)
+        {
+            UnhookWinEvent(_hookFg);
+            _hookFg = IntPtr.Zero;
+        }
+
+        _procDelegate = null;
+    }
+}
