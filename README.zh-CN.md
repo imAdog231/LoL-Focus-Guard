@@ -80,18 +80,20 @@
 > **推荐使用双击安装包：** 运行 `LoL-Focus-Guard-Setup.exe` 可在向导页面直接单选 **Admin** 或 **Standard** 版，并自由勾选“创建桌面快捷方式”与“开机自动启动（最小化到系统托盘）”。
 
 > [!NOTE]
-> **Windows SmartScreen 提示：** 本项目为无付费商业数字签名的开源软件，首次运行若出现警告提示，请点击 **“更多信息 → 仍要运行”** 即可正常启动。
+> **Windows SmartScreen 提示：** 本项目为无付费商业数字签名的免费源码公开软件（Source-Available），首次运行若出现警告提示，请点击 **“更多信息 → 仍要运行”** 即可正常启动。
 
 ---
 
 ## 安全性、验证与杀毒说明
 
-- **透明构建与 SHA-256 校验：** 所有发行版本（`LoL-Focus-Guard-Setup.exe`、`LoL-Focus-Guard-Standard.exe`、`LoL-Focus-Guard-Admin.exe`）均由 **GitHub Actions** 直接从公开源码自动构建，每个 Release 均附带：
-  - `SHA256SUMS.txt` 校验文件，可在 PowerShell 执行 `Get-FileHash <文件> -Algorithm SHA256` 核对。
-  - Release Notes 内直接提供每个可执行文件的 **VirusTotal** 扫描链接。
-  - **GitHub Build Provenance** 构建来源证明，确保可执行文件确实源自本仓库的公开源码。
-- **杀毒误报与 SmartScreen 说明：** 本项目为免费开源软件，未购买付费商业数字签名；且为了精准判断人为点击与还原窗口图层，使用了标准 Win32 API（`SetWinEventHook`、`GetAsyncKeyState`、`SetWindowPos`），部分杀毒软件的启发式扫描可能出现少数误报或触发 Windows SmartScreen 提示。如有任何疑虑，欢迎直接审阅完整源码，或执行 `.\build.ps1` 在本地自行编译。
+- **透明构建与 SHA-256 校验：** 所有发行版本（`LoL-Focus-Guard-Setup.exe`、`LoL-Focus-Guard-Standard.exe`、`LoL-Focus-Guard-Admin.exe`）均由 **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** 直接从公开源码自动构建，每个 Release 均附带：
+  - [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt) 校验文件，可在 PowerShell 执行 `Get-FileHash <文件> -Algorithm SHA256` 核对。
+  - **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** 内直接提供每个可执行文件的 **VirusTotal** 扫描链接。
+  - **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** 构建来源证明，确保可执行文件确实源自本仓库的公开源码。
+- **杀毒误报与 SmartScreen 说明：** 本项目为免费源码公开软件（Source-Available），未购买付费商业数字签名；且为了精准判断人为点击与还原窗口图层，使用了标准 Win32 API（`SetWinEventHook`、`GetAsyncKeyState`、`SetWindowPos`），部分杀毒软件的启发式扫描可能出现少数误报或触发 Windows SmartScreen 提示。如有任何疑虑，欢迎直接审阅完整源码，或执行 `.\build.ps1` 在本地自行编译。
 - **Riot Vanguard 兼容性：** 坚持 100% 纯外部 API 操作——零 DLL 注入、零游戏内存读写、不修改任何游戏文件，仅调用标准 Windows User32/DWM API 与 Riot 官方本地 LCU HTTPS API（`127.0.0.1`），与 Riot Vanguard 完全兼容。
+
+> **[前往 GitHub Releases 查看最新版本 VirusTotal 杀毒扫描链接与 SHA-256 校验表 →](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**
 
 ---
 

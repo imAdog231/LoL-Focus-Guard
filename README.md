@@ -80,18 +80,20 @@ LoL Focus Guard listens for Windows foreground events and tracks the normal wind
 > **Recommended Installer:** Run `LoL-Focus-Guard-Setup.exe` to choose **Admin** or **Standard** mode via radio button, optionally create a desktop shortcut, and enable **Launch at Windows startup (minimized to tray)**.
 
 > [!NOTE]
-> **Windows SmartScreen:** Because this open-source project does not use a commercial code-signing certificate, Windows may show a SmartScreen prompt on first launch. Click **More info → Run anyway** to proceed.
+> **Windows SmartScreen:** Because this source-available project does not use a commercial code-signing certificate, Windows may show a SmartScreen prompt on first launch. Click **More info → Run anyway** to proceed.
 
 ---
 
 ## Security, Verification & Antivirus
 
-- **Transparent CI Builds & Checksums:** Every release binary (`LoL-Focus-Guard-Setup.exe`, `LoL-Focus-Guard-Standard.exe`, `LoL-Focus-Guard-Admin.exe`) is compiled directly from this public repository by **GitHub Actions** and includes:
-  - `SHA256SUMS.txt` for local integrity verification (`Get-FileHash <file> -Algorithm SHA256`).
-  - Direct **VirusTotal** scan links for every `.exe` in the Release Notes.
-  - **GitHub Build Provenance** attestations proving the binary was built from this exact commit.
-- **Antivirus False Positives & SmartScreen:** This is a free open-source project without a paid commercial code-signing certificate. Because it uses standard Windows APIs (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`) to detect clicks and restore window Z-order, some antivirus engines may occasionally flag it with heuristic false positives. You can inspect the entire source code here or compile it yourself with `.\build.ps1`.
+- **Transparent CI Builds & Checksums:** Every release binary (`LoL-Focus-Guard-Setup.exe`, `LoL-Focus-Guard-Standard.exe`, `LoL-Focus-Guard-Admin.exe`) is compiled directly from this public repository by **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** and includes:
+  - [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt) for local integrity verification (`Get-FileHash <file> -Algorithm SHA256`).
+  - Direct **VirusTotal** scan links for every `.exe` in the **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**.
+  - **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** attestations proving the binary was built from this exact commit.
+- **Antivirus False Positives & SmartScreen:** This is free, source-available software without a paid commercial code-signing certificate. Because it uses standard Windows APIs (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`) to detect clicks and restore window Z-order, some antivirus engines may occasionally flag it with heuristic false positives. You can inspect the entire source code here or compile it yourself with `.\build.ps1`.
 - **Riot Vanguard Compatibility:** 100% external operation—zero DLL injection, zero game memory reading or writing, and no modification of game files. Uses only documented Windows User32/DWM APIs and Riot's official local LCU HTTPS API (`127.0.0.1`).
+
+> **[View Latest VirusTotal Scan Reports & SHA-256 Checksums on GitHub Releases →](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**
 
 ---
 
