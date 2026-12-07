@@ -1,12 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" font-family="Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="Segoe UI, Arial, sans-serif">
   <defs>
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0D1117" />
       <stop offset="100%" stop-color="#131922" />
-    </linearGradient>
-    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#C89B3C" />
-      <stop offset="100%" stop-color="#F0C665" />
     </linearGradient>
     <marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
       <path d="M0,0 L8,4 L0,8 Z" fill="#0AC8B9" />
@@ -19,107 +15,114 @@
     </marker>
   </defs>
 
-  <rect width="960" height="540" rx="14" fill="url(#bgGrad)" stroke="#253040" stroke-width="2" />
+  <rect width="960" height="600" rx="14" fill="url(#bgGrad)" stroke="#253040" stroke-width="2" />
 
   <!-- Title -->
-  <text x="480" y="38" text-anchor="middle" fill="#E6EDF3" font-size="20" font-weight="700">LoL Focus Guard — Z-Order Restoration &amp; LCU Architecture</text>
+  <text x="480" y="38" text-anchor="middle" fill="#E6EDF3" font-size="20" font-weight="700">LoL Focus Guard — Z-Order Restoration &amp; LCU Automation</text>
   <text x="480" y="60" text-anchor="middle" fill="#8B949E" font-size="12.5">Non-Invasive Win32 Event Hooks + Local LCU HTTPS API (100% Riot Vanguard Compatible)</text>
 
   <!-- Left Section: Z-Order Stack -->
-  <rect x="28" y="82" width="580" height="285" rx="10" fill="#161C24" stroke="#253040" stroke-width="1.5" />
+  <rect x="28" y="82" width="580" height="275" rx="10" fill="#161C24" stroke="#253040" stroke-width="1.5" />
   <text x="46" y="108" fill="#0AC8B9" font-size="14" font-weight="700">1. Z-Order Preservation Engine (No Minimize)</text>
 
-  <!-- Before / Steal -->
   <text x="125" y="136" text-anchor="middle" fill="#8B949E" font-size="11.5" font-weight="600">Initial Window Stack</text>
-  <rect x="46" y="148" width="158" height="44" rx="6" fill="#1C2A3A" stroke="#3B82F6" stroke-width="1.5" />
-  <text x="125" y="167" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="600">Layer 1: Other Game</text>
-  <text x="125" y="183" text-anchor="middle" fill="#93C5FD" font-size="10.5">Active Focus</text>
+  <rect x="46" y="148" width="158" height="42" rx="6" fill="#1C2A3A" stroke="#3B82F6" stroke-width="1.5" />
+  <text x="125" y="166" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="600">Layer 1: Other Game</text>
+  <text x="125" y="182" text-anchor="middle" fill="#93C5FD" font-size="10.5">Active Focus</text>
 
-  <rect x="46" y="202" width="158" height="44" rx="6" fill="#1E2530" stroke="#475569" stroke-width="1.5" />
-  <text x="125" y="221" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="600">Layer 2: Notepad</text>
-  <text x="125" y="237" text-anchor="middle" fill="#94A3B8" font-size="10.5">Z-Order Anchor</text>
+  <rect x="46" y="200" width="158" height="42" rx="6" fill="#1E2530" stroke="#475569" stroke-width="1.5" />
+  <text x="125" y="218" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="600">Layer 2: Notepad</text>
+  <text x="125" y="234" text-anchor="middle" fill="#94A3B8" font-size="10.5">Z-Order Anchor</text>
 
-  <rect x="46" y="256" width="158" height="44" rx="6" fill="#2A2018" stroke="#C89B3C" stroke-width="1.5" />
-  <text x="125" y="275" text-anchor="middle" fill="#F0C665" font-size="12" font-weight="600">Layer 3: LoL Client</text>
-  <text x="125" y="291" text-anchor="middle" fill="#C89B3C" font-size="10.5">Background</text>
+  <rect x="46" y="252" width="158" height="42" rx="6" fill="#2A2018" stroke="#C89B3C" stroke-width="1.5" />
+  <text x="125" y="270" text-anchor="middle" fill="#F0C665" font-size="12" font-weight="600">Layer 3: LoL Client</text>
+  <text x="125" y="286" text-anchor="middle" fill="#C89B3C" font-size="10.5">Background</text>
 
-  <!-- Arrow 1 -> 2 -->
-  <line x1="212" y1="224" x2="246" y2="224" stroke="#F85149" stroke-width="2" marker-end="url(#arrowRed)" />
+  <line x1="212" y1="221" x2="246" y2="221" stroke="#F85149" stroke-width="2" marker-end="url(#arrowRed)" />
 
-  <!-- Steal Attempt -->
   <text x="330" y="136" text-anchor="middle" fill="#F87171" font-size="11.5" font-weight="600">LoL Steals Focus</text>
-  <rect x="252" y="148" width="156" height="48" rx="6" fill="#3A181B" stroke="#F85149" stroke-width="2" />
-  <text x="330" y="168" text-anchor="middle" fill="#FCA5A5" font-size="12" font-weight="700">LoL Jumps to Top!</text>
-  <text x="330" y="185" text-anchor="middle" fill="#F87171" font-size="10">WinEventHook Detects</text>
+  <rect x="252" y="148" width="156" height="46" rx="6" fill="#3A181B" stroke="#F85149" stroke-width="2" />
+  <text x="330" y="167" text-anchor="middle" fill="#FCA5A5" font-size="12" font-weight="700">LoL Jumps to Top!</text>
+  <text x="330" y="184" text-anchor="middle" fill="#F87171" font-size="10">WinEventHook Detects</text>
 
-  <rect x="252" y="206" width="156" height="42" rx="6" fill="#1C2A3A" stroke="#334155" stroke-width="1" />
-  <text x="330" y="231" text-anchor="middle" fill="#94A3B8" font-size="11.5">Layer 1: Other Game</text>
+  <rect x="252" y="204" width="156" height="40" rx="6" fill="#1C2A3A" stroke="#334155" stroke-width="1" />
+  <text x="330" y="228" text-anchor="middle" fill="#94A3B8" font-size="11.5">Layer 1: Other Game</text>
 
-  <rect x="252" y="256" width="156" height="42" rx="6" fill="#1E2530" stroke="#334155" stroke-width="1" />
-  <text x="330" y="281" text-anchor="middle" fill="#94A3B8" font-size="11.5">Layer 2: Notepad</text>
+  <rect x="252" y="252" width="156" height="40" rx="6" fill="#1E2530" stroke="#334155" stroke-width="1" />
+  <text x="330" y="276" text-anchor="middle" fill="#94A3B8" font-size="11.5">Layer 2: Notepad</text>
 
-  <text x="330" y="324" text-anchor="middle" fill="#94A3B8" font-size="10.5">No click / no Alt+Tab /</text>
-  <text x="330" y="340" text-anchor="middle" fill="#94A3B8" font-size="10.5">not Post-Game -&gt; BLOCK</text>
+  <text x="330" y="318" text-anchor="middle" fill="#94A3B8" font-size="10.5">No click / no Alt+Tab /</text>
+  <text x="330" y="334" text-anchor="middle" fill="#94A3B8" font-size="10.5">not Post-Game -&gt; BLOCK</text>
 
-  <!-- Arrow 2 -> 3 -->
-  <line x1="416" y1="224" x2="444" y2="224" stroke="#0AC8B9" stroke-width="2" marker-end="url(#arrowTeal)" />
+  <line x1="416" y1="221" x2="444" y2="221" stroke="#0AC8B9" stroke-width="2" marker-end="url(#arrowTeal)" />
 
-  <!-- Restored -->
   <text x="524" y="136" text-anchor="middle" fill="#4ADE80" font-size="11.5" font-weight="600">Restored Z-Order</text>
-  <rect x="450" y="148" width="144" height="44" rx="6" fill="#16302B" stroke="#0AC8B9" stroke-width="2" />
-  <text x="522" y="167" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="700">Layer 1: Other Game</text>
-  <text x="522" y="183" text-anchor="middle" fill="#5EEAD4" font-size="10.5">Focus Restored</text>
+  <rect x="450" y="148" width="144" height="42" rx="6" fill="#16302B" stroke="#0AC8B9" stroke-width="2" />
+  <text x="522" y="166" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="700">Layer 1: Other Game</text>
+  <text x="522" y="182" text-anchor="middle" fill="#5EEAD4" font-size="10.5">Focus Restored</text>
 
-  <rect x="450" y="202" width="144" height="44" rx="6" fill="#1E2530" stroke="#475569" stroke-width="1.5" />
-  <text x="522" y="221" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="600">Layer 2: Notepad</text>
-  <text x="522" y="237" text-anchor="middle" fill="#94A3B8" font-size="10.5">Anchor Preserved</text>
+  <rect x="450" y="200" width="144" height="42" rx="6" fill="#1E2530" stroke="#475569" stroke-width="1.5" />
+  <text x="522" y="218" text-anchor="middle" fill="#E6EDF3" font-size="12" font-weight="600">Layer 2: Notepad</text>
+  <text x="522" y="234" text-anchor="middle" fill="#94A3B8" font-size="10.5">Anchor Preserved</text>
 
-  <rect x="450" y="256" width="144" height="44" rx="6" fill="#2A2018" stroke="#C89B3C" stroke-width="1.5" />
-  <text x="522" y="275" text-anchor="middle" fill="#F0C665" font-size="12" font-weight="600">Layer 3: LoL Client</text>
-  <text x="522" y="291" text-anchor="middle" fill="#C89B3C" font-size="10.5">Behind Layer 2</text>
+  <rect x="450" y="252" width="144" height="42" rx="6" fill="#2A2018" stroke="#C89B3C" stroke-width="1.5" />
+  <text x="522" y="270" text-anchor="middle" fill="#F0C665" font-size="12" font-weight="600">Layer 3: LoL Client</text>
+  <text x="522" y="286" text-anchor="middle" fill="#C89B3C" font-size="10.5">Behind Layer 2</text>
 
-  <text x="522" y="324" text-anchor="middle" fill="#5EEAD4" font-size="10.5">SetWindowPos(lol, anchor)</text>
-  <text x="522" y="340" text-anchor="middle" fill="#5EEAD4" font-size="10.5">+ AttachThreadInput</text>
+  <text x="522" y="318" text-anchor="middle" fill="#5EEAD4" font-size="10.5">SetWindowPos(lol, anchor)</text>
+  <text x="522" y="334" text-anchor="middle" fill="#5EEAD4" font-size="10.5">+ AttachThreadInput</text>
 
   <!-- Right Section: Human Intent & Anti-Lockout -->
-  <rect x="626" y="82" width="306" height="285" rx="10" fill="#161C24" stroke="#253040" stroke-width="1.5" />
+  <rect x="626" y="82" width="306" height="275" rx="10" fill="#161C24" stroke="#253040" stroke-width="1.5" />
   <text x="644" y="108" fill="#C89B3C" font-size="14" font-weight="700">2. Human Intent &amp; Safety</text>
 
-  <rect x="644" y="126" width="270" height="68" rx="7" fill="#1C232D" stroke="#2D3748" stroke-width="1" />
-  <text x="658" y="147" fill="#E6EDF3" font-size="12" font-weight="600">Sync + 25ms Input Detection</text>
-  <text x="658" y="165" fill="#8B949E" font-size="11">GetAsyncKeyState + WindowFromPoint</text>
-  <text x="658" y="181" fill="#8B949E" font-size="11">Allows LoL clicks, Taskbar, Alt+Tab / Win</text>
+  <rect x="644" y="124" width="270" height="65" rx="7" fill="#1C232D" stroke="#2D3748" stroke-width="1" />
+  <text x="658" y="144" fill="#E6EDF3" font-size="12" font-weight="600">Sync + 25ms Input Detection</text>
+  <text x="658" y="161" fill="#8B949E" font-size="11">GetAsyncKeyState + WindowFromPoint</text>
+  <text x="658" y="177" fill="#8B949E" font-size="11">Allows LoL clicks, Taskbar, Alt+Tab / Win</text>
 
-  <rect x="644" y="206" width="270" height="68" rx="7" fill="#1C232D" stroke="#2D3748" stroke-width="1" />
-  <text x="658" y="227" fill="#E6EDF3" font-size="12" font-weight="600">Anti-Lockout Safeguard</text>
-  <text x="658" y="245" fill="#8B949E" font-size="11">Within 1500ms of block: cursor in LoL</text>
-  <text x="658" y="261" fill="#8B949E" font-size="11">+ click within 600ms -&gt; Force Allow</text>
+  <rect x="644" y="200" width="270" height="65" rx="7" fill="#1C232D" stroke="#2D3748" stroke-width="1" />
+  <text x="658" y="220" fill="#E6EDF3" font-size="12" font-weight="600">Anti-Lockout Safeguard</text>
+  <text x="658" y="237" fill="#8B949E" font-size="11">Within 1500ms of block: cursor in LoL</text>
+  <text x="658" y="253" fill="#8B949E" font-size="11">+ click within 600ms -&gt; Force Allow</text>
 
-  <rect x="644" y="286" width="270" height="64" rx="7" fill="#1C232D" stroke="#2D3748" stroke-width="1" />
-  <text x="658" y="307" fill="#E6EDF3" font-size="12" font-weight="600">Zero Injection / Zero Memory Read</text>
-  <text x="658" y="325" fill="#8B949E" font-size="11">100% external Win32 APIs &amp; local LCU</text>
-  <text x="658" y="341" fill="#4ADE80" font-size="11">Compatible with Riot Vanguard</text>
+  <rect x="644" y="276" width="270" height="65" rx="7" fill="#1C232D" stroke="#2D3748" stroke-width="1" />
+  <text x="658" y="296" fill="#E6EDF3" font-size="12" font-weight="600">Zero Injection / Zero Memory Read</text>
+  <text x="658" y="313" fill="#8B949E" font-size="11">100% external Win32 APIs &amp; local LCU</text>
+  <text x="658" y="329" fill="#4ADE80" font-size="11">Compatible with Riot Vanguard</text>
 
-  <!-- Bottom Section: LCU Auto-Accept & Post-Game Exemption -->
-  <rect x="28" y="384" width="904" height="128" rx="10" fill="#161C24" stroke="#253040" stroke-width="1.5" />
-  <text x="46" y="410" fill="#0AC8B9" font-size="14" font-weight="700">3. Local LCU HTTPS API &amp; Dual Post-Game Exemption</text>
+  <!-- Bottom Section: LCU Automation & Champ Select -->
+  <rect x="28" y="372" width="904" height="202" rx="10" fill="#161C24" stroke="#253040" stroke-width="1.5" />
+  <text x="46" y="398" fill="#0AC8B9" font-size="14" font-weight="700">3. Local LCU HTTPS API, Post-Game Timer &amp; Champ-Select Assistant</text>
 
-  <rect x="46" y="426" width="270" height="68" rx="7" fill="#1C232D" stroke="#303B4B" stroke-width="1" />
-  <text x="60" y="447" fill="#F0C665" font-size="12" font-weight="600">Credential Discovery</text>
-  <text x="60" y="465" fill="#8B949E" font-size="11">LeagueClientUx.exe args / lockfile</text>
-  <text x="60" y="481" fill="#8B949E" font-size="11">https://127.0.0.1:&lt;port&gt; (Basic Auth)</text>
+  <!-- Row 1 -->
+  <rect x="46" y="414" width="270" height="68" rx="7" fill="#1C232D" stroke="#303B4B" stroke-width="1" />
+  <text x="60" y="435" fill="#F0C665" font-size="12" font-weight="600">Credential &amp; Asset Cache</text>
+  <text x="60" y="453" fill="#8B949E" font-size="11">LeagueClientUx.exe args / lockfile</text>
+  <text x="60" y="469" fill="#8B949E" font-size="11">Caches champions &amp; spells locally</text>
 
-  <line x1="322" y1="460" x2="352" y2="460" stroke="#C89B3C" stroke-width="2" marker-end="url(#arrowGold)" />
+  <line x1="322" y1="448" x2="352" y2="448" stroke="#C89B3C" stroke-width="2" marker-end="url(#arrowGold)" />
 
-  <rect x="358" y="426" width="270" height="68" rx="7" fill="#1C232D" stroke="#303B4B" stroke-width="1" />
-  <text x="372" y="447" fill="#5EEAD4" font-size="12" font-weight="600">Auto-Accept Matchmaking</text>
-  <text x="372" y="465" fill="#8B949E" font-size="11">Poll /lol-matchmaking/v1/ready-check</text>
-  <text x="372" y="481" fill="#8B949E" font-size="11">Configurable 0-5s delay -&gt; POST /accept</text>
+  <rect x="358" y="414" width="270" height="68" rx="7" fill="#1C232D" stroke="#303B4B" stroke-width="1" />
+  <text x="372" y="435" fill="#5EEAD4" font-size="12" font-weight="600">Auto-Accept Matchmaking</text>
+  <text x="372" y="453" fill="#8B949E" font-size="11">Poll /lol-matchmaking/v1/ready-check</text>
+  <text x="372" y="469" fill="#8B949E" font-size="11">Configurable 0-5s delay -&gt; POST /accept</text>
 
-  <line x1="634" y1="460" x2="664" y2="460" stroke="#0AC8B9" stroke-width="2" marker-end="url(#arrowTeal)" />
+  <line x1="634" y1="448" x2="664" y2="448" stroke="#0AC8B9" stroke-width="2" marker-end="url(#arrowTeal)" />
 
-  <rect x="670" y="426" width="244" height="68" rx="7" fill="#1C232D" stroke="#303B4B" stroke-width="1" />
-  <text x="684" y="447" fill="#4ADE80" font-size="12" font-weight="600">Dual Post-Game Exemption</text>
-  <text x="684" y="465" fill="#8B949E" font-size="11">1. LCU WaitingForStats / EndOfGame</text>
-  <text x="684" y="481" fill="#8B949E" font-size="11">2. League of Legends.exe exit (15s)</text>
+  <rect x="670" y="414" width="244" height="68" rx="7" fill="#1C232D" stroke="#303B4B" stroke-width="1" />
+  <text x="684" y="435" fill="#4ADE80" font-size="12" font-weight="600">Configurable Post-Game Timer</text>
+  <text x="684" y="453" fill="#8B949E" font-size="11">LCU EndOfGame or Game.exe exit</text>
+  <text x="684" y="469" fill="#8B949E" font-size="11">Custom 5-120s exemption window</text>
+
+  <!-- Row 2 -->
+  <rect x="46" y="492" width="424" height="66" rx="7" fill="#1C232D" stroke="#3B2D54" stroke-width="1" />
+  <text x="60" y="513" fill="#C084FC" font-size="12" font-weight="600">ARAM Bench Auto-Swap (Default OFF)</text>
+  <text x="60" y="531" fill="#8B949E" font-size="11">Monitors benchChampions in /lol-champ-select/v1/session</text>
+  <text x="60" y="547" fill="#8B949E" font-size="11">Swaps via POST /bench/swap/{id} if higher on wishlist</text>
+
+  <rect x="490" y="492" width="424" height="66" rx="7" fill="#1C232D" stroke="#253E5C" stroke-width="1" />
+  <text x="504" y="513" fill="#60A5FA" font-size="12" font-weight="600">Champion Auto Summoner Spells (Default OFF)</text>
+  <text x="504" y="531" fill="#8B949E" font-size="11">Matches championId + mode (All / ARAM / Summoner's Rift)</text>
+  <text x="504" y="547" fill="#8B949E" font-size="11">Applies D/F via PATCH /lol-champ-select/v1/session/my-selection</text>
 </svg>

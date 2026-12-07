@@ -26,16 +26,21 @@
 - **精準排除人類操作 ＋ 防鎖死機制**：
   - 即時同步呼叫 `GetAsyncKeyState` 與 `WindowFromPoint`，搭配 `25ms` 背景輸入追蹤（`800ms` 放行窗口），確保點擊 LOL、工作列或 `Alt+Tab` / `Win` 切換順暢不卡頓。
   - **連續點擊防鎖死保底**：剛攔截完的 `1500ms` 內，若游標位於 LOL 視窗內且近 `600ms` 有滑鼠點擊，視為人類操作直接強制放行。
-- **賽後結算畫面自動放行（雙重偵測）**：
-  - **LCU API 偵測**：當 `gameflow-phase` 進入 `WaitingForStats`、`PreEndOfGame` 或 `EndOfGame` 時自動放行。
-  - **行程備案（Fallback）**：監控遊戲本體 `League of Legends.exe`，偵測到遊戲結束關閉時自動給予 `15 秒` 結算放行窗口。
+- **賽後結算畫面自動放行（雙重偵測 ＋ 自訂放行秒數）**：
+  - **LCU API 偵測**：當 `gameflow-phase` 進入 `WaitingForStats`、`PreEndOfGame` 或 `EndOfGame` 時觸發放行。
+  - **行程備案（Fallback）**：監控遊戲本體 `League of Legends.exe` 結束時同步觸發放行。
+  - **可調放行持續時間（`5`～`120` 秒，預設 `15` 秒）**：可依電腦效能自訂結算放行秒數，介面即時顯示倒數狀態。
 - **配對自動接受（Auto-Accept via Local LCU API）**：
   - 自動讀取本機 `LeagueClientUx.exe` 啟動參數或 `lockfile` 建立本機 HTTPS 連線。
   - 提供開關與 `0.0` ～ `5.0` 秒延遲設定，偵測到 `/lol-matchmaking/v1/ready-check` 為 `InProgress` 時自動接受對戰。
-- **深色現代 WPF 介面與系統工作列常駐**：
-  - 頂部即時顯示執行權限（`Standard Mode` / `Admin Mode`）、LOL 偵測狀態與 LCU API 階段。
-  - 內建顏色區分的即時事件記錄（保留最新 200 筆）與一鍵清除功能。
-  - 支援關閉視窗縮小至 System Tray，右鍵選單可快速切換開關或結束程式。
+- **單中搶角與英雄技能對應（預設關閉，模組化選配）**：
+  - 透過 LCU `/lol-game-data/assets/v1/champion-summary.json` 與 `summoner-spells.json` 動態載入並快取最新英雄與召喚師技能清單。
+  - **ARAM 自動搶板凳英雄**：建立並上下排序「優先搶角願望清單」，板凳出現優先序高於目前英雄時自動換角（含防呆冷卻）。
+  - **英雄對應自動切換召喚師技能**：設定「指定英雄 → D 鍵 ＋ F 鍵技能」（可選全部模式／僅限單中 ARAM／僅限召喚峽谷），選角或換角後自動套用。
+- **側邊欄三頁籤深色 WPF 介面與設定持久化**：
+  - 清楚劃分為 **防搶焦點與配對（Focus & Queue）**、**單中搶角與技能（ARAM & Spells）**、**即時事件記錄（Live Log）** 三大分頁。
+  - 所有開關、願望清單與技能規則自動儲存至 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
+  - 支援顏色區分即時記錄（保留最新 200 筆）與關閉縮小至 System Tray 常駐。
 
 ---
 

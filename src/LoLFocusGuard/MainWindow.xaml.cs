@@ -1,9 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Security.Principal;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using LoLFocusGuard.Helpers;
 using LoLFocusGuard.Models;
 using LoLFocusGuard.Services;
@@ -14,15 +18,32 @@ public partial class MainWindow : Window
 {
     private const int MaxLogEntries = 200;
 
+    private sealed class WishlistItemView
+    {
+        public int ChampionId { get; init; }
+        public string DisplayText { get; init; } = string.Empty;
+    }
+
+    private sealed class SpellRuleItemView
+    {
+        public ChampionSpellRule Rule { get; init; } = new();
+        public string DisplayText { get; init; } = string.Empty;
+    }
+
     private readonly ObservableCollection<LogEntry> _logs = new();
     private readonly SettingsService _settingsService = new();
     private readonly AppSettings _settings;
+    private readonly GameDataService _gameDataService;
+    private readonly ChampSelectService _champSelectService;
     private readonly FocusGuardService _focusGuard;
     private readonly LcuService _lcuService;
     private readonly GameProcessMonitor _gameMonitor;
     private readonly TrayService _trayService;
+    private readonly DispatcherTimer _postGameCountdownTimer;
     private readonly bool _isAdminMode;
 
+    private DateTime _postGameExemptUntilUtc = DateTime.MinValue;
+    private bool _wasPostGameExemptActive;
     private bool _isInitializing = true;
     private bool _isExiting;
 
@@ -37,33 +58,57 @@ public partial class MainWindow : Window
         ApplyPrivilegeBadge();
 
         _settings = _settingsService.Load();
+        _settings.PostGameExemptionDurationSeconds = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
+
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
         DelayValueText.Text = $"{DelaySlider.Value:0.0}s";
         PostGameToggle.IsChecked = _settings.PostGameExemptionEnabled;
+        PostGameDurationSlider.Value = _settings.PostGameExemptionDurationSeconds;
+        PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
+        AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
+        AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
 
-        _lcuService = new LcuService
+        _gameDataService = new GameDataService();
+        _gameDataService.LogEmitted += OnLogReceived;
+        _gameDataService.GameDataUpdated += () => Dispatcher.BeginInvoke(RefreshGameDataPickers);
+
+        _champSelectService = new ChampSelectService(_gameDataService);
+        _champSelectService.LogEmitted += OnLogReceived;
+        _champSelectService.UpdateSettings(_settings);
+
+        _lcuService = new LcuService(_gameDataService, _champSelectService)
         {
             AutoAcceptEnabled = _settings.AutoAcceptEnabled,
             AutoAcceptDelaySeconds = _settings.AutoAcceptDelaySeconds
         };
         _lcuService.LogEmitted += OnLogReceived;
         _lcuService.ConnectionStateChanged += OnLcuConnectionChanged;
+        _lcuService.PostGamePhaseEntered += phase =>
+            Dispatcher.BeginInvoke(() => ActivatePostGameExemption($"LCU phase [{phase}]"));
 
         _gameMonitor = new GameProcessMonitor(Dispatcher);
-        _gameMonitor.LogEmitted += OnLogReceived;
+        _gameMonitor.GameProcessExited += () =>
+            ActivatePostGameExemption("League of Legends.exe exited");
 
         _focusGuard = new FocusGuardService(Dispatcher)
         {
             IsEnabled = _settings.FocusGuardEnabled,
             IsPostGameExempt = () =>
                 _settings.PostGameExemptionEnabled &&
-                (_lcuService.IsPostGamePhase || _gameMonitor.IsInPostGameFallbackWindow)
+                DateTime.UtcNow < _postGameExemptUntilUtc
         };
         _focusGuard.LogEmitted += OnLogReceived;
         _focusGuard.LolClientStatusChanged += OnLolClientStatusChanged;
+
+        _postGameCountdownTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(500)
+        };
+        _postGameCountdownTimer.Tick += (_, _) => UpdatePostGameCountdownUi();
+        _postGameCountdownTimer.Start();
 
         _trayService = new TrayService(_isAdminMode);
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
@@ -77,6 +122,9 @@ public partial class MainWindow : Window
             AutoAcceptToggle.IsChecked = !(AutoAcceptToggle.IsChecked ?? false);
         });
         _trayService.ExitRequested += () => Dispatcher.Invoke(ExitApplication);
+
+        RefreshGameDataPickers();
+        RefreshSidebarSummary();
 
         _isInitializing = false;
 
@@ -130,6 +178,248 @@ public partial class MainWindow : Window
             ModeBadgeText.Text = "Standard Mode";
             ModeBadgeText.Foreground = new SolidColorBrush(Color.FromRgb(147, 197, 253));
         }
+    }
+
+    private void OnNavTabChanged(object sender, RoutedEventArgs e)
+    {
+        if (FocusTabPanel == null || AramTabPanel == null || LogTabPanel == null) return;
+
+        FocusTabPanel.Visibility = NavFocusTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        AramTabPanel.Visibility = NavAramTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void RefreshSidebarSummary()
+    {
+        SidebarFocusSummary.Text = $"Focus Guard: {(_settings.FocusGuardEnabled ? "ON" : "OFF")}";
+        SidebarQueueSummary.Text = $"Auto-Accept: {(_settings.AutoAcceptEnabled ? "ON" : "OFF")}";
+        SidebarAramSummary.Text = $"ARAM Sniper: {(_settings.AramBenchSniperEnabled ? "ON" : "OFF")}";
+        SidebarSpellSummary.Text = $"Auto-Spells: {(_settings.AutoSummonerSpellsEnabled ? "ON" : "OFF")}";
+    }
+
+    private void ActivatePostGameExemption(string trigger)
+    {
+        if (!_settings.PostGameExemptionEnabled) return;
+
+        int duration = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
+        _postGameExemptUntilUtc = DateTime.UtcNow.AddSeconds(duration);
+        _wasPostGameExemptActive = true;
+
+        AppendLog(new LogEntry(LogCategory.Lcu, $"Post-game focus exemption activated for {duration}s ({trigger})."));
+        UpdatePostGameCountdownUi();
+    }
+
+    private void UpdatePostGameCountdownUi()
+    {
+        if (_settings.PostGameExemptionEnabled && DateTime.UtcNow < _postGameExemptUntilUtc)
+        {
+            int remaining = (int)Math.Ceiling((_postGameExemptUntilUtc - DateTime.UtcNow).TotalSeconds);
+            PostGameCountdownBadge.Visibility = Visibility.Visible;
+            PostGameCountdownText.Text = $"Exempt: {remaining}s";
+        }
+        else
+        {
+            PostGameCountdownBadge.Visibility = Visibility.Collapsed;
+            if (_wasPostGameExemptActive)
+            {
+                _wasPostGameExemptActive = false;
+                AppendLog(new LogEntry(LogCategory.Info, "Post-game focus exemption window ended; Focus Guard resumed."));
+            }
+        }
+    }
+
+    private void RefreshGameDataPickers()
+    {
+        IReadOnlyList<ChampionInfo> champs = _gameDataService.GetChampions();
+        IReadOnlyList<SummonerSpellInfo> spells = _gameDataService.GetSpells();
+
+        GameDataStatusText.Text = champs.Count > 0
+            ? $"Game Data: {champs.Count} champions, {spells.Count} summoner spells cached."
+            : "Game Data: waiting for LCU connection (connect LoL client to load champion list).";
+
+        FilterChampionCombo(AramChampComboBox, AramChampSearchBox.Text, champs);
+        FilterChampionCombo(SpellChampComboBox, SpellChampSearchBox.Text, champs);
+
+        int? prevS1 = (Spell1ComboBox.SelectedItem as SummonerSpellInfo)?.Id;
+        int? prevS2 = (Spell2ComboBox.SelectedItem as SummonerSpellInfo)?.Id;
+
+        Spell1ComboBox.ItemsSource = spells;
+        Spell2ComboBox.ItemsSource = spells;
+
+        Spell1ComboBox.SelectedItem = spells.FirstOrDefault(s => s.Id == (prevS1 ?? 4)) ?? spells.FirstOrDefault();
+        Spell2ComboBox.SelectedItem = spells.FirstOrDefault(s => s.Id == (prevS2 ?? 14)) ?? spells.FirstOrDefault();
+
+        RefreshAramWishlistUi();
+        RefreshSpellRulesUi();
+    }
+
+    private static void FilterChampionCombo(ComboBox combo, string query, IReadOnlyList<ChampionInfo> all)
+    {
+        string q = (query ?? string.Empty).Trim();
+        List<ChampionInfo> filtered = string.IsNullOrEmpty(q)
+            ? all.ToList()
+            : all.Where(c => c.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                             c.Alias.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        combo.ItemsSource = filtered;
+        if (filtered.Count > 0) combo.SelectedIndex = 0;
+    }
+
+    private void RefreshAramWishlistUi()
+    {
+        List<WishlistItemView> items = _settings.AramWishlistChampionIds
+            .Select((id, idx) => new WishlistItemView
+            {
+                ChampionId = id,
+                DisplayText = $"#{idx + 1}  {_gameDataService.GetChampionName(id)}"
+            })
+            .ToList();
+
+        AramWishlistBox.ItemsSource = items;
+    }
+
+    private void RefreshSpellRulesUi()
+    {
+        List<SpellRuleItemView> items = _settings.ChampionSpellRules
+            .Select(r =>
+            {
+                string champ = string.IsNullOrEmpty(r.ChampionName)
+                    ? _gameDataService.GetChampionName(r.ChampionId)
+                    : r.ChampionName;
+                string dName = _gameDataService.GetSpellName(r.Spell1Id);
+                string fName = _gameDataService.GetSpellName(r.Spell2Id);
+                string modeLabel = r.Mode switch
+                {
+                    SpellRuleMode.AramOnly => "ARAM Only",
+                    SpellRuleMode.SummonersRiftOnly => "Summoner's Rift",
+                    _ => "All Modes"
+                };
+
+                return new SpellRuleItemView
+                {
+                    Rule = r,
+                    DisplayText = $"{champ}  |  D: {dName}  +  F: {fName}  [{modeLabel}]"
+                };
+            })
+            .ToList();
+
+        SpellRulesListBox.ItemsSource = items;
+    }
+
+    private void OnAramSearchChanged(object sender, TextChangedEventArgs e)
+    {
+        FilterChampionCombo(AramChampComboBox, AramChampSearchBox.Text, _gameDataService.GetChampions());
+    }
+
+    private void OnSpellChampSearchChanged(object sender, TextChangedEventArgs e)
+    {
+        FilterChampionCombo(SpellChampComboBox, SpellChampSearchBox.Text, _gameDataService.GetChampions());
+    }
+
+    private async void OnRefreshGameDataClick(object sender, RoutedEventArgs e)
+    {
+        bool ok = await _lcuService.RefreshGameDataNowAsync();
+        if (!ok)
+        {
+            AppendLog(new LogEntry(LogCategory.Warn, "Unable to refresh game data: LCU is not connected."));
+        }
+    }
+
+    private void OnAddAramWishlistClick(object sender, RoutedEventArgs e)
+    {
+        if (AramChampComboBox.SelectedItem is not ChampionInfo champ) return;
+        if (!_settings.AramWishlistChampionIds.Contains(champ.Id))
+        {
+            _settings.AramWishlistChampionIds.Add(champ.Id);
+            SaveAndSyncAutomationSettings();
+            RefreshAramWishlistUi();
+        }
+    }
+
+    private void OnMoveAramUpClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AramWishlistBox.SelectedIndex;
+        if (idx <= 0 || idx >= _settings.AramWishlistChampionIds.Count) return;
+
+        (_settings.AramWishlistChampionIds[idx - 1], _settings.AramWishlistChampionIds[idx]) =
+            (_settings.AramWishlistChampionIds[idx], _settings.AramWishlistChampionIds[idx - 1]);
+
+        SaveAndSyncAutomationSettings();
+        RefreshAramWishlistUi();
+        AramWishlistBox.SelectedIndex = idx - 1;
+    }
+
+    private void OnMoveAramDownClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AramWishlistBox.SelectedIndex;
+        if (idx < 0 || idx >= _settings.AramWishlistChampionIds.Count - 1) return;
+
+        (_settings.AramWishlistChampionIds[idx + 1], _settings.AramWishlistChampionIds[idx]) =
+            (_settings.AramWishlistChampionIds[idx], _settings.AramWishlistChampionIds[idx + 1]);
+
+        SaveAndSyncAutomationSettings();
+        RefreshAramWishlistUi();
+        AramWishlistBox.SelectedIndex = idx + 1;
+    }
+
+    private void OnRemoveAramClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AramWishlistBox.SelectedIndex;
+        if (idx < 0 || idx >= _settings.AramWishlistChampionIds.Count) return;
+
+        _settings.AramWishlistChampionIds.RemoveAt(idx);
+        SaveAndSyncAutomationSettings();
+        RefreshAramWishlistUi();
+    }
+
+    private void OnAddSpellRuleClick(object sender, RoutedEventArgs e)
+    {
+        if (SpellChampComboBox.SelectedItem is not ChampionInfo champ) return;
+        if (Spell1ComboBox.SelectedItem is not SummonerSpellInfo s1) return;
+        if (Spell2ComboBox.SelectedItem is not SummonerSpellInfo s2) return;
+
+        string modeTag = (SpellModeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
+        SpellRuleMode mode = Enum.TryParse<SpellRuleMode>(modeTag, out SpellRuleMode parsed)
+            ? parsed
+            : SpellRuleMode.All;
+
+        ChampionSpellRule? existing = _settings.ChampionSpellRules
+            .FirstOrDefault(r => r.ChampionId == champ.Id && r.Mode == mode);
+
+        if (existing != null)
+        {
+            existing.ChampionName = champ.Name;
+            existing.Spell1Id = s1.Id;
+            existing.Spell2Id = s2.Id;
+        }
+        else
+        {
+            _settings.ChampionSpellRules.Add(new ChampionSpellRule
+            {
+                ChampionId = champ.Id,
+                ChampionName = champ.Name,
+                Spell1Id = s1.Id,
+                Spell2Id = s2.Id,
+                Mode = mode
+            });
+        }
+
+        SaveAndSyncAutomationSettings();
+        RefreshSpellRulesUi();
+    }
+
+    private void OnDeleteSpellRuleClick(object sender, RoutedEventArgs e)
+    {
+        if (SpellRulesListBox.SelectedItem is not SpellRuleItemView item) return;
+        _settings.ChampionSpellRules.Remove(item.Rule);
+        SaveAndSyncAutomationSettings();
+        RefreshSpellRulesUi();
+    }
+
+    private void SaveAndSyncAutomationSettings()
+    {
+        _champSelectService.UpdateSettings(_settings);
+        _settingsService.Save(_settings);
     }
 
     private void OnLogReceived(LogEntry entry)
@@ -195,12 +485,15 @@ public partial class MainWindow : Window
         _settings.AutoAcceptEnabled = AutoAcceptToggle.IsChecked ?? false;
         _settings.PostGameExemptionEnabled = PostGameToggle.IsChecked ?? true;
         _settings.MinimizeToTrayOnClose = MinimizeToTrayToggle.IsChecked ?? true;
+        _settings.AramBenchSniperEnabled = AramSniperToggle.IsChecked ?? false;
+        _settings.AutoSummonerSpellsEnabled = AutoSpellsToggle.IsChecked ?? false;
 
         _focusGuard.IsEnabled = _settings.FocusGuardEnabled;
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
 
-        _settingsService.Save(_settings);
+        RefreshSidebarSummary();
+        SaveAndSyncAutomationSettings();
     }
 
     private void OnDelayChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -212,6 +505,17 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
         _settings.AutoAcceptDelaySeconds = val;
         _lcuService.AutoAcceptDelaySeconds = val;
+        _settingsService.Save(_settings);
+    }
+
+    private void OnPostGameDurationChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (PostGameDurationText == null) return;
+        int sec = Math.Clamp((int)Math.Round(e.NewValue), 5, 120);
+        PostGameDurationText.Text = $"{sec}s";
+
+        if (_isInitializing) return;
+        _settings.PostGameExemptionDurationSeconds = sec;
         _settingsService.Save(_settings);
     }
 
@@ -248,6 +552,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        _postGameCountdownTimer.Stop();
         _focusGuard.Dispose();
         _gameMonitor.Dispose();
         _lcuService.Dispose();

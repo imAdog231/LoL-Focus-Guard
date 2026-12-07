@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.Windows.Threading;
-using LoLFocusGuard.Models;
 
 namespace LoLFocusGuard.Services;
 
@@ -9,12 +8,9 @@ public sealed class GameProcessMonitor : IDisposable
 {
     private readonly DispatcherTimer _timer;
     private bool _wasGameRunning;
-    private DateTime _postGameFallbackUntilUtc = DateTime.MinValue;
     private bool _disposed;
 
-    public bool IsInPostGameFallbackWindow => DateTime.UtcNow < _postGameFallbackUntilUtc;
-
-    public event Action<LogEntry>? LogEmitted;
+    public event Action? GameProcessExited;
 
     public GameProcessMonitor(Dispatcher dispatcher)
     {
@@ -46,8 +42,7 @@ public sealed class GameProcessMonitor : IDisposable
 
         if (_wasGameRunning && !isRunning)
         {
-            _postGameFallbackUntilUtc = DateTime.UtcNow.AddSeconds(15);
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Lcu, "Game process exited -> 15s post-game focus exemption window activated."));
+            GameProcessExited?.Invoke();
         }
 
         _wasGameRunning = isRunning;

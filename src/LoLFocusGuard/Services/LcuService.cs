@@ -19,11 +19,15 @@ public sealed class LcuService : IDisposable
     private static readonly Regex PortRegex = new(@"--app-port=(\d+)", RegexOptions.Compiled);
     private static readonly Regex TokenRegex = new(@"--remoting-auth-token=([\w\-_]+)", RegexOptions.Compiled);
 
+    private readonly GameDataService _gameDataService;
+    private readonly ChampSelectService _champSelectService;
     private readonly CancellationTokenSource _cts = new();
+
     private HttpClient? _httpClient;
     private int _port;
-    private string _token = string.Empty;
     private string _currentPhase = "None";
+    private bool _wasPostGamePhase;
+    private bool _wasChampSelect;
 
     private DateTime? _readyCheckDetectedUtc;
     private bool _readyCheckAccepted;
@@ -35,17 +39,26 @@ public sealed class LcuService : IDisposable
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
 
-    public bool IsPostGamePhase =>
-        _currentPhase.Equals("WaitingForStats", StringComparison.OrdinalIgnoreCase) ||
-        _currentPhase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
-        _currentPhase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase);
-
     public event Action<bool, int, string>? ConnectionStateChanged;
+    public event Action<string>? PostGamePhaseEntered;
     public event Action<LogEntry>? LogEmitted;
+
+    public LcuService(GameDataService gameDataService, ChampSelectService champSelectService)
+    {
+        _gameDataService = gameDataService;
+        _champSelectService = champSelectService;
+    }
 
     public void Start()
     {
         _ = Task.Run(() => PollLoopAsync(_cts.Token));
+    }
+
+    public async Task<bool> RefreshGameDataNowAsync()
+    {
+        HttpClient? client = _httpClient;
+        if (client == null) return false;
+        return await _gameDataService.RefreshFromLcuAsync(client, _cts.Token);
     }
 
     private void EmitLog(LogCategory category, string message)
@@ -66,7 +79,7 @@ public sealed class LcuService : IDisposable
                     if ((DateTime.UtcNow - lastDiscoveryAttempt).TotalMilliseconds >= 2000)
                     {
                         lastDiscoveryAttempt = DateTime.UtcNow;
-                        TryConnect();
+                        TryConnect(ct);
                     }
 
                     await Task.Delay(500, ct);
@@ -74,7 +87,8 @@ public sealed class LcuService : IDisposable
                 }
 
                 await PollLcuEndpointsAsync(ct);
-                await Task.Delay(800, ct);
+                int delayMs = _wasChampSelect ? 400 : 800;
+                await Task.Delay(delayMs, ct);
             }
             catch (OperationCanceledException)
             {
@@ -88,7 +102,7 @@ public sealed class LcuService : IDisposable
         }
     }
 
-    private void TryConnect()
+    private void TryConnect(CancellationToken ct)
     {
         if (!TryDiscoverCredentials(out int port, out string token))
             return;
@@ -109,11 +123,14 @@ public sealed class LcuService : IDisposable
 
         _httpClient = client;
         _port = port;
-        _token = token;
         _currentPhase = "Connected";
+        _wasPostGamePhase = false;
+        _wasChampSelect = false;
 
         EmitLog(LogCategory.Lcu, $"Connected to local LCU API on port {port}.");
         ConnectionStateChanged?.Invoke(true, port, _currentPhase);
+
+        _ = Task.Run(() => _gameDataService.RefreshFromLcuAsync(client, ct), ct);
     }
 
     private void Disconnect(string? reason = null)
@@ -123,8 +140,13 @@ public sealed class LcuService : IDisposable
         _httpClient.Dispose();
         _httpClient = null;
         _port = 0;
-        _token = string.Empty;
         _currentPhase = "Disconnected";
+        _wasPostGamePhase = false;
+        if (_wasChampSelect)
+        {
+            _wasChampSelect = false;
+            _champSelectService.ResetSessionState();
+        }
         _readyCheckDetectedUtc = null;
         _readyCheckAccepted = false;
 
@@ -135,11 +157,19 @@ public sealed class LcuService : IDisposable
         ConnectionStateChanged?.Invoke(false, 0, _currentPhase);
     }
 
+    private static bool IsPostGamePhaseName(string phase)
+    {
+        return phase.Equals("WaitingForStats", StringComparison.OrdinalIgnoreCase) ||
+               phase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
+               phase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase);
+    }
+
     private async Task PollLcuEndpointsAsync(CancellationToken ct)
     {
-        if (_httpClient == null) return;
+        HttpClient? client = _httpClient;
+        if (client == null) return;
 
-        using HttpResponseMessage phaseResp = await _httpClient.GetAsync("/lol-gameflow/v1/gameflow-phase", ct);
+        using HttpResponseMessage phaseResp = await client.GetAsync("/lol-gameflow/v1/gameflow-phase", ct);
         if (!phaseResp.IsSuccessStatusCode)
         {
             if ((int)phaseResp.StatusCode == 401 || (int)phaseResp.StatusCode == 403)
@@ -154,10 +184,25 @@ public sealed class LcuService : IDisposable
         {
             _currentPhase = rawPhase;
             ConnectionStateChanged?.Invoke(true, _port, _currentPhase);
-            if (IsPostGamePhase)
-            {
-                EmitLog(LogCategory.Lcu, $"Gameflow phase -> {_currentPhase} (Post-Game focus exemption active).");
-            }
+        }
+
+        bool isPostGame = IsPostGamePhaseName(_currentPhase);
+        if (isPostGame && !_wasPostGamePhase)
+        {
+            PostGamePhaseEntered?.Invoke(_currentPhase);
+        }
+        _wasPostGamePhase = isPostGame;
+
+        bool isChampSelect = _currentPhase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase);
+        if (_wasChampSelect && !isChampSelect)
+        {
+            _champSelectService.ResetSessionState();
+        }
+        _wasChampSelect = isChampSelect;
+
+        if (isChampSelect)
+        {
+            await _champSelectService.PollChampSelectAsync(client, ct);
         }
 
         if (!AutoAcceptEnabled)
@@ -174,7 +219,7 @@ public sealed class LcuService : IDisposable
             return;
         }
 
-        using HttpResponseMessage rcResp = await _httpClient.GetAsync("/lol-matchmaking/v1/ready-check", ct);
+        using HttpResponseMessage rcResp = await client.GetAsync("/lol-matchmaking/v1/ready-check", ct);
         if (!rcResp.IsSuccessStatusCode) return;
 
         string json = await rcResp.Content.ReadAsStringAsync(ct);
@@ -205,7 +250,7 @@ public sealed class LcuService : IDisposable
 
         if (elapsed >= delay)
         {
-            using HttpResponseMessage acceptResp = await _httpClient.PostAsync("/lol-matchmaking/v1/ready-check/accept", null, ct);
+            using HttpResponseMessage acceptResp = await client.PostAsync("/lol-matchmaking/v1/ready-check/accept", null, ct);
             if (acceptResp.IsSuccessStatusCode)
             {
                 _readyCheckAccepted = true;
@@ -219,7 +264,6 @@ public sealed class LcuService : IDisposable
         port = 0;
         token = string.Empty;
 
-        // Primary: inspect LeagueClientUx.exe command-line arguments via WMI
         try
         {
             using ManagementObjectSearcher searcher = new("SELECT CommandLine FROM Win32_Process WHERE Name = 'LeagueClientUx.exe'");
@@ -242,7 +286,6 @@ public sealed class LcuService : IDisposable
             // Fallback to lockfile below
         }
 
-        // Fallback: read lockfile from LeagueClientUx process directory
         try
         {
             Process[] procs = Process.GetProcessesByName("LeagueClientUx");

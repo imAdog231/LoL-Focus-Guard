@@ -26,16 +26,21 @@ Existing workarounds either minimize the LoL client (causing missed visual cues 
 - **Accurate Human Intent & Anti-Lockout**:
   - Synchronous `GetAsyncKeyState` + `WindowFromPoint` check combined with a `25ms` input intent tracker (`800ms` allowance window) for direct clicks, taskbar clicks, and `Alt+Tab` / `Win` switches.
   - **Anti-Lockout Safeguard**: If you click inside the LoL window within `1500ms` after a block (with a mouse click within `600ms`), Focus Guard treats it as intentional human input and immediately unlocks LoL.
-- **Dual Post-Game Exemption**:
-  - **LCU API Detection**: Automatically allows LoL to pop up when `gameflow-phase` enters `WaitingForStats`, `PreEndOfGame`, or `EndOfGame`.
-  - **Process Fallback**: Monitors `League of Legends.exe` and grants a `15-second` exemption window as soon as the match process exits.
+- **Configurable Dual Post-Game Exemption**:
+  - **LCU API Detection**: Automatically pauses Focus Guard when `gameflow-phase` enters `WaitingForStats`, `PreEndOfGame`, or `EndOfGame`.
+  - **Process Fallback**: Monitors `League of Legends.exe` exit as a secondary trigger.
+  - **Custom Duration (`5s` – `120s`, default `15s`)**: Configure how long the post-game exemption window remains active, with a live countdown indicator.
 - **LCU Auto-Accept**:
   - Connects to the local LCU HTTPS API (`https://127.0.0.1:<port>`) using `LeagueClientUx.exe` launch arguments or `lockfile`.
   - Configurable delay (`0.0s` – `5.0s`) to automatically accept `/lol-matchmaking/v1/ready-check`.
-- **Modern Dark WPF UI & System Tray**:
-  - Live status indicators (Privilege Mode, LoL Client detection, LCU API phase).
-  - Color-coded Live Event Log (capped at latest 200 entries) with Clear button.
-  - Minimize to System Tray on close with quick toggle menu.
+- **ARAM Bench Auto-Swap & Champion Summoner Spells (Optional, Default OFF)**:
+  - Dynamically fetches and locally caches champion & summoner spell lists from `/lol-game-data/assets/v1/champion-summary.json` and `/lol-game-data/assets/v1/summoner-spells.json`.
+  - **ARAM Bench Sniper**: Maintain a priority-ordered champion wishlist; automatically swaps from bench (`POST /lol-champ-select/v1/session/bench/swap/{championId}`) when a higher-priority champion appears.
+  - **Champion Auto Summoner Spells**: Define per-champion D/F spell rules scoped to All Modes, ARAM Only, or Summoner's Rift (`PATCH /lol-champ-select/v1/session/my-selection`).
+- **Sidebar 3-Tab Dark WPF UI & Persistent Settings**:
+  - Clean 3-tab navigation (**Focus & Queue**, **ARAM & Spells**, **Live Log**).
+  - All preferences, wishlists, and spell rules are persisted automatically to `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+  - Color-coded Live Event Log (capped at latest 200 entries) with Clear button, plus System Tray quick menu.
 
 ---
 

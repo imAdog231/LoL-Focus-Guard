@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace LoLFocusGuard.Models;
 
 public sealed class AppSettings
@@ -6,5 +8,14 @@ public sealed class AppSettings
     public bool AutoAcceptEnabled { get; set; } = false;
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;
     public bool PostGameExemptionEnabled { get; set; } = true;
+    public int PostGameExemptionDurationSeconds { get; set; } = 15;
     public bool MinimizeToTrayOnClose { get; set; } = true;
+
+    // ARAM Bench Sniper (disabled by default)
+    public bool AramBenchSniperEnabled { get; set; } = false;
+    public List<int> AramWishlistChampionIds { get; set; } = new();
+
+    // Champion -> Summoner Spells Auto-Switch (disabled by default)
+    public bool AutoSummonerSpellsEnabled { get; set; } = false;
+    public List<ChampionSpellRule> ChampionSpellRules { get; set; } = new();
 }

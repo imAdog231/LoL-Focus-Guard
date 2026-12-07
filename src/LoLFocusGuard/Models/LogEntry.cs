@@ -8,6 +8,8 @@ public enum LogCategory
     Block,
     Allow,
     Lcu,
+    Aram,
+    Spell,
     Warn
 }
 
@@ -24,6 +26,8 @@ public sealed class LogEntry
         LogCategory.Block => "BLOCK",
         LogCategory.Allow => "ALLOW",
         LogCategory.Lcu => "LCU  ",
+        LogCategory.Aram => "ARAM ",
+        LogCategory.Spell => "SPELL",
         LogCategory.Warn => "WARN ",
         _ => "INFO "
     };
