@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="shieldBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B232E" />
+      <stop offset="100%" stop-color="#0D1117" />
+    </linearGradient>
+    <linearGradient id="goldBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0C665" />
+      <stop offset="100%" stop-color="#C89B3C" />
+    </linearGradient>
+    <linearGradient id="tealLayer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0AC8B9" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Shield -->
+  <path d="M64 10 L110 26 L104 76 C101 96 84 111 64 118 C44 111 27 96 24 76 L18 26 Z"
+        fill="url(#shieldBg)" stroke="url(#goldBorder)" stroke-width="4.5" stroke-linejoin="round" />
+
+  <!-- Inner Subtle Ring -->
+  <path d="M64 18 L102 31 L97 74 C94 90 80 103 64 109 C48 103 34 90 31 74 L26 31 Z"
+        fill="none" stroke="#253040" stroke-width="1.5" stroke-linejoin="round" />
+
+  <!-- Layer 3 (Background LoL Window) -->
+  <rect x="44" y="64" width="44" height="24" rx="4" fill="#2A2018" stroke="#C89B3C" stroke-width="2" />
+
+  <!-- Layer 2 (Anchor Window) -->
+  <rect x="40" y="52" width="44" height="24" rx="4" fill="#1E293B" stroke="#64748B" stroke-width="2" />
+
+  <!-- Layer 1 (Protected Active Window) -->
+  <rect x="36" y="40" width="44" height="24" rx="4" fill="#0F172A" stroke="url(#tealLayer)" stroke-width="2.5" />
+  <rect x="36" y="40" width="44" height="7" rx="3" fill="url(#tealLayer)" />
+  <circle cx="42" cy="43.5" r="1.3" fill="#0D1117" />
+  <circle cx="47" cy="43.5" r="1.3" fill="#0D1117" />
+</svg>

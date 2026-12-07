@@ -1,95 +1,113 @@
-# LoL Focus Guard
+<div align="center">
 
-[English](README.md) | **繁體中文** | [简体中文](README.zh-CN.md)
+<img src="assets/logo.svg" alt="LoL Focus Guard Logo" width="96" />
 
-一款輕量、非侵入式的 Windows 桌面工具（C# / .NET 8 WPF），專門防止 **《英雄聯盟》客戶端（`LeagueClientUx.exe`）** 在背景自動搶奪鍵盤焦點或覆蓋目前視窗，同時**完整保留視窗原本的堆疊圖層（Z-Order）**，並內建 **LCU 配對自動接受** 與 **賽後結算畫面自動放行**。
+<h1>LoL Focus Guard</h1>
 
-![架構示意圖](docs/architecture.svg)
+<p><strong>防止《英雄聯盟》客戶端背景搶焦點，同時完整保留原本的視窗堆疊圖層。</strong></p>
 
----
+<p>
+  <a href="README.md">English</a> ·
+  <strong>繁體中文</strong> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-## 專案動機
+<p>
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest">
+    <img src="https://img.shields.io/github/v/release/imAdog231/LoL-Focus-Guard?style=flat-square&color=0AC8B9&label=Release" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases">
+    <img src="https://img.shields.io/github/downloads/imAdog231/LoL-Focus-Guard/total?style=flat-square&color=C89B3C&label=Downloads" alt="Total Downloads" />
+  </a>
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square&logo=windows" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?style=flat-square&logo=dotnet" alt=".NET 8 WPF" />
+  <img src="https://img.shields.io/github/license/imAdog231/LoL-Focus-Guard?style=flat-square&color=3FB950" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Riot%20Vanguard-Compatible-2EA043?style=flat-square" alt="Vanguard Compatible" />
+</p>
 
-在排隊等待配對或切換到其他遊戲、記事本、瀏覽器時，LOL 客戶端經常會在背景突然強制跳到最上層搶走焦點（例如跳出對戰確認、進入選角階段等）。
+<br />
 
-傳統做法通常只能直接把 LOL 最小化，但會導致無法確認畫面或操作不便。**LoL Focus Guard** 採用原圖層還原引擎：
+<a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest">
+  <img src="assets/btn-download-zh-tw.svg" alt="下載最新安裝檔 (.exe)" width="310" />
+</a>
 
-- 當你的視窗順序是 **第 1 層：其他遊戲 → 第 2 層：記事本 → 第 3 層：LOL 客戶端** 時，若 LOL 自動搶焦點，工具會將焦點保留在 **第 1 層**，並把 LOL 精準塞回 **第 3 層（記事本後方）**，完全不最小化。
+<p>
+  <sub>
+    <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Standard.exe">免安裝 Standard 版</a> ·
+    <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe">免安裝 Admin 版</a> ·
+    <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases">查看所有版本</a>
+  </sub>
+</p>
 
----
-
-## 功能特色
-
-- **視窗防搶焦點與原圖層還原引擎（Focus Guard）**：
-  - 使用 `SetWinEventHook` 監聽 `EVENT_SYSTEM_FOREGROUND`，並每 `150ms` 巡檢記錄排在 LOL 上方的有效一般視窗作為圖層錨點。
-  - 攔截時不最小化 LOL，而是透過 `AttachThreadInput` + `BringWindowToTop` + `SetForegroundWindow` 將焦點還給原本最上層視窗，再以 `SetWindowPos` 將 LOL 塞回原圖層後方（失敗時退回 `HWND_BOTTOM`）。
-- **精準排除人類操作 ＋ 防鎖死機制**：
-  - 即時同步呼叫 `GetAsyncKeyState` 與 `WindowFromPoint`，搭配 `25ms` 背景輸入追蹤（`800ms` 放行窗口），確保點擊 LOL、工作列或 `Alt+Tab` / `Win` 切換順暢不卡頓。
-  - **連續點擊防鎖死保底**：剛攔截完的 `1500ms` 內，若游標位於 LOL 視窗內且近 `600ms` 有滑鼠點擊，視為人類操作直接強制放行。
-- **賽後結算畫面自動放行（雙重偵測 ＋ 自訂放行秒數）**：
-  - **LCU API 偵測**：當 `gameflow-phase` 進入 `WaitingForStats`、`PreEndOfGame` 或 `EndOfGame` 時觸發放行。
-  - **行程備案（Fallback）**：監控遊戲本體 `League of Legends.exe` 結束時同步觸發放行。
-  - **可調放行持續時間（`5`～`120` 秒，預設 `15` 秒）**：可依電腦效能自訂結算放行秒數，介面即時顯示倒數狀態。
-- **配對自動接受（Auto-Accept via Local LCU API）**：
-  - 自動讀取本機 `LeagueClientUx.exe` 啟動參數或 `lockfile` 建立本機 HTTPS 連線。
-  - 提供開關與 `0.0` ～ `5.0` 秒延遲設定，偵測到 `/lol-matchmaking/v1/ready-check` 為 `InProgress` 時自動接受對戰。
-- **單中搶角與英雄技能對應（預設關閉，模組化選配）**：
-  - 透過 LCU `/lol-game-data/assets/v1/champion-summary.json` 與 `summoner-spells.json` 動態載入並快取最新英雄與召喚師技能清單。
-  - **ARAM 自動搶板凳英雄**：建立並上下排序「優先搶角願望清單」，板凳出現優先序高於目前英雄時自動換角（含防呆冷卻）。
-  - **英雄對應自動切換召喚師技能**：設定「指定英雄 → D 鍵 ＋ F 鍵技能」（可選全部模式／僅限單中 ARAM／僅限召喚峽谷），選角或換角後自動套用。
-- **側邊欄三頁籤深色 WPF 介面與設定持久化**：
-  - 清楚劃分為 **防搶焦點與配對（Focus & Queue）**、**單中搶角與技能（ARAM & Spells）**、**即時事件記錄（Live Log）** 三大分頁。
-  - 所有開關、願望清單與技能規則自動儲存至 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
-  - 支援顏色區分即時記錄（保留最新 200 筆）與關閉縮小至 System Tray 常駐。
-
----
-
-## Standard vs Admin 雙版本比較
-
-| 比較項目 | `LoL-Focus-Guard-Standard.exe` | `LoL-Focus-Guard-Admin.exe` |
-| :--- | :--- | :--- |
-| **UAC Manifest 權限** | `asInvoker`（無需管理員權限） | `requireAdministrator`（啟動請求管理員） |
-| **一般視窗（瀏覽器、記事本、Discord）** | 完整防搶與原圖層還原 | 完整防搶與原圖層還原 |
-| **提權視窗（以管理員執行的手遊／模擬器）** | 無法搶回焦點（Win32 錯誤碼 5） | **完整相容**，可正常還原焦點與圖層 |
-| **適用情境** | 一般文書與非提權應用程式 | 搭配系統管理員權限執行的遊戲或模擬器 |
+</div>
 
 ---
 
-## 運作原理與 Riot Vanguard 安全性說明
+## ✨ 功能特色
 
-本工具堅持 **100% 純外部 API 操作**：
-
-- **零 DLL 注入**
-- **零遊戲記憶體讀寫**
-- **不修改任何遊戲檔案**
-
-僅使用標準 Windows User32 / DWM API（`SetWinEventHook`、`SetWindowPos`、`GetAsyncKeyState`）以及 Riot 官方本機客戶端 LCU HTTPS API（`127.0.0.1`），與 **Riot Vanguard** 反作弊系統完全相容。
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🛡️ 保留原圖層防搶焦點</h3>
+      <p>監聽 <code>LeagueClientUx.exe</code> 搶焦點行為，<strong>不最小化 LOL</strong>，直接將焦點還給原視窗並把 LOL 塞回原本圖層後方。內建 25ms 人類意圖偵測與 1500ms 連續點擊防鎖死保底。</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>⚡ LCU 配對自動接受</h3>
+      <p>透過本機 LCU HTTPS API 偵測對戰確認，支援自訂 <code>0.0 ～ 5.0 秒</code> 延遲自動接受配對，不再錯過進房。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🏁 賽後結算自動放行</h3>
+      <p>支援 LCU <code>EndOfGame</code> 與 <code>League of Legends.exe</code> 結束雙重偵測，自動開啟可調式 <code>5 ～ 120 秒</code> 結算畫面放行倒數。</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎲 ARAM 搶角與自動換技能</h3>
+      <p><em>選配功能（預設關閉）：</em>支援單中板凳優先清單自動換角、英雄對應 D/F 召喚師技能自動套用，搭配三頁籤深色 WPF 介面與系統工作列常駐。</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 下載與安裝
+## 📦 版本選擇與下載
 
-### 方式一：Windows 雙擊安裝檔（推薦）
-1. 前往 [GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases) 下載 **`LoL-Focus-Guard-Setup.exe`**。
-2. 雙擊執行安裝精靈，可依需求單選安裝 **Admin Mode（管理員版，預設推薦）** 或 **Standard Mode（免管理員版）**，並勾選「建立桌面捷徑」與「開機自動啟動（縮小至系統工作列）」。
-3. 開啟後依需求切換「防搶焦點」、「配對自動接受（可調延遲秒數）」與「賽後結算自動放行」。
+| 版本 | UAC 權限 | 一般視窗（瀏覽器、Discord） | 提權視窗（管理員手遊／模擬器） | 適用對象 |
+| :--- | :---: | :---: | :---: | :--- |
+| **Admin Mode** *(預設推薦)* | `requireAdministrator` | ✅ 完整防護 | ✅ **完整相容** | 同時遊玩管理員權限遊戲／模擬器 |
+| **Standard Mode** | `asInvoker`（無 UAC） | ✅ 完整防護 | ❌ 無法搶回（`Error 5`） | 一般文書與非提權應用程式 |
 
-### 方式二：免安裝綠色單檔版（Portable）
-於 [GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases) 下載 **`LoL-Focus-Guard-Admin.exe`** 或 **`LoL-Focus-Guard-Standard.exe`**，無需安裝即可直接執行。
+> [!TIP]
+> **推薦使用雙擊安裝檔：** 下載執行 `LoL-Focus-Guard-Setup.exe`，即可在安裝精靈單選 **Admin** 或 **Standard** 版，並勾選「建立桌面捷徑」與「開機自動啟動（縮小至系統工作列）」。所有設定會自動儲存於 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
 
-> **Windows SmartScreen 提示說明：** 本專案為無商業數位簽章的開源軟體，第一次執行若出現 Windows 已保護您的電腦提示，請點擊 **「其他資訊 → 仍要執行」** 即可（屬開源專案無簽章之正常現象）。
-
-4. 關閉主視窗可縮小至系統工作列常駐，右鍵點擊圖示即可快速切換開關或退出。
+> [!NOTE]
+> **Windows SmartScreen 提示：** 本專案為無商業數位簽章的開源軟體，初次執行若出現警告視窗，請點擊 **「其他資訊 → 仍要執行」** 即可正常啟動。
 
 ---
 
-## 開發建置指令
+## ⚙️ 運作原理與 Riot Vanguard 安全性
+
+<div align="center">
+  <img src="docs/architecture.svg" alt="LoL Focus Guard 架構示意圖" width="880" />
+</div>
+
+<br />
+
+本工具堅持 **100% 純外部 API 操作**，與 **Riot Vanguard** 反作弊系統完全相容：
+- **零 DLL 注入**、**零遊戲記憶體讀寫**、**不修改任何遊戲檔案**。
+- 僅呼叫標準 Windows User32/DWM API（`SetWinEventHook`、`SetWindowPos`、`GetAsyncKeyState`、`AttachThreadInput`）與 Riot 官方本機 **LCU HTTPS API**（`127.0.0.1`）。
+
+---
+
+## 🛠️ 開發者自行編譯
+
+<details>
+<summary>點擊展開本機建置指令（.NET 8 SDK）</summary>
 
 ### 環境需求
-
 - Windows x64 + [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-### 建置雙版本執行檔
+### 建置雙版本單檔執行檔
 
 ```powershell
 .\build.ps1
@@ -101,12 +119,14 @@
 .\build.ps1 -DotnetPath "C:\path\to\dotnet.exe"
 ```
 
-建置完成後會輸出至 `dist/` 目錄：
+建置輸出位於 `dist/`：
 - `dist/LoL-Focus-Guard-Standard.exe`
 - `dist/LoL-Focus-Guard-Admin.exe`
 
+</details>
+
 ---
 
-## 授權條款
+## 📄 授權條款
 
-[MIT License](LICENSE)
+採用 [MIT License](LICENSE) 開源授權。
