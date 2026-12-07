@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square&logo=windows" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?style=flat-square&logo=dotnet" alt=".NET 8 WPF" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-Non--Commercial-C89B3C?style=flat-square" alt="Non-Commercial License" />
+    <img src="https://img.shields.io/badge/License-Non--Commercial-blue?style=flat-square" alt="Non-Commercial License" />
   </a>
   <img src="https://img.shields.io/badge/Riot%20Vanguard-Compatible-2EA043?style=flat-square" alt="Vanguard Compatible" />
 </p>
@@ -40,7 +40,7 @@
     <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases">查看所有版本</a>
   </sub>
   <br />
-  <sub>Admin 版（推荐，兼容管理员权限手游／模拟器）· Standard 版（免 UAC，仅适用普通窗口）</sub>
+  <sub>Admin 版（推荐，兼容 UAC 手游／模拟器）· Standard 版（免 UAC，仅适用普通窗口）</sub>
 </p>
 
 </div>
