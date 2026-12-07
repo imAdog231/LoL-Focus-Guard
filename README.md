@@ -21,7 +21,9 @@
   </a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square&logo=windows" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?style=flat-square&logo=dotnet" alt=".NET 8 WPF" />
-  <img src="https://img.shields.io/github/license/imAdog231/LoL-Focus-Guard?style=flat-square&color=3FB950" alt="MIT License" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-Non--Commercial-C89B3C?style=flat-square" alt="Non-Commercial License" />
+  </a>
   <img src="https://img.shields.io/badge/Riot%20Vanguard-Compatible-2EA043?style=flat-square" alt="Vanguard Compatible" />
 </p>
 
@@ -37,55 +39,15 @@
     <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe">Portable Admin</a> ·
     <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases">All Releases</a>
   </sub>
+  <br />
+  <sub>Admin Mode (Recommended for elevated games/emulators) · Standard Mode (No UAC, standard apps only)</sub>
 </p>
 
 </div>
 
 ---
 
-## ✨ Features
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🛡️ Z-Order Focus Guard</h3>
-      <p>Intercepts background focus steals from <code>LeagueClientUx.exe</code> and pushes LoL back behind its previous window layer—<strong>without minimizing it</strong>. Includes 25ms human-intent detection and a 1500ms anti-lockout click safeguard.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>⚡ LCU Auto-Accept</h3>
-      <p>Connects locally to Riot's HTTPS LCU API and automatically accepts matchmaking ready-checks with a customizable <code>0.0s – 5.0s</code> delay.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🏁 Post-Game Auto-Allow</h3>
-      <p>Automatically pauses protection when a match ends (via LCU <code>EndOfGame</code> phase or <code>League of Legends.exe</code> exit) with a configurable <code>5s – 120s</code> countdown timer.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>🎲 ARAM Sniper &amp; Auto-Spells</h3>
-      <p><em>Optional (default OFF):</em> Priority-ordered ARAM bench auto-swap and per-champion D/F summoner spell rules, plus a 3-tab dark WPF UI &amp; System Tray menu.</p>
-    </td>
-  </tr>
-</table>
-
----
-
-## 📦 Editions & Download
-
-| Edition | UAC Elevation | Normal Apps (Browser, Discord) | Elevated Games / Emulators | Best For |
-| :--- | :---: | :---: | :---: | :--- |
-| **Admin Mode** *(Recommended)* | `requireAdministrator` | ✅ Full Protection | ✅ **Full Protection** | Playing Admin-elevated games or emulators |
-| **Standard Mode** | `asInvoker` (No UAC) | ✅ Full Protection | ❌ Blocked (`Win32 Error 5`) | General desktop & non-admin apps |
-
-> [!TIP]
-> **Recommended Installer:** Run `LoL-Focus-Guard-Setup.exe` to choose **Admin** or **Standard** mode via radio button, optionally create a desktop shortcut, and enable **Launch at Windows startup (minimized to tray)**. All settings are saved automatically in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
-
-> [!NOTE]
-> **Windows SmartScreen:** Because this open-source project does not use a commercial EV code-signing certificate, Windows may show a SmartScreen prompt on first launch. Click **More info → Run anyway** to proceed.
-
----
-
-## ⚙️ How It Works & Riot Vanguard Safety
+## How It Works
 
 <div align="center">
   <img src="docs/architecture.svg" alt="LoL Focus Guard Architecture" width="880" />
@@ -93,23 +55,58 @@
 
 <br />
 
+LoL Focus Guard listens for Windows foreground events and tracks the normal windows stacked above the League client. When `LeagueClientUx.exe` tries to jump to the front on its own, focus is returned to your active window and LoL is placed right back behind its previous layer without minimizing—while local LCU HTTPS API polling handles ready-check auto-accept, post-game exemption, and optional champ-select helpers.
+
 ---
 
-## 🔒 Security, Verification & Antivirus
+## Features
+
+- **Blocks LoL focus stealing without minimizing**: When queue pops or champ select transitions push LoL to the front, it puts LoL straight back behind whatever window was above it (for example, `Other Game -> Notepad -> LoL` stays behind Notepad), so your typing or other games are never interrupted.
+- **Knows when you actually clicked LoL**: Clicking the LoL window, clicking its taskbar icon, or switching with `Alt+Tab` / `Win` passes right through. A click-unlock safeguard prevents you from ever getting locked out if you intentionally click back in.
+- **Post-game stats screen auto-allow**: Once a match ends (detected via LCU `EndOfGame` phases or `League of Legends.exe` exiting), Focus Guard temporarily steps aside so the post-game lobby pops up normally. You can adjust the exemption timer in the UI.
+- **Built-in LCU utilities**: Includes optional match Auto-Accept (with adjustable delay), an ARAM bench priority sniper, and per-champion D/F summoner spell rules. Advanced champ-select helpers are off by default.
+- **Trilingual UI & Tray Mode**: Switch between English, Traditional Chinese, and Simplified Chinese live without restarting, minimize to the System Tray, and keep preferences saved automatically in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+
+---
+
+## Editions
+
+| Edition | UAC Elevation | Normal Apps (Browser, Discord) | Elevated Games / Emulators | Best For |
+| :--- | :---: | :---: | :---: | :--- |
+| **Admin Mode** *(Recommended)* | `requireAdministrator` | Supported | **Supported** | Playing Admin-elevated games or emulators |
+| **Standard Mode** | `asInvoker` (No UAC) | Supported | Blocked (`Win32 Error 5`) | General desktop & non-admin apps |
+
+> [!TIP]
+> **Recommended Installer:** Run `LoL-Focus-Guard-Setup.exe` to choose **Admin** or **Standard** mode via radio button, optionally create a desktop shortcut, and enable **Launch at Windows startup (minimized to tray)**.
+
+> [!NOTE]
+> **Windows SmartScreen:** Because this open-source project does not use a commercial code-signing certificate, Windows may show a SmartScreen prompt on first launch. Click **More info → Run anyway** to proceed.
+
+---
+
+## Security, Verification & Antivirus
 
 - **Transparent CI Builds & Checksums:** Every release binary (`LoL-Focus-Guard-Setup.exe`, `LoL-Focus-Guard-Standard.exe`, `LoL-Focus-Guard-Admin.exe`) is compiled directly from this public repository by **GitHub Actions** and includes:
   - `SHA256SUMS.txt` for local integrity verification (`Get-FileHash <file> -Algorithm SHA256`).
   - Direct **VirusTotal** scan links for every `.exe` in the Release Notes.
   - **GitHub Build Provenance** attestations proving the binary was built from this exact commit.
-- **Antivirus False Positives & SmartScreen:** This is a free, open-source project without a paid commercial code-signing certificate. To detect human clicks and restore window Z-order accurately, it uses standard Windows APIs (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`), which may occasionally trigger heuristic false positives in some antivirus scanners or Windows SmartScreen. You are encouraged to inspect the full source code or compile locally via `.\build.ps1`.
-- **Riot Vanguard Compatibility:** **100% external** operation—**zero DLL injection**, **zero game memory reading or writing**, and **no modification of game files**. Uses only documented Windows User32/DWM APIs and Riot's official local **LCU HTTPS API** (`127.0.0.1`).
+- **Antivirus False Positives & SmartScreen:** This is a free open-source project without a paid commercial code-signing certificate. Because it uses standard Windows APIs (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`) to detect clicks and restore window Z-order, some antivirus engines may occasionally flag it with heuristic false positives. You can inspect the entire source code here or compile it yourself with `.\build.ps1`.
+- **Riot Vanguard Compatibility:** 100% external operation—zero DLL injection, zero game memory reading or writing, and no modification of game files. Uses only documented Windows User32/DWM APIs and Riot's official local LCU HTTPS API (`127.0.0.1`).
 
 ---
 
-## 🛠️ Build from Source
+## License & Commercial Use
+
+- This project is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** for personal, free, and educational use.
+- **Commercial Use Prohibited:** Without explicit written permission from the author, any commercial use—including selling, reselling, paid bundling, embedding into commercial products, or any profit-making activity—is strictly prohibited.
+- **Commercial Licensing & Partnerships:** Interested in commercial licensing, partnerships, or custom integration? Feel free to reach out by opening an issue on [GitHub Issues](https://github.com/imAdog231/LoL-Focus-Guard/issues).
+
+---
+
+## Build from Source
 
 <details>
-<summary>Click to expand developer build instructions (.NET 8 SDK)</summary>
+<summary>Click to expand local build instructions (.NET 8 SDK)</summary>
 
 ### Prerequisites
 - Windows x64 + [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
@@ -131,9 +128,3 @@ Outputs are generated in `dist/`:
 - `dist/LoL-Focus-Guard-Admin.exe`
 
 </details>
-
----
-
-## 📄 License
-
-Released under the [MIT License](LICENSE).
