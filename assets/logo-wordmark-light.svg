@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 64" width="360" height="64">
+  <!-- Staggered Window Layers Icon -->
+  <g transform="translate(8, 12)">
+    <rect x="0" y="0" width="34" height="9" rx="4.5" fill="#0D9488" />
+    <rect x="8" y="15" width="34" height="9" rx="4.5" fill="#94A3B8" />
+    <rect x="4" y="30" width="34" height="9" rx="4.5" fill="#B4842C" />
+  </g>
+  <!-- Wordmark -->
+  <text x="66" y="41" fill="#0F172A" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.5">LoL Focus Guard</text>
+</svg>
