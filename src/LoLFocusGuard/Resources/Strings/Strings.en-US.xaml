@@ -86,4 +86,20 @@
     <sys:String x:Key="Log_AramSwapHttp">Bench swap for [{0}] returned HTTP {1}.</sys:String>
     <sys:String x:Key="Log_SpellApplied">Applied spells for [{0}]: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Failed to set spells for [{0}] (HTTP {1}).</sys:String>
+
+    <sys:String x:Key="Str_RoleAll">All</sys:String>
+    <sys:String x:Key="Str_RoleAssassin">Assassin</sys:String>
+    <sys:String x:Key="Str_RoleFighter">Fighter</sys:String>
+    <sys:String x:Key="Str_RoleMage">Mage</sys:String>
+    <sys:String x:Key="Str_RoleMarksman">Marksman</sys:String>
+    <sys:String x:Key="Str_RoleSupport">Support</sys:String>
+    <sys:String x:Key="Str_RoleTank">Tank</sys:String>
+
+    <sys:String x:Key="Str_PickChampion">+ Pick Champion</sys:String>
+    <sys:String x:Key="Str_SelectChampionBtn">Select Champion...</sys:String>
+    <sys:String x:Key="Str_PickChampionTitle">Select Champion</sys:String>
+    <sys:String x:Key="Str_SearchPlaceholder">Search champion...</sys:String>
+    <sys:String x:Key="Str_NoChampionSelected">No champion selected</sys:String>
+    <sys:String x:Key="Str_NoChampionsFound">No champions match your filter. Connect LoL client or click Refresh.</sys:String>
+    <sys:String x:Key="Str_Close">Close</sys:String>
 </ResourceDictionary>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,6 +7,8 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using LoLFocusGuard.Models;
 
 namespace LoLFocusGuard.Services;
@@ -14,19 +17,26 @@ public sealed class GameDataService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly HashSet<int> StandardSpellIds = new() { 1, 3, 4, 6, 7, 11, 12, 13, 14, 21, 32 };
+    private static readonly string[] ExcludedAliasPrefixes = { "Strawberry", "Ruby", "DoomBot", "Practice", "TFT" };
 
     private readonly string _cachePath;
+    private readonly string _iconsDir;
     private readonly object _lock = new();
+    private readonly ConcurrentDictionary<int, ImageSource?> _champIconCache = new();
+    private readonly ConcurrentDictionary<int, ImageSource?> _spellIconCache = new();
     private GameDataCache _cache = new();
 
     public event Action? GameDataUpdated;
+    public event Action? IconsUpdated;
     public event Action<LogEntry>? LogEmitted;
 
     public GameDataService()
     {
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string dir = Path.Combine(appData, "LoL-Focus-Guard");
+        _iconsDir = Path.Combine(dir, "cache", "icons");
         Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(_iconsDir);
         _cachePath = Path.Combine(dir, "gamedata-cache.json");
 
         LoadFromDisk();
@@ -64,6 +74,44 @@ public sealed class GameDataService
         }
     }
 
+    public ImageSource? GetChampionIcon(int championId)
+    {
+        if (championId <= 0) return null;
+        return _champIconCache.GetOrAdd(championId, id =>
+            LoadFrozenBitmap(Path.Combine(_iconsDir, $"champ_{id}.png")));
+    }
+
+    public ImageSource? GetSpellIcon(int spellId)
+    {
+        if (spellId <= 0) return null;
+        return _spellIconCache.GetOrAdd(spellId, id =>
+            LoadFrozenBitmap(Path.Combine(_iconsDir, $"spell_{id}.png")));
+    }
+
+    private static ImageSource? LoadFrozenBitmap(string filePath)
+    {
+        try
+        {
+            if (!File.Exists(filePath)) return null;
+            byte[] bytes = File.ReadAllBytes(filePath);
+            if (bytes.Length == 0) return null;
+
+            using MemoryStream ms = new(bytes);
+            BitmapImage bmp = new();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.DecodePixelWidth = 64;
+            bmp.StreamSource = ms;
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private void LoadFromDisk()
     {
         try
@@ -74,6 +122,7 @@ public sealed class GameDataService
                 GameDataCache? loaded = JsonSerializer.Deserialize<GameDataCache>(json, JsonOptions);
                 if (loaded != null)
                 {
+                    loaded.Champions = DeduplicateAndFilterChampions(loaded.Champions);
                     lock (_lock)
                     {
                         _cache = loaded;
@@ -146,6 +195,8 @@ public sealed class GameDataService
             SaveToDisk(updated);
             LogEmitted?.Invoke(new LogEntry(LogCategory.Lcu, LocalizationService.Format("Log_GameDataCached", updated.Champions.Count, updated.Spells.Count)));
             GameDataUpdated?.Invoke();
+
+            _ = Task.Run(() => DownloadMissingIconsAsync(client, updated.Champions, updated.Spells, ct), ct);
             return true;
         }
         catch
@@ -154,25 +205,154 @@ public sealed class GameDataService
         }
     }
 
+    private async Task DownloadMissingIconsAsync(
+        HttpClient client,
+        List<ChampionInfo> champions,
+        List<SummonerSpellInfo> spells,
+        CancellationToken ct)
+    {
+        bool anyDownloaded = false;
+        using SemaphoreSlim gate = new(6);
+        List<Task> tasks = new();
+
+        foreach (ChampionInfo champ in champions)
+        {
+            string target = Path.Combine(_iconsDir, $"champ_{champ.Id}.png");
+            if (File.Exists(target)) continue;
+
+            tasks.Add(Task.Run(async () =>
+            {
+                await gate.WaitAsync(ct);
+                try
+                {
+                    using HttpResponseMessage resp = await client.GetAsync($"/lol-game-data/assets/v1/champion-icons/{champ.Id}.png", ct);
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        byte[] data = await resp.Content.ReadAsByteArrayAsync(ct);
+                        if (data.Length > 0)
+                        {
+                            await File.WriteAllBytesAsync(target, data, ct);
+                            _champIconCache.TryRemove(champ.Id, out _);
+                            anyDownloaded = true;
+                        }
+                    }
+                }
+                catch
+                {
+                    // Ignore individual icon fetch errors
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            }, ct));
+        }
+
+        foreach (SummonerSpellInfo spell in spells)
+        {
+            if (string.IsNullOrWhiteSpace(spell.IconPath)) continue;
+            string target = Path.Combine(_iconsDir, $"spell_{spell.Id}.png");
+            if (File.Exists(target)) continue;
+
+            tasks.Add(Task.Run(async () =>
+            {
+                await gate.WaitAsync(ct);
+                try
+                {
+                    string path = spell.IconPath.StartsWith('/') ? spell.IconPath : "/" + spell.IconPath;
+                    using HttpResponseMessage resp = await client.GetAsync(path, ct);
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        byte[] data = await resp.Content.ReadAsByteArrayAsync(ct);
+                        if (data.Length > 0)
+                        {
+                            await File.WriteAllBytesAsync(target, data, ct);
+                            _spellIconCache.TryRemove(spell.Id, out _);
+                            anyDownloaded = true;
+                        }
+                    }
+                }
+                catch
+                {
+                    // Ignore individual icon fetch errors
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            }, ct));
+        }
+
+        try
+        {
+            await Task.WhenAll(tasks);
+        }
+        catch
+        {
+            // Ignore cancellation
+        }
+
+        if (anyDownloaded)
+        {
+            IconsUpdated?.Invoke();
+        }
+    }
+
     private static List<ChampionInfo> ParseChampions(string json)
     {
-        List<ChampionInfo> list = new();
+        List<ChampionInfo> raw = new();
         using JsonDocument doc = JsonDocument.Parse(json);
-        if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;
+        if (doc.RootElement.ValueKind != JsonValueKind.Array) return raw;
 
         foreach (JsonElement item in doc.RootElement.EnumerateArray())
         {
             int id = item.TryGetProperty("id", out JsonElement idEl) && idEl.TryGetInt32(out int v) ? v : -1;
-            if (id <= 0) continue;
+            if (id <= 0 || id >= 1000) continue;
 
             string name = item.TryGetProperty("name", out JsonElement nameEl) ? nameEl.GetString() ?? string.Empty : string.Empty;
             string alias = item.TryGetProperty("alias", out JsonElement aliasEl) ? aliasEl.GetString() ?? string.Empty : string.Empty;
             if (string.IsNullOrWhiteSpace(name)) continue;
 
-            list.Add(new ChampionInfo { Id = id, Name = name, Alias = alias });
+            List<string> roles = new();
+            if (item.TryGetProperty("roles", out JsonElement rolesEl) && rolesEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement r in rolesEl.EnumerateArray())
+                {
+                    string? roleStr = r.GetString();
+                    if (!string.IsNullOrWhiteSpace(roleStr))
+                    {
+                        roles.Add(roleStr.Trim().ToLowerInvariant());
+                    }
+                }
+            }
+
+            raw.Add(new ChampionInfo
+            {
+                Id = id,
+                Name = name.Trim(),
+                Alias = alias.Trim(),
+                Roles = roles
+            });
         }
 
-        return list.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        return DeduplicateAndFilterChampions(raw);
+    }
+
+    private static List<ChampionInfo> DeduplicateAndFilterChampions(IEnumerable<ChampionInfo> source)
+    {
+        return source
+            .Where(c => c.Id > 0 && c.Id < 1000)
+            .Where(c => !string.IsNullOrWhiteSpace(c.Name))
+            .Where(c => !ExcludedAliasPrefixes.Any(prefix =>
+                c.Alias.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                c.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(c => c.Id)
+            .GroupBy(c => c.Id)
+            .Select(g => g.First())
+            .GroupBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First())
+            .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     private static List<SummonerSpellInfo> ParseSpells(string json)
@@ -189,6 +369,8 @@ public sealed class GameDataService
             string name = item.TryGetProperty("name", out JsonElement nameEl) ? nameEl.GetString() ?? string.Empty : string.Empty;
             if (string.IsNullOrWhiteSpace(name)) continue;
 
+            string iconPath = item.TryGetProperty("iconPath", out JsonElement iconEl) ? iconEl.GetString() ?? string.Empty : string.Empty;
+
             List<string> modes = new();
             if (item.TryGetProperty("gameModes", out JsonElement modesEl) && modesEl.ValueKind == JsonValueKind.Array)
             {
@@ -204,7 +386,13 @@ public sealed class GameDataService
                                              m.Equals("ARAM", StringComparison.OrdinalIgnoreCase));
             if (!isPlayable) continue;
 
-            list.Add(new SummonerSpellInfo { Id = id, Name = name, GameModes = modes });
+            list.Add(new SummonerSpellInfo
+            {
+                Id = id,
+                Name = name,
+                GameModes = modes,
+                IconPath = iconPath
+            });
         }
 
         return list

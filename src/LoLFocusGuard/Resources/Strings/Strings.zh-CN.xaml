@@ -86,4 +86,20 @@
     <sys:String x:Key="Log_AramSwapHttp">换角 [{0}] 返回 HTTP {1}。</sys:String>
     <sys:String x:Key="Log_SpellApplied">已为 [{0}] 应用召唤师技能：D={1}、F={2}。</sys:String>
     <sys:String x:Key="Log_SpellFailed">为 [{0}] 应用技能失败（HTTP {1}）。</sys:String>
+
+    <sys:String x:Key="Str_RoleAll">全部</sys:String>
+    <sys:String x:Key="Str_RoleAssassin">刺客</sys:String>
+    <sys:String x:Key="Str_RoleFighter">战士</sys:String>
+    <sys:String x:Key="Str_RoleMage">法师</sys:String>
+    <sys:String x:Key="Str_RoleMarksman">射手</sys:String>
+    <sys:String x:Key="Str_RoleSupport">辅助</sys:String>
+    <sys:String x:Key="Str_RoleTank">坦克</sys:String>
+
+    <sys:String x:Key="Str_PickChampion">+ 选择英雄加入</sys:String>
+    <sys:String x:Key="Str_SelectChampionBtn">选择英雄...</sys:String>
+    <sys:String x:Key="Str_PickChampionTitle">选择英雄</sys:String>
+    <sys:String x:Key="Str_SearchPlaceholder">搜索英雄名称...</sys:String>
+    <sys:String x:Key="Str_NoChampionSelected">尚未选择英雄</sys:String>
+    <sys:String x:Key="Str_NoChampionsFound">未找到匹配的英雄，请打开 LOL 客户端或点击刷新。</sys:String>
+    <sys:String x:Key="Str_Close">关闭</sys:String>
 </ResourceDictionary>

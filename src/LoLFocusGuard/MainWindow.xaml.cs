@@ -11,6 +11,7 @@ using System.Windows.Threading;
 using LoLFocusGuard.Helpers;
 using LoLFocusGuard.Models;
 using LoLFocusGuard.Services;
+using LoLFocusGuard.Views;
 
 namespace LoLFocusGuard;
 
@@ -21,13 +22,28 @@ public partial class MainWindow : Window
     private sealed class WishlistItemView
     {
         public int ChampionId { get; init; }
-        public string DisplayText { get; init; } = string.Empty;
+        public string RankText { get; init; } = string.Empty;
+        public string ChampionName { get; init; } = string.Empty;
+        public ImageSource? Icon { get; init; }
+    }
+
+    private sealed class SpellComboItemView
+    {
+        public SummonerSpellInfo Spell { get; init; } = new();
+        public string Name => Spell.Name;
+        public ImageSource? Icon { get; init; }
     }
 
     private sealed class SpellRuleItemView
     {
         public ChampionSpellRule Rule { get; init; } = new();
-        public string DisplayText { get; init; } = string.Empty;
+        public ImageSource? ChampionIcon { get; init; }
+        public string ChampionName { get; init; } = string.Empty;
+        public ImageSource? Spell1Icon { get; init; }
+        public string Spell1Name { get; init; } = string.Empty;
+        public ImageSource? Spell2Icon { get; init; }
+        public string Spell2Name { get; init; } = string.Empty;
+        public string ModeLabel { get; init; } = string.Empty;
     }
 
     private readonly ObservableCollection<LogEntry> _logs = new();
@@ -42,6 +58,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _postGameCountdownTimer;
     private readonly bool _isAdminMode;
 
+    private ChampionInfo? _selectedSpellChampion;
     private DateTime _postGameExemptUntilUtc = DateTime.MinValue;
     private bool _wasPostGameExemptActive;
     private bool _lolDetected;
@@ -87,6 +104,7 @@ public partial class MainWindow : Window
         _gameDataService = new GameDataService();
         _gameDataService.LogEmitted += OnLogReceived;
         _gameDataService.GameDataUpdated += () => Dispatcher.BeginInvoke(RefreshGameDataPickers);
+        _gameDataService.IconsUpdated += () => Dispatcher.BeginInvoke(RefreshGameDataPickers);
 
         _champSelectService = new ChampSelectService(_gameDataService);
         _champSelectService.LogEmitted += OnLogReceived;
@@ -187,6 +205,7 @@ public partial class MainWindow : Window
         RefreshConnectionStatusTexts();
         RefreshSidebarSummary();
         RefreshGameDataPickers();
+        UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
         _trayService.RefreshLocalization();
     }
@@ -285,32 +304,40 @@ public partial class MainWindow : Window
             ? LocalizationService.Format("Str_GameDataLoaded", champs.Count, spells.Count)
             : LocalizationService.Get("Str_GameDataWaiting");
 
-        FilterChampionCombo(AramChampComboBox, AramChampSearchBox.Text, champs);
-        FilterChampionCombo(SpellChampComboBox, SpellChampSearchBox.Text, champs);
+        int? prevS1 = (Spell1ComboBox.SelectedItem as SpellComboItemView)?.Spell.Id;
+        int? prevS2 = (Spell2ComboBox.SelectedItem as SpellComboItemView)?.Spell.Id;
 
-        int? prevS1 = (Spell1ComboBox.SelectedItem as SummonerSpellInfo)?.Id;
-        int? prevS2 = (Spell2ComboBox.SelectedItem as SummonerSpellInfo)?.Id;
+        List<SpellComboItemView> spellItems = spells
+            .Select(s => new SpellComboItemView
+            {
+                Spell = s,
+                Icon = _gameDataService.GetSpellIcon(s.Id)
+            })
+            .ToList();
 
-        Spell1ComboBox.ItemsSource = spells;
-        Spell2ComboBox.ItemsSource = spells;
+        Spell1ComboBox.ItemsSource = spellItems;
+        Spell2ComboBox.ItemsSource = spellItems;
 
-        Spell1ComboBox.SelectedItem = spells.FirstOrDefault(s => s.Id == (prevS1 ?? 4)) ?? spells.FirstOrDefault();
-        Spell2ComboBox.SelectedItem = spells.FirstOrDefault(s => s.Id == (prevS2 ?? 14)) ?? spells.FirstOrDefault();
+        Spell1ComboBox.SelectedItem = spellItems.FirstOrDefault(s => s.Spell.Id == (prevS1 ?? 4)) ?? spellItems.FirstOrDefault();
+        Spell2ComboBox.SelectedItem = spellItems.FirstOrDefault(s => s.Spell.Id == (prevS2 ?? 14)) ?? spellItems.FirstOrDefault();
 
+        UpdateSelectedSpellChampionPreview();
         RefreshAramWishlistUi();
         RefreshSpellRulesUi();
     }
 
-    private static void FilterChampionCombo(ComboBox combo, string query, IReadOnlyList<ChampionInfo> all)
+    private void UpdateSelectedSpellChampionPreview()
     {
-        string q = (query ?? string.Empty).Trim();
-        List<ChampionInfo> filtered = string.IsNullOrEmpty(q)
-            ? all.ToList()
-            : all.Where(c => c.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                             c.Alias.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
-
-        combo.ItemsSource = filtered;
-        if (filtered.Count > 0) combo.SelectedIndex = 0;
+        if (_selectedSpellChampion == null)
+        {
+            SelectedSpellChampIcon.Source = null;
+            SelectedSpellChampText.Text = LocalizationService.Get("Str_NoChampionSelected");
+        }
+        else
+        {
+            SelectedSpellChampIcon.Source = _gameDataService.GetChampionIcon(_selectedSpellChampion.Id);
+            SelectedSpellChampText.Text = _selectedSpellChampion.Name;
+        }
     }
 
     private void RefreshAramWishlistUi()
@@ -319,7 +346,9 @@ public partial class MainWindow : Window
             .Select((id, idx) => new WishlistItemView
             {
                 ChampionId = id,
-                DisplayText = $"#{idx + 1}  {_gameDataService.GetChampionName(id)}"
+                RankText = $"#{idx + 1}",
+                ChampionName = _gameDataService.GetChampionName(id),
+                Icon = _gameDataService.GetChampionIcon(id)
             })
             .ToList();
 
@@ -346,22 +375,18 @@ public partial class MainWindow : Window
                 return new SpellRuleItemView
                 {
                     Rule = r,
-                    DisplayText = $"{champ}  |  D: {dName}  +  F: {fName}  [{modeLabel}]"
+                    ChampionIcon = _gameDataService.GetChampionIcon(r.ChampionId),
+                    ChampionName = champ,
+                    Spell1Icon = _gameDataService.GetSpellIcon(r.Spell1Id),
+                    Spell1Name = dName,
+                    Spell2Icon = _gameDataService.GetSpellIcon(r.Spell2Id),
+                    Spell2Name = fName,
+                    ModeLabel = modeLabel
                 };
             })
             .ToList();
 
         SpellRulesListBox.ItemsSource = items;
-    }
-
-    private void OnAramSearchChanged(object sender, TextChangedEventArgs e)
-    {
-        FilterChampionCombo(AramChampComboBox, AramChampSearchBox.Text, _gameDataService.GetChampions());
-    }
-
-    private void OnSpellChampSearchChanged(object sender, TextChangedEventArgs e)
-    {
-        FilterChampionCombo(SpellChampComboBox, SpellChampSearchBox.Text, _gameDataService.GetChampions());
     }
 
     private async void OnRefreshGameDataClick(object sender, RoutedEventArgs e)
@@ -373,14 +398,27 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnAddAramWishlistClick(object sender, RoutedEventArgs e)
+    private void OnPickAramChampionClick(object sender, RoutedEventArgs e)
     {
-        if (AramChampComboBox.SelectedItem is not ChampionInfo champ) return;
-        if (!_settings.AramWishlistChampionIds.Contains(champ.Id))
+        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
+        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
         {
-            _settings.AramWishlistChampionIds.Add(champ.Id);
-            SaveAndSyncAutomationSettings();
-            RefreshAramWishlistUi();
+            if (!_settings.AramWishlistChampionIds.Contains(picker.SelectedChampion.Id))
+            {
+                _settings.AramWishlistChampionIds.Add(picker.SelectedChampion.Id);
+                SaveAndSyncAutomationSettings();
+                RefreshAramWishlistUi();
+            }
+        }
+    }
+
+    private void OnPickSpellChampionClick(object sender, RoutedEventArgs e)
+    {
+        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
+        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        {
+            _selectedSpellChampion = picker.SelectedChampion;
+            UpdateSelectedSpellChampionPreview();
         }
     }
 
@@ -422,9 +460,9 @@ public partial class MainWindow : Window
 
     private void OnAddSpellRuleClick(object sender, RoutedEventArgs e)
     {
-        if (SpellChampComboBox.SelectedItem is not ChampionInfo champ) return;
-        if (Spell1ComboBox.SelectedItem is not SummonerSpellInfo s1) return;
-        if (Spell2ComboBox.SelectedItem is not SummonerSpellInfo s2) return;
+        if (_selectedSpellChampion == null) return;
+        if (Spell1ComboBox.SelectedItem is not SpellComboItemView s1) return;
+        if (Spell2ComboBox.SelectedItem is not SpellComboItemView s2) return;
 
         string modeTag = (SpellModeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
         SpellRuleMode mode = Enum.TryParse<SpellRuleMode>(modeTag, out SpellRuleMode parsed)
@@ -432,22 +470,22 @@ public partial class MainWindow : Window
             : SpellRuleMode.All;
 
         ChampionSpellRule? existing = _settings.ChampionSpellRules
-            .FirstOrDefault(r => r.ChampionId == champ.Id && r.Mode == mode);
+            .FirstOrDefault(r => r.ChampionId == _selectedSpellChampion.Id && r.Mode == mode);
 
         if (existing != null)
         {
-            existing.ChampionName = champ.Name;
-            existing.Spell1Id = s1.Id;
-            existing.Spell2Id = s2.Id;
+            existing.ChampionName = _selectedSpellChampion.Name;
+            existing.Spell1Id = s1.Spell.Id;
+            existing.Spell2Id = s2.Spell.Id;
         }
         else
         {
             _settings.ChampionSpellRules.Add(new ChampionSpellRule
             {
-                ChampionId = champ.Id,
-                ChampionName = champ.Name,
-                Spell1Id = s1.Id,
-                Spell2Id = s2.Id,
+                ChampionId = _selectedSpellChampion.Id,
+                ChampionName = _selectedSpellChampion.Name,
+                Spell1Id = s1.Spell.Id,
+                Spell2Id = s2.Spell.Id,
                 Mode = mode
             });
         }
