@@ -85,7 +85,7 @@
 
 ---
 
-## ⚙️ 運作原理與 Riot Vanguard 安全性
+## ⚙️ 運作原理與架構
 
 <div align="center">
   <img src="docs/architecture.svg" alt="LoL Focus Guard 架構示意圖" width="880" />
@@ -93,9 +93,16 @@
 
 <br />
 
-本工具堅持 **100% 純外部 API 操作**，與 **Riot Vanguard** 反作弊系統完全相容：
-- **零 DLL 注入**、**零遊戲記憶體讀寫**、**不修改任何遊戲檔案**。
-- 僅呼叫標準 Windows User32/DWM API（`SetWinEventHook`、`SetWindowPos`、`GetAsyncKeyState`、`AttachThreadInput`）與 Riot 官方本機 **LCU HTTPS API**（`127.0.0.1`）。
+---
+
+## 🔒 安全性、驗證與防毒說明
+
+- **透明建置與 SHA-256 校驗：** 所有發行版本（`LoL-Focus-Guard-Setup.exe`、`LoL-Focus-Guard-Standard.exe`、`LoL-Focus-Guard-Admin.exe`）皆由 **GitHub Actions** 直接從公開原始碼自動建置，每個 Release 均附上：
+  - `SHA256SUMS.txt` 校驗檔，可在 PowerShell 執行 `Get-FileHash <檔案> -Algorithm SHA256` 核對。
+  - Release Notes 內直接提供每個執行檔的 **VirusTotal** 掃描連結。
+  - **GitHub Build Provenance** 建置來源證明，確保執行檔確實源自本儲存庫的公開原始碼。
+- **防毒誤報與 SmartScreen 說明：** 本專案為免費開源軟體，未購買付費商業數位簽章；且為了精準判斷人為點擊與還原視窗圖層，使用了標準 Win32 API（`SetWinEventHook`、`GetAsyncKeyState`、`SetWindowPos`），部分防毒軟體的啟發式掃描可能出現少數誤報或觸發 Windows SmartScreen 提示。如有任何疑慮，歡迎直接檢視完整原始碼，或執行 `.\build.ps1` 於本機自行編譯。
+- **Riot Vanguard 相容性：** 堅持 **100% 純外部 API 操作**——**零 DLL 注入**、**零遊戲記憶體讀寫**、**不修改任何遊戲檔案**，僅呼叫標準 Windows User32/DWM API 與 Riot 官方本機 **LCU HTTPS API**（`127.0.0.1`），與 **Riot Vanguard** 完全相容。
 
 ---
 

@@ -93,9 +93,16 @@
 
 <br />
 
-LoL Focus Guard is **100% external** and designed to be completely safe alongside **Riot Vanguard**:
-- **Zero DLL injection** and **zero game memory reading or writing**.
-- Uses only documented Windows User32/DWM APIs (`SetWinEventHook`, `SetWindowPos`, `GetAsyncKeyState`, `AttachThreadInput`) and Riot's official local **LCU HTTPS API** (`127.0.0.1`).
+---
+
+## 🔒 Security, Verification & Antivirus
+
+- **Transparent CI Builds & Checksums:** Every release binary (`LoL-Focus-Guard-Setup.exe`, `LoL-Focus-Guard-Standard.exe`, `LoL-Focus-Guard-Admin.exe`) is compiled directly from this public repository by **GitHub Actions** and includes:
+  - `SHA256SUMS.txt` for local integrity verification (`Get-FileHash <file> -Algorithm SHA256`).
+  - Direct **VirusTotal** scan links for every `.exe` in the Release Notes.
+  - **GitHub Build Provenance** attestations proving the binary was built from this exact commit.
+- **Antivirus False Positives & SmartScreen:** This is a free, open-source project without a paid commercial code-signing certificate. To detect human clicks and restore window Z-order accurately, it uses standard Windows APIs (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`), which may occasionally trigger heuristic false positives in some antivirus scanners or Windows SmartScreen. You are encouraged to inspect the full source code or compile locally via `.\build.ps1`.
+- **Riot Vanguard Compatibility:** **100% external** operation—**zero DLL injection**, **zero game memory reading or writing**, and **no modification of game files**. Uses only documented Windows User32/DWM APIs and Riot's official local **LCU HTTPS API** (`127.0.0.1`).
 
 ---
 

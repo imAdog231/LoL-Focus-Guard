@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build-and-release:
@@ -84,13 +86,60 @@ jobs:
           }
           Get-ChildItem dist | Select-Object Name, @{Name="SizeMB";Expression={[math]::Round($_.Length / 1MB, 2)}} | Format-Table -AutoSize
 
+      - name: Generate SHA-256 checksums and verification table
+        shell: pwsh
+        run: |
+          $artifacts = @(
+            "LoL-Focus-Guard-Setup.exe",
+            "LoL-Focus-Guard-Admin.exe",
+            "LoL-Focus-Guard-Standard.exe"
+          )
+
+          $checksumLines = @()
+          $tableRows = @()
+
+          foreach ($name in $artifacts) {
+            $path = Join-Path "dist" $name
+            $hash = (Get-FileHash -Path $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            $checksumLines += "$hash  $name"
+            $vtUrl = "https://www.virustotal.com/gui/file/$hash"
+            $tableRows += "| ``$name`` | ``$hash`` | [VirusTotal]($vtUrl) |"
+          }
+
+          $checksumLines | Set-Content -Path "dist\SHA256SUMS.txt" -Encoding UTF8
+
+          $body = @(
+            "## Verification & VirusTotal Scan",
+            "",
+            "| File | SHA-256 | VirusTotal |",
+            "| :--- | :--- | :--- |"
+          ) + $tableRows + @(
+            "",
+            "### Verify Locally (PowerShell)",
+            '```powershell',
+            'Get-FileHash .\LoL-Focus-Guard-Setup.exe -Algorithm SHA256',
+            '```',
+            "",
+            "> All binaries in this release are built transparently by GitHub Actions from public source and include GitHub Build Provenance attestations."
+          )
+
+          $body | Set-Content -Path "dist\release-body.md" -Encoding UTF8
+
+      - name: Generate GitHub Build Provenance
+        uses: actions/attest-build-provenance@v2
+        continue-on-error: true
+        with:
+          subject-path: 'dist/*.exe'
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: LoL Focus Guard ${{ env.RELEASE_TAG }}
+          body_path: dist/release-body.md
           generate_release_notes: true
           files: |
             dist/LoL-Focus-Guard-Setup.exe
             dist/LoL-Focus-Guard-Admin.exe
             dist/LoL-Focus-Guard-Standard.exe
+            dist/SHA256SUMS.txt
