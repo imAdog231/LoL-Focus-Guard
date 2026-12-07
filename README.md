@@ -62,11 +62,18 @@ It relies exclusively on documented **Windows User32/DWM APIs** (`SetWinEventHoo
 
 ---
 
-## Usage
+## Download & Installation
 
-1. Download either `LoL-Focus-Guard-Standard.exe` or `LoL-Focus-Guard-Admin.exe` from **Releases** (or build from source).
-2. Run the executable.
+### Option 1: Windows Installer (Recommended)
+1. Download **`LoL-Focus-Guard-Setup.exe`** from [GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases).
+2. Double-click the installer and choose your preferred edition (**Admin Mode (Recommended)** or **Standard Mode**), optional desktop shortcut, and **Launch at Windows startup (minimized to tray)**.
 3. Toggle **Focus Guard**, **Auto-Accept**, and **Post-Game Auto-Allow** as needed.
+
+### Option 2: Portable Single-File Executable
+Download **`LoL-Focus-Guard-Admin.exe`** or **`LoL-Focus-Guard-Standard.exe`** from [GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases) and run it directly—no installation required.
+
+> **Windows SmartScreen Notice:** Because this open-source project is not signed with a commercial EV code-signing certificate, Windows SmartScreen may show a warning on first launch. Click **More info → Run anyway** to proceed.
+
 4. Close the window to minimize it to the System Tray; right-click the tray icon to toggle features or exit.
 
 ---

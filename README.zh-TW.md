@@ -62,11 +62,18 @@
 
 ---
 
-## 下載與使用方式
+## 下載與安裝
 
-1. 從 **Releases** 下載 `LoL-Focus-Guard-Standard.exe` 或 `LoL-Focus-Guard-Admin.exe`（或自行從原始碼建置）。
-2. 直接執行程式。
-3. 依需求切換「防搶焦點」、「配對自動接受（可調延遲秒數）」與「賽後結算自動放行」。
+### 方式一：Windows 雙擊安裝檔（推薦）
+1. 前往 [GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases) 下載 **`LoL-Focus-Guard-Setup.exe`**。
+2. 雙擊執行安裝精靈，可依需求單選安裝 **Admin Mode（管理員版，預設推薦）** 或 **Standard Mode（免管理員版）**，並勾選「建立桌面捷徑」與「開機自動啟動（縮小至系統工作列）」。
+3. 開啟後依需求切換「防搶焦點」、「配對自動接受（可調延遲秒數）」與「賽後結算自動放行」。
+
+### 方式二：免安裝綠色單檔版（Portable）
+於 [GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases) 下載 **`LoL-Focus-Guard-Admin.exe`** 或 **`LoL-Focus-Guard-Standard.exe`**，無需安裝即可直接執行。
+
+> **Windows SmartScreen 提示說明：** 本專案為無商業數位簽章的開源軟體，第一次執行若出現 Windows 已保護您的電腦提示，請點擊 **「其他資訊 → 仍要執行」** 即可（屬開源專案無簽章之正常現象）。
+
 4. 關閉主視窗可縮小至系統工作列常駐，右鍵點擊圖示即可快速切換開關或退出。
 
 ---

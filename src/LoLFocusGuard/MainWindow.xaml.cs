@@ -89,6 +89,13 @@ public partial class MainWindow : Window
         _focusGuard.Start();
         _gameMonitor.Start();
         _lcuService.Start();
+
+        if (App.StartMinimized)
+        {
+            ShowInTaskbar = false;
+            WindowState = WindowState.Minimized;
+            Loaded += (_, _) => Hide();
+        }
     }
 
     private static bool IsRunningAsAdministrator()
@@ -216,6 +223,7 @@ public partial class MainWindow : Window
 
     private void RestoreFromTray()
     {
+        ShowInTaskbar = true;
         Show();
         if (WindowState == WindowState.Minimized)
         {
