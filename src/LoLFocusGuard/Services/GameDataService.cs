@@ -144,7 +144,7 @@ public sealed class GameDataService
             }
 
             SaveToDisk(updated);
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Lcu, $"Cached {updated.Champions.Count} champions and {updated.Spells.Count} summoner spells from LCU."));
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Lcu, LocalizationService.Format("Log_GameDataCached", updated.Champions.Count, updated.Spells.Count)));
             GameDataUpdated?.Invoke();
             return true;
         }

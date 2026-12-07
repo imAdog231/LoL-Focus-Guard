@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_AppTitle">LoL Focus Guard</sys:String>
+    <sys:String x:Key="Str_Subtitle">純外部防搶焦點與原圖層還原引擎，內建 LCU 自動接受與單中搶角輔助</sys:String>
+    <sys:String x:Key="Str_ModeAdmin">管理員模式</sys:String>
+    <sys:String x:Key="Str_ModeStandard">標準模式</sys:String>
+    <sys:String x:Key="Str_LolClientLabel">LOL 客戶端</sys:String>
+    <sys:String x:Key="Str_LcuApiLabel">LCU API</sys:String>
+    <sys:String x:Key="Str_StatusDetected">已偵測</sys:String>
+    <sys:String x:Key="Str_StatusNotRunning">未執行</sys:String>
+    <sys:String x:Key="Str_StatusDisconnected">未連線</sys:String>
+    <sys:String x:Key="Str_LanguageLabel">語言</sys:String>
+
+    <sys:String x:Key="Str_NavHeader">功能導覽</sys:String>
+    <sys:String x:Key="Str_NavFocusQueue">防搶焦點與配對</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">單中搶角與技能</sys:String>
+    <sys:String x:Key="Str_NavLiveLog">即時事件記錄</sys:String>
+    <sys:String x:Key="Str_ActiveModules">模組狀態</sys:String>
+    <sys:String x:Key="Str_SummaryFocus">防搶焦點：{0}</sys:String>
+    <sys:String x:Key="Str_SummaryQueue">自動接受：{0}</sys:String>
+    <sys:String x:Key="Str_SummaryAram">單中搶角：{0}</sys:String>
+    <sys:String x:Key="Str_SummarySpell">自動技能：{0}</sys:String>
+    <sys:String x:Key="Str_On">開啟</sys:String>
+    <sys:String x:Key="Str_Off">關閉</sys:String>
+
+    <sys:String x:Key="Str_FocusTitle">防搶焦點（原圖層 Z-Order 還原）</sys:String>
+    <sys:String x:Key="Str_FocusDesc">攔截 LOL 背景搶焦點，不最小化視窗並將其直接塞回原本的上一層視窗後方。</sys:String>
+    <sys:String x:Key="Str_AutoAcceptTitle">配對自動接受（LCU Ready-Check）</sys:String>
+    <sys:String x:Key="Str_AutoAcceptDesc">透過本機 HTTPS LCU API 偵測對戰確認並自動接受列隊。</sys:String>
+    <sys:String x:Key="Str_AcceptDelayLabel">接受延遲秒數（0.0 ～ 5.0 秒）</sys:String>
+    <sys:String x:Key="Str_PostGameTitle">對戰結束結算畫面自動放行</sys:String>
+    <sys:String x:Key="Str_PostGameDesc">對戰結束時暫停攔截（透過 LCU EndOfGame 或遊戲主程式關閉偵測），讓結算數據正常跳出。</sys:String>
+    <sys:String x:Key="Str_PostGameDurationLabel">放行持續時間（5 ～ 120 秒）</sys:String>
+    <sys:String x:Key="Str_PostGameCountdown">結算放行中：{0}s</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayTitle">關閉視窗時縮小至系統工作列</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayDesc">點擊右上角關閉按鈕時隱藏至 System Tray，維持背景持續防護。</sys:String>
+
+    <sys:String x:Key="Str_GameDataWaiting">遊戲資料：等待 LCU 連線中（請開啟 LOL 客戶端以自動載入英雄清單）。</sys:String>
+    <sys:String x:Key="Str_GameDataLoaded">遊戲資料：已快取 {0} 位英雄、{1} 個召喚師技能。</sys:String>
+    <sys:String x:Key="Str_RefreshFromLcu">從 LCU 重新整理</sys:String>
+    <sys:String x:Key="Str_AramTitle">單中（ARAM）自動搶板凳英雄</sys:String>
+    <sys:String x:Key="Str_AramDesc">板凳出現優先權高於目前手上英雄的願望清單角色時，自動呼叫 LCU 交換過來。</sys:String>
+    <sys:String x:Key="Str_SearchChampTooltip">搜尋英雄名稱</sys:String>
+    <sys:String x:Key="Str_AddToWishlist">加入願望清單</sys:String>
+    <sys:String x:Key="Str_MoveUp">上移</sys:String>
+    <sys:String x:Key="Str_MoveDown">下移</sys:String>
+    <sys:String x:Key="Str_Remove">移除</sys:String>
+
+    <sys:String x:Key="Str_SpellsTitle">英雄對應自動切換召喚師技能（D / F）</sys:String>
+    <sys:String x:Key="Str_SpellsDesc">選角或換角後若英雄符合下方規則，自動套用指定的 D 鍵與 F 鍵召喚師技能。</sys:String>
+    <sys:String x:Key="Str_ModeAll">全部模式</sys:String>
+    <sys:String x:Key="Str_ModeAramOnly">僅限單中 ARAM</sys:String>
+    <sys:String x:Key="Str_ModeSR">僅限召喚峽谷</sys:String>
+    <sys:String x:Key="Str_AddUpdateRule">新增／更新規則</sys:String>
+    <sys:String x:Key="Str_DeleteRule">刪除規則</sys:String>
+
+    <sys:String x:Key="Str_LiveLogTitle">即時事件記錄</sys:String>
+    <sys:String x:Key="Str_ClearLog">清除記錄</sys:String>
+
+    <sys:String x:Key="Tray_ShowWindow">顯示 LoL Focus Guard</sys:String>
+    <sys:String x:Key="Tray_FocusGuard">防搶焦點（Focus Guard）</sys:String>
+    <sys:String x:Key="Tray_AutoAccept">配對自動接受（Auto-Accept）</sys:String>
+    <sys:String x:Key="Tray_Exit">結束程式</sys:String>
+    <sys:String x:Key="Tray_BalloonBody">已縮小至系統工作列，右鍵點擊圖示可快速切換開關或結束程式。</sys:String>
+
+    <sys:String x:Key="Log_AdminStart">目前為管理員模式：可完整相容並還原焦點至提權視窗。</sys:String>
+    <sys:String x:Key="Log_StandardStart">目前為標準模式：無法還原焦點至以系統管理員執行的視窗。</sys:String>
+    <sys:String x:Key="Log_EngineStarted">防搶焦點引擎已啟動（25ms 輸入追蹤 / 150ms 圖層錨點巡檢）。</sys:String>
+    <sys:String x:Key="Log_HookFailed">註冊 WinEventHook 失敗（Win32 錯誤碼 {0}）。</sys:String>
+    <sys:String x:Key="Log_ZOrderCorrected">修正圖層覆蓋：已將 LOL 推回 [{0}] 後方。</sys:String>
+    <sys:String x:Key="Log_ZOrderFailed">圖層還原失敗（Win32 錯誤碼 {0}），若目標視窗為提權程式請改用 Admin 版。</sys:String>
+    <sys:String x:Key="Log_PostGameAllow">放行 LOL 前景顯示（賽後結算放行中）。</sys:String>
+    <sys:String x:Key="Log_UserAllow">偵測到使用者主動切換至 LOL（{0}），已放行。</sys:String>
+    <sys:String x:Key="Log_FocusBlocked">攔截 LOL 搶焦點 -> 已將焦點還給 [{0}]，LOL 退回 [{1}] 後方。</sys:String>
+    <sys:String x:Key="Log_BlockFail">已攔截搶焦點，但圖層還原失敗（{0}）</sys:String>
+    <sys:String x:Key="Log_PostGameActivated">已啟動賽後結算放行窗口 {0} 秒（{1}）。</sys:String>
+    <sys:String x:Key="Log_PostGameEnded">賽後結算放行窗口結束，已恢復防搶焦點保護。</sys:String>
+    <sys:String x:Key="Log_LcuConnected">已連線至本機 LCU API（Port {0}）。</sys:String>
+    <sys:String x:Key="Log_LcuLost">LCU API 連線已中斷。</sys:String>
+    <sys:String x:Key="Log_LcuExpired">LCU 工作階段憑證過期，正在重新連線。</sys:String>
+    <sys:String x:Key="Log_AutoAccepted">已自動接受對戰配對（延遲 {0:0.0} 秒）。</sys:String>
+    <sys:String x:Key="Log_GameDataCached">已從 LCU 快取 {0} 位英雄與 {1} 個召喚師技能。</sys:String>
+    <sys:String x:Key="Log_LcuNotConnected">無法重新整理遊戲資料：LCU 尚未連線。</sys:String>
+    <sys:String x:Key="Log_AramSwapped">ARAM 自動搶角已換入 [{0}]（願望清單第 #{1} 順位）。</sys:String>
+    <sys:String x:Key="Log_AramSwapHttp">換角 [{0}] 回傳 HTTP {1}。</sys:String>
+    <sys:String x:Key="Log_SpellApplied">已為 [{0}] 套用召喚師技能：D={1}、F={2}。</sys:String>
+    <sys:String x:Key="Log_SpellFailed">為 [{0}] 套用技能失敗（HTTP {1}）。</sys:String>
+</ResourceDictionary>

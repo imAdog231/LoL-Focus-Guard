@@ -82,7 +82,7 @@ public sealed class FocusGuardService : IDisposable
 
         if (_hookFg == IntPtr.Zero)
         {
-            EmitLog(LogCategory.Warn, $"Failed to register WinEventHook (Win32 error {Marshal.GetLastWin32Error()}).");
+            EmitLog(LogCategory.Warn, LocalizationService.Format("Log_HookFailed", Marshal.GetLastWin32Error()));
         }
 
         _inputTimer = new DispatcherTimer(DispatcherPriority.Input, _dispatcher)
@@ -99,7 +99,7 @@ public sealed class FocusGuardService : IDisposable
         _zTimer.Tick += (_, _) => CheckZOrder();
         _zTimer.Start();
 
-        EmitLog(LogCategory.Info, "Focus Guard engine started (25ms input poll / 150ms Z-order anchor poll).");
+        EmitLog(LogCategory.Info, LocalizationService.Get("Log_EngineStarted"));
     }
 
     private void EmitLog(LogCategory category, string message)
@@ -410,11 +410,11 @@ public sealed class FocusGuardService : IDisposable
                 if (pushed)
                 {
                     string targetName = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : GetProcessName(_lastNormalHwnd);
-                    EmitLog(LogCategory.Block, $"Z-order drift corrected: pushed LoL behind [{targetName}].");
+                    EmitLog(LogCategory.Block, LocalizationService.Format("Log_ZOrderCorrected", targetName));
                 }
                 else
                 {
-                    EmitLog(LogCategory.Warn, $"Z-order push failed (Win32 error {err}). Run Admin edition if target window is elevated.");
+                    EmitLog(LogCategory.Warn, LocalizationService.Format("Log_ZOrderFailed", err));
                 }
             }
         }
@@ -455,7 +455,7 @@ public sealed class FocusGuardService : IDisposable
             {
                 _userAllowedLol = true;
                 _savedAnchorsAboveLol.Clear();
-                EmitLog(LogCategory.Allow, "Allowed LoL foreground (Post-Game exemption active).");
+                EmitLog(LogCategory.Allow, LocalizationService.Get("Log_PostGameAllow"));
                 _lastFgClass = cls;
                 _lastFgTick = now;
                 return;
@@ -491,7 +491,7 @@ public sealed class FocusGuardService : IDisposable
                               : fromLolClick ? "direct click"
                               : fromTaskbar ? "taskbar click"
                               : "Alt+Tab/Win switch";
-                EmitLog(LogCategory.Allow, $"Allowed user switch to LoL ({reason}).");
+                EmitLog(LogCategory.Allow, LocalizationService.Format("Log_UserAllow", reason));
             }
             else
             {
@@ -502,7 +502,7 @@ public sealed class FocusGuardService : IDisposable
                 {
                     string fgProc = GetProcessName(_lastNormalHwnd);
                     string anchorProc = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : fgProc;
-                    EmitLog(LogCategory.Block, $"Blocked LoL focus steal -> restored focus to [{fgProc}], LoL behind [{anchorProc}].");
+                    EmitLog(LogCategory.Block, LocalizationService.Format("Log_FocusBlocked", fgProc, anchorProc));
                 }
                 else
                 {
@@ -510,9 +510,9 @@ public sealed class FocusGuardService : IDisposable
                     {
                         _lastFailLogTick = now;
                         string hint = err == 5
-                            ? "Access Denied (error 5): target window may be elevated — use Admin edition."
-                            : $"Win32 error {err}.";
-                        EmitLog(LogCategory.Warn, $"Blocked focus steal but Z-order restore failed ({hint})");
+                            ? "Error 5 / Access Denied"
+                            : $"Win32 error {err}";
+                        EmitLog(LogCategory.Warn, LocalizationService.Format("Log_BlockFail", hint));
                     }
                 }
             }

@@ -8,9 +8,12 @@ namespace LoLFocusGuard.Services;
 public sealed class TrayService : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
+    private readonly ToolStripMenuItem _showItem;
     private readonly ToolStripMenuItem _focusGuardItem;
     private readonly ToolStripMenuItem _autoAcceptItem;
+    private readonly ToolStripMenuItem _exitItem;
     private readonly Icon _icon;
+    private readonly bool _isAdminMode;
     private bool _disposed;
 
     public event Action? ShowWindowRequested;
@@ -20,6 +23,7 @@ public sealed class TrayService : IDisposable
 
     public TrayService(bool isAdminMode)
     {
+        _isAdminMode = isAdminMode;
         _icon = IconGenerator.CreateTrayIcon();
 
         ContextMenuStrip menu = new()
@@ -29,40 +33,56 @@ public sealed class TrayService : IDisposable
             ShowImageMargin = true
         };
 
-        ToolStripMenuItem showItem = new("Show LoL Focus Guard");
-        showItem.Click += (_, _) => ShowWindowRequested?.Invoke();
+        _showItem = new ToolStripMenuItem(LocalizationService.Get("Tray_ShowWindow"));
+        _showItem.Click += (_, _) => ShowWindowRequested?.Invoke();
 
-        _focusGuardItem = new ToolStripMenuItem("Focus Guard")
+        _focusGuardItem = new ToolStripMenuItem(LocalizationService.Get("Tray_FocusGuard"))
         {
             CheckOnClick = false
         };
         _focusGuardItem.Click += (_, _) => ToggleFocusGuardRequested?.Invoke();
 
-        _autoAcceptItem = new ToolStripMenuItem("Auto-Accept Match")
+        _autoAcceptItem = new ToolStripMenuItem(LocalizationService.Get("Tray_AutoAccept"))
         {
             CheckOnClick = false
         };
         _autoAcceptItem.Click += (_, _) => ToggleAutoAcceptRequested?.Invoke();
 
-        ToolStripMenuItem exitItem = new("Exit");
-        exitItem.Click += (_, _) => ExitRequested?.Invoke();
+        _exitItem = new ToolStripMenuItem(LocalizationService.Get("Tray_Exit"));
+        _exitItem.Click += (_, _) => ExitRequested?.Invoke();
 
-        menu.Items.Add(showItem);
+        menu.Items.Add(_showItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_focusGuardItem);
         menu.Items.Add(_autoAcceptItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(exitItem);
+        menu.Items.Add(_exitItem);
 
         _notifyIcon = new NotifyIcon
         {
             Icon = _icon,
-            Text = isAdminMode ? "LoL Focus Guard (Admin)" : "LoL Focus Guard (Standard)",
+            Text = GetTrayTooltip(),
             ContextMenuStrip = menu,
             Visible = true
         };
 
         _notifyIcon.DoubleClick += (_, _) => ShowWindowRequested?.Invoke();
+    }
+
+    private string GetTrayTooltip()
+    {
+        string mode = LocalizationService.Get(_isAdminMode ? "Str_ModeAdmin" : "Str_ModeStandard");
+        string full = $"LoL Focus Guard ({mode})";
+        return full.Length > 63 ? full[..63] : full;
+    }
+
+    public void RefreshLocalization()
+    {
+        _showItem.Text = LocalizationService.Get("Tray_ShowWindow");
+        _focusGuardItem.Text = LocalizationService.Get("Tray_FocusGuard");
+        _autoAcceptItem.Text = LocalizationService.Get("Tray_AutoAccept");
+        _exitItem.Text = LocalizationService.Get("Tray_Exit");
+        _notifyIcon.Text = GetTrayTooltip();
     }
 
     public void UpdateMenuState(bool focusGuardEnabled, bool autoAcceptEnabled)

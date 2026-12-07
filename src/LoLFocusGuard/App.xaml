@@ -3,7 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="BgWindow" Color="#0F1419" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Strings/Strings.en-US.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="BgWindow" Color="#0F1419" />
         <SolidColorBrush x:Key="BgSidebar" Color="#11171E" />
         <SolidColorBrush x:Key="BgCard" Color="#161C24" />
         <SolidColorBrush x:Key="BgSurface" Color="#1C232D" />
@@ -148,5 +152,6 @@
             <Setter Property="CaretBrush" Value="#0AC8B9" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

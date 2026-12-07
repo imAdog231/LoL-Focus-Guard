@@ -203,11 +203,11 @@ public sealed class ChampSelectService
         string targetName = _gameData.GetChampionName(bestBenchChampId);
         if (swapResp.IsSuccessStatusCode)
         {
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Aram, $"Bench Sniper swapped to [{targetName}] (priority #{bestBenchPriority + 1})."));
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Aram, LocalizationService.Format("Log_AramSwapped", targetName, bestBenchPriority + 1)));
         }
         else
         {
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, $"Bench swap for [{targetName}] returned HTTP {(int)swapResp.StatusCode}."));
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, LocalizationService.Format("Log_AramSwapHttp", targetName, (int)swapResp.StatusCode)));
         }
     }
 
@@ -254,11 +254,11 @@ public sealed class ChampSelectService
 
         if (patchResp.IsSuccessStatusCode)
         {
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Spell, $"Applied spells for [{champName}]: D={dName}, F={fName}."));
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Spell, LocalizationService.Format("Log_SpellApplied", champName, dName, fName)));
         }
         else
         {
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, $"Failed to set spells for [{champName}] (HTTP {(int)patchResp.StatusCode})."));
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, LocalizationService.Format("Log_SpellFailed", champName, (int)patchResp.StatusCode)));
         }
     }
 

@@ -96,7 +96,7 @@ public sealed class LcuService : IDisposable
             }
             catch
             {
-                Disconnect("LCU connection lost.");
+                Disconnect(LocalizationService.Get("Log_LcuLost"));
                 await Task.Delay(1000, ct);
             }
         }
@@ -127,7 +127,7 @@ public sealed class LcuService : IDisposable
         _wasPostGamePhase = false;
         _wasChampSelect = false;
 
-        EmitLog(LogCategory.Lcu, $"Connected to local LCU API on port {port}.");
+        EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_LcuConnected", port));
         ConnectionStateChanged?.Invoke(true, port, _currentPhase);
 
         _ = Task.Run(() => _gameDataService.RefreshFromLcuAsync(client, ct), ct);
@@ -174,7 +174,7 @@ public sealed class LcuService : IDisposable
         {
             if ((int)phaseResp.StatusCode == 401 || (int)phaseResp.StatusCode == 403)
             {
-                Disconnect("LCU session token expired; reconnecting.");
+                Disconnect(LocalizationService.Get("Log_LcuExpired"));
             }
             return;
         }
@@ -254,7 +254,7 @@ public sealed class LcuService : IDisposable
             if (acceptResp.IsSuccessStatusCode)
             {
                 _readyCheckAccepted = true;
-                EmitLog(LogCategory.Lcu, $"Match Ready-Check auto-accepted (delay {delay:0.0}s).");
+                EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoAccepted", delay));
             }
         }
     }

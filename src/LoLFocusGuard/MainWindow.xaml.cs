@@ -44,6 +44,10 @@ public partial class MainWindow : Window
 
     private DateTime _postGameExemptUntilUtc = DateTime.MinValue;
     private bool _wasPostGameExemptActive;
+    private bool _lolDetected;
+    private bool _lcuConnected;
+    private int _lcuPort;
+    private string _lcuPhase = string.Empty;
     private bool _isInitializing = true;
     private bool _isExiting;
 
@@ -55,10 +59,19 @@ public partial class MainWindow : Window
         Icon = IconGenerator.CreateWindowIcon();
         LogListBox.ItemsSource = _logs;
 
-        ApplyPrivilegeBadge();
-
         _settings = _settingsService.Load();
         _settings.PostGameExemptionDurationSeconds = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
+
+        string activeLang = LocalizationService.NormalizeLanguage(_settings.Language);
+        LocalizationService.ApplyLanguage(activeLang);
+        if (string.IsNullOrEmpty(_settings.Language))
+        {
+            _settings.Language = activeLang;
+            _settingsService.Save(_settings);
+        }
+
+        SelectLanguageInCombo(activeLang);
+        ApplyPrivilegeBadge();
 
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
@@ -87,7 +100,7 @@ public partial class MainWindow : Window
         _lcuService.LogEmitted += OnLogReceived;
         _lcuService.ConnectionStateChanged += OnLcuConnectionChanged;
         _lcuService.PostGamePhaseEntered += phase =>
-            Dispatcher.BeginInvoke(() => ActivatePostGameExemption($"LCU phase [{phase}]"));
+            Dispatcher.BeginInvoke(() => ActivatePostGameExemption($"LCU [{phase}]"));
 
         _gameMonitor = new GameProcessMonitor(Dispatcher);
         _gameMonitor.GameProcessExited += () =>
@@ -125,14 +138,13 @@ public partial class MainWindow : Window
 
         RefreshGameDataPickers();
         RefreshSidebarSummary();
+        RefreshConnectionStatusTexts();
 
         _isInitializing = false;
 
         AppendLog(new LogEntry(
             _isAdminMode ? LogCategory.Info : LogCategory.Warn,
-            _isAdminMode
-                ? "Running in Admin Mode: full compatibility with elevated windows."
-                : "Running in Standard Mode: cannot restore focus to elevated (Admin) windows."));
+            LocalizationService.Get(_isAdminMode ? "Log_AdminStart" : "Log_StandardStart")));
 
         _focusGuard.Start();
         _gameMonitor.Start();
@@ -144,6 +156,39 @@ public partial class MainWindow : Window
             WindowState = WindowState.Minimized;
             Loaded += (_, _) => Hide();
         }
+    }
+
+    private void SelectLanguageInCombo(string langCode)
+    {
+        foreach (object item in LanguageComboBox.Items)
+        {
+            if (item is ComboBoxItem cbi &&
+                string.Equals(cbi.Tag?.ToString(), langCode, StringComparison.OrdinalIgnoreCase))
+            {
+                LanguageComboBox.SelectedItem = cbi;
+                return;
+            }
+        }
+        LanguageComboBox.SelectedIndex = 0;
+    }
+
+    private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (LanguageComboBox.SelectedItem is not ComboBoxItem cbi) return;
+
+        string langCode = cbi.Tag?.ToString() ?? LocalizationService.English;
+        LocalizationService.ApplyLanguage(langCode);
+
+        _settings.Language = LocalizationService.CurrentLanguage;
+        _settingsService.Save(_settings);
+
+        ApplyPrivilegeBadge();
+        RefreshConnectionStatusTexts();
+        RefreshSidebarSummary();
+        RefreshGameDataPickers();
+        UpdatePostGameCountdownUi();
+        _trayService.RefreshLocalization();
     }
 
     private static bool IsRunningAsAdministrator()
@@ -162,20 +207,20 @@ public partial class MainWindow : Window
 
     private void ApplyPrivilegeBadge()
     {
+        string modeText = LocalizationService.Get(_isAdminMode ? "Str_ModeAdmin" : "Str_ModeStandard");
+        Title = $"LoL Focus Guard ({modeText})";
+        ModeBadgeText.Text = modeText;
+
         if (_isAdminMode)
         {
-            Title = "LoL Focus Guard (Admin Mode)";
             ModeBadge.Background = new SolidColorBrush(Color.FromRgb(40, 34, 20));
             ModeBadge.BorderBrush = new SolidColorBrush(Color.FromRgb(200, 155, 60));
-            ModeBadgeText.Text = "Admin Mode";
             ModeBadgeText.Foreground = new SolidColorBrush(Color.FromRgb(240, 198, 101));
         }
         else
         {
-            Title = "LoL Focus Guard (Standard Mode)";
             ModeBadge.Background = new SolidColorBrush(Color.FromRgb(30, 41, 59));
             ModeBadge.BorderBrush = new SolidColorBrush(Color.FromRgb(59, 130, 246));
-            ModeBadgeText.Text = "Standard Mode";
             ModeBadgeText.Foreground = new SolidColorBrush(Color.FromRgb(147, 197, 253));
         }
     }
@@ -191,10 +236,13 @@ public partial class MainWindow : Window
 
     private void RefreshSidebarSummary()
     {
-        SidebarFocusSummary.Text = $"Focus Guard: {(_settings.FocusGuardEnabled ? "ON" : "OFF")}";
-        SidebarQueueSummary.Text = $"Auto-Accept: {(_settings.AutoAcceptEnabled ? "ON" : "OFF")}";
-        SidebarAramSummary.Text = $"ARAM Sniper: {(_settings.AramBenchSniperEnabled ? "ON" : "OFF")}";
-        SidebarSpellSummary.Text = $"Auto-Spells: {(_settings.AutoSummonerSpellsEnabled ? "ON" : "OFF")}";
+        string on = LocalizationService.Get("Str_On");
+        string off = LocalizationService.Get("Str_Off");
+
+        SidebarFocusSummary.Text = LocalizationService.Format("Str_SummaryFocus", _settings.FocusGuardEnabled ? on : off);
+        SidebarQueueSummary.Text = LocalizationService.Format("Str_SummaryQueue", _settings.AutoAcceptEnabled ? on : off);
+        SidebarAramSummary.Text = LocalizationService.Format("Str_SummaryAram", _settings.AramBenchSniperEnabled ? on : off);
+        SidebarSpellSummary.Text = LocalizationService.Format("Str_SummarySpell", _settings.AutoSummonerSpellsEnabled ? on : off);
     }
 
     private void ActivatePostGameExemption(string trigger)
@@ -205,7 +253,7 @@ public partial class MainWindow : Window
         _postGameExemptUntilUtc = DateTime.UtcNow.AddSeconds(duration);
         _wasPostGameExemptActive = true;
 
-        AppendLog(new LogEntry(LogCategory.Lcu, $"Post-game focus exemption activated for {duration}s ({trigger})."));
+        AppendLog(new LogEntry(LogCategory.Lcu, LocalizationService.Format("Log_PostGameActivated", duration, trigger)));
         UpdatePostGameCountdownUi();
     }
 
@@ -215,7 +263,7 @@ public partial class MainWindow : Window
         {
             int remaining = (int)Math.Ceiling((_postGameExemptUntilUtc - DateTime.UtcNow).TotalSeconds);
             PostGameCountdownBadge.Visibility = Visibility.Visible;
-            PostGameCountdownText.Text = $"Exempt: {remaining}s";
+            PostGameCountdownText.Text = LocalizationService.Format("Str_PostGameCountdown", remaining);
         }
         else
         {
@@ -223,7 +271,7 @@ public partial class MainWindow : Window
             if (_wasPostGameExemptActive)
             {
                 _wasPostGameExemptActive = false;
-                AppendLog(new LogEntry(LogCategory.Info, "Post-game focus exemption window ended; Focus Guard resumed."));
+                AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Get("Log_PostGameEnded")));
             }
         }
     }
@@ -234,8 +282,8 @@ public partial class MainWindow : Window
         IReadOnlyList<SummonerSpellInfo> spells = _gameDataService.GetSpells();
 
         GameDataStatusText.Text = champs.Count > 0
-            ? $"Game Data: {champs.Count} champions, {spells.Count} summoner spells cached."
-            : "Game Data: waiting for LCU connection (connect LoL client to load champion list).";
+            ? LocalizationService.Format("Str_GameDataLoaded", champs.Count, spells.Count)
+            : LocalizationService.Get("Str_GameDataWaiting");
 
         FilterChampionCombo(AramChampComboBox, AramChampSearchBox.Text, champs);
         FilterChampionCombo(SpellChampComboBox, SpellChampSearchBox.Text, champs);
@@ -290,9 +338,9 @@ public partial class MainWindow : Window
                 string fName = _gameDataService.GetSpellName(r.Spell2Id);
                 string modeLabel = r.Mode switch
                 {
-                    SpellRuleMode.AramOnly => "ARAM Only",
-                    SpellRuleMode.SummonersRiftOnly => "Summoner's Rift",
-                    _ => "All Modes"
+                    SpellRuleMode.AramOnly => LocalizationService.Get("Str_ModeAramOnly"),
+                    SpellRuleMode.SummonersRiftOnly => LocalizationService.Get("Str_ModeSR"),
+                    _ => LocalizationService.Get("Str_ModeAll")
                 };
 
                 return new SpellRuleItemView
@@ -321,7 +369,7 @@ public partial class MainWindow : Window
         bool ok = await _lcuService.RefreshGameDataNowAsync();
         if (!ok)
         {
-            AppendLog(new LogEntry(LogCategory.Warn, "Unable to refresh game data: LCU is not connected."));
+            AppendLog(new LogEntry(LogCategory.Warn, LocalizationService.Get("Log_LcuNotConnected")));
         }
     }
 
@@ -451,30 +499,35 @@ public partial class MainWindow : Window
 
     private void OnLolClientStatusChanged(bool detected)
     {
-        Dispatcher.BeginInvoke(() =>
-        {
-            LolStatusText.Text = detected ? "Detected" : "Not Running";
-            LolDot.Fill = new SolidColorBrush(detected
-                ? Color.FromRgb(63, 185, 80)
-                : Color.FromRgb(100, 116, 139));
-        });
+        _lolDetected = detected;
+        Dispatcher.BeginInvoke(RefreshConnectionStatusTexts);
     }
 
     private void OnLcuConnectionChanged(bool connected, int port, string phase)
     {
-        Dispatcher.BeginInvoke(() =>
+        _lcuConnected = connected;
+        _lcuPort = port;
+        _lcuPhase = phase;
+        Dispatcher.BeginInvoke(RefreshConnectionStatusTexts);
+    }
+
+    private void RefreshConnectionStatusTexts()
+    {
+        LolStatusText.Text = LocalizationService.Get(_lolDetected ? "Str_StatusDetected" : "Str_StatusNotRunning");
+        LolDot.Fill = new SolidColorBrush(_lolDetected
+            ? Color.FromRgb(63, 185, 80)
+            : Color.FromRgb(100, 116, 139));
+
+        if (_lcuConnected)
         {
-            if (connected)
-            {
-                LcuStatusText.Text = string.IsNullOrEmpty(phase) ? $"Port {port}" : phase;
-                LcuDot.Fill = new SolidColorBrush(Color.FromRgb(10, 200, 185));
-            }
-            else
-            {
-                LcuStatusText.Text = "Disconnected";
-                LcuDot.Fill = new SolidColorBrush(Color.FromRgb(100, 116, 139));
-            }
-        });
+            LcuStatusText.Text = string.IsNullOrEmpty(_lcuPhase) ? $"Port {_lcuPort}" : _lcuPhase;
+            LcuDot.Fill = new SolidColorBrush(Color.FromRgb(10, 200, 185));
+        }
+        else
+        {
+            LcuStatusText.Text = LocalizationService.Get("Str_StatusDisconnected");
+            LcuDot.Fill = new SolidColorBrush(Color.FromRgb(100, 116, 139));
+        }
     }
 
     private void OnSettingChanged(object sender, RoutedEventArgs e)
@@ -548,7 +601,7 @@ public partial class MainWindow : Window
         {
             e.Cancel = true;
             Hide();
-            _trayService.ShowBalloon("LoL Focus Guard", "Minimized to system tray. Right-click the tray icon to toggle or exit.");
+            _trayService.ShowBalloon("LoL Focus Guard", LocalizationService.Get("Tray_BalloonBody"));
             return;
         }
 

@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="LoL Focus Guard"
-        Width="900"
+        Width="920"
         Height="680"
-        MinWidth="820"
+        MinWidth="840"
         MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgWindow}"
@@ -32,7 +32,7 @@
 
                 <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="LoL Focus Guard"
+                        <TextBlock Text="{DynamicResource Str_AppTitle}"
                                    FontSize="19"
                                    FontWeight="Bold"
                                    Foreground="{StaticResource TextPrimary}" />
@@ -45,19 +45,43 @@
                                 BorderBrush="#334155"
                                 BorderThickness="1">
                             <TextBlock x:Name="ModeBadgeText"
-                                       Text="Standard Mode"
+                                       Text="{DynamicResource Str_ModeStandard}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="#93C5FD" />
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Non-invasive Z-order focus protection, LCU auto-accept &amp; champ-select assistant"
+                    <TextBlock Text="{DynamicResource Str_Subtitle}"
                                FontSize="12"
                                Foreground="{StaticResource TextSecondary}"
-                               Margin="0,3,0,0" />
+                               Margin="0,3,12,0"
+                               TextTrimming="CharacterEllipsis" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Language Selector -->
+                    <Border Background="{StaticResource BgSurface}"
+                            BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="8,5"
+                            Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Str_LanguageLabel}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                            <ComboBox x:Name="LanguageComboBox"
+                                      Width="105"
+                                      Height="22"
+                                      Margin="0,1,0,0"
+                                      FontSize="11.5"
+                                      SelectionChanged="OnLanguageSelectionChanged">
+                                <ComboBoxItem Content="English" Tag="en-US" />
+                                <ComboBoxItem Content="繁體中文" Tag="zh-TW" />
+                                <ComboBoxItem Content="简体中文" Tag="zh-CN" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- LoL Client Status -->
                     <Border Background="{StaticResource BgSurface}"
                             BorderBrush="{StaticResource BorderSubtle}"
                             BorderThickness="1"
@@ -72,12 +96,13 @@
                                      Margin="0,0,7,0"
                                      VerticalAlignment="Center" />
                             <StackPanel>
-                                <TextBlock Text="LoL Client" FontSize="10" Foreground="{StaticResource TextSecondary}" />
-                                <TextBlock x:Name="LolStatusText" Text="Not Running" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource Str_LolClientLabel}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                                <TextBlock x:Name="LolStatusText" Text="{DynamicResource Str_StatusNotRunning}" FontSize="12" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
+                    <!-- LCU API Status -->
                     <Border Background="{StaticResource BgSurface}"
                             BorderBrush="{StaticResource BorderSubtle}"
                             BorderThickness="1"
@@ -91,8 +116,8 @@
                                      Margin="0,0,7,0"
                                      VerticalAlignment="Center" />
                             <StackPanel>
-                                <TextBlock Text="LCU API" FontSize="10" Foreground="{StaticResource TextSecondary}" />
-                                <TextBlock x:Name="LcuStatusText" Text="Disconnected" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource Str_LcuApiLabel}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                                <TextBlock x:Name="LcuStatusText" Text="{DynamicResource Str_StatusDisconnected}" FontSize="12" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -123,22 +148,22 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0">
-                        <TextBlock Text="NAVIGATION"
+                        <TextBlock Text="{DynamicResource Str_NavHeader}"
                                    FontSize="10.5"
                                    FontWeight="Bold"
                                    Foreground="#64748B"
                                    Margin="6,2,0,10" />
                         <RadioButton x:Name="NavFocusTab"
-                                     Content="Focus &amp; Queue"
+                                     Content="{DynamicResource Str_NavFocusQueue}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      IsChecked="True"
                                      Checked="OnNavTabChanged" />
                         <RadioButton x:Name="NavAramTab"
-                                     Content="ARAM &amp; Spells"
+                                     Content="{DynamicResource Str_NavAramSpells}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
                         <RadioButton x:Name="NavLogTab"
-                                     Content="Live Log"
+                                     Content="{DynamicResource Str_NavLiveLog}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
                     </StackPanel>
@@ -150,11 +175,11 @@
                             CornerRadius="8"
                             Padding="10">
                         <StackPanel>
-                            <TextBlock Text="ACTIVE MODULES" FontSize="10" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,6" />
-                            <TextBlock x:Name="SidebarFocusSummary" Text="Focus Guard: ON" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
-                            <TextBlock x:Name="SidebarQueueSummary" Text="Auto-Accept: OFF" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
-                            <TextBlock x:Name="SidebarAramSummary" Text="ARAM Sniper: OFF" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
-                            <TextBlock x:Name="SidebarSpellSummary" Text="Auto-Spells: OFF" FontSize="11.5" Foreground="#94A3B8" />
+                            <TextBlock Text="{DynamicResource Str_ActiveModules}" FontSize="10" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,6" />
+                            <TextBlock x:Name="SidebarFocusSummary" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
+                            <TextBlock x:Name="SidebarQueueSummary" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
+                            <TextBlock x:Name="SidebarAramSummary" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
+                            <TextBlock x:Name="SidebarSpellSummary" FontSize="11.5" Foreground="#94A3B8" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -177,8 +202,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Focus Guard (Z-Order Restoration)" FontSize="14.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="Blocks background focus steals and restores LoL behind its previous window layer without minimizing."
+                                    <TextBlock Text="{DynamicResource Str_FocusTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource Str_FocusDesc}"
                                                FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
                                 </StackPanel>
                                 <CheckBox x:Name="FocusGuardToggle"
@@ -203,8 +228,8 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Auto-Accept Match (LCU Ready-Check)" FontSize="14.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="Automatically accepts matchmaking ready-check via local HTTPS LCU API."
+                                        <TextBlock Text="{DynamicResource Str_AutoAcceptTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AutoAcceptDesc}"
                                                    FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,3,12,0" />
                                     </StackPanel>
                                     <CheckBox x:Name="AutoAcceptToggle"
@@ -223,7 +248,7 @@
                                         <ColumnDefinition Width="180" />
                                         <ColumnDefinition Width="52" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Accept Delay (0.0s – 5.0s)" FontSize="12.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AcceptDelayLabel}" FontSize="12.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
                                     <Slider x:Name="DelaySlider"
                                             Grid.Column="1"
                                             Minimum="0"
@@ -258,7 +283,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Post-Game Screen Auto-Allow" FontSize="14.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{DynamicResource Str_PostGameTitle}" FontSize="14.5" FontWeight="SemiBold" />
                                             <Border x:Name="PostGameCountdownBadge"
                                                     Visibility="Collapsed"
                                                     Margin="10,0,0,0"
@@ -274,7 +299,7 @@
                                                            Foreground="#5EEAD4" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="Temporarily pauses Focus Guard when a match ends (LCU EndOfGame or League of Legends.exe exit)."
+                                        <TextBlock Text="{DynamicResource Str_PostGameDesc}"
                                                    FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
                                     </StackPanel>
                                     <CheckBox x:Name="PostGameToggle"
@@ -293,7 +318,7 @@
                                         <ColumnDefinition Width="180" />
                                         <ColumnDefinition Width="52" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Exemption Duration (5s – 120s)" FontSize="12.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_PostGameDurationLabel}" FontSize="12.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
                                     <Slider x:Name="PostGameDurationSlider"
                                             Grid.Column="1"
                                             Minimum="5"
@@ -325,8 +350,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Minimize to System Tray on Close" FontSize="14.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="Closing the window hides it to the System Tray so background protection stays active."
+                                    <TextBlock Text="{DynamicResource Str_MinimizeTrayTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource Str_MinimizeTrayDesc}"
                                                FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,3,12,0" />
                                 </StackPanel>
                                 <CheckBox x:Name="MinimizeToTrayToggle"
@@ -343,7 +368,6 @@
                 <!-- TAB 2: ARAM & Spells -->
                 <ScrollViewer x:Name="AramTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <!-- Game Data Status Bar -->
                         <Border Background="{StaticResource BgCard}"
                                 BorderBrush="{StaticResource BorderSubtle}"
                                 BorderThickness="1"
@@ -356,12 +380,11 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="GameDataStatusText"
-                                           Text="Game Data: waiting for LCU connection..."
                                            FontSize="12"
                                            Foreground="{StaticResource TextSecondary}"
                                            VerticalAlignment="Center" />
                                 <Button Grid.Column="1"
-                                        Content="Refresh from LCU"
+                                        Content="{DynamicResource Str_RefreshFromLcu}"
                                         Style="{StaticResource SecondaryButtonStyle}"
                                         Click="OnRefreshGameDataClick" />
                             </Grid>
@@ -381,8 +404,8 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="ARAM Bench Auto-Swap (Priority Wishlist)" FontSize="14.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="Automatically swaps with bench champions that rank higher in your wishlist than your current champion."
+                                        <TextBlock Text="{DynamicResource Str_AramTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AramDesc}"
                                                    FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
                                     </StackPanel>
                                     <CheckBox x:Name="AramSniperToggle"
@@ -406,14 +429,14 @@
                                     <TextBox x:Name="AramChampSearchBox"
                                              Grid.Column="0"
                                              Style="{StaticResource DarkTextBoxStyle}"
-                                             ToolTip="Search champion name"
+                                             ToolTip="{DynamicResource Str_SearchChampTooltip}"
                                              TextChanged="OnAramSearchChanged" />
                                     <ComboBox x:Name="AramChampComboBox"
                                               Grid.Column="2"
                                               Height="30"
                                               DisplayMemberPath="Name" />
                                     <Button Grid.Column="4"
-                                            Content="Add to Wishlist"
+                                            Content="{DynamicResource Str_AddToWishlist}"
                                             Style="{StaticResource PrimaryButtonStyle}"
                                             Click="OnAddAramWishlistClick" />
                                 </Grid>
@@ -433,9 +456,9 @@
                                              Foreground="#E6EDF3"
                                              DisplayMemberPath="DisplayText" />
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                        <Button Content="Move Up" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramUpClick" />
-                                        <Button Content="Move Down" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramDownClick" />
-                                        <Button Content="Remove" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAramClick" />
+                                        <Button Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramUpClick" />
+                                        <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramDownClick" />
+                                        <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAramClick" />
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -454,8 +477,8 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Champion Auto Summoner Spells (D / F)" FontSize="14.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="Automatically sets D (spell1) and F (spell2) during Champ Select when your picked/swapped champion matches a rule."
+                                        <TextBlock Text="{DynamicResource Str_SpellsTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_SpellsDesc}"
                                                    FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
                                     </StackPanel>
                                     <CheckBox x:Name="AutoSpellsToggle"
@@ -481,12 +504,12 @@
                                             <ColumnDefinition Width="8" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="135" />
+                                            <ColumnDefinition Width="140" />
                                         </Grid.ColumnDefinitions>
                                         <TextBox x:Name="SpellChampSearchBox"
                                                  Grid.Column="0"
                                                  Style="{StaticResource DarkTextBoxStyle}"
-                                                 ToolTip="Search champion name"
+                                                 ToolTip="{DynamicResource Str_SearchChampTooltip}"
                                                  TextChanged="OnSpellChampSearchChanged" />
                                         <ComboBox x:Name="SpellChampComboBox"
                                                   Grid.Column="2"
@@ -496,9 +519,9 @@
                                                   Grid.Column="4"
                                                   Height="30"
                                                   SelectedIndex="0">
-                                            <ComboBoxItem Content="All Modes" Tag="All" />
-                                            <ComboBoxItem Content="ARAM Only" Tag="AramOnly" />
-                                            <ComboBoxItem Content="Summoner's Rift" Tag="SummonersRiftOnly" />
+                                            <ComboBoxItem Content="{DynamicResource Str_ModeAll}" Tag="All" />
+                                            <ComboBoxItem Content="{DynamicResource Str_ModeAramOnly}" Tag="AramOnly" />
+                                            <ComboBoxItem Content="{DynamicResource Str_ModeSR}" Tag="SummonersRiftOnly" />
                                         </ComboBox>
                                     </Grid>
 
@@ -518,7 +541,7 @@
                                         <ComboBox x:Name="Spell1ComboBox" Grid.Column="2" Height="30" DisplayMemberPath="Name" />
                                         <TextBlock Grid.Column="4" Text="F:" VerticalAlignment="Center" Foreground="{StaticResource AccentTeal}" FontWeight="Bold" />
                                         <ComboBox x:Name="Spell2ComboBox" Grid.Column="6" Height="30" DisplayMemberPath="Name" />
-                                        <Button Grid.Column="8" Content="Add / Update Rule" Style="{StaticResource PrimaryButtonStyle}" Click="OnAddSpellRuleClick" />
+                                        <Button Grid.Column="8" Content="{DynamicResource Str_AddUpdateRule}" Style="{StaticResource PrimaryButtonStyle}" Click="OnAddSpellRuleClick" />
                                     </Grid>
                                 </Grid>
 
@@ -537,7 +560,7 @@
                                              Foreground="#E6EDF3"
                                              DisplayMemberPath="DisplayText" />
                                     <Button Grid.Column="2"
-                                            Content="Delete Rule"
+                                            Content="{DynamicResource Str_DeleteRule}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             VerticalAlignment="Top"
                                             Click="OnDeleteSpellRuleClick" />
@@ -567,7 +590,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Live Event Log" FontSize="14.5" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource Str_LiveLogTitle}" FontSize="14.5" FontWeight="SemiBold" />
                                 <TextBlock x:Name="LogCountText"
                                            Text="(0 / 200)"
                                            FontSize="12"
@@ -576,7 +599,7 @@
                                            VerticalAlignment="Center" />
                             </StackPanel>
                             <Button Grid.Column="1"
-                                    Content="Clear Log"
+                                    Content="{DynamicResource Str_ClearLog}"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Click="OnClearLogClick" />
                         </Grid>
