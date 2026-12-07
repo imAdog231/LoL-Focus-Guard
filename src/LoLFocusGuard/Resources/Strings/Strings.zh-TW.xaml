@@ -102,4 +102,17 @@
     <sys:String x:Key="Str_NoChampionSelected">尚未選擇英雄</sys:String>
     <sys:String x:Key="Str_NoChampionsFound">找不到符合的英雄，請開啟 LOL 客戶端或點擊重新整理。</sys:String>
     <sys:String x:Key="Str_Close">關閉</sys:String>
+
+    <sys:String x:Key="Str_NavQuickChat">快捷發話</sys:String>
+    <sys:String x:Key="Str_SummaryChat">快捷發話：{0}</sys:String>
+    <sys:String x:Key="Str_QuickChatNotice">實驗性功能：透過 Windows RegisterHotKey 與硬體掃描碼 SendInput 模擬輸入，僅在啟用時註冊熱鍵，請自行斟酌使用。</sys:String>
+    <sys:String x:Key="Str_QuickChatTitle">遊戲內一鍵快捷發話</sys:String>
+    <sys:String x:Key="Str_QuickChatDesc">按下熱鍵即可於對戰中發送預設文字（僅在前景視窗為 League of Legends.exe 時生效）。</sys:String>
+    <sys:String x:Key="Str_HotkeyLabel">快捷鍵</sys:String>
+    <sys:String x:Key="Str_ChannelLabel">發送頻道</sys:String>
+    <sys:String x:Key="Str_ChannelTeam">隊伍頻道</sys:String>
+    <sys:String x:Key="Str_ChannelAll">全體頻道 (/all)</sys:String>
+    <sys:String x:Key="Str_QuickChatMessageLabel">預設發話內容</sys:String>
+    <sys:String x:Key="Log_QuickChatSent">快捷發話 [{0}] -> [{1}]：{2}</sys:String>
+    <sys:String x:Key="Log_QuickChatRegFail">註冊熱鍵 [{0}] 失敗（Win32 錯誤碼 {1}）。</sys:String>
 </ResourceDictionary>

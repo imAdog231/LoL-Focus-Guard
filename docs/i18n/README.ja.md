@@ -97,7 +97,8 @@ Windows のフォアグラウンドイベントフックを監視し、`LeagueCl
 ## セキュリティ・検証・ウイルス対策
 
 - **透明な CI ビルドと検証：** すべてのリリースは **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** で公開ソースから自動ビルドされ、[`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt)、**[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** 内の **VirusTotal** リンク、**[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** 証明書が付与されます。
-- **Riot Vanguard 完全互換：** 100% 外部 API のみで動作し、DLL インジェクションやゲームメモリの読み書き、ゲームファイルの改変は一切行いません。
+- **コア機能（Riot Vanguard 完全互換）：** フォーカス保護と LCU 連携は 100% 外部 API のみで動作し、DLL インジェクション・ゲームメモリ読み書き・ゲーム内入力シミュレーションは一切行いません。
+- **クイックチャット（実験的オプション・初期状態オフ）：** 手動で有効化したときのみ `RegisterHotKey` を登録し、`League of Legends.exe` が前面にある場合のみ標準の `SendInput` スキャンコードでチャット入力を行います。
 
 <details>
 <summary>ヒューリスティック誤検知の可能性とローカル検証方法</summary>

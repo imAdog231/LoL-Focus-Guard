@@ -162,6 +162,10 @@
                                      Content="{DynamicResource Str_NavAramSpells}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
+                        <RadioButton x:Name="NavQuickChatTab"
+                                     Content="{DynamicResource Str_NavQuickChat}"
+                                     Style="{StaticResource SidebarNavStyle}"
+                                     Checked="OnNavTabChanged" />
                         <RadioButton x:Name="NavLogTab"
                                      Content="{DynamicResource Str_NavLiveLog}"
                                      Style="{StaticResource SidebarNavStyle}"
@@ -179,7 +183,8 @@
                             <TextBlock x:Name="SidebarFocusSummary" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
                             <TextBlock x:Name="SidebarQueueSummary" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
                             <TextBlock x:Name="SidebarAramSummary" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
-                            <TextBlock x:Name="SidebarSpellSummary" FontSize="11.5" Foreground="#94A3B8" />
+                            <TextBlock x:Name="SidebarSpellSummary" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,2" />
+                            <TextBlock x:Name="SidebarChatSummary" FontSize="11.5" Foreground="#94A3B8" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -675,7 +680,141 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- TAB 3: Live Event Log -->
+                <!-- TAB 3: Quick Chat (Experimental) -->
+                <ScrollViewer x:Name="QuickChatTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Background="#1B1914"
+                                BorderBrush="#4A3B1E"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,9"
+                                Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource Str_QuickChatNotice}"
+                                       FontSize="12"
+                                       Foreground="#F0C665"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <Border Background="{StaticResource BgCard}"
+                                BorderBrush="{StaticResource BorderSubtle}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16,14">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_QuickChatTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_QuickChatDesc}"
+                                                   FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="QuickChatToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
+
+                                <Separator Background="{StaticResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource Str_HotkeyLabel}" FontSize="12.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="QuickChatKeyComboBox" Grid.Column="2" Height="32" />
+                                        <TextBlock Grid.Column="4" Text="{DynamicResource Str_ChannelLabel}" FontSize="12.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="QuickChatChannelComboBox" Grid.Column="6" Height="32" SelectedIndex="0">
+                                            <ComboBoxItem Content="{DynamicResource Str_ChannelTeam}" Tag="Team" />
+                                            <ComboBoxItem Content="{DynamicResource Str_ChannelAll}" Tag="All" />
+                                        </ComboBox>
+                                    </Grid>
+
+                                    <Grid Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="QuickChatMessageBox"
+                                                 Grid.Column="0"
+                                                 Height="34"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 ToolTip="{DynamicResource Str_QuickChatMessageLabel}" />
+                                        <Button Grid.Column="2"
+                                                Content="{DynamicResource Str_AddUpdateRule}"
+                                                Height="34"
+                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                Click="OnAddQuickChatRuleClick" />
+                                    </Grid>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ListBox x:Name="QuickChatRulesListBox"
+                                             Grid.Column="0"
+                                             Height="210"
+                                             Background="#0B0F14"
+                                             BorderBrush="{StaticResource BorderSubtle}"
+                                             BorderThickness="1"
+                                             Foreground="#E6EDF3"
+                                             SelectionChanged="OnQuickChatRuleSelected">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="8,6" />
+                                                <Setter Property="Margin" Value="2,1" />
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="68" />
+                                                        <ColumnDefinition Width="125" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding KeyName}" FontFamily="Consolas" FontWeight="Bold" Foreground="#F472B6" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding ChannelLabel}" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Message}" FontSize="12.5" Foreground="#E6EDF3" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <Button Grid.Column="2"
+                                            Content="{DynamicResource Str_DeleteRule}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            MinWidth="128"
+                                            VerticalAlignment="Top"
+                                            Click="OnDeleteQuickChatRuleClick" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- TAB 4: Live Event Log -->
                 <Border x:Name="LogTabPanel"
                         Visibility="Collapsed"
                         Background="{StaticResource BgCard}"
@@ -761,6 +900,9 @@
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Spell">
                                                             <Setter Property="Foreground" Value="#60A5FA" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Category}" Value="Chat">
+                                                            <Setter Property="Foreground" Value="#F472B6" />
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Warn">
                                                             <Setter Property="Foreground" Value="#FBBF24" />

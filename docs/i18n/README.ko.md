@@ -97,7 +97,8 @@ Windows 포그라운드 이벤트 훅을 감시해 `LeagueClientUx.exe`가 임�
 ## 보안, 검증 및 백신 안내
 
 - **투명한 CI 빌드 및 무결성 검증：** 모든 릴리스는 **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** 에서 공개 소스로 직접 빌드되며 [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** 의 **VirusTotal** 링크, **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** 증명이 함께 제공됩니다.
-- **Riot Vanguard 호환：** 100% 외부 API 방식으로 동작하며 DLL 인젝션이나 게임 메모리 읽기/쓰기, 파일 변조를 전혀 하지 않습니다.
+- **핵심 기능（Riot Vanguard 호환）：** 포커스 보호 및 LCU 유틸리티는 100% 외부 API 방식으로 동작하며 DLL 인젝션, 게임 메모리 읽기/쓰기, 게임 내 입력 시뮬레이션을 전혀 하지 않습니다.
+- **빠른 채팅（실험적 옵션·기본 꺼짐）：** 수동으로 켠 경우에만 Windows `RegisterHotKey`로 단축키를 등록하며, `League of Legends.exe`가 포그라운드일 때만 표준 `SendInput` 스캔코드로 채팅 입력을 전송합니다.
 
 <details>
 <summary>백신 오탐 가능성 및 로컬 검증 방법</summary>

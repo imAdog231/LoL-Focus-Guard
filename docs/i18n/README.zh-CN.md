@@ -97,7 +97,8 @@
 ## 安全性、验证与杀毒说明
 
 - **透明构建与校验：** 所有发行版均由 **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** 从公开源码构建，并附带 [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt)、**[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** 内的 **VirusTotal** 扫描链接，以及 **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** 来源证明。
-- **Riot Vanguard 兼容：** 100% 纯外部操作——零 DLL 注入、零游戏内存读写、不修改任何游戏文件。
+- **核心功能（Riot Vanguard 兼容）：** 防抢焦点与 LCU 辅助为 100% 纯外部 API 操作——零 DLL 注入、零游戏内存读写、不修改任何游戏文件，且无任何游戏内输入模拟。
+- **快捷喊话（实验性可选，默认关闭）：** 默认为关闭状态；仅在手动启用时通过 Windows `RegisterHotKey` 注册热键，并仅在前台为 `League of Legends.exe` 时以标准硬件扫描码 `SendInput` 模拟聊天输入，请自行斟酌使用。
 
 <details>
 <summary>为何杀毒软件可能出现启发式误报与本地验证方式</summary>

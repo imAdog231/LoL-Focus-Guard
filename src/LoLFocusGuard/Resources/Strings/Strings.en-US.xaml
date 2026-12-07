@@ -102,4 +102,17 @@
     <sys:String x:Key="Str_NoChampionSelected">No champion selected</sys:String>
     <sys:String x:Key="Str_NoChampionsFound">No champions match your filter. Connect LoL client or click Refresh.</sys:String>
     <sys:String x:Key="Str_Close">Close</sys:String>
+
+    <sys:String x:Key="Str_NavQuickChat">Quick Chat</sys:String>
+    <sys:String x:Key="Str_SummaryChat">Quick Chat: {0}</sys:String>
+    <sys:String x:Key="Str_QuickChatNotice">Experimental: Uses Windows RegisterHotKey and hardware-scancode SendInput. Hotkeys are only registered when enabled; use at your own discretion.</sys:String>
+    <sys:String x:Key="Str_QuickChatTitle">In-Game Quick Chat Hotkeys</sys:String>
+    <sys:String x:Key="Str_QuickChatDesc">Send preset Unicode messages in League of Legends using hotkeys (only active while League of Legends.exe is in foreground).</sys:String>
+    <sys:String x:Key="Str_HotkeyLabel">Hotkey</sys:String>
+    <sys:String x:Key="Str_ChannelLabel">Channel</sys:String>
+    <sys:String x:Key="Str_ChannelTeam">Team</sys:String>
+    <sys:String x:Key="Str_ChannelAll">All (/all)</sys:String>
+    <sys:String x:Key="Str_QuickChatMessageLabel">Preset Message</sys:String>
+    <sys:String x:Key="Log_QuickChatSent">Quick Chat [{0}] -> [{1}]: {2}</sys:String>
+    <sys:String x:Key="Log_QuickChatRegFail">Failed to register hotkey [{0}] (Win32 error {1}).</sys:String>
 </ResourceDictionary>

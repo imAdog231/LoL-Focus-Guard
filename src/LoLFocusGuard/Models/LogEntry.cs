@@ -10,6 +10,7 @@ public enum LogCategory
     Lcu,
     Aram,
     Spell,
+    Chat,
     Warn
 }
 
@@ -28,6 +29,7 @@ public sealed class LogEntry
         LogCategory.Lcu => "LCU  ",
         LogCategory.Aram => "ARAM ",
         LogCategory.Spell => "SPELL",
+        LogCategory.Chat => "CHAT ",
         LogCategory.Warn => "WARN ",
         _ => "INFO "
     };

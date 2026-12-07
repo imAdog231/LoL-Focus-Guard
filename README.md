@@ -97,7 +97,8 @@ LoL Focus Guard watches foreground window changes via Windows hooks, restores fo
 ## Security, Verification & Antivirus
 
 - **Transparent CI Builds & Checksums:** Every release binary is compiled directly from public source by **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** and includes [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **VirusTotal** links in **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**, and **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** attestations.
-- **Riot Vanguard Safe:** 100% external operation — zero DLL injection, zero game memory reading or writing, and no modification of game files.
+- **Core Features (Riot Vanguard Safe):** Focus Guard and LCU utilities are 100% external — zero DLL injection, zero game memory reading or writing, zero modification of game files, and zero in-game input simulation.
+- **Quick Chat (Experimental, Default OFF):** Disabled by default. Only when manually enabled does it register hotkeys via Windows `RegisterHotKey` (`MOD_NOREPEAT`) and simulate chat input (`SendInput` hardware scancodes) exclusively while `League of Legends.exe` is in the foreground.
 
 <details>
 <summary>Why antivirus heuristic false positives can happen & how to verify</summary>

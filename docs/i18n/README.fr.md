@@ -97,7 +97,8 @@ Surveille les événements de premier plan Windows : lorsque `LeagueClientUx.exe
 ## Sécurité, vérification & antivirus
 
 - **Compilations transparentes :** Chaque version est compilée depuis le code public par **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** avec [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), les liens **VirusTotal** dans les **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** et les attestations **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)**.
-- **Compatible Riot Vanguard :** Fonctionnement 100 % externe — aucune injection DLL, aucune lecture/écriture de mémoire du jeu et aucune modification de fichiers.
+- **Fonctions principales (Compatible Riot Vanguard) :** Focus Guard et les outils LCU fonctionnent à 100 % en externe — aucune injection DLL, aucune lecture/écriture mémoire et aucune simulation d'entrée en jeu.
+- **Chat rapide (Expérimental, désactivé par défaut) :** N'enregistre les raccourcis (`RegisterHotKey`) qu'à l'activation manuelle et n'utilise `SendInput` que lorsque `League of Legends.exe` est au premier plan.
 
 <details>
 <summary>Pourquoi de faux positifs heuristiques peuvent apparaître et comment vérifier</summary>

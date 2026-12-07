@@ -46,6 +46,14 @@ public partial class MainWindow : Window
         public string ModeLabel { get; init; } = string.Empty;
     }
 
+    private sealed class QuickChatRuleItemView
+    {
+        public QuickChatRule Rule { get; init; } = new();
+        public string KeyName => $"[{Rule.KeyName}]";
+        public string ChannelLabel { get; init; } = string.Empty;
+        public string Message => Rule.Message;
+    }
+
     private readonly ObservableCollection<LogEntry> _logs = new();
     private readonly SettingsService _settingsService = new();
     private readonly AppSettings _settings;
@@ -54,6 +62,7 @@ public partial class MainWindow : Window
     private readonly FocusGuardService _focusGuard;
     private readonly LcuService _lcuService;
     private readonly GameProcessMonitor _gameMonitor;
+    private readonly QuickChatService _quickChatService;
     private readonly TrayService _trayService;
     private readonly DispatcherTimer _postGameCountdownTimer;
     private readonly bool _isAdminMode;
@@ -100,6 +109,10 @@ public partial class MainWindow : Window
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
+        QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
+
+        QuickChatKeyComboBox.ItemsSource = QuickChatService.SupportedKeys;
+        QuickChatKeyComboBox.SelectedItem = "F9";
 
         _gameDataService = new GameDataService();
         _gameDataService.LogEmitted += OnLogReceived;
@@ -123,6 +136,14 @@ public partial class MainWindow : Window
         _gameMonitor = new GameProcessMonitor(Dispatcher);
         _gameMonitor.GameProcessExited += () =>
             ActivatePostGameExemption("League of Legends.exe exited");
+
+        _quickChatService = new QuickChatService(Dispatcher);
+        _quickChatService.LogEmitted += OnLogReceived;
+        SourceInitialized += (_, _) =>
+        {
+            _quickChatService.AttachToWindow(this);
+            _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        };
 
         _focusGuard = new FocusGuardService(Dispatcher)
         {
@@ -155,6 +176,7 @@ public partial class MainWindow : Window
         _trayService.ExitRequested += () => Dispatcher.Invoke(ExitApplication);
 
         RefreshGameDataPickers();
+        RefreshQuickChatRulesUi();
         RefreshSidebarSummary();
         RefreshConnectionStatusTexts();
 
@@ -205,6 +227,7 @@ public partial class MainWindow : Window
         RefreshConnectionStatusTexts();
         RefreshSidebarSummary();
         RefreshGameDataPickers();
+        RefreshQuickChatRulesUi();
         UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
         _trayService.RefreshLocalization();
@@ -246,10 +269,11 @@ public partial class MainWindow : Window
 
     private void OnNavTabChanged(object sender, RoutedEventArgs e)
     {
-        if (FocusTabPanel == null || AramTabPanel == null || LogTabPanel == null) return;
+        if (FocusTabPanel == null || AramTabPanel == null || QuickChatTabPanel == null || LogTabPanel == null) return;
 
         FocusTabPanel.Visibility = NavFocusTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         AramTabPanel.Visibility = NavAramTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        QuickChatTabPanel.Visibility = NavQuickChatTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -262,6 +286,7 @@ public partial class MainWindow : Window
         SidebarQueueSummary.Text = LocalizationService.Format("Str_SummaryQueue", _settings.AutoAcceptEnabled ? on : off);
         SidebarAramSummary.Text = LocalizationService.Format("Str_SummaryAram", _settings.AramBenchSniperEnabled ? on : off);
         SidebarSpellSummary.Text = LocalizationService.Format("Str_SummarySpell", _settings.AutoSummonerSpellsEnabled ? on : off);
+        SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChat", _settings.QuickChatEnabled ? on : off);
     }
 
     private void ActivatePostGameExemption(string trigger)
@@ -502,6 +527,71 @@ public partial class MainWindow : Window
         RefreshSpellRulesUi();
     }
 
+    private void RefreshQuickChatRulesUi()
+    {
+        List<QuickChatRuleItemView> items = _settings.QuickChatRules
+            .Select(r => new QuickChatRuleItemView
+            {
+                Rule = r,
+                ChannelLabel = LocalizationService.Get(
+                    r.Channel == QuickChatChannel.All ? "Str_ChannelAll" : "Str_ChannelTeam")
+            })
+            .ToList();
+
+        QuickChatRulesListBox.ItemsSource = items;
+    }
+
+    private void OnQuickChatRuleSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
+        QuickChatKeyComboBox.SelectedItem = item.Rule.KeyName;
+        QuickChatChannelComboBox.SelectedIndex = item.Rule.Channel == QuickChatChannel.All ? 1 : 0;
+        QuickChatMessageBox.Text = item.Rule.Message;
+    }
+
+    private void OnAddQuickChatRuleClick(object sender, RoutedEventArgs e)
+    {
+        string key = QuickChatKeyComboBox.SelectedItem as string ?? "F9";
+        string msg = (QuickChatMessageBox.Text ?? string.Empty).Trim();
+        if (string.IsNullOrEmpty(msg)) return;
+
+        string chTag = (QuickChatChannelComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Team";
+        QuickChatChannel channel = string.Equals(chTag, "All", StringComparison.OrdinalIgnoreCase)
+            ? QuickChatChannel.All
+            : QuickChatChannel.Team;
+
+        QuickChatRule? existing = _settings.QuickChatRules
+            .FirstOrDefault(r => string.Equals(r.KeyName, key, StringComparison.OrdinalIgnoreCase));
+
+        if (existing != null)
+        {
+            existing.Channel = channel;
+            existing.Message = msg;
+        }
+        else
+        {
+            _settings.QuickChatRules.Add(new QuickChatRule
+            {
+                KeyName = key,
+                Channel = channel,
+                Message = msg
+            });
+        }
+
+        _settingsService.Save(_settings);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        RefreshQuickChatRulesUi();
+    }
+
+    private void OnDeleteQuickChatRuleClick(object sender, RoutedEventArgs e)
+    {
+        if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
+        _settings.QuickChatRules.Remove(item.Rule);
+        _settingsService.Save(_settings);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        RefreshQuickChatRulesUi();
+    }
+
     private void SaveAndSyncAutomationSettings()
     {
         _champSelectService.UpdateSettings(_settings);
@@ -578,9 +668,11 @@ public partial class MainWindow : Window
         _settings.MinimizeToTrayOnClose = MinimizeToTrayToggle.IsChecked ?? true;
         _settings.AramBenchSniperEnabled = AramSniperToggle.IsChecked ?? false;
         _settings.AutoSummonerSpellsEnabled = AutoSpellsToggle.IsChecked ?? false;
+        _settings.QuickChatEnabled = QuickChatToggle.IsChecked ?? false;
 
         _focusGuard.IsEnabled = _settings.FocusGuardEnabled;
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
 
         RefreshSidebarSummary();
@@ -644,6 +736,7 @@ public partial class MainWindow : Window
         }
 
         _postGameCountdownTimer.Stop();
+        _quickChatService.Dispose();
         _focusGuard.Dispose();
         _gameMonitor.Dispose();
         _lcuService.Dispose();

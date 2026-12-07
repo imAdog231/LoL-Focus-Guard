@@ -97,7 +97,8 @@ Fokus-Klau blockieren, Fenster-Ebenen bewahren und Match-Checks lokal automatisi
 ## Sicherheit, Verifizierung & Antivirus
 
 - **Transparente Builds:** Jedes Release wird direkt über **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** erstellt und enthält [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **VirusTotal**-Links in den **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** sowie **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)**-Nachweise.
-- **Riot Vanguard kompatibel:** 100 % extern — keine DLL-Injektion, kein Auslesen oder Beschreiben von Spielspeicher und keine Änderung an Spieldateien.
+- **Kernfunktionen (Riot Vanguard kompatibel):** Focus Guard und LCU-Helfer arbeiten 100 % extern — keine DLL-Injektion, kein Speicherzugriff und keine Eingabesimulation im Spiel.
+- **Quick Chat (Experimentell, standardmäßig AUS):** Registriert Hotkeys (`RegisterHotKey`) nur bei manueller Aktivierung und sendet `SendInput`-Scancodes ausschließlich, wenn `League of Legends.exe` im Vordergrund ist.
 
 <details>
 <summary>Hinweise zu heuristischen Fehlalarmen & lokaler Prüfung</summary>
