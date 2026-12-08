@@ -25,3 +25,18 @@
 5. **Release Notes / What's New Standard (English Only)**
    - Every release must include clear, bulleted Release Notes (`docs/releases/vX.Y.Z.md`) listing all new features, improvements, and bug fixes.
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
+
+## UI Theme Naming Convention
+
+All theme dropdown labels (`Strings.*.xaml`) and README theme lists (`README.md`, `docs/i18n/*`) must follow the canonical naming format below—never revert the 4 base themes to `深邃黑`, `石墨灰`, `純淨白`/`纯净白`, or `毛玻璃`:
+
+1. `黑（Dark）`
+2. `灰（Gray）`
+3. `白（Light）`
+4. `玻璃（Glass）`
+5. `暗影島（Shadow）` (`暗影岛（Shadow）` in `zh-CN`)
+6. `海克斯（Hextech）`
+7. `德瑪西亞（Demacia）` (`德玛西亚（Demacia）` in `zh-CN`)
+8. `愛歐尼亞（Ionia）` (`艾欧尼亚（Ionia）` in `zh-CN`)
+
+Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must keep concise single-word localized names paired with `(English)` (except `en-US`, which uses the English name directly).

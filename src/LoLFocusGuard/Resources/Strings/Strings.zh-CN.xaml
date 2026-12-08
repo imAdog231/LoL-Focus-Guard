@@ -12,10 +12,10 @@
     <sys:String x:Key="Str_StatusDisconnected">未连接</sys:String>
     <sys:String x:Key="Str_LanguageLabel">语言</sys:String>
     <sys:String x:Key="Str_ThemeLabel">主题配色</sys:String>
-    <sys:String x:Key="Str_ThemeLight">纯净白（Light）</sys:String>
-    <sys:String x:Key="Str_ThemeGray">石墨灰（Gray）</sys:String>
-    <sys:String x:Key="Str_ThemeDark">深邃黑（Dark）</sys:String>
-    <sys:String x:Key="Str_ThemeGlass">毛玻璃（Glass）</sys:String>
+    <sys:String x:Key="Str_ThemeLight">白（Light）</sys:String>
+    <sys:String x:Key="Str_ThemeGray">灰（Gray）</sys:String>
+    <sys:String x:Key="Str_ThemeDark">黑（Dark）</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">玻璃（Glass）</sys:String>
     <sys:String x:Key="Str_ThemeShadow">暗影岛（Shadow）</sys:String>
     <sys:String x:Key="Str_ThemeHextech">海克斯（Hextech）</sys:String>
     <sys:String x:Key="Str_ThemeDemacia">德玛西亚（Demacia）</sys:String>
