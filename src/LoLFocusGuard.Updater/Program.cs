@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Threading;
 
 namespace LoLFocusGuard.Updater;
@@ -26,31 +27,40 @@ internal static class Program
                 parentPid = pidValue;
             }
 
-            if (string.IsNullOrWhiteSpace(sourceDir) || string.IsNullOrWhiteSpace(targetDir))
+            if (string.IsNullOrWhiteSpace(targetDir) ||
+                (string.IsNullOrWhiteSpace(zipPath) && string.IsNullOrWhiteSpace(sourceDir)))
             {
-                Console.Error.WriteLine("Missing required --source or --target arguments.");
                 return 2;
             }
 
-            string fullSource = Path.GetFullPath(sourceDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            string fullTarget = Path.GetFullPath(targetDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-
-            if (!Directory.Exists(fullSource))
-            {
-                Console.Error.WriteLine($"Source directory does not exist: {fullSource}");
-                return 3;
-            }
-
-            if (string.Equals(fullSource, fullTarget, StringComparison.OrdinalIgnoreCase))
-            {
-                Console.Error.WriteLine("Source and target directories must be distinct.");
-                return 4;
-            }
+            string fullTarget = Path.GetFullPath(targetDir)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
             if (IsProtectedSystemDirectory(fullTarget))
             {
-                Console.Error.WriteLine($"Refusing to write to protected system directory: {fullTarget}");
                 return 5;
+            }
+
+            bool hasZip = !string.IsNullOrWhiteSpace(zipPath);
+            string? fullZip = hasZip ? Path.GetFullPath(zipPath!) : null;
+            string? fullSource = !string.IsNullOrWhiteSpace(sourceDir)
+                ? Path.GetFullPath(sourceDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                : null;
+
+            if (hasZip)
+            {
+                if (!File.Exists(fullZip!))
+                {
+                    return 3;
+                }
+            }
+            else if (!Directory.Exists(fullSource!))
+            {
+                return 3;
+            }
+            else if (string.Equals(fullSource, fullTarget, StringComparison.OrdinalIgnoreCase))
+            {
+                return 4;
             }
 
             if (parentPid.HasValue)
@@ -59,9 +69,17 @@ internal static class Program
             }
 
             Directory.CreateDirectory(fullTarget);
-            CopyDirectoryRecursive(fullSource, fullTarget);
 
-            CleanupTempArtifacts(zipPath, fullSource);
+            if (hasZip)
+            {
+                ExtractZipWithRetry(fullZip!, fullTarget);
+            }
+            else
+            {
+                CopyDirectoryRecursive(fullSource!, fullTarget);
+            }
+
+            CleanupTempArtifacts(fullZip, fullSource);
 
             if (!noLaunch && !string.IsNullOrWhiteSpace(exeName))
             {
@@ -79,9 +97,8 @@ internal static class Program
 
             return 0;
         }
-        catch (Exception ex)
+        catch
         {
-            Console.Error.WriteLine($"Updater failed: {ex.Message}");
             return 1;
         }
     }
@@ -161,7 +178,50 @@ internal static class Program
             // Process already exited
         }
 
-        Thread.Sleep(250);
+        Thread.Sleep(300);
+    }
+
+    private static void ExtractZipWithRetry(string zipPath, string targetDir)
+    {
+        string fullTargetRoot = Path.GetFullPath(targetDir)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        using ZipArchive archive = ZipFile.OpenRead(zipPath);
+        foreach (ZipArchiveEntry entry in archive.Entries)
+        {
+            if (string.IsNullOrEmpty(entry.Name))
+                continue;
+
+            string destFile = Path.GetFullPath(Path.Combine(targetDir, entry.FullName));
+            if (!destFile.StartsWith(fullTargetRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException($"Blocked unsafe archive entry path: {entry.FullName}");
+            }
+
+            string? parent = Path.GetDirectoryName(destFile);
+            if (!string.IsNullOrEmpty(parent))
+            {
+                Directory.CreateDirectory(parent);
+            }
+
+            const int maxAttempts = 6;
+            for (int attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                try
+                {
+                    entry.ExtractToFile(destFile, overwrite: true);
+                    break;
+                }
+                catch (IOException) when (attempt < maxAttempts)
+                {
+                    Thread.Sleep(400);
+                }
+                catch (UnauthorizedAccessException) when (attempt < maxAttempts)
+                {
+                    Thread.Sleep(400);
+                }
+            }
+        }
     }
 
     private static void CopyDirectoryRecursive(string sourceDir, string targetDir)
@@ -207,7 +267,7 @@ internal static class Program
         }
     }
 
-    private static void CleanupTempArtifacts(string? zipPath, string stagedSource)
+    private static void CleanupTempArtifacts(string? zipPath, string? stagedSource)
     {
         string tempRoot = Path.GetFullPath(Path.GetTempPath())
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -229,17 +289,20 @@ internal static class Program
             }
         }
 
-        try
+        if (!string.IsNullOrWhiteSpace(stagedSource))
         {
-            if (stagedSource.StartsWith(tempRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
-                Directory.Exists(stagedSource))
+            try
             {
-                Directory.Delete(stagedSource, recursive: true);
+                if (stagedSource.StartsWith(tempRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+                    Directory.Exists(stagedSource))
+                {
+                    Directory.Delete(stagedSource, recursive: true);
+                }
             }
-        }
-        catch
-        {
-            // Ignore cleanup failure
+            catch
+            {
+                // Ignore cleanup failure
+            }
         }
     }
 }

@@ -52,7 +52,7 @@ public sealed class UpdateCheckService
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases/latest";
     private const string ReleasesListApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases?per_page=15";
     private const string DefaultFriendManifestUrl = "https://raw.githubusercontent.com/imAdog231/LoL-Focus-Guard/main/channels/friend.json";
-    private const string UpdaterExeName = "LoL-Focus-Guard-Updater.exe";
+    private const string UpdaterExeName = "LoLFocusGuard.Updater.exe";
 
     private sealed class FriendManifestDto
     {
@@ -778,7 +778,19 @@ public sealed class UpdateCheckService
 
             if (IsProtectedSystemDirectory(targetDir))
             {
-                error = $"Refused to update protected system directory: {targetDir}";
+                error = $"Refused to update protected system directory: {targetDir}. Please install friend edition in {AppChannelService.GetDefaultFriendInstallDir()}";
+                return false;
+            }
+
+            if (!HasDirectoryWriteAccess(targetDir))
+            {
+                error = $"Directory is not writable without UAC: {targetDir}. Please move friend edition to {AppChannelService.GetDefaultFriendInstallDir()}";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath))
+            {
+                error = "Verified update zip package not found.";
                 return false;
             }
 
@@ -798,17 +810,14 @@ public sealed class UpdateCheckService
             };
             psi.ArgumentList.Add("--pid");
             psi.ArgumentList.Add(Environment.ProcessId.ToString());
+            psi.ArgumentList.Add("--zip");
+            psi.ArgumentList.Add(zipPath);
             psi.ArgumentList.Add("--source");
             psi.ArgumentList.Add(stagedDir);
             psi.ArgumentList.Add("--target");
             psi.ArgumentList.Add(targetDir);
             psi.ArgumentList.Add("--exe");
             psi.ArgumentList.Add(currentExe);
-            if (!string.IsNullOrWhiteSpace(zipPath))
-            {
-                psi.ArgumentList.Add("--zip");
-                psi.ArgumentList.Add(zipPath);
-            }
 
             Process.Start(psi);
             return true;
@@ -816,6 +825,21 @@ public sealed class UpdateCheckService
         catch (Exception ex)
         {
             error = ex.Message;
+            return false;
+        }
+    }
+
+    private static bool HasDirectoryWriteAccess(string dirPath)
+    {
+        try
+        {
+            string probe = Path.Combine(dirPath, $".write-probe-{Guid.NewGuid():N}.tmp");
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
+            return true;
+        }
+        catch
+        {
             return false;
         }
     }

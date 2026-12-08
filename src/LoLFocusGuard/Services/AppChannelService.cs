@@ -68,6 +68,9 @@ public static class AppChannelService
     public static string GetSettingsFileName() =>
         IsFriendChannel ? "settings.friend.json" : "settings.json";
 
+    public static string GetDefaultFriendInstallDir() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LoL-Focus-Guard-Friend");
+
     public static void Reload(string? baseDirectoryOverride = null)
     {
         lock (SyncLock)
