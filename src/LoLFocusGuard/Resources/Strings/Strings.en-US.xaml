@@ -262,7 +262,7 @@
     <sys:String x:Key="Log_ProfileImportFailed">Failed to load profile: {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">Test Channel Unlock</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">Enter an invite code to switch to the Beta or Dev test channel (early features &amp; one-click auto-updates; or click the bottom-left version label 5 times).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Enter an invite code or passphrase to verify and unlock access.</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">Unlock</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Invalid invite code. Please check and try again.</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta Test Channel Active</sys:String>

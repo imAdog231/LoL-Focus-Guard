@@ -262,7 +262,7 @@
     <sys:String x:Key="Log_ProfileImportFailed">读取配置文件失败：{0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">测试通道解锁</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">输入邀请码以切换至 Beta 或 Dev 测试通道（支持抢先体验功能与一键自动更新；也可连击左下角版本号 5 次快速跳转）。</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">请输入邀请码或通关密语以验证并解锁对应功能通道。</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">解锁切换</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">邀请码无效，请检查后重试。</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">目前已启用 Beta 公开测试通道</sys:String>

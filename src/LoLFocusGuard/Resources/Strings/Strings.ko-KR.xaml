@@ -262,7 +262,7 @@
     <sys:String x:Key="Log_ProfileImportFailed">프로필 불러오기 실패: {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">테스트 채널 잠금 해제</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">초대 코드를 입력해 Beta 또는 Dev 테스트 채널로 전환하세요 (선행 기능 및 원클릭 자동 업데이트 지원 / 버전 5회 클릭으로도 이동).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">초대 코드 또는 암호를 입력해 인증하고 잠금을 해제하세요.</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">잠금 해제</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">유효하지 않은 코드입니다. 다시 확인해 주세요.</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta 테스트 채널 활성화됨</sys:String>

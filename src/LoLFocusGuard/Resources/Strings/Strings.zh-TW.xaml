@@ -262,7 +262,7 @@
     <sys:String x:Key="Log_ProfileImportFailed">讀取設定檔失敗：{0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">測試通道解鎖</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">輸入邀請碼以切換至 Beta 或 Dev 測試通道（支援搶先體驗功能與一鍵自動更新；也可連點左下角版本號 5 下快速跳轉）。</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">請輸入邀請碼或通關密語以驗證並解鎖對應功能通道。</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">解鎖切換</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">邀請碼無效，請確認後重試。</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">目前已啟用 Beta 公開測試通道</sys:String>

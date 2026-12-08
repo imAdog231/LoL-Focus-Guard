@@ -262,7 +262,7 @@
     <sys:String x:Key="Log_ProfileImportFailed">Error al cargar perfil: {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">Desbloquear Canal de Pruebas</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">Ingresa un código de invitación para cambiar al canal Beta o Dev (funciones anticipadas y actualización automática; o haz clic 5 veces en la versión).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Ingresa un código de invitación o frase clave para verificar y desbloquear el acceso.</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">Desbloquear</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Código inválido. Verifícalo e inténtalo de nuevo.</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">Canal de Pruebas Beta Activo</sys:String>

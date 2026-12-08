@@ -262,7 +262,7 @@
     <sys:String x:Key="Log_ProfileImportFailed">Profil konnte nicht geladen werden: {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">Testkanal freischalten</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">Gib einen Einladungscode ein, um zum Beta- oder Dev-Testkanal zu wechseln (Vorabfunktionen &amp; Ein-Klick-Updates; oder 5× auf die Version klicken).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Gib einen Einladungscode oder ein Kennwort ein, um den Zugang freizuschalten.</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">Freischalten</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Ungültiger Code. Bitte prüfen und erneut versuchen.</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta-Testkanal aktiv</sys:String>

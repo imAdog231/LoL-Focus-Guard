@@ -262,7 +262,7 @@
     <sys:String x:Key="Log_ProfileImportFailed">プロファイルの読み込みに失敗：{0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">テストチャンネル解除</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">招待コードを入力して Beta または Dev テストチャンネルへ切り替えます（先行機能・ワンクリック自動更新対応／バージョン表示 5 回クリックでも移動可）。</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">招待コードまたはパスフレーズを入力して認証してください。</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">解除して切替</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">招待コードが無効です。確認してやり直してください。</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta テストチャンネル有効</sys:String>
