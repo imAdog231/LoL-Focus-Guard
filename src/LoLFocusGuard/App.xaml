@@ -21,7 +21,7 @@
                                           Direction="270"
                                           Color="#040814"
                                           RenderingBias="Performance"
-                                          Opacity="{DynamicResource CardShadowOpacity}" />
+                                          Opacity="0.22" />
                     </Setter.Value>
                 </Setter>
             </Style>

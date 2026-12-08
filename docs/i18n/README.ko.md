@@ -54,57 +54,36 @@
 
 ---
 
-**초경량 유틸리티, 깔끔한 UI, 소스 공개.** 큐를 기다리는 동안 채팅, 웹 서핑, 다른 게임을 하다가 LoL 클라이언트가 갑자기 앞으로 튀어나와 방해받는 일이 없어집니다.
+**가볍고 깔끔하며 소스 공개.** 큐를 기다리는 동안 채팅, 웹 서핑, 다른 게임을 하다가 LoL 클라이언트가 갑자기 앞으로 튀어나와 방해받는 일이 없어집니다.
 
-`초경량 유틸리티` · `낮은 리소스 점유` · `간편한 설정` · `트레이 상주`
+<p align="left">
+  <img src="https://img.shields.io/badge/Lightweight%20Utility-1E293B?style=flat-square" alt="Lightweight Utility" />
+  <img src="https://img.shields.io/badge/Low%20Memory-1E293B?style=flat-square" alt="Low Memory" />
+  <img src="https://img.shields.io/badge/Zero--Config-1E293B?style=flat-square" alt="Zero-Config" />
+  <img src="https://img.shields.io/badge/Tray%20Resident-1E293B?style=flat-square" alt="Tray Resident" />
+</p>
+
+<p align="center">
+  <img src="../assets/preview.png" alt="LoL Focus Guard UI" width="820" />
+</p>
 
 <a id="features"></a>
 ## 기능 소개
 
-<table>
-<tr>
-<td width="50%" valign="top">
+- **비침투형 Z-Order 포커스 보호**: 매치 잡힘이나 픽 전환 시 `LeagueClientUx.exe`가 포커스를 빼앗아도 최소화하지 않고 직전 창 계층 뒤(`다른 게임 -> 메모장 -> LoL`)로 즉시 돌려보냅니다. 직접 클릭과 `Alt+Tab` 전환은 잠금 방지 보호와 함께 통과하며, 경기 종료 후 결과 화면을 위해 자동으로 일시 중지됩니다(기본 `8`초, 조절 가능).
+- **LCU 자동 수락 및 픽 보조**: 로컬 `127.0.0.1` HTTPS 통신만 사용하여 매치 자동 수락(지연 조절), 시각적 챔피언 선택기가 포함된 칼바람 나락 벤치 우선순위 스나이퍼, 챔피언별 D / F 소환사 주문 자동 설정(모든 모드 / 칼바람 / 협곡)을 지원합니다.
+- **8가지 테마 및 8개 언어 실시간 전환**: 4가지 미니멀 테마(다크, 그레이, 라이트, 글래스)와 4가지 롤 유니버스 테마(그림자 군도, 마법공학, 데마시아, 아이오니아)를 제공하며 8개 언어 UI를 재시작 없이 전환할 수 있습니다.
+- **유연한 시작 옵션 및 안전한 자동 업데이트**: Windows 시작 시 자동 실행, LoL 클라이언트 실행 시 자동 깨우기(`--watch-lol`), 시스템 트레이 상주를 지원합니다. 시작/수동 업데이트 확인, SHA-256 검증 자동 설치 및 업그레이드 후 What's New 안내를 제공합니다.
+- **빠른 채팅 (실험실 기능, 기본 꺼짐)**: 실험실 섹션에 격리되어 있으며 `League of Legends.exe`가 활성 창일 때만 `RegisterHotKey` 및 하드웨어 스캔코드 `SendInput`으로 정형문을 전송합니다. 단일 전송 및 사용자 지정 간격(`≥300ms`) 반복 토글을 지원합니다.
 
-### 🛡️ Z-Order 포커스 복원
-매치 잡힘이나 픽 전환 시 `LeagueClientUx.exe`가 포커스를 빼앗아도 **최소화하지 않고** 직전 창 계층 뒤(`다른 게임 → 메모장 → LoL`)로 즉시 돌려보냅니다.
+<details>
+<summary>테마 프리셋, 시작 모드 및 설정 저장 위치</summary>
 
-</td>
-<td width="50%" valign="top">
+- **8가지 내장 테마**: `다크 (Dark)`, `그레이 (Gray)`, `라이트 (Light)`, `글래스 (Glass)`, `그림자 군도 (Shadow)`, `마법공학 (Hextech)`, `데마시아 (Demacia)`, `아이오니아 (Ionia)`.
+- **시작 모드**: 시스템 설정에서 **Windows 시작 시 자동 실행**(`--minimized`) 또는 **LoL 클라이언트 실행 시 자동 시작**(`--watch-lol`)을 선택할 수 있습니다.
+- **설정 저장**: `%LocalAppData%\LoL-Focus-Guard\settings.json`
 
-### 🎯 의도 감지 및 게임 후 자동 허용
-직접 LoL 창이나 작업 표시줄을 클릭하거나 `Alt+Tab`으로 전환할 때는 정상 통과하며, 경기 종료(`EndOfGame` 또는 게임 종료) 시 결과 화면을 위해 자동으로 일시 중지됩니다.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### ⚡ 내장 LCU 유틸리티
-**매치 자동 수락**(지연 시간 조절), **칼바람 벤치 스나이퍼**(시각적 챔피언 선택기 포함), 챔피언별 **D / F 스펠 자동 설정**을 로컬 `127.0.0.1` HTTPS로 지원합니다.
-
-</td>
-<td width="50%" valign="top">
-
-### 🚀 LoL 클라이언트 실행 시 자동 시작
-로그인 시 가벼운 감시자를 대기시켜 `LeagueClientUx.exe`가 켜질 때 자동으로 실행하며, LoL 종료 후에도 시스템 트레이에 상주합니다.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🎨 8가지 테마 및 8개 언어 실시간 전환
-**다크 (Dark)**, **그레이 (Gray)**, **라이트 (Light)**, **글래스 (Glass)**, **그림자 군도 (Shadow)**, **마법공학 (Hextech)**, **데마시아 (Demacia)**, **아이오니아 (Ionia)** 8가지 테마와 **8개 언어 UI**를 재시작 없이 전환할 수 있습니다.
-
-</td>
-<td width="50%" valign="top">
-
-### 💬 실험실: 빠른 채팅 및 반복 전송
-**실험실 기능** 탭에 분리(기본 꺼짐). 단축키 정형문 전송과 사용자 지정 간격(`≥300ms`)의 **반복 토글 모드** 및 실행 상태 표시를 지원합니다.
-
-</td>
-</tr>
-</table>
+</details>
 
 <a id="how-it-works"></a>
 ## 작동 원리
@@ -135,7 +114,7 @@ Windows 이벤트 훅으로 포그라운드 창 전환을 감시하고, `LeagueC
 | **Standard 버전** | `asInvoker` (UAC 없음) | 지원 | 차단됨 (`Win32 Error 5`) | **일부 고권한(UAC) 게임/에뮬레이터 미지원** |
 
 > [!TIP]
-> **설치 및 자동 실행:** `LoL-Focus-Guard-Setup.exe`에서 **Admin** 또는 **Standard**를 선택하고 바탕화면/시작 메뉴 바로가기를 만들 수 있습니다. 앱 내에서 **LoL 클라이언트 실행 시 자동 시작**을 활성화하세요.
+> **설치 및 자동 실행:** `LoL-Focus-Guard-Setup.exe`에서 **Admin** 또는 **Standard**를 선택하고 바탕화면/시작 메뉴 바로가기 또는 Windows 자동 시작을 설정할 수 있습니다. 앱 내 시스템 설정에서도 변경 가능합니다.
 
 > [!NOTE]
 > **Windows SmartScreen:** 상용 코드 서명 인증서가 없어 첫 실행 시 경고가 표시될 수 있습니다. **추가 정보 → 실행**을 클릭하세요.
@@ -145,7 +124,7 @@ Windows 이벤트 훅으로 포그라운드 창 전환을 감시하고, `LeagueC
 
 - **투명한 CI 빌드 및 해시:** 모든 바이너리는 **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** 에서 공개 소스로 직접 빌드되며 [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** 내 **VirusTotal** 링크, **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** 를 제공합니다.
 - **핵심 기능 (Riot Vanguard 안전):** 100% 외부 동작 — DLL 인젝션, 메모리 읽기/쓰기, 파일 변조, 게임 내 입력 시뮬레이션이 전혀 없습니다.
-- **실험실 기능 (기본 꺼짐):** 빠른 채팅(`RegisterHotKey` + `SendInput`)은 실험실 탭에 격리되어 있으며 기본 비활성화 상태입니다.
+- **실험실 기능 (기본 꺼짐):** 빠른 채팅(`RegisterHotKey` + `SendInput`)은 실험실 섹션에 격리되어 있으며 기본 비활성화 상태입니다.
 
 <details>
 <summary>VirusTotal 1/68 휴리스틱 오탐(Bkav Pro 등) 발생 이유 및 검증 방법</summary>

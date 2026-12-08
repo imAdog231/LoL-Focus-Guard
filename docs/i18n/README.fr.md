@@ -54,57 +54,36 @@ Bloquez les vols de focus, préservez l'ordre de vos fenêtres et automatisez la
 
 ---
 
-**Utilitaire léger, sans superflu, code source disponible.** Attendre en file ne doit plus vous couper de vos messages, navigateur ou autre jeu lorsque le client LoL passe au premier plan.
+**Léger, épuré, code source disponible.** Attendre en file ne doit plus vous couper de vos messages, navigateur ou autre jeu lorsque le client LoL passe au premier plan.
 
-`Utilitaire Léger` · `Faible Empreinte` · `Configuration Simple` · `Résident en Barre Système`
+<p align="left">
+  <img src="https://img.shields.io/badge/Lightweight%20Utility-1E293B?style=flat-square" alt="Lightweight Utility" />
+  <img src="https://img.shields.io/badge/Low%20Memory-1E293B?style=flat-square" alt="Low Memory" />
+  <img src="https://img.shields.io/badge/Zero--Config-1E293B?style=flat-square" alt="Zero-Config" />
+  <img src="https://img.shields.io/badge/Tray%20Resident-1E293B?style=flat-square" alt="Tray Resident" />
+</p>
+
+<p align="center">
+  <img src="../assets/preview.png" alt="LoL Focus Guard UI" width="820" />
+</p>
 
 <a id="features"></a>
 ## Fonctionnalités
 
-<table>
-<tr>
-<td width="50%" valign="top">
+- **Protection de focus Z-order non invasive** : Lorsque la file ou la sélection pousse LoL au premier plan, il le replace derrière la fenêtre précédente (`Autre Jeu -> Bloc-notes -> LoL`) sans le réduire. Les clics manuels et `Alt+Tab` passent librement, et une pause automatique s'active en fin de partie (`8s` par défaut, réglable).
+- **Acceptation auto LCU & outils de sélection** : Connexion locale via `127.0.0.1` HTTPS pour l'acceptation automatique, l'échange prioritaire sur le banc ARAM avec sélecteur visuel, et l'attribution auto des sorts D/F par champion.
+- **8 thèmes intégrés & 8 langues en direct** : Basculez instantanément entre 4 thèmes minimalistes (Sombre, Gris, Clair, Verre) et 4 thèmes de l'univers LoL (Ombres, Hextech, Demacia, Ionia), ainsi que 8 langues sans redémarrer.
+- **Démarrage flexible & mises à jour vérifiées** : Prend en charge le démarrage avec Windows, le lancement auto avec le client LoL (`--watch-lol`) et la barre système ; inclut la vérification des mises à jour, l'installation auto vérifiée par SHA-256 et les notes de version.
+- **Chat Rapide (Expérimental, désactivé par défaut)** : Isolé dans la section Expérimental. Utilise `RegisterHotKey` et `SendInput` matériel uniquement lorsque `League of Legends.exe` est au premier plan, en envoi unique ou répétition (`≥300ms`).
 
-### 🛡️ Restauration de Focus Z-Order
-Bloque les vols de focus de `LeagueClientUx.exe` et replace LoL directement derrière sa fenêtre précédente (`Autre Jeu → Bloc-notes → LoL`) — **sans réduire la fenêtre**.
+<details>
+<summary>Thèmes, modes de démarrage & sauvegarde des paramètres</summary>
 
-</td>
-<td width="50%" valign="top">
+- **8 Thèmes** : `Sombre (Dark)`, `Gris (Gray)`, `Clair (Light)`, `Verre (Glass)`, `Ombres (Shadow)`, `Hextech`, `Demacia` et `Ionia`.
+- **Modes de démarrage** : Activez **Démarrer avec Windows** (`--minimized`) ou **Lancement auto avec le client LoL** (`--watch-lol`) dans les Paramètres Système.
+- **Configuration** : `%LocalAppData%\LoL-Focus-Guard\settings.json`
 
-### 🎯 Détection d'Intention & Fin de Partie
-Les clics manuels sur LoL, barre des tâches ou `Alt+Tab` passent librement. En fin de partie (`EndOfGame` ou fermeture du jeu), Focus Guard se met en pause automatiquement.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### ⚡ Utilitaires LCU Intégrés
-**Acceptation Auto** (délai réglable), **ARAM Bench Sniper** avec sélecteur visuel de champions et **Sorts D/F automatiques** par champion via HTTPS local `127.0.0.1`.
-
-</td>
-<td width="50%" valign="top">
-
-### 🚀 Lancement Auto avec le Client LoL
-Un observateur léger à l'ouverture de session réveille automatiquement LoL Focus Guard au lancement de `LeagueClientUx.exe` (reste dans la zone de notification après fermeture).
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🎨 8 Thèmes & 8 Langues en Direct
-Passez instantanément entre **Sombre (Dark)**, **Gris (Gray)**, **Clair (Light)**, **Verre (Glass)**, **Ombres (Shadow)**, **Hextech**, **Demacia** et **Ionia**, plus **8 langues** sauvegardées dans `%LocalAppData%\LoL-Focus-Guard\settings.json`.
-
-</td>
-<td width="50%" valign="top">
-
-### 💬 Expérimental : Chat Rapide & Répétition
-Isolé dans l'onglet **Expérimental** (désactivé par défaut). Raccourcis Équipe / Tous plus mode **Répétition (Toggle)** (`≥300ms`) avec indicateur d'état actif.
-
-</td>
-</tr>
-</table>
+</details>
 
 <a id="how-it-works"></a>
 ## Fonctionnement
@@ -135,7 +114,7 @@ Surveille les changements de fenêtre via les hooks Windows, rend le focus à vo
 | **Mode Standard** | `asInvoker` (Sans UAC) | Compatible | Bloqué (`Win32 Error 5`) | **Ne supporte pas certains jeux/émulateurs avec UAC** |
 
 > [!TIP]
-> **Installateur & Lancement Auto :** Lancez `LoL-Focus-Guard-Setup.exe` pour choisir **Admin** ou **Standard** et créer des raccourcis Bureau / Menu Démarrer. Activez **Lancement auto avec le client LoL** dans l'app.
+> **Installateur & Démarrage :** Lancez `LoL-Focus-Guard-Setup.exe` pour choisir **Admin** ou **Standard** et configurer les raccourcis ou le démarrage avec Windows. Modifiable également dans les Paramètres Système.
 
 > [!NOTE]
 > **Windows SmartScreen :** Sans certificat de signature commerciale, Windows peut afficher SmartScreen au premier lancement. Cliquez sur **Informations complémentaires → Exécuter quand même**.
@@ -145,7 +124,7 @@ Surveille les changements de fenêtre via les hooks Windows, rend le focus à vo
 
 - **Builds CI Transparents :** Chaque binaire est compilé par **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** depuis le code public avec [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), liens **VirusTotal** et **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)**.
 - **Fonctions Principales (Riot Vanguard Safe) :** 100% externe — aucune injection DLL, aucune lecture/écriture mémoire, aucune modification de fichiers du jeu.
-- **Fonctions Expérimentales (Désactivées par défaut) :** Le Chat Rapide (`RegisterHotKey` + `SendInput`) est isolé dans l'onglet **Expérimental** et ne s'active que lorsque `League of Legends.exe` est au premier plan.
+- **Fonctions Expérimentales (Désactivées par défaut) :** Le Chat Rapide (`RegisterHotKey` + `SendInput`) est isolé dans la section **Expérimental** et ne s'active que lorsque `League of Legends.exe` est au premier plan.
 
 <details>
 <summary>Pourquoi VirusTotal peut afficher 1/68 faux positif heuristique (ex. Bkav Pro)</summary>

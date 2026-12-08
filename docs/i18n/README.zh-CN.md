@@ -54,57 +54,36 @@
 
 ---
 
-**轻量化小工具、简洁零负担、源码公开。** 排队时想刷手机、挂手游或回消息，不用再被突然弹出的 LOL 打断操作。
+**轻量、简洁、源码公开。** 排队时想刷手机、挂手游或回消息，不用再被突然弹出的 LOL 打断操作。
 
-`轻量化小工具` · `低资源占用` · `免复杂配置` · `后台常驻`
+<p align="left">
+  <img src="https://img.shields.io/badge/Lightweight%20Utility-1E293B?style=flat-square" alt="Lightweight Utility" />
+  <img src="https://img.shields.io/badge/Low%20Memory-1E293B?style=flat-square" alt="Low Memory" />
+  <img src="https://img.shields.io/badge/Zero--Config-1E293B?style=flat-square" alt="Zero-Config" />
+  <img src="https://img.shields.io/badge/Tray%20Resident-1E293B?style=flat-square" alt="Tray Resident" />
+</p>
+
+<p align="center">
+  <img src="../assets/preview.png" alt="LoL Focus Guard UI" width="820" />
+</p>
 
 <a id="features"></a>
 ## 功能介绍
 
-<table>
-<tr>
-<td width="50%" valign="top">
+- **原图层 Z-Order 防抢焦点**：排队弹出或选人切换时，直接把 LOL 放回原本所在的窗口层级后方（例如 手游 → 记事本 → LOL，放回后仍在记事本后面），不最小化窗口、不中断打字或游玩其他游戏；具备手动点击与 `Alt+Tab` 自动放行及防锁死保护，对局结束结算界面自动暂停拦截（默认 `8` 秒，可自定义）。
+- **LCU 自动接受与选人辅助**：纯本地 `127.0.0.1` HTTPS 通信，支持匹配自动接受（可调延迟）、大乱斗（ARAM）愿望清单自动抢板凳（内置英雄头像与定位筛选选择器），以及全模式／指定模式英雄自动切换召唤师技能（D / F）。
+- **8 套界面主题与 8 国语言**：内置 4 套极简主题（深邃黑、石墨灰、纯净白、毛玻璃）与 4 套英雄联盟宇宙主题（暗影岛、海克斯、德玛西亚、艾欧尼亚），支持英、繁中、简中、日、韩、西、德、法 8 国界面语言实时切换。
+- **自动化启动与版本更新**：支持随 Windows 开机自启、随 LOL 客户端自动唤起（`--watch-lol`）、关闭最小化到系统托盘常驻；内置启动检查更新、SHA-256 校验自动安装，以及版本升级后首次打开自动弹出更新日志（What's New）。
+- **快捷喊话（实验性可选）**：独立收纳于「实验性功能」分类（默认关闭），通过 Windows 注册热键与硬件扫描码仅在 `League of Legends.exe` 处于前台时发送预设文本，支持单次发送与开关连发模式（可调间隔 `≥300ms` 与状态提示）。
 
-### 🛡️ 原图层 Z-Order 防抢焦点
-排队或选人弹窗时，直接把 LOL 放回它原本所在的窗口层级（例如 手游 → 记事本 → LOL，放回后仍在记事本后面）—— **完全不最小化**。
+<details>
+<summary>主题配色、启动模式与配置保存细节</summary>
 
-</td>
-<td width="50%" valign="top">
+- **8 套内置主题**：`深邃黑（Dark）`、`石墨灰（Gray）`、`纯净白（Light）`、`毛玻璃（Glass）`、`暗影岛（Shadow）`、`海克斯（Hextech）`、`德玛西亚（Demacia）`、`艾欧尼亚（Ionia）`。
+- **双启动模式**：可在「系统设置」自由开启 **随 Windows 开机自动启动**（`--minimized`）或 **随 LOL 客户端自动启动**（`--watch-lol` 后台监听）。
+- **配置保存**：所有偏好自动保存在 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
 
-### 🎯 人为意图与赛后自动放行
-手动点击任务栏、窗口或 `Alt+Tab` 切换都会正常放行，并有防锁死保护；对局结束进入结算界面时自动暂停拦截，时长可自定义。
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### ⚡ 内置 LCU 实用辅助
-支持匹配 **自动接受**（可调延迟）、**大乱斗 ARAM 自动抢板凳英雄**（带可视化选择器），以及指定英雄自动切换 **D / F 召唤师技能**，纯本地 `127.0.0.1` HTTPS 运行。
-
-</td>
-<td width="50%" valign="top">
-
-### 🚀 随 LOL 自动启动
-支持 **随 LOL 客户端自动启动（Auto-launch with LoL Client）**，开机后台轻量监听，检测到 `LeagueClientUx.exe` 启动时自动唤起，关闭 LOL 后保持托盘常驻。
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🎨 8 套主题配色与 8 国语言
-支持实时切换 **深邃黑（Dark）**、**石墨灰（Gray）**、**纯净白（Light）**、**毛玻璃（Glass）**、**暗影岛（Shadow）**、**海克斯（Hextech）**、**德玛西亚（Demacia）**、**艾欧尼亚（Ionia）** 8 套主题，以及 **8 国语言界面**，配置自动保存在 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
-
-</td>
-<td width="50%" valign="top">
-
-### 💬 快捷喊话（实验性可选）
-独立放置在 **实验性功能** 分页（默认关闭），支持自定义热键发送队伍／全体消息，并新增 **开关连发模式**（可调间隔 `≥300ms`）与醒目的运行状态提示。
-
-</td>
-</tr>
-</table>
+</details>
 
 <a id="how-it-works"></a>
 ## 运作原理
@@ -135,7 +114,7 @@
 | **Standard 版** | `asInvoker`（免 UAC） | 支持 | 无法抢回（`Error 5`） | **不支持部分高权限（UAC）游戏／模拟器** |
 
 > [!TIP]
-> **双击安装与自动唤起：** 运行 `LoL-Focus-Guard-Setup.exe` 可单选 **Admin** 或 **Standard** 版，并自由勾选「创建桌面快捷方式」与「创建 Windows 开始菜单快捷方式」。进入软件后可开启 **「随 LOL 客户端自动启动」**。
+> **双击安装与启动选项：** 运行 `LoL-Focus-Guard-Setup.exe` 可单选 **Admin** 或 **Standard** 版，并自由勾选创建桌面快捷方式、开始菜单快捷方式或开机自动启动；也可在软件「系统设置」页切换随 Windows 启动或随 LOL 客户端自动唤起。
 
 > [!NOTE]
 > **Windows SmartScreen 提示：** 本项目为无付费商业数字签名的免费源码公开软件，首次运行若出现警告窗口，请点击 **「更多信息 → 仍要运行」** 即可。
@@ -145,7 +124,7 @@
 
 - **透明构建与校验：** 所有发行版均由 **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** 从公开源码编译，并附上 [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt)、**[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** 内的 **VirusTotal** 扫描链接，以及 **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** 来源证明。
 - **核心功能（Riot Vanguard 兼容）：** 防抢焦点与 LCU 辅助为 100% 纯外部 API 操作——零 DLL 注入、零游戏内存读写、不修改任何游戏文件，且无任何游戏内输入模拟。
-- **实验性功能（默认关闭）：** 快捷喊话（`RegisterHotKey` + 硬件扫描码 `SendInput`）独立放置于「实验性功能」分页且默认关闭，仅在 `League of Legends.exe` 处于前台时生效。
+- **实验性功能（默认关闭）：** 快捷喊话（`RegisterHotKey` + 硬件扫描码 `SendInput`）独立放置于「实验性功能」分类且默认关闭，仅在 `League of Legends.exe` 处于前台时生效。
 
 <details>
 <summary>为何 VirusTotal 可能出现个别引擎（如 Bkav Pro 1/68）启发式误报与验证方式</summary>
