@@ -12,14 +12,14 @@
     <sys:String x:Key="Str_StatusDisconnected">Getrennt</sys:String>
     <sys:String x:Key="Str_LanguageLabel">Sprache</sys:String>
     <sys:String x:Key="Str_ThemeLabel">Design</sys:String>
-    <sys:String x:Key="Str_ThemeLight">Hell (Weiß)</sys:String>
-    <sys:String x:Key="Str_ThemeGray">Grau</sys:String>
-    <sys:String x:Key="Str_ThemeDark">Dunkel (Schwarz)</sys:String>
-    <sys:String x:Key="Str_ThemeGlass">Glass (Glas)</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata Dunkel</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">Hextech-Blau</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">Mitternachtsschiefer</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">Sakura-Nacht</sys:String>
+    <sys:String x:Key="Str_ThemeLight">Hell (Light)</sys:String>
+    <sys:String x:Key="Str_ThemeGray">Grau (Gray)</sys:String>
+    <sys:String x:Key="Str_ThemeDark">Dunkel (Dark)</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">Glas (Glass)</sys:String>
+    <sys:String x:Key="Str_ThemeShadow">Schatten (Shadow)</sys:String>
+    <sys:String x:Key="Str_ThemeHextech">Hextech (Hextech)</sys:String>
+    <sys:String x:Key="Str_ThemeDemacia">Demacia (Demacia)</sys:String>
+    <sys:String x:Key="Str_ThemeIonia">Ionia (Ionia)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Fokus &amp; Warteschlange</sys:String>

@@ -10,12 +10,19 @@
         <GradientStop Color="#4493C5FD" Offset="0.5" />
         <GradientStop Color="#28FFFFFF" Offset="1" />
     </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardBorder" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#99FFFFFF" Offset="0" />
+        <GradientStop Color="#5593C5FD" Offset="0.5" />
+        <GradientStop Color="#33FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="NavActiveBorder" Color="#7DD3FC" />
     <SolidColorBrush x:Key="TextPrimary" Color="#FFFFFF" />
     <SolidColorBrush x:Key="TextSecondary" Color="#DCE6F2" />
     <SolidColorBrush x:Key="AccentGold" Color="#FBBF24" />
     <SolidColorBrush x:Key="AccentTeal" Color="#38BDF8" />
     <SolidColorBrush x:Key="AccentPrimaryBg" Color="#0284C7" />
     <SolidColorBrush x:Key="AccentPrimaryHover" Color="#0EA5E9" />
+    <SolidColorBrush x:Key="AccentPrimaryBorder" Color="#7DD3FC" />
     <SolidColorBrush x:Key="AccentPrimaryText" Color="#FFFFFF" />
     <SolidColorBrush x:Key="AccentSelectedBg" Color="#B3164E63" />
     <SolidColorBrush x:Key="AccentSelectedText" Color="#BAE6FD" />
@@ -40,4 +47,10 @@
     <SolidColorBrush x:Key="RiskBannerText" Color="#FEF3C7" />
     <SolidColorBrush x:Key="LogTimeText" Color="#CBD5E1" />
     <SolidColorBrush x:Key="LogMessageText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BadgeAdminBg" Color="#8833240C" />
+    <SolidColorBrush x:Key="BadgeAdminBorder" Color="#FBBF24" />
+    <SolidColorBrush x:Key="BadgeAdminText" Color="#FEF08A" />
+    <SolidColorBrush x:Key="BadgeStdBg" Color="#88163352" />
+    <SolidColorBrush x:Key="BadgeStdBorder" Color="#38BDF8" />
+    <SolidColorBrush x:Key="BadgeStdText" Color="#E0F2FE" />
 </ResourceDictionary>

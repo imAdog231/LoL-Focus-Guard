@@ -241,7 +241,7 @@
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
                                     <Setter TargetName="Bg" Property="Background" Value="{DynamicResource NavActiveBg}" />
-                                    <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+                                    <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource NavActiveBorder}" />
                                     <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource AccentTeal}" />
                                     <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                 </Trigger>
@@ -319,7 +319,7 @@
             <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
                 <Setter Property="Background" Value="{DynamicResource AccentPrimaryBg}" />
                 <Setter Property="Foreground" Value="{DynamicResource AccentPrimaryText}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource AccentTeal}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBorder}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">

@@ -16,10 +16,10 @@
     <sys:String x:Key="Str_ThemeGray">Gray</sys:String>
     <sys:String x:Key="Str_ThemeDark">Dark</sys:String>
     <sys:String x:Key="Str_ThemeGlass">Glass</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata Dark</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">Hextech Blue</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">Midnight Slate</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">Sakura Night</sys:String>
+    <sys:String x:Key="Str_ThemeShadow">Shadow Isles</sys:String>
+    <sys:String x:Key="Str_ThemeHextech">Hextech</sys:String>
+    <sys:String x:Key="Str_ThemeDemacia">Demacia</sys:String>
+    <sys:String x:Key="Str_ThemeIonia">Ionia</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Focus &amp; Queue</sys:String>

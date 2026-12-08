@@ -12,14 +12,14 @@
     <sys:String x:Key="Str_StatusDisconnected">연결 안 됨</sys:String>
     <sys:String x:Key="Str_LanguageLabel">언어</sys:String>
     <sys:String x:Key="Str_ThemeLabel">테마</sys:String>
-    <sys:String x:Key="Str_ThemeLight">라이트 (화이트)</sys:String>
-    <sys:String x:Key="Str_ThemeGray">그레이 (회색)</sys:String>
-    <sys:String x:Key="Str_ThemeDark">다크 (블랙)</sys:String>
-    <sys:String x:Key="Str_ThemeGlass">Glass (유리)</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata 다크</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">마법공학 블루</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">미드나잇 슬레이트</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">사쿠라 나이트</sys:String>
+    <sys:String x:Key="Str_ThemeLight">라이트 (Light)</sys:String>
+    <sys:String x:Key="Str_ThemeGray">그레이 (Gray)</sys:String>
+    <sys:String x:Key="Str_ThemeDark">다크 (Dark)</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">글래스 (Glass)</sys:String>
+    <sys:String x:Key="Str_ThemeShadow">그림자 군도 (Shadow)</sys:String>
+    <sys:String x:Key="Str_ThemeHextech">마법공학 (Hextech)</sys:String>
+    <sys:String x:Key="Str_ThemeDemacia">데마시아 (Demacia)</sys:String>
+    <sys:String x:Key="Str_ThemeIonia">아이오니아 (Ionia)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">탐색</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">포커스 및 매치</sys:String>

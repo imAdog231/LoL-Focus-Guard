@@ -14,23 +14,42 @@ public static class ThemeService
     public const string Gray = "Gray";
     public const string Light = "Light";
     public const string Glass = "Glass";
-    public const string StrataDark = "StrataDark";
-    public const string HextechBlue = "HextechBlue";
-    public const string MidnightSlate = "MidnightSlate";
-    public const string SakuraNight = "SakuraNight";
+    public const string Shadow = "Shadow";
+    public const string Hextech = "Hextech";
+    public const string Demacia = "Demacia";
+    public const string Ionia = "Ionia";
 
     public static string CurrentTheme { get; private set; } = Dark;
 
     public static string NormalizeTheme(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return Dark;
+
+        if (name.Equals(Dark, StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("StrataDark", StringComparison.OrdinalIgnoreCase))
+        {
+            return Dark;
+        }
+        if (name.Equals(Gray, StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("MidnightSlate", StringComparison.OrdinalIgnoreCase))
+        {
+            return Gray;
+        }
         if (name.Equals(Light, StringComparison.OrdinalIgnoreCase)) return Light;
-        if (name.Equals(Gray, StringComparison.OrdinalIgnoreCase)) return Gray;
         if (name.Equals(Glass, StringComparison.OrdinalIgnoreCase)) return Glass;
-        if (name.Equals(StrataDark, StringComparison.OrdinalIgnoreCase)) return StrataDark;
-        if (name.Equals(HextechBlue, StringComparison.OrdinalIgnoreCase)) return HextechBlue;
-        if (name.Equals(MidnightSlate, StringComparison.OrdinalIgnoreCase)) return MidnightSlate;
-        if (name.Equals(SakuraNight, StringComparison.OrdinalIgnoreCase)) return SakuraNight;
+        if (name.Equals(Shadow, StringComparison.OrdinalIgnoreCase)) return Shadow;
+        if (name.Equals(Hextech, StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("HextechBlue", StringComparison.OrdinalIgnoreCase))
+        {
+            return Hextech;
+        }
+        if (name.Equals(Demacia, StringComparison.OrdinalIgnoreCase)) return Demacia;
+        if (name.Equals(Ionia, StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("SakuraNight", StringComparison.OrdinalIgnoreCase))
+        {
+            return Ionia;
+        }
+
         return Dark;
     }
 
@@ -76,7 +95,8 @@ public static class ThemeService
 
         try
         {
-            int darkTitleBar = CurrentTheme == Light ? 0 : 1;
+            bool isLightTheme = CurrentTheme == Light || CurrentTheme == Demacia;
+            int darkTitleBar = isLightTheme ? 0 : 1;
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkTitleBar, sizeof(int));
 
             HwndSource? source = HwndSource.FromHwnd(hwnd);
@@ -117,7 +137,6 @@ public static class ThemeService
                 }
                 else
                 {
-                    // Fallback for systems without DWM Acrylic support: sleek translucent slate-blue
                     if (source?.CompositionTarget != null)
                     {
                         source.CompositionTarget.BackgroundColor = Color.FromRgb(22, 34, 53);
@@ -144,10 +163,10 @@ public static class ThemeService
                     {
                         Light => Color.FromRgb(243, 245, 248),
                         Gray => Color.FromRgb(43, 46, 51),
-                        StrataDark => Color.FromRgb(12, 15, 20),
-                        HextechBlue => Color.FromRgb(7, 16, 28),
-                        MidnightSlate => Color.FromRgb(17, 21, 28),
-                        SakuraNight => Color.FromRgb(20, 15, 26),
+                        Shadow => Color.FromRgb(7, 13, 12),
+                        Hextech => Color.FromRgb(9, 20, 40),
+                        Demacia => Color.FromRgb(243, 245, 248),
+                        Ionia => Color.FromRgb(20, 16, 36),
                         _ => Color.FromRgb(15, 20, 25)
                     };
                     source.CompositionTarget.BackgroundColor = bgColor;
@@ -169,7 +188,7 @@ public static class ThemeService
             {
                 AccentState = enable ? ACCENT_ENABLE_ACRYLICBLURBEHIND : ACCENT_DISABLED,
                 AccentFlags = enable ? 2 : 0,
-                GradientColor = enable ? 0x5522150Eu : 0u, // AABBGGRR translucent dark-blue tint
+                GradientColor = enable ? 0x5522150Eu : 0u,
                 AnimationId = 0
             };
 

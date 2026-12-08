@@ -48,7 +48,7 @@
 
         <Border Grid.Row="2"
                 Background="{DynamicResource BgCard}"
-                BorderBrush="{DynamicResource BorderSubtle}"
+                BorderBrush="{DynamicResource CardBorder}"
                 BorderThickness="1"
                 CornerRadius="10"
                 Padding="16,14">

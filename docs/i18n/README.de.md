@@ -94,7 +94,7 @@ Ein leichter Wächter bei Anmeldung weckt LoL Focus Guard automatisch, sobald `L
 <td width="50%" valign="top">
 
 ### 🎨 8 Themes & 8 Sprachen Live-UI
-Wechsle sofort zwischen **Dunkel**, **Grau**, **Hell**, **Glass**, **Strata Dunkel**, **Hextech-Blau**, **Mitternachtsschiefer** und **Sakura-Nacht** sowie **8 UI-Sprachen**, gespeichert in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+Wechsle sofort zwischen **Dunkel (Dark)**, **Grau (Gray)**, **Hell (Light)**, **Glas (Glass)**, **Schatten (Shadow)**, **Hextech**, **Demacia** und **Ionia** sowie **8 UI-Sprachen**, gespeichert in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
 
 </td>
 <td width="50%" valign="top">

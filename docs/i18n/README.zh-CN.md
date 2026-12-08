@@ -94,7 +94,7 @@
 <td width="50%" valign="top">
 
 ### 🎨 8 套主题配色与 8 国语言
-支持实时切换 **黑（Dark）**、**灰（Gray）**、**白（Light）**、**Glass（玻璃）**、**Strata 深邃黑**、**海克斯科技蓝金**、**午夜石板灰**、**暗夜樱花紫** 8 套主题，以及 **8 国语言界面**，配置自动保存在 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
+支持实时切换 **深邃黑（Dark）**、**石墨灰（Gray）**、**纯净白（Light）**、**毛玻璃（Glass）**、**暗影岛（Shadow）**、**海克斯（Hextech）**、**德玛西亚（Demacia）**、**艾欧尼亚（Ionia）** 8 套主题，以及 **8 国语言界面**，配置自动保存在 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
 
 </td>
 <td width="50%" valign="top">

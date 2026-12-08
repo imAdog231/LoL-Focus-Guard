@@ -6,12 +6,15 @@
     <SolidColorBrush x:Key="BgSurface" Color="#40454E" />
     <SolidColorBrush x:Key="BgInput" Color="#24272B" />
     <SolidColorBrush x:Key="BorderSubtle" Color="#525864" />
+    <SolidColorBrush x:Key="CardBorder" Color="#525864" />
+    <SolidColorBrush x:Key="NavActiveBorder" Color="#2DD4BF" />
     <SolidColorBrush x:Key="TextPrimary" Color="#F1F3F5" />
     <SolidColorBrush x:Key="TextSecondary" Color="#B8C0CC" />
     <SolidColorBrush x:Key="AccentGold" Color="#F59E0B" />
     <SolidColorBrush x:Key="AccentTeal" Color="#2DD4BF" />
     <SolidColorBrush x:Key="AccentPrimaryBg" Color="#0F766E" />
     <SolidColorBrush x:Key="AccentPrimaryHover" Color="#0D9488" />
+    <SolidColorBrush x:Key="AccentPrimaryBorder" Color="#2DD4BF" />
     <SolidColorBrush x:Key="AccentPrimaryText" Color="#FFFFFF" />
     <SolidColorBrush x:Key="AccentSelectedBg" Color="#254946" />
     <SolidColorBrush x:Key="AccentSelectedText" Color="#5EEAD4" />
@@ -36,4 +39,10 @@
     <SolidColorBrush x:Key="RiskBannerText" Color="#FDE68A" />
     <SolidColorBrush x:Key="LogTimeText" Color="#9CA3AF" />
     <SolidColorBrush x:Key="LogMessageText" Color="#E5E7EB" />
+    <SolidColorBrush x:Key="BadgeAdminBg" Color="#3D321D" />
+    <SolidColorBrush x:Key="BadgeAdminBorder" Color="#F59E0B" />
+    <SolidColorBrush x:Key="BadgeAdminText" Color="#FCD34D" />
+    <SolidColorBrush x:Key="BadgeStdBg" Color="#2A3647" />
+    <SolidColorBrush x:Key="BadgeStdBorder" Color="#60A5FA" />
+    <SolidColorBrush x:Key="BadgeStdText" Color="#BFDBFE" />
 </ResourceDictionary>

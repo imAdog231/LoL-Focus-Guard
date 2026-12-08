@@ -94,7 +94,7 @@ Runs a silent lightweight watcher at logon and automatically wakes LoL Focus Gua
 <td width="50%" valign="top">
 
 ### 🎨 8 Themes & 8-Language Live UI
-Switch live between **Dark**, **Gray**, **Light**, **Glass**, **Strata Dark**, **Hextech Blue**, **Midnight Slate**, and **Sakura Night**, plus **8 languages** (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `de`, `fr`) — saved in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+Switch live between **Dark**, **Gray**, **Light**, **Glass**, **Shadow Isles**, **Hextech**, **Demacia**, and **Ionia**, plus **8 languages** (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `de`, `fr`) — saved in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
 
 </td>
 <td width="50%" valign="top">

@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="BgWindow" Color="#F3F5F8" />
+    <SolidColorBrush x:Key="BgSidebar" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BgCard" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BgSurface" Color="#F6F8FC" />
+    <SolidColorBrush x:Key="BgInput" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BorderSubtle" Color="#D4AF37" />
+    <LinearGradientBrush x:Key="CardBorder" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#D4AF37" Offset="0" />
+        <GradientStop Color="#C59B27" Offset="0.5" />
+        <GradientStop Color="#E5C563" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="NavActiveBorder" Color="#C59B27" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#0F172A" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#475569" />
+    <SolidColorBrush x:Key="AccentGold" Color="#B48614" />
+    <SolidColorBrush x:Key="AccentTeal" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="AccentPrimaryBg" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="AccentPrimaryHover" Color="#1E40AF" />
+    <SolidColorBrush x:Key="AccentPrimaryBorder" Color="#C59B27" />
+    <SolidColorBrush x:Key="AccentPrimaryText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AccentSelectedBg" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="AccentSelectedText" Color="#1E3A8A" />
+    <SolidColorBrush x:Key="NavActiveBg" Color="#EFF6FF" />
+    <SolidColorBrush x:Key="NavHoverBg" Color="#F1F5F9" />
+    <SolidColorBrush x:Key="ScrollThumb" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#94A3B8" />
+    <SolidColorBrush x:Key="ComboHoverBg" Color="#EFF6FF" />
+    <SolidColorBrush x:Key="ComboHoverBorder" Color="#C59B27" />
+    <SolidColorBrush x:Key="ToggleThumbOff" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleThumbOn" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleTrackOff" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="UpdateBannerBg" Color="#EFF6FF" />
+    <SolidColorBrush x:Key="UpdateBannerBorder" Color="#C59B27" />
+    <SolidColorBrush x:Key="UpdateBannerText" Color="#1E3A8A" />
+    <SolidColorBrush x:Key="WarnBannerBg" Color="#FEF2F2" />
+    <SolidColorBrush x:Key="WarnBannerBorder" Color="#EF4444" />
+    <SolidColorBrush x:Key="WarnBannerTitle" Color="#B91C1C" />
+    <SolidColorBrush x:Key="WarnBannerText" Color="#7F1D1D" />
+    <SolidColorBrush x:Key="RiskBannerBg" Color="#FEFCE8" />
+    <SolidColorBrush x:Key="RiskBannerBorder" Color="#C59B27" />
+    <SolidColorBrush x:Key="RiskBannerText" Color="#854D0E" />
+    <SolidColorBrush x:Key="LogTimeText" Color="#64748B" />
+    <SolidColorBrush x:Key="LogMessageText" Color="#0F172A" />
+    <SolidColorBrush x:Key="BadgeAdminBg" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="BadgeAdminBorder" Color="#C59B27" />
+    <SolidColorBrush x:Key="BadgeAdminText" Color="#92400E" />
+    <SolidColorBrush x:Key="BadgeStdBg" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="BadgeStdBorder" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="BadgeStdText" Color="#1E40AF" />
+</ResourceDictionary>

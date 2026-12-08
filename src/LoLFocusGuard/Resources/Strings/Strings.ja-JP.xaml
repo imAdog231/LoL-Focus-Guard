@@ -12,14 +12,14 @@
     <sys:String x:Key="Str_StatusDisconnected">未接続</sys:String>
     <sys:String x:Key="Str_LanguageLabel">言語</sys:String>
     <sys:String x:Key="Str_ThemeLabel">テーマ</sys:String>
-    <sys:String x:Key="Str_ThemeLight">ライト (白)</sys:String>
-    <sys:String x:Key="Str_ThemeGray">グレー (灰)</sys:String>
-    <sys:String x:Key="Str_ThemeDark">ダーク (黒)</sys:String>
-    <sys:String x:Key="Str_ThemeGlass">Glass (ガラス)</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata ダーク</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">ヘクステックブルー</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">ミッドナイトスレート</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">サクラナイト</sys:String>
+    <sys:String x:Key="Str_ThemeLight">白 (Light)</sys:String>
+    <sys:String x:Key="Str_ThemeGray">灰 (Gray)</sys:String>
+    <sys:String x:Key="Str_ThemeDark">黒 (Dark)</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">ガラス (Glass)</sys:String>
+    <sys:String x:Key="Str_ThemeShadow">シャドウ (Shadow)</sys:String>
+    <sys:String x:Key="Str_ThemeHextech">ヘクステック (Hextech)</sys:String>
+    <sys:String x:Key="Str_ThemeDemacia">デマーシア (Demacia)</sys:String>
+    <sys:String x:Key="Str_ThemeIonia">アイオニア (Ionia)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">ナビゲーション</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">フォーカスと待機</sys:String>

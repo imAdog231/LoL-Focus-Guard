@@ -12,14 +12,14 @@
     <sys:String x:Key="Str_StatusDisconnected">未连接</sys:String>
     <sys:String x:Key="Str_LanguageLabel">语言</sys:String>
     <sys:String x:Key="Str_ThemeLabel">主题配色</sys:String>
-    <sys:String x:Key="Str_ThemeLight">白（Light）</sys:String>
-    <sys:String x:Key="Str_ThemeGray">灰（Gray）</sys:String>
-    <sys:String x:Key="Str_ThemeDark">黑（Dark）</sys:String>
-    <sys:String x:Key="Str_ThemeGlass">Glass（玻璃）</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata 深邃黑</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">海克斯科技蓝金</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">午夜石板灰</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">暗夜樱花紫</sys:String>
+    <sys:String x:Key="Str_ThemeLight">纯净白（Light）</sys:String>
+    <sys:String x:Key="Str_ThemeGray">石墨灰（Gray）</sys:String>
+    <sys:String x:Key="Str_ThemeDark">深邃黑（Dark）</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">毛玻璃（Glass）</sys:String>
+    <sys:String x:Key="Str_ThemeShadow">暗影岛（Shadow）</sys:String>
+    <sys:String x:Key="Str_ThemeHextech">海克斯（Hextech）</sys:String>
+    <sys:String x:Key="Str_ThemeDemacia">德玛西亚（Demacia）</sys:String>
+    <sys:String x:Key="Str_ThemeIonia">艾欧尼亚（Ionia）</sys:String>
 
     <sys:String x:Key="Str_NavHeader">功能导航</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">防抢焦点与匹配</sys:String>

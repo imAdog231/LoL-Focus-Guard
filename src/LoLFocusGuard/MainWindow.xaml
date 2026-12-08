@@ -21,7 +21,7 @@
         <!-- Top Status Bar -->
         <Border Grid.Row="0"
                 Background="{DynamicResource BgCard}"
-                BorderBrush="{DynamicResource BorderSubtle}"
+                BorderBrush="{DynamicResource CardBorder}"
                 BorderThickness="1"
                 CornerRadius="10"
                 Padding="16,12"
@@ -85,7 +85,7 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Str_ThemeLabel}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
                             <ComboBox x:Name="ThemeComboBox"
-                                      Width="140"
+                                      Width="150"
                                       Height="24"
                                       Margin="0,2,0,0"
                                       FontSize="11.5"
@@ -94,10 +94,10 @@
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeGray}" Tag="Gray" />
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeLight}" Tag="Light" />
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeGlass}" Tag="Glass" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeStrataDark}" Tag="StrataDark" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeHextechBlue}" Tag="HextechBlue" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeMidnightSlate}" Tag="MidnightSlate" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeSakuraNight}" Tag="SakuraNight" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeShadow}" Tag="Shadow" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeHextech}" Tag="Hextech" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeDemacia}" Tag="Demacia" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeIonia}" Tag="Ionia" />
                             </ComboBox>
                         </StackPanel>
                     </Border>
@@ -236,7 +236,7 @@
             <!-- Left Sidebar -->
             <Border Grid.Column="0"
                     Background="{DynamicResource BgSidebar}"
-                    BorderBrush="{DynamicResource BorderSubtle}"
+                    BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1"
                     CornerRadius="10"
                     Padding="12">
@@ -357,7 +357,7 @@
                 <ScrollViewer x:Name="FocusTabPanel" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,4,0">
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14"
@@ -382,7 +382,7 @@
                         </Border>
 
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14"
@@ -436,7 +436,7 @@
                         </Border>
 
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14">
@@ -512,7 +512,7 @@
                     <StackPanel Margin="0,0,4,0">
                         <!-- Game Data Status Bar -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="14,10"
@@ -538,7 +538,7 @@
 
                         <!-- ARAM Bench Sniper -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14"
@@ -624,7 +624,7 @@
 
                         <!-- Champion -> Summoner Spells -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14">
@@ -869,7 +869,7 @@
                         </Border>
 
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14">
@@ -1020,7 +1020,7 @@
                 <Border x:Name="LogTabPanel"
                         Visibility="Collapsed"
                         Background="{DynamicResource BgCard}"
-                        BorderBrush="{DynamicResource BorderSubtle}"
+                        BorderBrush="{DynamicResource CardBorder}"
                         BorderThickness="1"
                         CornerRadius="10"
                         Padding="14,12">
@@ -1131,7 +1131,7 @@
                     <StackPanel Margin="0,0,4,0">
                         <!-- 1. Start with Windows -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14"
@@ -1157,7 +1157,7 @@
 
                         <!-- 2. Auto-Launch with LoL Client -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14"
@@ -1183,7 +1183,7 @@
 
                         <!-- 3. Minimize to System Tray on Close -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14"
@@ -1209,7 +1209,7 @@
 
                         <!-- 4. Appearance & Language -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14"
@@ -1235,10 +1235,10 @@
                                         <ComboBoxItem Content="{DynamicResource Str_ThemeGray}" Tag="Gray" />
                                         <ComboBoxItem Content="{DynamicResource Str_ThemeLight}" Tag="Light" />
                                         <ComboBoxItem Content="{DynamicResource Str_ThemeGlass}" Tag="Glass" />
-                                        <ComboBoxItem Content="{DynamicResource Str_ThemeStrataDark}" Tag="StrataDark" />
-                                        <ComboBoxItem Content="{DynamicResource Str_ThemeHextechBlue}" Tag="HextechBlue" />
-                                        <ComboBoxItem Content="{DynamicResource Str_ThemeMidnightSlate}" Tag="MidnightSlate" />
-                                        <ComboBoxItem Content="{DynamicResource Str_ThemeSakuraNight}" Tag="SakuraNight" />
+                                        <ComboBoxItem Content="{DynamicResource Str_ThemeShadow}" Tag="Shadow" />
+                                        <ComboBoxItem Content="{DynamicResource Str_ThemeHextech}" Tag="Hextech" />
+                                        <ComboBoxItem Content="{DynamicResource Str_ThemeDemacia}" Tag="Demacia" />
+                                        <ComboBoxItem Content="{DynamicResource Str_ThemeIonia}" Tag="Ionia" />
                                     </ComboBox>
                                     <TextBlock Grid.Column="4" Text="{DynamicResource Str_LanguageLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                     <ComboBox x:Name="SettingsLanguageComboBox" Grid.Column="6" Height="32" SelectionChanged="OnSettingsLanguageSelectionChanged">
@@ -1257,7 +1257,7 @@
 
                         <!-- 5. Updates & Release Notes -->
                         <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderBrush="{DynamicResource CardBorder}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="16,14">

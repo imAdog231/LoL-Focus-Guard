@@ -94,7 +94,7 @@ Ejecuta un monitor ligero al iniciar sesión que despierta LoL Focus Guard autom
 <td width="50%" valign="top">
 
 ### 🎨 8 Temas y 8 Idiomas en Vivo
-Cambia al instante entre **Oscuro**, **Gris**, **Claro**, **Glass**, **Strata Oscuro**, **Azul Hextech**, **Pizarra Medianoche** y **Noche Sakura**, además de **8 idiomas** guardados en `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+Cambia al instante entre **Oscuro (Dark)**, **Gris (Gray)**, **Claro (Light)**, **Cristal (Glass)**, **Sombras (Shadow)**, **Hextech**, **Demacia** y **Jonia (Ionia)**, además de **8 idiomas** guardados en `%LocalAppData%\LoL-Focus-Guard\settings.json`.
 
 </td>
 <td width="50%" valign="top">

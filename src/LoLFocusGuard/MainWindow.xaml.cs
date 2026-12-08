@@ -365,15 +365,15 @@ public partial class MainWindow : Window
 
         if (_isAdminMode)
         {
-            ModeBadge.Background = new SolidColorBrush(Color.FromRgb(40, 34, 20));
-            ModeBadge.BorderBrush = new SolidColorBrush(Color.FromRgb(200, 155, 60));
-            ModeBadgeText.Foreground = new SolidColorBrush(Color.FromRgb(240, 198, 101));
+            ModeBadge.SetResourceReference(Border.BackgroundProperty, "BadgeAdminBg");
+            ModeBadge.SetResourceReference(Border.BorderBrushProperty, "BadgeAdminBorder");
+            ModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "BadgeAdminText");
         }
         else
         {
-            ModeBadge.Background = new SolidColorBrush(Color.FromRgb(30, 41, 59));
-            ModeBadge.BorderBrush = new SolidColorBrush(Color.FromRgb(59, 130, 246));
-            ModeBadgeText.Foreground = new SolidColorBrush(Color.FromRgb(147, 197, 253));
+            ModeBadge.SetResourceReference(Border.BackgroundProperty, "BadgeStdBg");
+            ModeBadge.SetResourceReference(Border.BorderBrushProperty, "BadgeStdBorder");
+            ModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "BadgeStdText");
         }
     }
 
