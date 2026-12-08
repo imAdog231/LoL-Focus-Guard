@@ -35,8 +35,12 @@ public sealed class UpdateCheckResult
     public string? ExpectedSha256 { get; init; }
     public string? PackageFileName { get; init; }
     public string ReleaseNotes { get; init; } = string.Empty;
+    public IReadOnlyDictionary<string, string> LocalizedReleaseNotes { get; init; } =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     public IReadOnlyList<string> EnabledFeatures { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> ChannelHighlights { get; init; } = Array.Empty<string>();
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> LocalizedChannelHighlights { get; init; } =
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
     public IReadOnlyList<string> NewlyUnlockedFeatures { get; init; } = Array.Empty<string>();
 }
 
@@ -63,9 +67,11 @@ public sealed class UpdateCheckService
         public string? ReleaseUrl { get; set; }
         public string? ZipDownloadUrl { get; set; }
         public string? Sha256 { get; set; }
-        public string? ReleaseNotes { get; set; }
+        public JsonElement? ReleaseNotes { get; set; }
+        public Dictionary<string, string>? ReleaseNotesI18n { get; set; }
         public List<string>? EnabledFeatures { get; set; }
-        public List<string>? ChannelHighlights { get; set; }
+        public JsonElement? ChannelHighlights { get; set; }
+        public Dictionary<string, List<string>>? ChannelHighlightsI18n { get; set; }
     }
 
     public event Action<LogEntry>? LogEmitted;
@@ -214,6 +220,8 @@ public sealed class UpdateCheckService
         string channelAssetLabel = string.Equals(channelName, "dev", StringComparison.OrdinalIgnoreCase) ? "Dev" : "Beta";
         IReadOnlyList<string> manifestFeatures = Array.Empty<string>();
         IReadOnlyList<string> manifestHighlights = Array.Empty<string>();
+        IReadOnlyDictionary<string, string> manifestLocalizedNotes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        IReadOnlyDictionary<string, IReadOnlyList<string>> manifestLocalizedHighlights = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
         UpdateCheckResult? bestCandidate = null;
 
         try
@@ -238,7 +246,8 @@ public sealed class UpdateCheckService
                     if (manifest != null)
                     {
                         manifestFeatures = NormalizeFeatureList(manifest.EnabledFeatures);
-                        manifestHighlights = NormalizeHighlightList(manifest.ChannelHighlights);
+                        manifestLocalizedNotes = ParseLocalizedReleaseNotes(manifest, out string manifestDefaultNotes);
+                        manifestLocalizedHighlights = ParseLocalizedHighlights(manifest, out manifestHighlights);
 
                         string candidateVer = !string.IsNullOrWhiteSpace(manifest.Tag)
                             ? manifest.Tag.Trim().TrimStart('v', 'V')
@@ -264,9 +273,11 @@ public sealed class UpdateCheckService
                                     ? null
                                     : manifest.Sha256.Trim(),
                                 PackageFileName = ExtractFileNameFromUrl(manifest.ZipDownloadUrl),
-                                ReleaseNotes = (manifest.ReleaseNotes ?? string.Empty).Trim(),
+                                ReleaseNotes = manifestDefaultNotes,
+                                LocalizedReleaseNotes = manifestLocalizedNotes,
                                 EnabledFeatures = manifestFeatures,
                                 ChannelHighlights = manifestHighlights,
+                                LocalizedChannelHighlights = manifestLocalizedHighlights,
                                 NewlyUnlockedFeatures = ComputeNewlyUnlockedFeatures(manifestFeatures)
                             };
                         }
@@ -339,8 +350,10 @@ public sealed class UpdateCheckService
                             ChecksumsDownloadUrl = checksumsUrl,
                             PackageFileName = zipName,
                             ReleaseNotes = releaseNotes,
+                            LocalizedReleaseNotes = manifestLocalizedNotes,
                             EnabledFeatures = releaseFeatures,
                             ChannelHighlights = highlights,
+                            LocalizedChannelHighlights = manifestLocalizedHighlights,
                             NewlyUnlockedFeatures = ComputeNewlyUnlockedFeatures(releaseFeatures)
                         };
                     }
@@ -371,8 +384,10 @@ public sealed class UpdateCheckService
                 PackageType = UpdatePackageType.Zip,
                 CurrentVersion = displayCurrent,
                 LatestVersion = displayCurrent,
+                LocalizedReleaseNotes = manifestLocalizedNotes,
                 EnabledFeatures = manifestFeatures,
-                ChannelHighlights = manifestHighlights
+                ChannelHighlights = manifestHighlights,
+                LocalizedChannelHighlights = manifestLocalizedHighlights
             };
         }
         catch (Exception ex)
@@ -505,6 +520,254 @@ public sealed class UpdateCheckService
             .Where(s => !string.IsNullOrWhiteSpace(s))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
+    }
+
+    public static string ResolveLocalizedReleaseNotes(UpdateCheckResult update, string? languageCode = null)
+    {
+        if (update == null) return string.Empty;
+        string lang = LocalizationService.NormalizeLanguage(languageCode ?? LocalizationService.CurrentLanguage);
+
+        if (TryLookupLocale(update.LocalizedReleaseNotes, lang, out string? localized) &&
+            !string.IsNullOrWhiteSpace(localized))
+        {
+            return FormatReleaseNotesForDisplay(localized);
+        }
+
+        string? block = ExtractLanguageTaggedBlock(update.ReleaseNotes, lang);
+        if (!string.IsNullOrWhiteSpace(block))
+        {
+            return FormatReleaseNotesForDisplay(block);
+        }
+
+        if (TryLookupLocale(update.LocalizedReleaseNotes, "en-US", out string? enNotes) &&
+            !string.IsNullOrWhiteSpace(enNotes))
+        {
+            return FormatReleaseNotesForDisplay(enNotes);
+        }
+
+        string? enBlock = ExtractLanguageTaggedBlock(update.ReleaseNotes, "en-US");
+        if (!string.IsNullOrWhiteSpace(enBlock))
+        {
+            return FormatReleaseNotesForDisplay(enBlock);
+        }
+
+        return FormatReleaseNotesForDisplay(update.ReleaseNotes);
+    }
+
+    public static IReadOnlyList<string> ResolveLocalizedHighlights(UpdateCheckResult update, string? languageCode = null)
+    {
+        if (update == null) return Array.Empty<string>();
+        string lang = LocalizationService.NormalizeLanguage(languageCode ?? LocalizationService.CurrentLanguage);
+
+        if (TryLookupLocale(update.LocalizedChannelHighlights, lang, out IReadOnlyList<string>? localized) &&
+            localized is { Count: > 0 })
+        {
+            return NormalizeHighlightList(localized);
+        }
+
+        if (TryLookupLocale(update.LocalizedChannelHighlights, "en-US", out IReadOnlyList<string>? fallback) &&
+            fallback is { Count: > 0 })
+        {
+            return NormalizeHighlightList(fallback);
+        }
+
+        return NormalizeHighlightList(update.ChannelHighlights);
+    }
+
+    private static bool TryLookupLocale<T>(IReadOnlyDictionary<string, T>? dict, string lang, out T? value)
+    {
+        value = default;
+        if (dict == null || dict.Count == 0) return false;
+        if (dict.TryGetValue(lang, out value)) return true;
+
+        string prefix = lang.Split('-')[0];
+        foreach (var kv in dict)
+        {
+            if (kv.Key.StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(kv.Key, prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                value = kv.Value;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static string? ExtractLanguageTaggedBlock(string? body, string lang)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return null;
+
+        string escaped = Regex.Escape(lang);
+        Match tagMatch = Regex.Match(
+            body,
+            $@"<!--\s*lang:{escaped}\s*-->(.*?)<!--\s*/lang\s*-->",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        if (tagMatch.Success)
+            return tagMatch.Groups[1].Value.Trim();
+
+        Match sectionMatch = Regex.Match(
+            body,
+            $@"^#{{1,3}}\s*\[{escaped}\][^\r\n]*\r?\n(.*?)(?=^#{{1,3}}\s*\[|\z)",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Multiline);
+        if (sectionMatch.Success)
+            return sectionMatch.Groups[1].Value.Trim();
+
+        return null;
+    }
+
+    internal static string FormatReleaseNotesForDisplay(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+
+        string text = raw.Replace("\r\n", "\n");
+        int verifyIdx = text.IndexOf("## Verification", StringComparison.OrdinalIgnoreCase);
+        if (verifyIdx >= 0)
+        {
+            text = text[..verifyIdx];
+        }
+
+        var lines = new List<string>();
+        foreach (string rawLine in text.Split('\n'))
+        {
+            string line = rawLine.TrimEnd();
+            if (line.TrimStart().StartsWith("**Full Changelog**:", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (IsDevOnlyHighlight(line))
+                continue;
+
+            string trimmed = line.TrimStart();
+            if (trimmed.StartsWith("### ", StringComparison.Ordinal))
+                line = trimmed[4..];
+            else if (trimmed.StartsWith("## ", StringComparison.Ordinal))
+                line = trimmed[3..];
+            else if (trimmed.StartsWith("# ", StringComparison.Ordinal))
+                line = trimmed[2..];
+            else if (trimmed.StartsWith("- ", StringComparison.Ordinal) || trimmed.StartsWith("* ", StringComparison.Ordinal))
+                line = "• " + trimmed[2..];
+
+            line = line.Replace("**", string.Empty).Replace("`", string.Empty);
+            lines.Add(line);
+        }
+
+        string joined = string.Join("\n", lines);
+        joined = Regex.Replace(joined, @"\n{3,}", "\n\n");
+        return joined.Trim();
+    }
+
+    private static IReadOnlyDictionary<string, string> ParseLocalizedReleaseNotes(
+        ChannelManifestDto manifest,
+        out string defaultNotes)
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        string plain = string.Empty;
+
+        if (manifest.ReleaseNotes.HasValue)
+        {
+            JsonElement el = manifest.ReleaseNotes.Value;
+            if (el.ValueKind == JsonValueKind.String)
+            {
+                plain = (el.GetString() ?? string.Empty).Trim();
+            }
+            else if (el.ValueKind == JsonValueKind.Object)
+            {
+                foreach (JsonProperty prop in el.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.String)
+                    {
+                        string val = (prop.Value.GetString() ?? string.Empty).Trim();
+                        if (!string.IsNullOrWhiteSpace(val) && !IsDevOnlyHighlight(val))
+                        {
+                            map[prop.Name] = val;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (manifest.ReleaseNotesI18n != null)
+        {
+            foreach (var kv in manifest.ReleaseNotesI18n)
+            {
+                string val = (kv.Value ?? string.Empty).Trim();
+                if (!string.IsNullOrWhiteSpace(val) && !IsDevOnlyHighlight(val))
+                {
+                    map[kv.Key] = val;
+                }
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(plain))
+            defaultNotes = plain;
+        else if (map.TryGetValue("en-US", out string? en))
+            defaultNotes = en;
+        else
+            defaultNotes = map.Values.FirstOrDefault() ?? string.Empty;
+
+        return map;
+    }
+
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>> ParseLocalizedHighlights(
+        ChannelManifestDto manifest,
+        out IReadOnlyList<string> defaultHighlights)
+    {
+        var map = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        IReadOnlyList<string> plain = Array.Empty<string>();
+
+        if (manifest.ChannelHighlights.HasValue)
+        {
+            JsonElement el = manifest.ChannelHighlights.Value;
+            if (el.ValueKind == JsonValueKind.Array)
+            {
+                var list = new List<string>();
+                foreach (JsonElement item in el.EnumerateArray())
+                {
+                    if (item.ValueKind == JsonValueKind.String)
+                    {
+                        string? s = item.GetString();
+                        if (!string.IsNullOrWhiteSpace(s)) list.Add(s);
+                    }
+                }
+                plain = NormalizeHighlightList(list);
+            }
+            else if (el.ValueKind == JsonValueKind.Object)
+            {
+                foreach (JsonProperty prop in el.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Array)
+                    {
+                        var list = new List<string>();
+                        foreach (JsonElement item in prop.Value.EnumerateArray())
+                        {
+                            if (item.ValueKind == JsonValueKind.String)
+                            {
+                                string? s = item.GetString();
+                                if (!string.IsNullOrWhiteSpace(s)) list.Add(s);
+                            }
+                        }
+                        IReadOnlyList<string> norm = NormalizeHighlightList(list);
+                        if (norm.Count > 0) map[prop.Name] = norm;
+                    }
+                }
+            }
+        }
+
+        if (manifest.ChannelHighlightsI18n != null)
+        {
+            foreach (var kv in manifest.ChannelHighlightsI18n)
+            {
+                IReadOnlyList<string> norm = NormalizeHighlightList(kv.Value);
+                if (norm.Count > 0) map[kv.Key] = norm;
+            }
+        }
+
+        if (plain.Count > 0)
+            defaultHighlights = plain;
+        else if (map.TryGetValue("en-US", out IReadOnlyList<string>? en))
+            defaultHighlights = en;
+        else
+            defaultHighlights = map.Values.FirstOrDefault() ?? Array.Empty<string>();
+
+        return map;
     }
 
     private static bool IsDevOnlyHighlight(string? text)

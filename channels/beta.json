@@ -7,6 +7,18 @@
   "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.3.0-beta.1/LoL-Focus-Guard-Beta-v2.3.0-beta.1-Admin.zip",
   "sha256": "87944f36896e74d7e34e914cf970345b975be3a05eefa07a3241ed782bbb2994",
   "releaseNotes": "Beta channel release with standalone Trad/Simp IME toggle, dual-mode hotkey recorder, Auto Honor/Report, and pure-C# Rename-and-Swap auto-update.",
+  "releaseNotesI18n": {
+    "zh-TW": "Beta 搶先體驗版更新：新增獨立「繁簡切換（僅支援 Windows 預設輸入法）」分頁、雙模式快捷鍵錄製器、結算自動按讚／舉報，以及純 C# Rename-and-Swap 免 UAC 一鍵自動更新。",
+    "zh-CN": "Beta 抢先体验版更新：新增独立“繁简切换（仅支持 Windows 默认输入法）”分页、双模式快捷键录制器、结算自动点赞／举报，以及纯 C# Rename-and-Swap 免 UAC 一键自动更新。",
+    "en-US": "Beta channel release with standalone Trad/Simp IME toggle (Windows Default IME only), dual-mode hotkey recorder, Auto Honor/Report, and pure-C# Rename-and-Swap UAC-free auto-update.",
+    "ja-JP": "Beta 先行体験版の更新：独立した「繁体・簡体切替（Windows 標準 IME のみ対応）」タブ、デュアルモードのホットキー録音、試合後の自動名誉／報告、純 C# Rename-and-Swap による UAC 不要のワンクリック自動更新を追加しました。",
+    "ko-KR": "Beta 얼리 액세스 업데이트: 독립 '번체/간체 전환(Windows 기본 입력기만 지원)' 탭, 듀얼 모드 단축키 녹화기, 게임 종료 자동 칭찬/신고, 순수 C# Rename-and-Swap 무권한(UAC 프리) 원클릭 자동 업데이트가 추가되었습니다.",
+    "es-ES": "Versión Beta con pestaña independiente de cambio IME Trad./Simp. (solo IME predeterminado de Windows), grabador de atajos dual, honor/reporte automático y actualización automática en C# sin UAC.",
+    "de-DE": "Beta-Release mit eigenständigem Trad./Vereinf.-IME-Tab (nur Windows-Standard-IME), dualem Hotkey-Rekorder, automatischer Ehrung/Meldung und reinem C#-Rename-and-Swap-Auto-Update ohne UAC.",
+    "fr-FR": "Version Bêta incluant l'onglet dédié Bascule IME Trad./Simp. (IME Windows par défaut uniquement), l'enregistreur de raccourcis double mode, l'honneur/signalement automatique et la mise à jour C# sans UAC.",
+    "vi-VN": "Bản cập nhật Beta bổ sung tab Chuyển Phồn/Giản độc lập (chỉ hỗ trợ IME mặc định của Windows), trình ghi phím tắt hai chế độ, Tự động Vinh danh/Báo cáo và tự động cập nhật thuần C# không cần UAC.",
+    "th-TH": "อัปเดตช่อง Beta เพิ่มแท็บสลับตัวอักษรจีนตัวเต็ม/ตัวย่อแยกอิสระ (รองรับเฉพาะ IME เริ่มต้นของ Windows) ตัวบันทึกคีย์ลัดสองโหมด การให้เกียรติ/รายงานอัตโนมัติ และการอัปเดตอัตโนมัติแบบ C# แท้โดยไม่ต้องใช้ UAC"
+  },
   "enabledFeatures": [
     "beta.early-access",
     "beta.random-quote-pool",
@@ -21,5 +33,67 @@
     "Dual-mode hotkey recorder, Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
     "Auto Honor & Auto Report, Champ Select Auto Chat & Auto Ban/Lock-In",
     "Pure-C# Rename-and-Swap UAC-free Zip auto-update"
-  ]
+  ],
+  "channelHighlightsI18n": {
+    "zh-TW": [
+      "獨立「繁簡切換」分頁（僅支援 Windows 預設輸入法）與發話前自動轉簡體",
+      "雙模式快捷鍵錄製、隨機語錄池與 OP.GG / U.GG 戰績速查",
+      "結算自動按讚／舉報、選角大廳自動發話與自動 Ban／亮角鎖定",
+      "純 C# Rename-and-Swap 免 UAC 一鍵自動更新（支援受保護目錄自動遷移）"
+    ],
+    "zh-CN": [
+      "独立“繁简切换”分页（仅支持 Windows 默认输入法）与发送前自动转简体",
+      "双模式快捷键录制、随机语录池与 OP.GG / U.GG 战绩速查",
+      "结算自动点赞／举报、选角大厅自动发言与自动 Ban／亮英雄锁定",
+      "纯 C# Rename-and-Swap 免 UAC 一键自动更新（支持受保护目录自动迁移）"
+    ],
+    "en-US": [
+      "Standalone Trad/Simp IME toggle tab (Windows Default IME only) & Quick Chat auto-Simplified",
+      "Dual-mode hotkey recorder, Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
+      "Auto Honor & Auto Report, Champ Select Auto Chat & Auto Ban/Lock-In",
+      "Pure-C# Rename-and-Swap UAC-free Zip auto-update with protected-folder migration"
+    ],
+    "ja-JP": [
+      "独立した「繁体・簡体切替」タブ（Windows 標準 IME のみ対応）と送信前簡体字変換",
+      "デュアルモードのホットキー録音、ランダム定型文プール、OP.GG/U.GG 戦績一括検索",
+      "試合後の自動名誉・自動報告、ピック画面の自動チャット、自動 BAN／ピック確定",
+      "純 C# Rename-and-Swap による UAC 不要の自動更新（保護フォルダからの自動移行対応）"
+    ],
+    "ko-KR": [
+      "독립 '번체/간체 전환' 탭(Windows 기본 입력기만 지원) 및 전송 전 자동 간체 변환",
+      "듀얼 모드 단축키 녹화기, 랜덤 문구 풀 및 OP.GG/U.GG 전적 일괄 검색",
+      "게임 종료 자동 칭찬/신고, 챔피언 선택 자동 채팅 및 자동 밴/픽 잠금",
+      "순수 C# Rename-and-Swap 무권한 자동 업데이트 (보호 폴더 자동 마이그레이션 지원)"
+    ],
+    "es-ES": [
+      "Pestaña independiente IME Trad./Simp. (solo IME predeterminado de Windows) y conversión automática a simplificado",
+      "Grabador de atajos dual, banco de frases aleatorias y búsqueda múltiple OP.GG/U.GG",
+      "Honor y reporte automático post-partida, chat automático en sala y bloqueo/ban automático",
+      "Actualización automática en C# Rename-and-Swap sin UAC (con migración automática)"
+    ],
+    "de-DE": [
+      "Eigenständiger Trad./Vereinf.-IME-Tab (nur Windows-Standard-IME) & automatische Vereinfachung",
+      "Dualer Hotkey-Rekorder, Zufallsspruch-Pool & OP.GG/U.GG Multi-Suche",
+      "Automatische Ehrung/Meldung, Auto-Chat in der Championauswahl & Auto-Ban/Lock-In",
+      "Reines C#-Rename-and-Swap-Update ohne UAC (inkl. automatischer Ordner-Migration)"
+    ],
+    "fr-FR": [
+      "Onglet dédié Bascule IME Trad./Simp. (IME Windows par défaut uniquement) & conversion auto en simplifié",
+      "Enregistreur de raccourcis double mode, réserve de phrases aléatoires & recherche OP.GG/U.GG",
+      "Honneur/signalement automatique, chat auto en sélection des champions & ban/verrouillage auto",
+      "Mise à jour auto C# Rename-and-Swap sans UAC (avec migration automatique)"
+    ],
+    "vi-VN": [
+      "Tab Chuyển Phồn/Giản độc lập (chỉ hỗ trợ IME mặc định Windows) & tự động chuyển Giản thể",
+      "Trình ghi phím tắt hai chế độ, kho câu nói ngẫu nhiên & tra cứu OP.GG/U.GG",
+      "Tự động Vinh danh/Báo cáo, tự động chat phòng chọn tướng & tự động Cấm/Khóa tướng",
+      "Tự động cập nhật thuần C# Rename-and-Swap không UAC (tự động di chuyển khỏi thư mục bảo vệ)"
+    ],
+    "th-TH": [
+      "แท็บสลับตัวอักษรจีนตัวเต็ม/ตัวย่อแยกอิสระ (รองรับเฉพาะ IME เริ่มต้นของ Windows) และแปลงตัวย่ออัตโนมัติ",
+      "ตัวบันทึกคีย์ลัดสองโหมด คลังข้อความสุ่ม และค้นหาสถิติ OP.GG/U.GG",
+      "ให้เกียรติ/รายงานอัตโนมัติ แชทอัตโนมัติในห้องเลือกแชมเปี้ยน และแบน/ล็อกอัตโนมัติ",
+      "อัปเดตอัตโนมัติแบบ C# Rename-and-Swap ไม่ต้องใช้ UAC (ย้ายจากโฟลเดอร์ที่ถูกป้องกันอัตโนมัติ)"
+    ]
+  }
 }

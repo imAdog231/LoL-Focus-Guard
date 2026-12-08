@@ -37,18 +37,16 @@ public partial class UpdatePromptDialog : Window
             update.LatestVersion,
             update.CurrentVersion);
 
-        NotesText.Text = string.IsNullOrWhiteSpace(update.ReleaseNotes)
+        string resolvedNotes = UpdateCheckService.ResolveLocalizedReleaseNotes(update);
+        NotesText.Text = string.IsNullOrWhiteSpace(resolvedNotes)
             ? LocalizationService.Get("Str_UpdateNotesEmpty")
-            : update.ReleaseNotes;
+            : resolvedNotes;
 
         var highlights = new List<string>();
-        if (update.ChannelHighlights != null)
+        foreach (string h in UpdateCheckService.ResolveLocalizedHighlights(update))
         {
-            foreach (string h in update.ChannelHighlights)
-            {
-                if (!string.IsNullOrWhiteSpace(h) && !highlights.Contains(h, StringComparer.OrdinalIgnoreCase))
-                    highlights.Add(h.Trim());
-            }
+            if (!string.IsNullOrWhiteSpace(h) && !highlights.Contains(h, StringComparer.OrdinalIgnoreCase))
+                highlights.Add(h.Trim());
         }
         if (update.NewlyUnlockedFeatures != null)
         {

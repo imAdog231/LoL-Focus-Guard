@@ -37,6 +37,7 @@
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。
    - 日誌與發版說明僅允許列出 **`Stable` 與 `Beta` 層級**的更新內容（`Beta` 搶先體驗功能可正常寫入日誌）。
+   - **多語系同步規範**：每次更新 `channels/beta.json` 與 `channels/dev.json` 的更新亮點與摘要時，**必須同步維護 `releaseNotesI18n` 與 `channelHighlightsI18n` 的全 8 國 UI 語系**（`zh-TW`、`zh-CN`、`en-US`、`ja-JP`、`ko-KR`、`es-ES`、`de-DE`、`fr-FR`，可另含 `vi-VN`、`th-TH`），並保留英文 `en-US` 回退與舊版純字串／陣列欄位向後相容。
 
 ## UI Theme Naming Convention
 
