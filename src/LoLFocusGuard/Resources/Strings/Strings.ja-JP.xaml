@@ -341,4 +341,6 @@
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev サンドボックス</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">チャンネル機能マトリックスパネル</sys:String>
     <sys:String x:Key="Str_MatrixCondChineseUi">繁体/簡体中国語 UI が必要（zh-TW / zh-CN）</sys:String>
+    <sys:String x:Key="Str_UpdateChannelHighlightsTitle">このチャンネルで追加／解放された機能</sys:String>
+    <sys:String x:Key="Str_UpdateGoDownload">ダウンロードへ</sys:String>
 </ResourceDictionary>

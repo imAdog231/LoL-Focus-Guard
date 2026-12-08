@@ -13,5 +13,10 @@
     "beta.lobby-multi-search",
     "beta.zhuyin-toggle",
     "beta.quickchat-auto-simplified"
+  ],
+  "channelHighlights": [
+    "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
+    "Quick Chat Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
+    "Pure-C# UAC-free Zip auto-update"
   ]
 }

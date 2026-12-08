@@ -341,4 +341,6 @@
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev 通道专属实验沙盒</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">各版本通道功能对照面板</sys:String>
     <sys:String x:Key="Str_MatrixCondChineseUi">需繁／简中文界面（zh-TW / zh-CN）</sys:String>
+    <sys:String x:Key="Str_UpdateChannelHighlightsTitle">本通道新增／解锁功能</sys:String>
+    <sys:String x:Key="Str_UpdateGoDownload">前往下载</sys:String>
 </ResourceDictionary>

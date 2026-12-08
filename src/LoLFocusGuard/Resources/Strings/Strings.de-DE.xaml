@@ -341,4 +341,6 @@
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev-Kanal-Sandbox</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">Kanal-Funktionsmatrix-Panel</sys:String>
     <sys:String x:Key="Str_MatrixCondChineseUi">Erfordert chinesische UI (zh-TW / zh-CN)</sys:String>
+    <sys:String x:Key="Str_UpdateChannelHighlightsTitle">Neue / freigeschaltete Funktionen in diesem Kanal</sys:String>
+    <sys:String x:Key="Str_UpdateGoDownload">Zum Download</sys:String>
 </ResourceDictionary>

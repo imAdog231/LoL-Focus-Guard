@@ -36,6 +36,8 @@ public sealed class UpdateCheckResult
     public string? PackageFileName { get; init; }
     public string ReleaseNotes { get; init; } = string.Empty;
     public IReadOnlyList<string> EnabledFeatures { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> ChannelHighlights { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> NewlyUnlockedFeatures { get; init; } = Array.Empty<string>();
 }
 
 public sealed class UpdateDownloadResult
@@ -50,7 +52,7 @@ public sealed class UpdateDownloadResult
 public sealed class UpdateCheckService
 {
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases/latest";
-    private const string ReleasesListApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases?per_page=15";
+    private const string ReleasesListApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases?per_page=25";
     private const string ChannelManifestBaseUrl = "https://raw.githubusercontent.com/imAdog231/LoL-Focus-Guard/main/channels";
     private const string UpdaterExeName = "LoLFocusGuard.Updater.exe";
 
@@ -64,6 +66,7 @@ public sealed class UpdateCheckService
         public string? Sha256 { get; set; }
         public string? ReleaseNotes { get; set; }
         public List<string>? EnabledFeatures { get; set; }
+        public List<string>? ChannelHighlights { get; set; }
     }
 
     public event Action<LogEntry>? LogEmitted;
@@ -91,8 +94,8 @@ public sealed class UpdateCheckService
     {
         try
         {
-            using HttpClient client = CreateGitHubClient(TimeSpan.FromSeconds(5));
-            using HttpResponseMessage resp = await client.GetAsync(LatestReleaseApiUrl, ct);
+            using HttpClient client = CreateGitHubClient(TimeSpan.FromSeconds(6));
+            using HttpResponseMessage resp = await client.GetAsync(ReleasesListApiUrl, ct);
             if (!resp.IsSuccessStatusCode)
             {
                 LogEmitted?.Invoke(new LogEntry(
@@ -103,87 +106,98 @@ public sealed class UpdateCheckService
 
             string json = await resp.Content.ReadAsStringAsync(ct);
             using JsonDocument doc = JsonDocument.Parse(json);
-            JsonElement root = doc.RootElement;
 
-            bool isPrerelease = root.TryGetProperty("prerelease", out JsonElement preEl) && preEl.GetBoolean();
-            string rawTag = root.TryGetProperty("tag_name", out JsonElement tagEl)
-                ? tagEl.GetString() ?? string.Empty
-                : string.Empty;
-
-            if (isPrerelease ||
-                rawTag.Contains("-beta", StringComparison.OrdinalIgnoreCase) ||
-                rawTag.Contains("-dev", StringComparison.OrdinalIgnoreCase) ||
-                rawTag.Contains("-friend", StringComparison.OrdinalIgnoreCase))
+            UpdateCheckResult? bestCandidate = null;
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
             {
-                LogEmitted?.Invoke(new LogEntry(
-                    LogCategory.Info,
-                    LocalizationService.Format("Log_UpdateUpToDate", currentStr)));
-                return new UpdateCheckResult
+                foreach (JsonElement rel in doc.RootElement.EnumerateArray())
                 {
-                    Success = true,
-                    UpdateAvailable = false,
-                    CurrentVersion = currentStr,
-                    LatestVersion = currentStr
-                };
-            }
-
-            string latestStr = rawTag.Trim().TrimStart('v', 'V');
-            if (string.IsNullOrWhiteSpace(latestStr))
-            {
-                return new UpdateCheckResult { Success = false, CurrentVersion = currentStr };
-            }
-
-            string releaseUrl = root.TryGetProperty("html_url", out JsonElement urlEl) &&
-                                !string.IsNullOrWhiteSpace(urlEl.GetString())
-                ? urlEl.GetString()!
-                : "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest";
-
-            string releaseNotes = root.TryGetProperty("body", out JsonElement bodyEl)
-                ? (bodyEl.GetString() ?? string.Empty).Trim()
-                : string.Empty;
-
-            string setupUrl = $"https://github.com/imAdog231/LoL-Focus-Guard/releases/download/{rawTag}/LoL-Focus-Guard-Setup.exe";
-            string? checksumsUrl = null;
-            if (root.TryGetProperty("assets", out JsonElement assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
-            {
-                foreach (JsonElement asset in assetsEl.EnumerateArray())
-                {
-                    string assetName = asset.TryGetProperty("name", out JsonElement nameEl)
-                        ? nameEl.GetString() ?? string.Empty
+                    bool draft = rel.TryGetProperty("draft", out JsonElement dEl) && dEl.GetBoolean();
+                    bool isPrerelease = rel.TryGetProperty("prerelease", out JsonElement preEl) && preEl.GetBoolean();
+                    string rawTag = rel.TryGetProperty("tag_name", out JsonElement tagEl)
+                        ? tagEl.GetString() ?? string.Empty
                         : string.Empty;
-                    string? dl = asset.TryGetProperty("browser_download_url", out JsonElement dlEl)
-                        ? dlEl.GetString()
-                        : null;
 
-                    if (assetName.Equals("LoL-Focus-Guard-Setup.exe", StringComparison.OrdinalIgnoreCase) &&
-                        !string.IsNullOrWhiteSpace(dl))
+                    if (draft || isPrerelease || IsPreReleaseTag(rawTag))
+                        continue;
+
+                    string candidateVer = rawTag.Trim().TrimStart('v', 'V');
+                    if (string.IsNullOrWhiteSpace(candidateVer))
+                        continue;
+
+                    if (bestCandidate != null && !IsNewerVersion(candidateVer, bestCandidate.LatestVersion))
+                        continue;
+
+                    string releaseUrl = rel.TryGetProperty("html_url", out JsonElement urlEl) &&
+                                        !string.IsNullOrWhiteSpace(urlEl.GetString())
+                        ? urlEl.GetString()!
+                        : "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest";
+
+                    string releaseNotes = rel.TryGetProperty("body", out JsonElement bodyEl)
+                        ? (bodyEl.GetString() ?? string.Empty).Trim()
+                        : string.Empty;
+
+                    string setupUrl = $"https://github.com/imAdog231/LoL-Focus-Guard/releases/download/{rawTag}/LoL-Focus-Guard-Setup.exe";
+                    string? checksumsUrl = null;
+                    if (rel.TryGetProperty("assets", out JsonElement assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
                     {
-                        setupUrl = dl;
+                        foreach (JsonElement asset in assetsEl.EnumerateArray())
+                        {
+                            string assetName = asset.TryGetProperty("name", out JsonElement nameEl)
+                                ? nameEl.GetString() ?? string.Empty
+                                : string.Empty;
+                            string? dl = asset.TryGetProperty("browser_download_url", out JsonElement dlEl)
+                                ? dlEl.GetString()
+                                : null;
+
+                            if (assetName.Equals("LoL-Focus-Guard-Setup.exe", StringComparison.OrdinalIgnoreCase) &&
+                                !string.IsNullOrWhiteSpace(dl))
+                            {
+                                setupUrl = dl;
+                            }
+                            else if (assetName.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase) &&
+                                     !string.IsNullOrWhiteSpace(dl))
+                            {
+                                checksumsUrl = dl;
+                            }
+                        }
                     }
-                    else if (assetName.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase) &&
-                             !string.IsNullOrWhiteSpace(dl))
+
+                    bool isNewer = IsNewerVersion(candidateVer, currentStr);
+                    bestCandidate = new UpdateCheckResult
                     {
-                        checksumsUrl = dl;
-                    }
+                        Success = true,
+                        UpdateAvailable = isNewer,
+                        Channel = "stable",
+                        PackageType = UpdatePackageType.SetupExe,
+                        CurrentVersion = currentStr,
+                        LatestVersion = candidateVer,
+                        ReleaseUrl = releaseUrl,
+                        SetupDownloadUrl = setupUrl,
+                        ChecksumsDownloadUrl = checksumsUrl,
+                        PackageFileName = "LoL-Focus-Guard-Setup.exe",
+                        ReleaseNotes = releaseNotes
+                    };
                 }
             }
 
-            bool isNewer = IsNewerVersion(latestStr, currentStr);
-            LogUpdateCheckOutcome(isNewer, latestStr, currentStr);
+            if (bestCandidate != null)
+            {
+                LogUpdateCheckOutcome(bestCandidate.UpdateAvailable, bestCandidate.LatestVersion, currentStr);
+                return bestCandidate;
+            }
 
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_UpdateUpToDate", currentStr)));
             return new UpdateCheckResult
             {
                 Success = true,
-                UpdateAvailable = isNewer,
+                UpdateAvailable = false,
                 Channel = "stable",
                 PackageType = UpdatePackageType.SetupExe,
                 CurrentVersion = currentStr,
-                LatestVersion = latestStr,
-                ReleaseUrl = releaseUrl,
-                SetupDownloadUrl = setupUrl,
-                ChecksumsDownloadUrl = checksumsUrl,
-                PackageFileName = "LoL-Focus-Guard-Setup.exe",
-                ReleaseNotes = releaseNotes
+                LatestVersion = currentStr
             };
         }
         catch (Exception ex)
@@ -198,9 +212,10 @@ public sealed class UpdateCheckService
     private async Task<UpdateCheckResult> CheckPreReleaseUpdateAsync(string currentStr, string channelName, CancellationToken ct)
     {
         string displayCurrent = $"{currentStr}-{channelName}";
-        string channelTagMarker = $"-{channelName}";
         string channelAssetLabel = string.Equals(channelName, "dev", StringComparison.OrdinalIgnoreCase) ? "Dev" : "Beta";
         IReadOnlyList<string> manifestFeatures = Array.Empty<string>();
+        IReadOnlyList<string> manifestHighlights = Array.Empty<string>();
+        UpdateCheckResult? bestCandidate = null;
 
         try
         {
@@ -210,7 +225,7 @@ public sealed class UpdateCheckService
 
             using HttpClient client = CreateGitHubClient(TimeSpan.FromSeconds(6));
 
-            // 1. Try channels/<channel>.json manifest first
+            // 1. Read channels/<channel>.json for enabledFeatures, channelHighlights, and optional direct zip candidate
             try
             {
                 using HttpResponseMessage manifestResp = await client.GetAsync(manifestUrl, ct);
@@ -224,6 +239,8 @@ public sealed class UpdateCheckService
                     if (manifest != null)
                     {
                         manifestFeatures = NormalizeFeatureList(manifest.EnabledFeatures);
+                        manifestHighlights = NormalizeHighlightList(manifest.ChannelHighlights);
+
                         string candidateVer = !string.IsNullOrWhiteSpace(manifest.Tag)
                             ? manifest.Tag.Trim().TrimStart('v', 'V')
                             : (manifest.Version ?? string.Empty).Trim().TrimStart('v', 'V');
@@ -232,9 +249,7 @@ public sealed class UpdateCheckService
                             !string.IsNullOrWhiteSpace(candidateVer))
                         {
                             bool isNewer = IsNewerVersion(candidateVer, displayCurrent);
-                            LogUpdateCheckOutcome(isNewer, candidateVer, displayCurrent);
-
-                            return new UpdateCheckResult
+                            bestCandidate = new UpdateCheckResult
                             {
                                 Success = true,
                                 UpdateAvailable = isNewer,
@@ -251,7 +266,9 @@ public sealed class UpdateCheckService
                                     : manifest.Sha256.Trim(),
                                 PackageFileName = ExtractFileNameFromUrl(manifest.ZipDownloadUrl),
                                 ReleaseNotes = (manifest.ReleaseNotes ?? string.Empty).Trim(),
-                                EnabledFeatures = manifestFeatures
+                                EnabledFeatures = manifestFeatures,
+                                ChannelHighlights = manifestHighlights,
+                                NewlyUnlockedFeatures = ComputeNewlyUnlockedFeatures(manifestFeatures)
                             };
                         }
                     }
@@ -259,87 +276,89 @@ public sealed class UpdateCheckService
             }
             catch
             {
-                // Fall back to GitHub prerelease API if manifest is unreachable or incomplete
+                // Fall back to GitHub /releases API if manifest is unreachable or incomplete
             }
 
-            // 2. Fallback: GitHub Releases prerelease with "-<channel>" in tag_name
+            // 2. Query GitHub /releases and pick the highest eligible version for this channel
+            //    beta: -beta releases OR newer stable releases
+            //    dev : -dev releases OR newer -beta / stable releases
             using HttpResponseMessage relResp = await client.GetAsync(ReleasesListApiUrl, ct);
-            if (!relResp.IsSuccessStatusCode)
+            if (relResp.IsSuccessStatusCode)
             {
-                if (manifestFeatures.Count > 0)
+                string relJson = await relResp.Content.ReadAsStringAsync(ct);
+                using JsonDocument doc = JsonDocument.Parse(relJson);
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
                 {
-                    LogEmitted?.Invoke(new LogEntry(
-                        LogCategory.Info,
-                        LocalizationService.Format("Log_UpdateUpToDate", displayCurrent)));
-                    return new UpdateCheckResult
+                    foreach (JsonElement rel in doc.RootElement.EnumerateArray())
                     {
-                        Success = true,
-                        UpdateAvailable = false,
-                        Channel = channelName,
-                        PackageType = UpdatePackageType.Zip,
-                        CurrentVersion = displayCurrent,
-                        LatestVersion = displayCurrent,
-                        EnabledFeatures = manifestFeatures
-                    };
-                }
+                        bool draft = rel.TryGetProperty("draft", out JsonElement dEl) && dEl.GetBoolean();
+                        bool prerelease = rel.TryGetProperty("prerelease", out JsonElement pEl) && pEl.GetBoolean();
+                        string rawTag = rel.TryGetProperty("tag_name", out JsonElement tEl)
+                            ? tEl.GetString() ?? string.Empty
+                            : string.Empty;
 
+                        if (draft || !IsReleaseEligibleForChannel(channelName, prerelease, rawTag))
+                            continue;
+
+                        string latestStr = rawTag.Trim().TrimStart('v', 'V');
+                        if (string.IsNullOrWhiteSpace(latestStr))
+                            continue;
+
+                        if (bestCandidate != null && !IsNewerVersion(latestStr, bestCandidate.LatestVersion))
+                            continue;
+
+                        string releaseUrl = rel.TryGetProperty("html_url", out JsonElement urlEl) &&
+                                            !string.IsNullOrWhiteSpace(urlEl.GetString())
+                            ? urlEl.GetString()!
+                            : "https://github.com/imAdog231/LoL-Focus-Guard/releases";
+                        string releaseNotes = rel.TryGetProperty("body", out JsonElement bodyEl)
+                            ? (bodyEl.GetString() ?? string.Empty).Trim()
+                            : string.Empty;
+
+                        (string? zipUrl, string? zipName, string? checksumsUrl) = FindChannelReleaseAssets(rel, channelAssetLabel);
+                        if (string.IsNullOrWhiteSpace(zipUrl))
+                            continue;
+
+                        IReadOnlyList<string> releaseFeatures = manifestFeatures.Count > 0
+                            ? manifestFeatures
+                            : ParseFeaturesFromReleaseBody(releaseNotes);
+                        IReadOnlyList<string> highlights = manifestHighlights.Count > 0
+                            ? manifestHighlights
+                            : ParseHighlightsFromReleaseBody(releaseNotes);
+
+                        bool isNewer = IsNewerVersion(latestStr, displayCurrent);
+                        bestCandidate = new UpdateCheckResult
+                        {
+                            Success = true,
+                            UpdateAvailable = isNewer,
+                            Channel = channelName,
+                            PackageType = UpdatePackageType.Zip,
+                            CurrentVersion = displayCurrent,
+                            LatestVersion = latestStr,
+                            ReleaseUrl = releaseUrl,
+                            SetupDownloadUrl = zipUrl,
+                            ChecksumsDownloadUrl = checksumsUrl,
+                            PackageFileName = zipName,
+                            ReleaseNotes = releaseNotes,
+                            EnabledFeatures = releaseFeatures,
+                            ChannelHighlights = highlights,
+                            NewlyUnlockedFeatures = ComputeNewlyUnlockedFeatures(releaseFeatures)
+                        };
+                    }
+                }
+            }
+            else if (bestCandidate == null && manifestFeatures.Count == 0)
+            {
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Info,
                     LocalizationService.Format("Log_UpdateCheckError", $"HTTP {(int)relResp.StatusCode}")));
                 return new UpdateCheckResult { Success = false, Channel = channelName, CurrentVersion = displayCurrent };
             }
 
-            string relJson = await relResp.Content.ReadAsStringAsync(ct);
-            using JsonDocument doc = JsonDocument.Parse(relJson);
-            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+            if (bestCandidate != null)
             {
-                foreach (JsonElement rel in doc.RootElement.EnumerateArray())
-                {
-                    bool draft = rel.TryGetProperty("draft", out JsonElement dEl) && dEl.GetBoolean();
-                    bool prerelease = rel.TryGetProperty("prerelease", out JsonElement pEl) && pEl.GetBoolean();
-                    string rawTag = rel.TryGetProperty("tag_name", out JsonElement tEl)
-                        ? tEl.GetString() ?? string.Empty
-                        : string.Empty;
-
-                    if (draft || !prerelease || !rawTag.Contains(channelTagMarker, StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    string latestStr = rawTag.Trim().TrimStart('v', 'V');
-                    string releaseUrl = rel.TryGetProperty("html_url", out JsonElement urlEl) &&
-                                        !string.IsNullOrWhiteSpace(urlEl.GetString())
-                        ? urlEl.GetString()!
-                        : "https://github.com/imAdog231/LoL-Focus-Guard/releases";
-                    string releaseNotes = rel.TryGetProperty("body", out JsonElement bodyEl)
-                        ? (bodyEl.GetString() ?? string.Empty).Trim()
-                        : string.Empty;
-
-                    (string? zipUrl, string? zipName, string? checksumsUrl) = FindChannelReleaseAssets(rel, channelAssetLabel);
-                    if (string.IsNullOrWhiteSpace(zipUrl))
-                        continue;
-
-                    IReadOnlyList<string> releaseFeatures = manifestFeatures.Count > 0
-                        ? manifestFeatures
-                        : ParseFeaturesFromReleaseBody(releaseNotes);
-
-                    bool isNewer = IsNewerVersion(latestStr, displayCurrent);
-                    LogUpdateCheckOutcome(isNewer, latestStr, displayCurrent);
-
-                    return new UpdateCheckResult
-                    {
-                        Success = true,
-                        UpdateAvailable = isNewer,
-                        Channel = channelName,
-                        PackageType = UpdatePackageType.Zip,
-                        CurrentVersion = displayCurrent,
-                        LatestVersion = latestStr,
-                        ReleaseUrl = releaseUrl,
-                        SetupDownloadUrl = zipUrl,
-                        ChecksumsDownloadUrl = checksumsUrl,
-                        PackageFileName = zipName,
-                        ReleaseNotes = releaseNotes,
-                        EnabledFeatures = releaseFeatures
-                    };
-                }
+                LogUpdateCheckOutcome(bestCandidate.UpdateAvailable, bestCandidate.LatestVersion, displayCurrent);
+                return bestCandidate;
             }
 
             LogEmitted?.Invoke(new LogEntry(
@@ -353,7 +372,8 @@ public sealed class UpdateCheckService
                 PackageType = UpdatePackageType.Zip,
                 CurrentVersion = displayCurrent,
                 LatestVersion = displayCurrent,
-                EnabledFeatures = manifestFeatures
+                EnabledFeatures = manifestFeatures,
+                ChannelHighlights = manifestHighlights
             };
         }
         catch (Exception ex)
@@ -363,6 +383,35 @@ public sealed class UpdateCheckService
                 LocalizationService.Format("Log_UpdateCheckError", ex.Message)));
             return new UpdateCheckResult { Success = false, Channel = channelName, CurrentVersion = displayCurrent };
         }
+    }
+
+    internal static bool IsPreReleaseTag(string? rawTag)
+    {
+        if (string.IsNullOrWhiteSpace(rawTag)) return false;
+        return rawTag.Contains("-beta", StringComparison.OrdinalIgnoreCase) ||
+               rawTag.Contains("-dev", StringComparison.OrdinalIgnoreCase) ||
+               rawTag.Contains("-friend", StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static bool IsReleaseEligibleForChannel(string channelName, bool isPrerelease, string? rawTag)
+    {
+        string tag = rawTag ?? string.Empty;
+        bool isBetaTag = tag.Contains("-beta", StringComparison.OrdinalIgnoreCase) ||
+                         tag.Contains("-friend", StringComparison.OrdinalIgnoreCase);
+        bool isDevTag = tag.Contains("-dev", StringComparison.OrdinalIgnoreCase);
+        bool isStableRelease = !isPrerelease && !isBetaTag && !isDevTag;
+
+        if (string.Equals(channelName, "dev", StringComparison.OrdinalIgnoreCase))
+        {
+            return isDevTag || isBetaTag || isStableRelease;
+        }
+
+        if (string.Equals(channelName, "beta", StringComparison.OrdinalIgnoreCase))
+        {
+            return isBetaTag || isStableRelease;
+        }
+
+        return isStableRelease;
     }
 
     private void LogUpdateCheckOutcome(bool isNewer, string latestStr, string currentStr)
@@ -459,6 +508,54 @@ public sealed class UpdateCheckService
             .ToArray();
     }
 
+    private static IReadOnlyList<string> NormalizeHighlightList(IEnumerable<string>? items)
+    {
+        if (items == null) return Array.Empty<string>();
+        return items
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Select(s => s.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static IReadOnlyList<string> ParseHighlightsFromReleaseBody(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return Array.Empty<string>();
+        Match m = Regex.Match(body, @"channelHighlights\s*:\s*([^\r\n>]+)", RegexOptions.IgnoreCase);
+        if (!m.Success) return Array.Empty<string>();
+
+        return m.Groups[1].Value
+            .Split('|', StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s.Trim())
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static IReadOnlyList<string> ComputeNewlyUnlockedFeatures(IReadOnlyList<string> remoteFeatures)
+    {
+        if (remoteFeatures == null || remoteFeatures.Count == 0)
+            return Array.Empty<string>();
+
+        var active = new HashSet<string>(FeatureFlags.GetActiveFlags(), StringComparer.OrdinalIgnoreCase);
+        var matrixLookup = FeatureFlags.GetFeatureMatrix()
+            .ToDictionary(e => e.Key, e => e.NameResourceKey, StringComparer.OrdinalIgnoreCase);
+
+        var newlyUnlocked = new List<string>();
+        foreach (string flag in remoteFeatures)
+        {
+            if (active.Contains(flag))
+                continue;
+
+            string display = matrixLookup.TryGetValue(flag, out string? resKey)
+                ? LocalizationService.Get(resKey)
+                : flag;
+            newlyUnlocked.Add(display);
+        }
+
+        return newlyUnlocked;
+    }
+
     private static string ExtractFileNameFromUrl(string url)
     {
         try
@@ -475,20 +572,22 @@ public sealed class UpdateCheckService
 
     internal static bool IsNewerVersion(string latest, string current)
     {
-        if (!TryParseVersionWithSuffix(latest, out Version? latestVer, out int latestFriendBuild))
+        if (!TryParseVersionWithSuffix(latest, out Version? latestVer, out int latestChannelRank, out int latestFriendBuild))
             return false;
-        if (!TryParseVersionWithSuffix(current, out Version? currentVer, out int currentFriendBuild))
+        if (!TryParseVersionWithSuffix(current, out Version? currentVer, out int currentChannelRank, out int currentFriendBuild))
             return false;
 
         if (latestVer! > currentVer!) return true;
         if (latestVer < currentVer) return false;
+        if (latestChannelRank != currentChannelRank) return latestChannelRank > currentChannelRank;
 
         return latestFriendBuild > currentFriendBuild;
     }
 
-    private static bool TryParseVersionWithSuffix(string raw, out Version? version, out int friendBuild)
+    private static bool TryParseVersionWithSuffix(string raw, out Version? version, out int channelRank, out int friendBuild)
     {
         version = null;
+        channelRank = 3; // 3 = stable, 2 = beta, 1 = dev
         friendBuild = 0;
         if (string.IsNullOrWhiteSpace(raw)) return false;
 
@@ -506,7 +605,14 @@ public sealed class UpdateCheckService
 
         if (split.Length > 1)
         {
-            Match m = Regex.Match(split[1], @"(?:beta|dev|friend)\.(\d+)", RegexOptions.IgnoreCase);
+            string suffix = split[1];
+            if (suffix.Contains("dev", StringComparison.OrdinalIgnoreCase))
+                channelRank = 1;
+            else if (suffix.Contains("beta", StringComparison.OrdinalIgnoreCase) ||
+                     suffix.Contains("friend", StringComparison.OrdinalIgnoreCase))
+                channelRank = 2;
+
+            Match m = Regex.Match(suffix, @"(?:beta|dev|friend)\.(\d+)", RegexOptions.IgnoreCase);
             if (m.Success && int.TryParse(m.Groups[1].Value, out int buildNum))
             {
                 friendBuild = buildNum;

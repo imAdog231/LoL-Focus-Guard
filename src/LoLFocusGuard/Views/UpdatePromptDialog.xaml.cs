@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
@@ -39,11 +41,36 @@ public partial class UpdatePromptDialog : Window
             ? LocalizationService.Get("Str_UpdateNotesEmpty")
             : update.ReleaseNotes;
 
+        var highlights = new List<string>();
+        if (update.ChannelHighlights != null)
+        {
+            foreach (string h in update.ChannelHighlights)
+            {
+                if (!string.IsNullOrWhiteSpace(h) && !highlights.Contains(h, StringComparer.OrdinalIgnoreCase))
+                    highlights.Add(h.Trim());
+            }
+        }
+        if (update.NewlyUnlockedFeatures != null)
+        {
+            foreach (string f in update.NewlyUnlockedFeatures)
+            {
+                if (!string.IsNullOrWhiteSpace(f) && !highlights.Contains(f, StringComparer.OrdinalIgnoreCase))
+                    highlights.Add(f.Trim());
+            }
+        }
+
+        if (highlights.Count > 0)
+        {
+            ChannelHighlightsList.ItemsSource = highlights.Select(h => $"• {h}").ToList();
+            ChannelHighlightsPanel.Visibility = Visibility.Visible;
+        }
+
         bool supportsAutoUpdate = update.PackageType == UpdatePackageType.Zip && AppChannelService.IsPreReleaseChannel;
         if (!supportsAutoUpdate)
         {
             UpdateNowButton.Visibility = Visibility.Collapsed;
             UpdateNowButton.IsDefault = false;
+            ManualDownloadButton.Content = LocalizationService.Get("Str_UpdateGoDownload");
             ManualDownloadButton.Style = (Style)FindResource("PrimaryButtonStyle");
             ManualDownloadButton.IsDefault = true;
         }

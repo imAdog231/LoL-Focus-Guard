@@ -15,5 +15,11 @@
     "beta.quickchat-auto-simplified",
     "dev.sandbox",
     "dev.channel-matrix"
+  ],
+  "channelHighlights": [
+    "Channel Feature Matrix panel in System Settings (Dev only)",
+    "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
+    "Quick Chat Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
+    "Pure-C# UAC-free Zip auto-update"
   ]
 }

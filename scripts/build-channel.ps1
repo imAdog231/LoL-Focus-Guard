@@ -7,6 +7,7 @@
     [string]$DotnetPath = "",
     [string]$VersionSuffix = "",
     [string[]]$EnabledFeatures = @(),
+    [string[]]$ChannelHighlights = @(),
     [string]$ManifestUrl = "",
     [switch]$UpdateManifest,
     [switch]$InstallLocal
@@ -52,6 +53,23 @@ if ($EnabledFeatures.Count -eq 0) {
         $EnabledFeatures = @("beta.early-access", "beta.random-quote-pool", "beta.lobby-multi-search", "beta.zhuyin-toggle", "beta.quickchat-auto-simplified", "dev.sandbox", "dev.channel-matrix")
     } else {
         $EnabledFeatures = @("beta.early-access", "beta.random-quote-pool", "beta.lobby-multi-search", "beta.zhuyin-toggle", "beta.quickchat-auto-simplified")
+    }
+}
+
+if ($ChannelHighlights.Count -eq 0) {
+    if ($Channel -eq "dev") {
+        $ChannelHighlights = @(
+            "Channel Feature Matrix panel in System Settings (Dev only)",
+            "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
+            "Quick Chat Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
+            "Pure-C# UAC-free Zip auto-update"
+        )
+    } else {
+        $ChannelHighlights = @(
+            "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
+            "Quick Chat Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
+            "Pure-C# UAC-free Zip auto-update"
+        )
     }
 }
 
@@ -193,19 +211,23 @@ $SizeMB = [math]::Round((Get-Item $ZipPath).Length / 1MB, 2)
 $ChecksumFile = Join-Path $DistDir "LoL-Focus-Guard-$ChannelLabel-SHA256SUMS.txt"
 [System.IO.File]::WriteAllText($ChecksumFile, "$HashResult  $ZipName`n", (New-Object System.Text.UTF8Encoding($false)))
 
+$ManifestObj = [ordered]@{
+    channel           = $Channel
+    version           = $BaseVersion
+    tag               = $TagVersion
+    publishedAtUtc    = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+    releaseUrl        = "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/$TagVersion"
+    zipDownloadUrl    = "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/$TagVersion/$ZipName"
+    sha256            = $HashResult
+    releaseNotes      = "$ChannelLabel test channel build ($TagVersion)."
+    enabledFeatures   = @($EnabledFeatures | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    channelHighlights = @($ChannelHighlights | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+}
+$ManifestJson = $ManifestObj | ConvertTo-Json -Depth 4
+$TemplateManifestPath = Join-Path $DistDir "channels-$Channel.json"
+[System.IO.File]::WriteAllText($TemplateManifestPath, "$ManifestJson`n", (New-Object System.Text.UTF8Encoding($false)))
+
 if ($UpdateManifest) {
-    $ManifestObj = [ordered]@{
-        channel        = $Channel
-        version        = $BaseVersion
-        tag            = $TagVersion
-        publishedAtUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-        releaseUrl     = "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/$TagVersion"
-        zipDownloadUrl = "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/$TagVersion/$ZipName"
-        sha256         = $HashResult
-        releaseNotes   = "$ChannelLabel test channel build ($TagVersion)."
-        enabledFeatures = @($EnabledFeatures | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
-    }
-    $ManifestJson = $ManifestObj | ConvertTo-Json -Depth 4
     [System.IO.File]::WriteAllText($ManifestPath, "$ManifestJson`n", (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "Updated manifest: $ManifestPath" -ForegroundColor Yellow
 }

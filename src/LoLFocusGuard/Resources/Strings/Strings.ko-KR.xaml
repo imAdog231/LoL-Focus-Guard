@@ -341,4 +341,6 @@
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev 샌드박스</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">채널 기능 매트릭스 패널</sys:String>
     <sys:String x:Key="Str_MatrixCondChineseUi">중국어 번체/간체 UI 필요 (zh-TW / zh-CN)</sys:String>
+    <sys:String x:Key="Str_UpdateChannelHighlightsTitle">이 채널의 신규 / 잠금 해제 기능</sys:String>
+    <sys:String x:Key="Str_UpdateGoDownload">다운로드로 이동</sys:String>
 </ResourceDictionary>
