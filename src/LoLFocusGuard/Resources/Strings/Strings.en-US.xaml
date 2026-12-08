@@ -128,4 +128,17 @@
     <sys:String x:Key="Log_UpdateFound">Update available: v{0} (current v{1}).</sys:String>
     <sys:String x:Key="Log_UpdateUpToDate">Version check: v{0} is up to date.</sys:String>
     <sys:String x:Key="Log_UpdateCheckError">Update check skipped ({0}).</sys:String>
+
+    <sys:String x:Key="Str_WhatsNewTitle">What's New</sys:String>
+    <sys:String x:Key="Str_WhatsNewSubtitle">Thank you for updating LoL Focus Guard! Here is what's new in this release:</sys:String>
+    <sys:String x:Key="Str_WhatsNewGotIt">Got it</sys:String>
+    <sys:String x:Key="Str_WhatsNewBody" xml:space="preserve">• Visual Champion Picker &amp; Icon Cache: Deduplicated official champion list with role filter pills, live search, and local icon caching for ARAM Wishlist &amp; Summoner Spell rules.
+
+• Full Dark UI &amp; Layout Fix: Styled all ComboBoxes, ScrollBars, and TextBoxes in dark theme and fixed right-edge clipping on all resolutions.
+
+• Experimental In-Game Quick Chat: Optional hotkey presets (F1–F12) for Team / All chat using RegisterHotKey + hardware-scancode SendInput (default OFF).
+
+• Startup &amp; Manual Update Checker: Automatically checks GitHub Releases on startup with one-click browser download and Skip Version support.
+
+• Slimmer Installer &amp; Auto VirusTotal CI: Setup.exe now shares a single .NET 8 runtime payload for a much smaller download.</sys:String>
 </ResourceDictionary>

@@ -128,4 +128,17 @@
     <sys:String x:Key="Log_UpdateFound">发现新版本 v{0}（当前为 v{1}）。</sys:String>
     <sys:String x:Key="Log_UpdateUpToDate">版本检查：v{0} 已是最新版本。</sys:String>
     <sys:String x:Key="Log_UpdateCheckError">已跳过版本检查（{0}）。</sys:String>
+
+    <sys:String x:Key="Str_WhatsNewTitle">更新日志 (What's New)</sys:String>
+    <sys:String x:Key="Str_WhatsNewSubtitle">感谢更新 LoL Focus Guard！本版本的主要新功能与优化：</sys:String>
+    <sys:String x:Key="Str_WhatsNewGotIt">我知道了</sys:String>
+    <sys:String x:Key="Str_WhatsNewBody" xml:space="preserve">• 可视化英雄选择器与图标缓存：严格过滤重复英雄，新增定位筛选胶囊＋头像网格选择器，并在 ARAM 愿望清单与召唤师技能规则中显示小图标。
+
+• 全面深色控件与防裁切修复：所有下拉菜单、滚动条与输入框全面改为深色圆角风格，并修复右侧按钮裁切问题。
+
+• 游戏内快捷喊话（实验性可选，默认关闭）：支持自定义 F9 等热键与队伍／全体频道，通过 RegisterHotKey 与硬件扫描码发送 Unicode 文本并自动还原剪贴板。
+
+• 启动自动检查更新：后台自动比对 GitHub 最新版本，支持一键浏览器下载、跳过此版本与手动检查更新。
+
+• 安装包大幅瘦身：Setup.exe 改为共享单一 .NET 8 运行环境，下载体积更轻巧。</sys:String>
 </ResourceDictionary>

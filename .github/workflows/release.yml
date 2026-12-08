@@ -108,7 +108,14 @@ jobs:
 
           $checksumLines | Set-Content -Path "dist\SHA256SUMS.txt" -Encoding UTF8
 
-          $body = @(
+          $body = @()
+          $releaseNotesFile = Join-Path "docs\releases" "$($env:RELEASE_TAG).md"
+          if (Test-Path $releaseNotesFile) {
+            $body += Get-Content -Path $releaseNotesFile -Encoding UTF8
+            $body += ""
+          }
+
+          $body += @(
             "## Verification & VirusTotal Scan",
             "",
             "| File | SHA-256 | VirusTotal |",

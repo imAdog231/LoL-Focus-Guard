@@ -6,6 +6,7 @@ public sealed class AppSettings
 {
     public string? Language { get; set; }
     public string? SkippedUpdateVersion { get; set; }
+    public string? LastSeenWhatsNewVersion { get; set; }
     public bool FocusGuardEnabled { get; set; } = true;
     public bool AutoAcceptEnabled { get; set; } = false;
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;

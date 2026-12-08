@@ -205,6 +205,23 @@ public partial class MainWindow : Window
             WindowState = WindowState.Minimized;
             Loaded += (_, _) => Hide();
         }
+        else
+        {
+            Loaded += (_, _) => ShowWhatsNewIfNeeded();
+        }
+    }
+
+    private void ShowWhatsNewIfNeeded()
+    {
+        string currentVer = UpdateCheckService.GetCurrentVersionString();
+        if (string.Equals(_settings.LastSeenWhatsNewVersion, currentVer, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _settings.LastSeenWhatsNewVersion = currentVer;
+        _settingsService.Save(_settings);
+
+        WhatsNewDialog dialog = new() { Owner = this };
+        dialog.ShowDialog();
     }
 
     private void SelectLanguageInCombo(string langCode)
