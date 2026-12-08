@@ -260,4 +260,16 @@
     <sys:String x:Key="Log_ProfileExported">已匯出設定檔 [{0}]，包含模組：{1}。</sys:String>
     <sys:String x:Key="Log_ProfileImported">已從 [{0}] 匯入設定（{2}）：{1}。</sys:String>
     <sys:String x:Key="Log_ProfileImportFailed">讀取設定檔失敗：{0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelUnlockTitle">測試通道解鎖</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">輸入邀請碼以切換至朋友測試通道（支援搶先體驗功能與一鍵自動更新；也可連點左下角版本號 5 下快速跳轉）。</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockBtn">解鎖切換</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockInvalid">邀請碼無效，請確認後重試。</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveTitle">目前已啟用朋友測試通道</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveDesc">目前使用 friend 通道接收測試更新並解鎖內測功能（Feature Flags），隨時可切回正式版。</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">啟動時自動更新（朋友通道）</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">開啟程式偵測到朋友通道新版時，自動下載 .zip 並驗證 SHA-256 後完成更新重啟。</sys:String>
+    <sys:String x:Key="Str_ChannelSwitchStableBtn">切回正式版</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedFriend">已解鎖並切換至朋友測試通道（friend）。</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedStable">已切回正式版通道（stable）。</sys:String>
 </ResourceDictionary>

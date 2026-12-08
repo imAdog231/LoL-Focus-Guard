@@ -260,4 +260,16 @@
     <sys:String x:Key="Log_ProfileExported">Exported profile [{0}] with modules: {1}.</sys:String>
     <sys:String x:Key="Log_ProfileImported">Imported profile [{0}] ({2}): {1}.</sys:String>
     <sys:String x:Key="Log_ProfileImportFailed">Failed to load profile: {0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelUnlockTitle">Test Channel Unlock</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Enter an invite code to switch to the friend test channel (early features &amp; one-click auto-updates; or click the bottom-left version label 5 times).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockBtn">Unlock</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockInvalid">Invalid invite code. Please check and try again.</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveTitle">Friend Test Channel Active</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveDesc">Receiving updates from the friend channel with early-access Feature Flags enabled. You can switch back anytime.</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">Auto-Update on Startup (Friend Channel)</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">Automatically download, SHA-256 verify, and apply friend channel .zip updates on startup.</sys:String>
+    <sys:String x:Key="Str_ChannelSwitchStableBtn">Switch to Stable</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedFriend">Unlocked and switched to the friend test channel.</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedStable">Switched back to the stable release channel.</sys:String>
 </ResourceDictionary>

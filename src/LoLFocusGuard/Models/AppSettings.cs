@@ -31,4 +31,8 @@ public sealed class AppSettings
 
     // Cached remote channel feature flags
     public List<string> CachedRemoteEnabledFeatures { get; set; } = new();
+
+    // Persisted update channel ("stable" / "friend") & friend startup auto-update
+    public string UpdateChannel { get; set; } = "stable";
+    public bool AutoUpdateOnStartupForFriend { get; set; } = false;
 }

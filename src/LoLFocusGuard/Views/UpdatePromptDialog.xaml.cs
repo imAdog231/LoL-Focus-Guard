@@ -19,7 +19,8 @@ public partial class UpdatePromptDialog : Window
     public UpdatePromptDialog(
         UpdateCheckService updateService,
         UpdateCheckResult update,
-        Action<LogEntry>? logCallback = null)
+        Action<LogEntry>? logCallback = null,
+        bool autoStartUpdate = false)
     {
         InitializeComponent();
         SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
@@ -37,6 +38,19 @@ public partial class UpdatePromptDialog : Window
         NotesText.Text = string.IsNullOrWhiteSpace(update.ReleaseNotes)
             ? LocalizationService.Get("Str_UpdateNotesEmpty")
             : update.ReleaseNotes;
+
+        bool supportsAutoUpdate = update.PackageType == UpdatePackageType.Zip && AppChannelService.IsFriendChannel;
+        if (!supportsAutoUpdate)
+        {
+            UpdateNowButton.Visibility = Visibility.Collapsed;
+            UpdateNowButton.IsDefault = false;
+            ManualDownloadButton.Style = (Style)FindResource("PrimaryButtonStyle");
+            ManualDownloadButton.IsDefault = true;
+        }
+        else if (autoStartUpdate)
+        {
+            Loaded += (_, _) => OnUpdateNowClick(UpdateNowButton, new RoutedEventArgs());
+        }
     }
 
     private async void OnUpdateNowClick(object sender, RoutedEventArgs e)

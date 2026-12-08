@@ -8,6 +8,7 @@ using System.Security.Principal;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LoLFocusGuard.Helpers;
@@ -82,6 +83,8 @@ public partial class MainWindow : Window
     private string _lcuPhase = string.Empty;
     private bool _isInitializing = true;
     private bool _isExiting;
+    private int _versionClickCount;
+    private DateTime _lastVersionClickUtc = DateTime.MinValue;
 
     public MainWindow()
     {
@@ -93,6 +96,7 @@ public partial class MainWindow : Window
 
         _settings = _settingsService.Load();
         _settings.PostGameExemptionDurationSeconds = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
+        AppChannelService.ApplyPersistedChannel(_settings.UpdateChannel);
         FeatureFlags.ApplyRemoteEnabledFeatures(_settings.CachedRemoteEnabledFeatures);
 
         string activeLang = LocalizationService.NormalizeLanguage(_settings.Language);
@@ -136,6 +140,7 @@ public partial class MainWindow : Window
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         StartWithWindowsToggle.IsChecked = _settings.StartWithWindowsEnabled;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
+        FriendAutoUpdateToggle.IsChecked = _settings.AutoUpdateOnStartupForFriend;
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
@@ -179,14 +184,7 @@ public partial class MainWindow : Window
 
         _updateCheckService = new UpdateCheckService();
         _updateCheckService.LogEmitted += OnLogReceived;
-        VersionLabel.Text = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
-        if (AppChannelService.IsFriendChannel)
-        {
-            Grid.SetColumnSpan(VersionLabel, 2);
-            Grid.SetRow(SidebarActionButtonsPanel, 1);
-            SidebarActionButtonsPanel.HorizontalAlignment = HorizontalAlignment.Right;
-            SidebarActionButtonsPanel.Margin = new Thickness(0, 5, 0, 0);
-        }
+        RefreshChannelUi();
 
         _focusGuard = new FocusGuardService(Dispatcher)
         {
@@ -866,9 +864,9 @@ public partial class MainWindow : Window
         LogCountText.Text = $"(0 / {MaxLogEntries})";
     }
 
-    private async Task CheckForUpdatesOnStartupAsync()
+    private async Task CheckForUpdatesOnStartupAsync(int delayMs = 3000)
     {
-        await Task.Delay(3000);
+        if (delayMs > 0) await Task.Delay(delayMs);
         UpdateCheckResult result = await _updateCheckService.CheckForUpdateAsync();
         if (!result.Success) return;
 
@@ -887,7 +885,8 @@ public partial class MainWindow : Window
             RefreshUpdateBannerText();
             UpdateBanner.Visibility = Visibility.Visible;
 
-            UpdatePromptDialog dialog = new(_updateCheckService, result, AppendLog) { Owner = this };
+            bool autoStart = AppChannelService.IsFriendChannel && _settings.AutoUpdateOnStartupForFriend;
+            UpdatePromptDialog dialog = new(_updateCheckService, result, AppendLog, autoStart) { Owner = this };
             dialog.ShowDialog();
             if (dialog.ShouldExitApp)
             {
@@ -937,6 +936,107 @@ public partial class MainWindow : Window
             UpdateStatusText.Foreground = new SolidColorBrush(Color.FromRgb(94, 234, 212));
             await HideUpdateStatusAfterDelayAsync();
         }
+    }
+
+    private void RefreshChannelUi()
+    {
+        VersionLabel.Text = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
+        bool isFriend = AppChannelService.IsFriendChannel;
+
+        if (isFriend)
+        {
+            Grid.SetColumnSpan(VersionLabel, 2);
+            Grid.SetRow(SidebarActionButtonsPanel, 1);
+            SidebarActionButtonsPanel.HorizontalAlignment = HorizontalAlignment.Right;
+            SidebarActionButtonsPanel.Margin = new Thickness(0, 5, 0, 0);
+        }
+        else
+        {
+            Grid.SetColumnSpan(VersionLabel, 1);
+            Grid.SetRow(SidebarActionButtonsPanel, 0);
+            SidebarActionButtonsPanel.HorizontalAlignment = HorizontalAlignment.Right;
+            SidebarActionButtonsPanel.Margin = new Thickness(0);
+        }
+
+        ChannelUnlockInputPanel.Visibility = isFriend ? Visibility.Collapsed : Visibility.Visible;
+        ChannelFriendActivePanel.Visibility = isFriend ? Visibility.Visible : Visibility.Collapsed;
+        AutoUpdateButton.Visibility = isFriend ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnVersionLabelMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        DateTime now = DateTime.UtcNow;
+        if ((now - _lastVersionClickUtc).TotalSeconds > 2.5)
+        {
+            _versionClickCount = 0;
+        }
+
+        _lastVersionClickUtc = now;
+        _versionClickCount++;
+
+        if (_versionClickCount >= 5)
+        {
+            _versionClickCount = 0;
+            NavSystemTab.IsChecked = true;
+            ChannelUnlockStatusText.Visibility = Visibility.Collapsed;
+            SystemTabPanel.ScrollToBottom();
+            if (!AppChannelService.IsFriendChannel)
+            {
+                Dispatcher.BeginInvoke(() => ChannelUnlockBox.Focus());
+            }
+        }
+    }
+
+    private void OnChannelUnlockKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            OnChannelUnlockClick(sender, e);
+        }
+    }
+
+    private void OnChannelUnlockClick(object sender, RoutedEventArgs e)
+    {
+        if (AppChannelService.TryUnlockFriendChannel(ChannelUnlockBox.Text))
+        {
+            ChannelUnlockBox.Text = string.Empty;
+            ChannelUnlockStatusText.Visibility = Visibility.Collapsed;
+
+            _settings.UpdateChannel = "friend";
+            _settingsService.Save(_settings);
+
+            RefreshChannelUi();
+            AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Get("Log_ChannelSwitchedFriend")));
+            _ = CheckForUpdatesOnStartupAsync(delayMs: 300);
+        }
+        else
+        {
+            ChannelUnlockStatusText.Text = LocalizationService.Get("Str_ChannelUnlockInvalid");
+            ChannelUnlockStatusText.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void OnSwitchToStableClick(object sender, RoutedEventArgs e)
+    {
+        AppChannelService.SetChannel(AppChannel.Stable);
+
+        _settings.UpdateChannel = "stable";
+        _settings.CachedRemoteEnabledFeatures.Clear();
+        FeatureFlags.ApplyRemoteEnabledFeatures(null);
+        _settingsService.Save(_settings);
+
+        _pendingUpdate = null;
+        UpdateBanner.Visibility = Visibility.Collapsed;
+
+        RefreshChannelUi();
+        AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Get("Log_ChannelSwitchedStable")));
+    }
+
+    private void OnFriendAutoUpdateChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _settings.AutoUpdateOnStartupForFriend = FriendAutoUpdateToggle.IsChecked ?? false;
+        _settingsService.Save(_settings);
     }
 
     private void SyncRemoteFeatureFlags(UpdateCheckResult result)

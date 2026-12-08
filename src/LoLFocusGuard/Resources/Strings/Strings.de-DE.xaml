@@ -260,4 +260,16 @@
     <sys:String x:Key="Log_ProfileExported">Profil [{0}] exportiert mit Modulen: {1}.</sys:String>
     <sys:String x:Key="Log_ProfileImported">Profil [{0}] importiert ({2}): {1}.</sys:String>
     <sys:String x:Key="Log_ProfileImportFailed">Profil konnte nicht geladen werden: {0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelUnlockTitle">Testkanal freischalten</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Gib einen Einladungscode ein, um zum Friend-Testkanal zu wechseln (Vorabfunktionen &amp; Ein-Klick-Updates; oder 5× auf die Version unten links klicken).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockBtn">Freischalten</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockInvalid">Ungültiger Code. Bitte prüfen und erneut versuchen.</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveTitle">Friend-Testkanal aktiv</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveDesc">Erhält Test-Updates und Vorab-Feature-Flags vom Friend-Kanal. Du kannst jederzeit zu Stable zurückkehren.</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">Auto-Update beim Start (Friend-Kanal)</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">Lädt Friend-.zip-Updates beim Start automatisch herunter, prüft SHA-256 und startet neu.</sys:String>
+    <sys:String x:Key="Str_ChannelSwitchStableBtn">Zu Stable wechseln</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedFriend">Friend-Testkanal freigeschaltet und aktiviert.</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedStable">Zurück zum Stable-Kanal gewechselt.</sys:String>
 </ResourceDictionary>

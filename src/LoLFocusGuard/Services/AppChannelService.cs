@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace LoLFocusGuard.Services;
@@ -15,6 +17,8 @@ public enum AppChannel
 
 public static class AppChannelService
 {
+    private const string FriendUnlockSha256Hex = "4db03a277cfb9ef4c68b4c9780470eee479abacb5fd01b8a2c2b3cb955998e87";
+
     private sealed class ChannelConfigFile
     {
         public string? Channel { get; set; }
@@ -25,8 +29,11 @@ public static class AppChannelService
     private static readonly object SyncLock = new();
     private static bool _initialized;
     private static AppChannel _currentChannel = AppChannel.Stable;
+    private static bool _hasDedicatedFriendPackage;
     private static string? _manifestUrlOverride;
     private static IReadOnlyList<string> _localEnabledFeatures = Array.Empty<string>();
+
+    public static event Action? ChannelChanged;
 
     public static AppChannel CurrentChannel
     {
@@ -40,6 +47,15 @@ public static class AppChannelService
     public static string ChannelName => CurrentChannel == AppChannel.Friend ? "friend" : "stable";
 
     public static bool IsFriendChannel => CurrentChannel == AppChannel.Friend;
+
+    public static bool HasDedicatedFriendPackage
+    {
+        get
+        {
+            EnsureInitialized();
+            return _hasDedicatedFriendPackage;
+        }
+    }
 
     public static string? ManifestUrlOverride
     {
@@ -66,10 +82,59 @@ public static class AppChannelService
     }
 
     public static string GetSettingsFileName() =>
-        IsFriendChannel ? "settings.friend.json" : "settings.json";
+        HasDedicatedFriendPackage ? "settings.friend.json" : "settings.json";
 
     public static string GetDefaultFriendInstallDir() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LoL-Focus-Guard-Friend");
+
+    public static void ApplyPersistedChannel(string? persistedChannel)
+    {
+        EnsureInitialized();
+        if (_hasDedicatedFriendPackage || string.IsNullOrWhiteSpace(persistedChannel))
+            return;
+
+        SetChannel(ParseChannel(persistedChannel));
+    }
+
+    public static bool VerifyFriendUnlockCode(string? rawInput)
+    {
+        string normalized = (rawInput ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(normalized))
+            return false;
+
+        byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(normalized));
+        string actualHex = Convert.ToHexString(hashBytes).ToLowerInvariant();
+
+        return CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(actualHex),
+            Encoding.UTF8.GetBytes(FriendUnlockSha256Hex));
+    }
+
+    public static bool TryUnlockFriendChannel(string? rawInput)
+    {
+        if (!VerifyFriendUnlockCode(rawInput))
+            return false;
+
+        SetChannel(AppChannel.Friend);
+        return true;
+    }
+
+    public static void SetChannel(AppChannel channel)
+    {
+        bool changed;
+        lock (SyncLock)
+        {
+            EnsureInitialized();
+            changed = _currentChannel != channel;
+            _currentChannel = channel;
+            _initialized = true;
+        }
+
+        if (changed)
+        {
+            ChannelChanged?.Invoke();
+        }
+    }
 
     public static void Reload(string? baseDirectoryOverride = null)
     {
@@ -80,6 +145,7 @@ public static class AppChannelService
                 : baseDirectoryOverride;
 
             AppChannel resolved = ReadAssemblyChannel();
+            bool dedicated = resolved == AppChannel.Friend;
             string? manifestOverride = null;
             IReadOnlyList<string> localFeatures = Array.Empty<string>();
 
@@ -98,6 +164,10 @@ public static class AppChannelService
                         if (!string.IsNullOrWhiteSpace(cfg.Channel))
                         {
                             resolved = ParseChannel(cfg.Channel);
+                            if (resolved == AppChannel.Friend)
+                            {
+                                dedicated = true;
+                            }
                         }
 
                         if (!string.IsNullOrWhiteSpace(cfg.ManifestUrl))
@@ -122,6 +192,7 @@ public static class AppChannelService
             }
 
             _currentChannel = resolved;
+            _hasDedicatedFriendPackage = dedicated;
             _manifestUrlOverride = manifestOverride;
             _localEnabledFeatures = localFeatures;
             _initialized = true;

@@ -260,4 +260,16 @@
     <sys:String x:Key="Log_ProfileExported">Profil [{0}] exporté avec les modules : {1}.</sys:String>
     <sys:String x:Key="Log_ProfileImported">Profil [{0}] importé ({2}) : {1}.</sys:String>
     <sys:String x:Key="Log_ProfileImportFailed">Échec du chargement du profil : {0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelUnlockTitle">Débloquer le Canal de Test</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Saisissez un code d'invitation pour passer au canal friend (fonctions anticipées et mise à jour auto ; ou cliquez 5 fois sur la version).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockBtn">Débloquer</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockInvalid">Code invalide. Veuillez vérifier et réessayer.</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveTitle">Canal de Test Friend Actif</sys:String>
+    <sys:String x:Key="Str_ChannelFriendActiveDesc">Réception des mises à jour du canal friend avec les Feature Flags anticipées. Retour à la version stable possible à tout moment.</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">Mise à jour auto au démarrage (Canal Friend)</sys:String>
+    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">Télécharge, vérifie le SHA-256 et applique automatiquement les mises à jour .zip friend au démarrage.</sys:String>
+    <sys:String x:Key="Str_ChannelSwitchStableBtn">Revenir à Stable</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedFriend">Canal de test friend débloqué et activé.</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedStable">Retour au canal stable effectué.</sys:String>
 </ResourceDictionary>
