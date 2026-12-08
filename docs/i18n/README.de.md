@@ -73,7 +73,7 @@ Blockiere Fokusdiebstahl, bewahre deine Fensterebenen und automatisiere die Wart
 - **Nicht-invasiver Z-Order-Fokusschutz**: Wenn Queue-Pop oder Champion-Select LoL in den Vordergrund drängen, wird LoL ohne Minimieren direkt hinter das vorherige Fenster zurückgesetzt (`Anderes Spiel -> Editor -> LoL`). Manuelle Klicks und `Alt+Tab` gehen durch, und nach Spielende pausiert der Schutz automatisch (`8s` Standard, anpassbar).
 - **LCU Auto-Accept & Champion-Select-Helfer**: Kommuniziert lokal über `127.0.0.1` HTTPS für Match-Auto-Accept, ARAM-Bank-Prioritätstausch mit visuellem Champion-Picker sowie automatische D/F-Beschwörerzauber pro Champion.
 - **8 Themes & 8 Sprachen Live-UI**: Wechsle sofort zwischen 4 minimalistischen Themes (Dunkel, Grau, Hell, Glas) und 4 LoL-Universum-Themes (Schatten, Hextech, Demacia, Ionia) sowie 8 UI-Sprachen ohne Neustart.
-- **Flexible Startoptionen & verifizierte Updates**: Unterstützt Windows-Autostart, automatischen Start mit dem LoL-Client (`--watch-lol`) und System-Tray-Modus; inklusive Update-Prüfung, SHA-256-verifizierter Auto-Installation und What's New-Dialog.
+- **Flexible Startoptionen, verifizierte Updates & anonymisierte Diagnose**: Unterstützt Windows-Autostart, automatischen Start mit dem LoL-Client (`--watch-lol`) und System-Tray-Modus; inklusive SHA-256-verifizierter Auto-Installation, What's New-Dialog und Feedback-Tool mit datenschutzmaskierter Diagnose.
 - **Quick-Chat (Experimentell, Standard AUS)**: Isoliert im Bereich Experimentell. Nutzt `RegisterHotKey` und Hardware-Scancode `SendInput` ausschließlich bei aktivem `League of Legends.exe`, wahlweise als Einzelversand oder Toggle-Wiederholung (`≥300ms`).
 
 <details>
