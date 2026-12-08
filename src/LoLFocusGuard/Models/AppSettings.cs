@@ -14,6 +14,7 @@ public sealed class AppSettings
     public bool PostGameExemptionEnabled { get; set; } = true;
     public int PostGameExemptionDurationSeconds { get; set; } = 8;
     public bool MinimizeToTrayOnClose { get; set; } = true;
+    public bool StartWithWindowsEnabled { get; set; } = false;
     public bool AutoLaunchWithLolEnabled { get; set; } = false;
 
     // ARAM Bench Sniper (disabled by default)

@@ -7,18 +7,72 @@ namespace LoLFocusGuard.Services;
 public static class AutoLaunchService
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string LegacyRunValueName = "LoLFocusGuard";
+    private const string StartupRunValueName = "LoLFocusGuard";
     private const string WatcherRunValueName = "LoLFocusGuardWatcher";
-    private const string LegacyTaskName = "LoL Focus Guard";
+    private const string StartupTaskName = "LoL Focus Guard";
     private const string WatcherTaskName = "LoL Focus Guard Watcher";
 
-    public static bool ApplySetting(bool enabled, bool isAdminMode, out string? error)
+    public static bool IsStartWithWindowsRegistered(bool isAdminMode)
+    {
+        return HasRegistryValue(StartupRunValueName) || HasScheduledTask(StartupTaskName);
+    }
+
+    public static bool IsAutoLaunchWithLolRegistered(bool isAdminMode)
+    {
+        return HasRegistryValue(WatcherRunValueName) || HasScheduledTask(WatcherTaskName);
+    }
+
+    public static bool ApplyStartWithWindows(bool enabled, bool isAdminMode, out string? error)
     {
         error = null;
         try
         {
-            CleanupLegacy();
+            if (!enabled)
+            {
+                DeleteRegistryValue(StartupRunValueName);
+                DeleteScheduledTask(StartupTaskName);
+                return true;
+            }
 
+            string? exePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exePath))
+            {
+                error = "Unable to resolve current executable path.";
+                return false;
+            }
+
+            if (isAdminMode)
+            {
+                DeleteRegistryValue(StartupRunValueName);
+                string args = $"/create /tn \"{StartupTaskName}\" /tr \"\\\"{exePath}\\\" --minimized\" /sc onlogon /rl highest /f";
+                if (!RunSchtasks(args, out string? schErr))
+                {
+                    error = schErr ?? "schtasks /create failed.";
+                    return false;
+                }
+            }
+            else
+            {
+                DeleteScheduledTask(StartupTaskName);
+                using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true)
+                    ?? Registry.CurrentUser.CreateSubKey(RunKeyPath);
+                key?.SetValue(StartupRunValueName, $"\"{exePath}\" --minimized", RegistryValueKind.String);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    public static bool ApplyAutoLaunchWithLol(bool enabled, bool isAdminMode, out string? error)
+    {
+        error = null;
+        try
+        {
             if (!enabled)
             {
                 DeleteRegistryValue(WatcherRunValueName);
@@ -60,10 +114,22 @@ public static class AutoLaunchService
         }
     }
 
-    private static void CleanupLegacy()
+    private static bool HasRegistryValue(string valueName)
     {
-        DeleteRegistryValue(LegacyRunValueName);
-        DeleteScheduledTask(LegacyTaskName);
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
+            return key?.GetValue(valueName) != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool HasScheduledTask(string taskName)
+    {
+        return RunSchtasks($"/query /tn \"{taskName}\"", out _);
     }
 
     private static void DeleteRegistryValue(string valueName)

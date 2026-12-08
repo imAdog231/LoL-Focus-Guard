@@ -46,6 +46,15 @@
     <sys:String x:Key="Str_MinimizeTrayDesc">點擊右上角關閉按鈕時隱藏至 System Tray，維持背景持續防護。</sys:String>
     <sys:String x:Key="Str_AutoLaunchLolTitle">隨 LOL 客戶端自動啟動</sys:String>
     <sys:String x:Key="Str_AutoLaunchLolDesc">開機時於背景輕量監聽，偵測到 LeagueClientUx.exe 啟動時自動喚起本工具（關閉 LOL 後維持工作列常駐）。</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsTitle">隨 Windows 開機自動啟動</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsDesc">登入 Windows 時自動啟動並縮小至系統工作列（管理員模式採工作排程器最高權限免 UAC 彈窗；標準模式採 HKCU 登入項）。</sys:String>
+    <sys:String x:Key="Str_AppearancePrefsTitle">外觀主題與介面語言</sys:String>
+    <sys:String x:Key="Str_AppearancePrefsDesc">與頂部快捷選單雙向同步，切換後即時套用並寫入 settings.json。</sys:String>
+    <sys:String x:Key="Str_UpdatesAboutTitle">版本更新與日誌</sys:String>
+    <sys:String x:Key="Str_UpdatesAboutDesc">檢查 GitHub Releases 是否有新版本，或重新查看目前版本的更新內容。</sys:String>
+    <sys:String x:Key="Str_ViewWhatsNew">更新日誌</sys:String>
+    <sys:String x:Key="Log_StartWithWindowsUpdated">隨 Windows 開機啟動已設為：{0}。</sys:String>
+    <sys:String x:Key="Log_StartWithWindowsFailed">更新 Windows 開機啟動設定失敗：{0}</sys:String>
 
     <sys:String x:Key="Str_GameDataWaiting">遊戲資料：等待 LCU 連線中（請開啟 LOL 客戶端以自動載入英雄清單）。</sys:String>
     <sys:String x:Key="Str_GameDataLoaded">遊戲資料：已快取 {0} 位英雄、{1} 個召喚師技能。</sys:String>
@@ -116,6 +125,8 @@
 
     <sys:String x:Key="Str_NavExperimental">實驗性功能</sys:String>
     <sys:String x:Key="Str_NavQuickChat">一鍵摳字</sys:String>
+    <sys:String x:Key="Str_NavSystemHeader">系統偏好</sys:String>
+    <sys:String x:Key="Str_NavSystemSettings">系統設定</sys:String>
     <sys:String x:Key="Str_SummaryChat">一鍵摳字：{0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">實驗性功能區塊 — 請自行評估風險</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">此分頁功能預設關閉。由於涉及 Windows 熱鍵註冊或鍵盤輸入模擬，可能觸發遊戲反作弊保護或防毒軟體啟發式偵測，請確認了解風險後再手動啟用。</sys:String>

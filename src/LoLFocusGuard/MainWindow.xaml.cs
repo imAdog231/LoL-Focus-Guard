@@ -108,6 +108,17 @@ public partial class MainWindow : Window
             _settingsService.Save(_settings);
         }
 
+        // Sync startup settings with actual Windows registration (e.g., set by installer)
+        bool actualWinStartup = AutoLaunchService.IsStartWithWindowsRegistered(_isAdminMode);
+        bool actualLolWatcher = AutoLaunchService.IsAutoLaunchWithLolRegistered(_isAdminMode);
+        if (_settings.StartWithWindowsEnabled != actualWinStartup ||
+            _settings.AutoLaunchWithLolEnabled != actualLolWatcher)
+        {
+            _settings.StartWithWindowsEnabled = actualWinStartup;
+            _settings.AutoLaunchWithLolEnabled = actualLolWatcher;
+            _settingsService.Save(_settings);
+        }
+
         SelectLanguageInCombo(activeLang);
         SelectThemeInCombo(activeTheme);
         ApplyPrivilegeBadge();
@@ -120,7 +131,9 @@ public partial class MainWindow : Window
         PostGameDurationSlider.Value = _settings.PostGameExemptionDurationSeconds;
         PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
+        StartWithWindowsToggle.IsChecked = _settings.StartWithWindowsEnabled;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
+        SettingsVersionText.Text = $"v{UpdateCheckService.GetCurrentVersionString()}";
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
@@ -240,30 +253,28 @@ public partial class MainWindow : Window
 
     private void SelectLanguageInCombo(string langCode)
     {
-        foreach (object item in LanguageComboBox.Items)
-        {
-            if (item is ComboBoxItem cbi &&
-                string.Equals(cbi.Tag?.ToString(), langCode, StringComparison.OrdinalIgnoreCase))
-            {
-                LanguageComboBox.SelectedItem = cbi;
-                return;
-            }
-        }
-        LanguageComboBox.SelectedIndex = 0;
+        SelectComboBoxByTag(LanguageComboBox, langCode);
+        SelectComboBoxByTag(SettingsLanguageComboBox, langCode);
     }
 
     private void SelectThemeInCombo(string themeName)
     {
-        foreach (object item in ThemeComboBox.Items)
+        SelectComboBoxByTag(ThemeComboBox, themeName);
+        SelectComboBoxByTag(SettingsThemeComboBox, themeName);
+    }
+
+    private static void SelectComboBoxByTag(ComboBox combo, string tag)
+    {
+        foreach (object item in combo.Items)
         {
             if (item is ComboBoxItem cbi &&
-                string.Equals(cbi.Tag?.ToString(), themeName, StringComparison.OrdinalIgnoreCase))
+                string.Equals(cbi.Tag?.ToString(), tag, StringComparison.OrdinalIgnoreCase))
             {
-                ThemeComboBox.SelectedItem = cbi;
+                combo.SelectedItem = cbi;
                 return;
             }
         }
-        ThemeComboBox.SelectedIndex = 0;
+        if (combo.Items.Count > 0) combo.SelectedIndex = 0;
     }
 
     private void OnThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -271,10 +282,26 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
         if (ThemeComboBox.SelectedItem is not ComboBoxItem cbi) return;
 
-        string themeName = cbi.Tag?.ToString() ?? ThemeService.Dark;
+        ApplySelectedTheme(cbi.Tag?.ToString() ?? ThemeService.Dark);
+    }
+
+    private void OnSettingsThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (SettingsThemeComboBox.SelectedItem is not ComboBoxItem cbi) return;
+
+        ApplySelectedTheme(cbi.Tag?.ToString() ?? ThemeService.Dark);
+    }
+
+    private void ApplySelectedTheme(string themeName)
+    {
         ThemeService.ApplyTheme(themeName);
         _settings.Theme = ThemeService.CurrentTheme;
         _settingsService.Save(_settings);
+
+        _isInitializing = true;
+        SelectThemeInCombo(ThemeService.CurrentTheme);
+        _isInitializing = false;
     }
 
     private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -282,11 +309,27 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
         if (LanguageComboBox.SelectedItem is not ComboBoxItem cbi) return;
 
-        string langCode = cbi.Tag?.ToString() ?? LocalizationService.English;
+        ApplySelectedLanguage(cbi.Tag?.ToString() ?? LocalizationService.English);
+    }
+
+    private void OnSettingsLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (SettingsLanguageComboBox.SelectedItem is not ComboBoxItem cbi) return;
+
+        ApplySelectedLanguage(cbi.Tag?.ToString() ?? LocalizationService.English);
+    }
+
+    private void ApplySelectedLanguage(string langCode)
+    {
         LocalizationService.ApplyLanguage(langCode);
 
         _settings.Language = LocalizationService.CurrentLanguage;
         _settingsService.Save(_settings);
+
+        _isInitializing = true;
+        SelectLanguageInCombo(LocalizationService.CurrentLanguage);
+        _isInitializing = false;
 
         ApplyPrivilegeBadge();
         RefreshConnectionStatusTexts();
@@ -336,12 +379,13 @@ public partial class MainWindow : Window
 
     private void OnNavTabChanged(object sender, RoutedEventArgs e)
     {
-        if (FocusTabPanel == null || AramTabPanel == null || ExperimentalTabPanel == null || LogTabPanel == null) return;
+        if (FocusTabPanel == null || AramTabPanel == null || ExperimentalTabPanel == null || LogTabPanel == null || SystemTabPanel == null) return;
 
         FocusTabPanel.Visibility = NavFocusTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         AramTabPanel.Visibility = NavAramTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ExperimentalTabPanel.Visibility = NavQuickChatTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        SystemTabPanel.Visibility = NavSystemTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RefreshSidebarSummary()
@@ -945,12 +989,36 @@ public partial class MainWindow : Window
         UpdateBanner.Visibility = Visibility.Collapsed;
     }
 
+    private void OnStartWithWindowsChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        bool enabled = StartWithWindowsToggle.IsChecked ?? false;
+        if (AutoLaunchService.ApplyStartWithWindows(enabled, _isAdminMode, out string? error))
+        {
+            _settings.StartWithWindowsEnabled = enabled;
+            _settingsService.Save(_settings);
+            AppendLog(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_StartWithWindowsUpdated", LocalizationService.Get(enabled ? "Str_On" : "Str_Off"))));
+        }
+        else
+        {
+            _isInitializing = true;
+            StartWithWindowsToggle.IsChecked = !enabled;
+            _isInitializing = false;
+            AppendLog(new LogEntry(
+                LogCategory.Warn,
+                LocalizationService.Format("Log_StartWithWindowsFailed", error ?? "Unknown error")));
+        }
+    }
+
     private void OnAutoLaunchChanged(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
 
         bool enabled = AutoLaunchLolToggle.IsChecked ?? false;
-        if (AutoLaunchService.ApplySetting(enabled, _isAdminMode, out string? error))
+        if (AutoLaunchService.ApplyAutoLaunchWithLol(enabled, _isAdminMode, out string? error))
         {
             _settings.AutoLaunchWithLolEnabled = enabled;
             _settingsService.Save(_settings);
@@ -967,6 +1035,12 @@ public partial class MainWindow : Window
                 LogCategory.Warn,
                 LocalizationService.Format("Log_AutoLaunchFailed", error ?? "Unknown error")));
         }
+    }
+
+    private void OnShowWhatsNewClick(object sender, RoutedEventArgs e)
+    {
+        WhatsNewDialog dialog = new() { Owner = this };
+        dialog.ShowDialog();
     }
 
     public void RestoreWindowFromExternalWake()

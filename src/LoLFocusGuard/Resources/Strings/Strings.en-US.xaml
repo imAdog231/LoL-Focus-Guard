@@ -46,6 +46,15 @@
     <sys:String x:Key="Str_MinimizeTrayDesc">Closing the window hides it to the System Tray so background protection stays active.</sys:String>
     <sys:String x:Key="Str_AutoLaunchLolTitle">Auto-Launch with LoL Client</sys:String>
     <sys:String x:Key="Str_AutoLaunchLolDesc">Runs a lightweight background watcher at logon and automatically wakes LoL Focus Guard when LeagueClientUx.exe starts (stays in tray after LoL closes).</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsTitle">Start with Windows</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsDesc">Automatically launches LoL Focus Guard minimized to the system tray on Windows sign-in (uses Task Scheduler with highest privileges in Admin Mode, or Registry Run in Standard Mode).</sys:String>
+    <sys:String x:Key="Str_AppearancePrefsTitle">Appearance &amp; Language</sys:String>
+    <sys:String x:Key="Str_AppearancePrefsDesc">Two-way synced with the top bar selectors and saved automatically to settings.json.</sys:String>
+    <sys:String x:Key="Str_UpdatesAboutTitle">Updates &amp; Release Notes</sys:String>
+    <sys:String x:Key="Str_UpdatesAboutDesc">Check GitHub Releases for new versions or review what changed in the current release.</sys:String>
+    <sys:String x:Key="Str_ViewWhatsNew">What's New</sys:String>
+    <sys:String x:Key="Log_StartWithWindowsUpdated">Start with Windows set to {0}.</sys:String>
+    <sys:String x:Key="Log_StartWithWindowsFailed">Failed to update Windows startup setting: {0}</sys:String>
 
     <sys:String x:Key="Str_GameDataWaiting">Game Data: waiting for LCU connection (connect LoL client to load champion list).</sys:String>
     <sys:String x:Key="Str_GameDataLoaded">Game Data: {0} champions, {1} summoner spells cached.</sys:String>
@@ -116,6 +125,8 @@
 
     <sys:String x:Key="Str_NavExperimental">EXPERIMENTAL</sys:String>
     <sys:String x:Key="Str_NavQuickChat">Quick Chat</sys:String>
+    <sys:String x:Key="Str_NavSystemHeader">SYSTEM</sys:String>
+    <sys:String x:Key="Str_NavSystemSettings">System Settings</sys:String>
     <sys:String x:Key="Str_SummaryChat">Quick Chat: {0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">Experimental Features — Use at Your Own Risk</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">Modules in this tab are disabled by default. Because they use Windows hotkey hooks or input simulation, they may trigger anti-cheat heuristics or antivirus false positives. Enable only if you understand the risks.</sys:String>

@@ -46,6 +46,15 @@
     <sys:String x:Key="Str_MinimizeTrayDesc">Al cerrar la ventana se oculta en la bandeja del sistema para mantener la protección activa.</sys:String>
     <sys:String x:Key="Str_AutoLaunchLolTitle">Iniciar automáticamente con LoL</sys:String>
     <sys:String x:Key="Str_AutoLaunchLolDesc">Ejecuta un monitor ligero al iniciar sesión y despierta LoL Focus Guard cuando se abre LeagueClientUx.exe (permanece en bandeja al cerrar LoL).</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsTitle">Iniciar con Windows</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsDesc">Inicia LoL Focus Guard minimizado en la bandeja al iniciar sesión (Programador de tareas en Modo Admin o Registro HKCU en Modo Estándar).</sys:String>
+    <sys:String x:Key="Str_AppearancePrefsTitle">Apariencia e Idioma</sys:String>
+    <sys:String x:Key="Str_AppearancePrefsDesc">Sincronizado en ambos sentidos con la barra superior y guardado en settings.json.</sys:String>
+    <sys:String x:Key="Str_UpdatesAboutTitle">Actualizaciones y Novedades</sys:String>
+    <sys:String x:Key="Str_UpdatesAboutDesc">Comprueba nuevas versiones en GitHub Releases o revisa las novedades de esta versión.</sys:String>
+    <sys:String x:Key="Str_ViewWhatsNew">Novedades</sys:String>
+    <sys:String x:Key="Log_StartWithWindowsUpdated">Inicio con Windows establecido en: {0}.</sys:String>
+    <sys:String x:Key="Log_StartWithWindowsFailed">Error al actualizar inicio con Windows: {0}</sys:String>
 
     <sys:String x:Key="Str_GameDataWaiting">Datos del juego: esperando conexión LCU (abre el cliente de LoL para cargar campeones).</sys:String>
     <sys:String x:Key="Str_GameDataLoaded">Datos del juego: {0} campeones y {1} hechizos de invocador en caché.</sys:String>
@@ -116,6 +125,8 @@
 
     <sys:String x:Key="Str_NavExperimental">EXPERIMENTAL</sys:String>
     <sys:String x:Key="Str_NavQuickChat">Chat Rápido</sys:String>
+    <sys:String x:Key="Str_NavSystemHeader">SISTEMA</sys:String>
+    <sys:String x:Key="Str_NavSystemSettings">Ajustes del Sistema</sys:String>
     <sys:String x:Key="Str_SummaryChat">Chat Rápido: {0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">Funciones Experimentales — Úsalo bajo tu propio riesgo</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">Los módulos de esta pestaña están desactivados por defecto. Al usar ganchos de teclado o simulación de entrada, pueden activar alertas heurísticas de antivirus o anti-trampas.</sys:String>
