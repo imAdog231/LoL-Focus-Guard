@@ -20,10 +20,7 @@
 
         <!-- Top Status Bar -->
         <Border Grid.Row="0"
-                Background="{DynamicResource BgCard}"
-                BorderBrush="{DynamicResource CardBorder}"
-                BorderThickness="1"
-                CornerRadius="10"
+                Style="{StaticResource GlassCardBorderStyle}"
                 Padding="16,12"
                 Margin="0,0,0,14">
             <Grid>
@@ -235,10 +232,8 @@
 
             <!-- Left Sidebar -->
             <Border Grid.Column="0"
+                    Style="{StaticResource GlassCardBorderStyle}"
                     Background="{DynamicResource BgSidebar}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="10"
                     Padding="12">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -356,10 +351,7 @@
                 <!-- TAB 1: Focus & Queue -->
                 <ScrollViewer x:Name="FocusTabPanel" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,4,0">
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
                                 Margin="0,0,0,12">
                             <Grid>
@@ -381,10 +373,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
                                 Margin="0,0,0,12">
                             <StackPanel>
@@ -435,10 +424,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14">
                             <StackPanel>
                                 <Grid>
@@ -511,10 +497,7 @@
                 <ScrollViewer x:Name="AramTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,4,0">
                         <!-- Game Data Status Bar -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="14,10"
                                 Margin="0,0,0,12">
                             <Grid>
@@ -537,10 +520,7 @@
                         </Border>
 
                         <!-- ARAM Bench Sniper -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
                                 Margin="0,0,0,12">
                             <StackPanel>
@@ -623,10 +603,7 @@
                         </Border>
 
                         <!-- Champion -> Summoner Spells -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14">
                             <StackPanel>
                                 <Grid>
@@ -868,10 +845,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14">
                             <StackPanel>
                                 <!-- Quick Chat Specific Risk Notice -->
@@ -1019,10 +993,7 @@
                 <!-- TAB 4: Live Event Log -->
                 <Border x:Name="LogTabPanel"
                         Visibility="Collapsed"
-                        Background="{DynamicResource BgCard}"
-                        BorderBrush="{DynamicResource CardBorder}"
-                        BorderThickness="1"
-                        CornerRadius="10"
+                        Style="{StaticResource GlassCardBorderStyle}"
                         Padding="14,12">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -1130,10 +1101,7 @@
                 <ScrollViewer x:Name="SystemTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,4,0">
                         <!-- 1. Start with Windows -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
                                 Margin="0,0,0,12">
                             <Grid>
@@ -1156,10 +1124,7 @@
                         </Border>
 
                         <!-- 2. Auto-Launch with LoL Client -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
                                 Margin="0,0,0,12">
                             <Grid>
@@ -1182,10 +1147,7 @@
                         </Border>
 
                         <!-- 3. Minimize to System Tray on Close -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
                                 Margin="0,0,0,12">
                             <Grid>
@@ -1208,10 +1170,7 @@
                         </Border>
 
                         <!-- 4. Appearance & Language -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
                                 Margin="0,0,0,12">
                             <StackPanel>
@@ -1256,10 +1215,7 @@
                         </Border>
 
                         <!-- 5. Updates & Release Notes -->
-                        <Border Background="{DynamicResource BgCard}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="10"
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14">
                             <Grid>
                                 <Grid.ColumnDefinitions>

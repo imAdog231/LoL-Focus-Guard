@@ -139,9 +139,9 @@ public static class ThemeService
                 {
                     if (source?.CompositionTarget != null)
                     {
-                        source.CompositionTarget.BackgroundColor = Color.FromRgb(22, 34, 53);
+                        source.CompositionTarget.BackgroundColor = Color.FromRgb(28, 42, 66);
                     }
-                    window.Opacity = 0.94;
+                    window.Opacity = 0.93;
                 }
             }
             else
@@ -188,7 +188,7 @@ public static class ThemeService
             {
                 AccentState = enable ? ACCENT_ENABLE_ACRYLICBLURBEHIND : ACCENT_DISABLED,
                 AccentFlags = enable ? 2 : 0,
-                GradientColor = enable ? 0x5522150Eu : 0u,
+                GradientColor = enable ? 0x3322150Eu : 0u,
                 AnimationId = 0
             };
 

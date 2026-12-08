@@ -1,5 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:Double x:Key="CardShadowOpacity">0.08</sys:Double>
     <SolidColorBrush x:Key="BgWindow" Color="#F3F5F8" />
     <SolidColorBrush x:Key="BgSidebar" Color="#FFFFFF" />
     <SolidColorBrush x:Key="BgCard" Color="#FFFFFF" />

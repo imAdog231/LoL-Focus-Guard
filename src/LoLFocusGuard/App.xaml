@@ -9,6 +9,23 @@
                 <ResourceDictionary Source="Resources/Strings/Strings.en-US.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <Style x:Key="GlassCardBorderStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource BgCard}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect BlurRadius="18"
+                                          ShadowDepth="4"
+                                          Direction="270"
+                                          Color="#040814"
+                                          RenderingBias="Performance"
+                                          Opacity="{DynamicResource CardShadowOpacity}" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- Dark ScrollBar (Global) -->
             <Style TargetType="ScrollBar">
                 <Setter Property="Width" Value="8" />
