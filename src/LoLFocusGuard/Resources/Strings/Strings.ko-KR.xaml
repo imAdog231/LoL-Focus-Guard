@@ -343,4 +343,7 @@
     <sys:String x:Key="Str_MatrixCondChineseUi">중국어 번체/간체 UI 필요 (zh-TW / zh-CN)</sys:String>
     <sys:String x:Key="Str_UpdateChannelHighlightsTitle">이 채널의 신규 / 잠금 해제 기능</sys:String>
     <sys:String x:Key="Str_UpdateGoDownload">다운로드로 이동</sys:String>
+    <sys:String x:Key="Str_Cancel">취소</sys:String>
+    <sys:String x:Key="Str_TransferSystemTitle">프로필 내보내기 / 가져오기</sys:String>
+    <sys:String x:Key="Str_TransferSystemDesc">선택한 모듈을 JSON 프로필로 내보내거나 덮어쓰기/병합으로 가져옵니다.</sys:String>
 </ResourceDictionary>

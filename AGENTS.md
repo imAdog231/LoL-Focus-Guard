@@ -64,3 +64,8 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - **`dev`（開發版，包含全部 `stable` + `beta` 功能）**：
   - `dev.sandbox`：Dev 通道實驗沙盒。
   - `dev.channel-matrix`：「系統設定」內的各版本通道功能對照面板（僅 `dev` 通道可見，直接連動 `FeatureFlags.GetFeatureMatrix()`）。
+
+### 通道解鎖與介面佈局規範
+- **純隱藏密語觸發**：`stable` 正式版模式下，「系統設定」頁面**不得**顯示任何測試通道或解鎖輸入框；僅能透過連點左下角版本號標籤（`VersionLabel`）5 下開啟 `ChannelUnlockDialog`（SHA-256 雜湊比對）解鎖 `beta` 或 `dev`。進入 `beta` / `dev` 後才於「系統設定」顯示通道狀態與「切回正式版」按鈕。
+- **單一匯出／匯入入口**：「設定檔匯出與匯入」卡片僅保留於「系統設定」分頁，頂部 Header 列專注於主題、語言與 LoL／LCU 狀態。
+- **側邊欄分組小標視覺規範**：左側導覽欄分組標題（`Str_NavHeader`、`Str_NavExperimental`、`Str_NavSystemHeader`）一律使用主題高對比強調色 `{DynamicResource AccentSelectedText}`（`FontWeight="Bold"`）以確保全 8 套主題下清晰可辨。

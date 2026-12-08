@@ -343,4 +343,7 @@
     <sys:String x:Key="Str_MatrixCondChineseUi">需繁／简中文界面（zh-TW / zh-CN）</sys:String>
     <sys:String x:Key="Str_UpdateChannelHighlightsTitle">本通道新增／解锁功能</sys:String>
     <sys:String x:Key="Str_UpdateGoDownload">前往下载</sys:String>
+    <sys:String x:Key="Str_Cancel">取消</sys:String>
+    <sys:String x:Key="Str_TransferSystemTitle">配置文件导出与导入</sys:String>
+    <sys:String x:Key="Str_TransferSystemDesc">将已勾选的功能模块导出为 JSON 配置文件，或选择覆盖／合并导入已有配置。</sys:String>
 </ResourceDictionary>

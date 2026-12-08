@@ -343,4 +343,7 @@
     <sys:String x:Key="Str_MatrixCondChineseUi">Requiere interfaz en chino (zh-TW / zh-CN)</sys:String>
     <sys:String x:Key="Str_UpdateChannelHighlightsTitle">Funciones nuevas / desbloqueadas en este canal</sys:String>
     <sys:String x:Key="Str_UpdateGoDownload">Ir a descargar</sys:String>
+    <sys:String x:Key="Str_Cancel">Cancelar</sys:String>
+    <sys:String x:Key="Str_TransferSystemTitle">Exportar e importar perfil</sys:String>
+    <sys:String x:Key="Str_TransferSystemDesc">Exporta los módulos seleccionados como JSON o importa un perfil existente con fusión o sobrescritura.</sys:String>
 </ResourceDictionary>

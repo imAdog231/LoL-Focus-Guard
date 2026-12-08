@@ -1121,7 +1121,7 @@ public partial class MainWindow : Window
             SidebarActionButtonsPanel.Margin = new Thickness(0);
         }
 
-        ChannelUnlockInputPanel.Visibility = isPreRelease ? Visibility.Collapsed : Visibility.Visible;
+        ChannelUnlockCard.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
         ChannelFriendActivePanel.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
         AutoUpdateButton.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
 
@@ -1367,44 +1367,18 @@ public partial class MainWindow : Window
         if (_versionClickCount >= 5)
         {
             _versionClickCount = 0;
-            NavSystemTab.IsChecked = true;
-            ChannelUnlockStatusText.Visibility = Visibility.Collapsed;
-            SystemTabPanel.ScrollToBottom();
-            if (!AppChannelService.IsPreReleaseChannel)
+            var dialog = new ChannelUnlockDialog { Owner = this };
+            if (dialog.ShowDialog() == true)
             {
-                Dispatcher.BeginInvoke(() => ChannelUnlockBox.Focus());
+                _settings.UpdateChannel = AppChannelService.ChannelName;
+                _settingsService.Save(_settings);
+
+                RefreshChannelUi();
+                AppendLog(new LogEntry(
+                    LogCategory.Info,
+                    LocalizationService.Format("Log_ChannelSwitchedPreRelease", AppChannelService.ChannelName)));
+                _ = CheckForUpdatesOnStartupAsync(delayMs: 300);
             }
-        }
-    }
-
-    private void OnChannelUnlockKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
-        {
-            OnChannelUnlockClick(sender, e);
-        }
-    }
-
-    private void OnChannelUnlockClick(object sender, RoutedEventArgs e)
-    {
-        if (AppChannelService.TryUnlockChannel(ChannelUnlockBox.Text, out AppChannel unlocked))
-        {
-            ChannelUnlockBox.Text = string.Empty;
-            ChannelUnlockStatusText.Visibility = Visibility.Collapsed;
-
-            _settings.UpdateChannel = AppChannelService.ChannelName;
-            _settingsService.Save(_settings);
-
-            RefreshChannelUi();
-            AppendLog(new LogEntry(
-                LogCategory.Info,
-                LocalizationService.Format("Log_ChannelSwitchedPreRelease", AppChannelService.ChannelName)));
-            _ = CheckForUpdatesOnStartupAsync(delayMs: 300);
-        }
-        else
-        {
-            ChannelUnlockStatusText.Text = LocalizationService.Get("Str_ChannelUnlockInvalid");
-            ChannelUnlockStatusText.Visibility = Visibility.Visible;
         }
     }
 

@@ -132,34 +132,6 @@
                     </Border>
 
                     <!-- Profile Export / Import -->
-                    <Border Background="{DynamicResource BgSurface}"
-                            BorderBrush="{DynamicResource BorderSubtle}"
-                            BorderThickness="1"
-                            CornerRadius="7"
-                            Padding="8,5"
-                            Margin="0,0,8,0">
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource Str_HeaderProfileLabel}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
-                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                <Button Content="{DynamicResource Str_HeaderExportBtn}"
-                                        ToolTip="{DynamicResource Str_HeaderExportTooltip}"
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        Height="24"
-                                        Padding="8,0"
-                                        FontSize="11.5"
-                                        Margin="0,0,5,0"
-                                        Click="OnExportProfileClick" />
-                                <Button Content="{DynamicResource Str_HeaderImportBtn}"
-                                        ToolTip="{DynamicResource Str_HeaderImportTooltip}"
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        Height="24"
-                                        Padding="8,0"
-                                        FontSize="11.5"
-                                        Click="OnImportProfileClick" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
                     <!-- LoL Client Status -->
                     <Border Background="{DynamicResource BgSurface}"
                             BorderBrush="{DynamicResource BorderSubtle}"
@@ -278,9 +250,9 @@
 
                     <StackPanel Grid.Row="0">
                         <TextBlock Text="{DynamicResource Str_NavHeader}"
-                                   FontSize="10.5"
+                                   FontSize="11"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource TextSecondary}"
+                                   Foreground="{DynamicResource AccentSelectedText}"
                                    Margin="6,2,0,10" />
                         <RadioButton x:Name="NavFocusTab"
                                      GroupName="MainNav"
@@ -302,9 +274,9 @@
                         <Separator Background="{DynamicResource BorderSubtle}" Margin="4,8,4,10" />
 
                         <TextBlock Text="{DynamicResource Str_NavExperimental}"
-                                   FontSize="10.5"
+                                   FontSize="11"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource TextSecondary}"
+                                   Foreground="{DynamicResource AccentSelectedText}"
                                    Margin="6,2,0,10" />
                         <RadioButton x:Name="NavQuickChatTab"
                                      GroupName="MainNav"
@@ -315,9 +287,9 @@
                         <Separator Background="{DynamicResource BorderSubtle}" Margin="4,8,4,10" />
 
                         <TextBlock Text="{DynamicResource Str_NavSystemHeader}"
-                                   FontSize="10.5"
+                                   FontSize="11"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource TextSecondary}"
+                                   Foreground="{DynamicResource AccentSelectedText}"
                                    Margin="6,2,0,10" />
                         <RadioButton x:Name="NavSystemTab"
                                      GroupName="MainNav"
@@ -1647,37 +1619,49 @@
                             </Grid>
                         </Border>
 
-                        <!-- 4. Friend Test Channel Unlock / Status -->
+                        <!-- 4. Profile Export / Import (Unique entry point in System Settings) -->
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="16,14"
+                                Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{DynamicResource Str_TransferSystemTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource Str_TransferSystemDesc}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,3,12,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="{DynamicResource Str_HeaderExportBtn}"
+                                            ToolTip="{DynamicResource Str_HeaderExportTooltip}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Height="32"
+                                            Padding="14,0"
+                                            Margin="0,0,8,0"
+                                            Click="OnExportProfileClick" />
+                                    <Button Content="{DynamicResource Str_HeaderImportBtn}"
+                                            ToolTip="{DynamicResource Str_HeaderImportTooltip}"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Height="32"
+                                            Padding="14,0"
+                                            Click="OnImportProfileClick" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 5. Pre-Release Channel Status (Hidden in Stable; unlocked via 5-click VersionLabel dialog) -->
                         <Border x:Name="ChannelUnlockCard"
+                                Visibility="Collapsed"
                                 Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14">
                             <StackPanel>
-                                <!-- Stable State: Unlock Input -->
-                                <StackPanel x:Name="ChannelUnlockInputPanel">
-                                    <TextBlock Text="{DynamicResource Str_ChannelUnlockTitle}" FontSize="14.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="{DynamicResource Str_ChannelUnlockDesc}"
-                                               FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,0,10" />
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBox x:Name="ChannelUnlockBox"
-                                                 Style="{StaticResource DarkTextBoxStyle}"
-                                                 Width="200"
-                                                 Height="32"
-                                                 KeyDown="OnChannelUnlockKeyDown" />
-                                        <Button Content="{DynamicResource Str_ChannelUnlockBtn}"
-                                                Style="{StaticResource SecondaryButtonStyle}"
-                                                Height="32"
-                                                Margin="8,0,0,0"
-                                                Click="OnChannelUnlockClick" />
-                                    </StackPanel>
-                                    <TextBlock x:Name="ChannelUnlockStatusText"
-                                               Visibility="Collapsed"
-                                               FontSize="11.5"
-                                               Foreground="#F87171"
-                                               Margin="0,6,0,0" />
-                                </StackPanel>
-
                                 <!-- Pre-Release Active State (Beta / Dev) -->
-                                <StackPanel x:Name="ChannelFriendActivePanel" Visibility="Collapsed">
+                                <StackPanel x:Name="ChannelFriendActivePanel">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
