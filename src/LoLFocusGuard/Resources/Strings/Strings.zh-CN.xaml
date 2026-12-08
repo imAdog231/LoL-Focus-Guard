@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">游戏内一键快捷喊话</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">按下热键即可在对局中发送预设文本（仅在前台窗口为 League of Legends.exe 时生效）。</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">快捷键</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">点击录制快捷键</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">请按下组合键...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">不支持此系统保留键</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">警告：以下热键已被系统或其他软件占用，无法注册：{0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">发送频道</sys:String>
     <sys:String x:Key="Str_ChannelTeam">队伍频道</sys:String>
     <sys:String x:Key="Str_ChannelAll">全体频道 (/all)</sys:String>

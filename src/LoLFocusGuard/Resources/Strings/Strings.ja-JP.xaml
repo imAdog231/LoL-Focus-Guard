@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">ゲーム内クイックチャット</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">ホットキーで定型文（Unicode 対応）を送信します（League of Legends.exe が最前面の時のみ動作）。</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">ホットキー</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">クリックしてキーを記録</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">キーを入力してください...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">システム予約キーは不可</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">警告：以下のホットキーは他アプリ等で使用中のため登録できません：{0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">送信先</sys:String>
     <sys:String x:Key="Str_ChannelTeam">チーム</sys:String>
     <sys:String x:Key="Str_ChannelAll">全体 (/all)</sys:String>

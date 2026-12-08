@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">一鍵摳字（遊戲內熱鍵發話）</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">按下熱鍵即可於對戰中發送預設文字（僅在前景視窗為 League of Legends.exe 時生效）。</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">快捷鍵</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">點擊錄製快捷鍵</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">請按下組合鍵...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">不支援此系統保留鍵</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">警告：以下熱鍵已被系統或其他軟體佔用，無法註冊：{0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">發送頻道</sys:String>
     <sys:String x:Key="Str_ChannelTeam">隊伍頻道</sys:String>
     <sys:String x:Key="Str_ChannelAll">全體頻道 (/all)</sys:String>

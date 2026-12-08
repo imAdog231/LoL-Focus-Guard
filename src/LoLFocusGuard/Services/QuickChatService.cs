@@ -39,7 +39,11 @@ public sealed class QuickChatService : IDisposable
 
     private readonly Dispatcher _dispatcher;
     private readonly Dictionary<int, QuickChatRule> _activeHotkeys = new();
+    private readonly List<string> _failedHotkeys = new();
     private readonly Random _rng = new();
+    private bool _recordingPaused;
+    private bool _lastEnabled;
+    private List<QuickChatRule> _lastRules = new();
     private HwndSource? _hwndSource;
     private IntPtr _hwnd = IntPtr.Zero;
     private DateTime _lastTriggerUtc = DateTime.MinValue;
@@ -86,6 +90,9 @@ public sealed class QuickChatService : IDisposable
 
     public event Action<LogEntry>? LogEmitted;
     public event Action<bool, QuickChatRule?>? RepeatStateChanged;
+    public event Action<IReadOnlyList<string>>? HotkeyConflictsChanged;
+
+    public IReadOnlyList<string> FailedHotkeys => _failedHotkeys.ToList();
 
     public QuickChatService(Dispatcher dispatcher)
     {
@@ -102,26 +109,55 @@ public sealed class QuickChatService : IDisposable
         _hwndSource?.AddHook(WndProc);
     }
 
+    public void SetRecordingPaused(bool paused)
+    {
+        if (_recordingPaused == paused) return;
+        _recordingPaused = paused;
+        if (paused)
+        {
+            StopRepeat();
+            UnregisterQuickChatRules();
+            UnregisterRandomPoolHotkey();
+            UnregisterMultiSearchHotkey();
+        }
+        else
+        {
+            ApplyConfiguration(_lastEnabled, _lastRules);
+        }
+    }
+
     public void ApplyConfiguration(bool enabled, IReadOnlyList<QuickChatRule> rules)
     {
+        _lastEnabled = enabled;
+        _lastRules = rules?.ToList() ?? new List<QuickChatRule>();
+
         StopRepeat();
         UnregisterQuickChatRules();
-        if (!enabled || _hwnd == IntPtr.Zero || rules == null) return;
+        _failedHotkeys.Clear();
+
+        if (_recordingPaused || !enabled || _hwnd == IntPtr.Zero || rules == null)
+        {
+            HotkeyConflictsChanged?.Invoke(Array.Empty<string>());
+            return;
+        }
 
         int index = 0;
         foreach (QuickChatRule rule in rules)
         {
             if (string.IsNullOrWhiteSpace(rule.Message)) continue;
-            if (!KeyVkMap.TryGetValue(rule.KeyName ?? string.Empty, out uint vk)) continue;
+            if (!HotkeyHelper.TryResolveRule(rule, out HotkeyModifiers mods, out uint vk, out string canonicalName))
+                continue;
 
             int id = HotkeyIdBase + index;
             index++;
 
-            if (RegisterHotKey(_hwnd, id, MOD_NOREPEAT, vk))
+            if (RegisterHotKey(_hwnd, id, (uint)mods | MOD_NOREPEAT, vk))
             {
                 _activeHotkeys[id] = new QuickChatRule
                 {
-                    KeyName = rule.KeyName ?? "F9",
+                    KeyName = canonicalName,
+                    Modifiers = mods,
+                    VirtualKey = (int)vk,
                     Channel = rule.Channel,
                     SendMode = rule.SendMode,
                     RepeatIntervalMs = Math.Clamp(rule.RepeatIntervalMs, MinRepeatIntervalMs, MaxRepeatIntervalMs),
@@ -131,11 +167,14 @@ public sealed class QuickChatService : IDisposable
             else
             {
                 int err = Marshal.GetLastWin32Error();
+                _failedHotkeys.Add(canonicalName);
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Warn,
-                    LocalizationService.Format("Log_QuickChatRegFail", rule.KeyName ?? string.Empty, err)));
+                    LocalizationService.Format("Log_QuickChatRegFail", canonicalName, err)));
             }
         }
+
+        HotkeyConflictsChanged?.Invoke(_failedHotkeys.ToList());
     }
 
     public void StopRepeat(string? reason = null)
@@ -196,22 +235,27 @@ public sealed class QuickChatService : IDisposable
             .ToList();
         _lastRandomQuoteIndex = -1;
 
-        if (!quickChatEnabled || !featureUnlocked || !poolEnabled || _hwnd == IntPtr.Zero || _randomQuotes.Count == 0)
+        if (_recordingPaused || !quickChatEnabled || !featureUnlocked || !poolEnabled || _hwnd == IntPtr.Zero || _randomQuotes.Count == 0)
             return;
 
-        if (!KeyVkMap.TryGetValue(_randomPoolKey, out uint vk))
+        if (!HotkeyHelper.TryParse(_randomPoolKey, out HotkeyModifiers mods, out uint vk, out string canonicalName))
             return;
 
-        if (RegisterHotKey(_hwnd, RandomPoolHotkeyId, MOD_NOREPEAT, vk))
+        if (RegisterHotKey(_hwnd, RandomPoolHotkeyId, (uint)mods | MOD_NOREPEAT, vk))
         {
             _randomPoolRegistered = true;
         }
         else
         {
             int err = Marshal.GetLastWin32Error();
+            if (!_failedHotkeys.Contains(canonicalName, StringComparer.OrdinalIgnoreCase))
+            {
+                _failedHotkeys.Add(canonicalName);
+                HotkeyConflictsChanged?.Invoke(_failedHotkeys.ToList());
+            }
             LogEmitted?.Invoke(new LogEntry(
                 LogCategory.Warn,
-                LocalizationService.Format("Log_QuickChatRegFail", _randomPoolKey, err)));
+                LocalizationService.Format("Log_QuickChatRegFail", canonicalName, err)));
         }
     }
 
@@ -220,7 +264,8 @@ public sealed class QuickChatService : IDisposable
         UnregisterMultiSearchHotkey();
         _multiSearchCallback = callback;
 
-        if (!featureUnlocked ||
+        if (_recordingPaused ||
+            !featureUnlocked ||
             _hwnd == IntPtr.Zero ||
             callback == null ||
             string.IsNullOrWhiteSpace(keyName) ||
@@ -229,10 +274,10 @@ public sealed class QuickChatService : IDisposable
             return;
         }
 
-        if (!KeyVkMap.TryGetValue(keyName.Trim(), out uint vk))
+        if (!HotkeyHelper.TryParse(keyName.Trim(), out HotkeyModifiers mods, out uint vk, out string canonicalName))
             return;
 
-        if (RegisterHotKey(_hwnd, MultiSearchHotkeyId, MOD_NOREPEAT, vk))
+        if (RegisterHotKey(_hwnd, MultiSearchHotkeyId, (uint)mods | MOD_NOREPEAT, vk))
         {
             _multiSearchRegistered = true;
         }
@@ -241,7 +286,7 @@ public sealed class QuickChatService : IDisposable
             int err = Marshal.GetLastWin32Error();
             LogEmitted?.Invoke(new LogEntry(
                 LogCategory.Warn,
-                LocalizationService.Format("Log_QuickChatRegFail", keyName, err)));
+                LocalizationService.Format("Log_QuickChatRegFail", canonicalName, err)));
         }
     }
 

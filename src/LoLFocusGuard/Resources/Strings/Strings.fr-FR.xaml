@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">Raccourcis Chat Rapide en Jeu</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">Envoie des messages Unicode prédéfinis par raccourci clavier (actif uniquement lorsque League of Legends.exe est au premier plan).</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">Raccourci</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">Cliquer pour enregistrer</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">Appuyez sur les touches...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">Touche système réservée</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">Avertissement : Les raccourcis suivants sont déjà utilisés : {0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">Canal</sys:String>
     <sys:String x:Key="Str_ChannelTeam">Équipe</sys:String>
     <sys:String x:Key="Str_ChannelAll">Tous (/all)</sys:String>

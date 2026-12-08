@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">인게임 빠른 채팅 단축키</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">단축키로 미리 지정한 메시지를 전송합니다 (League of Legends.exe가 활성 창일 때만 작동).</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">단축키</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">클릭하여 단축키 입력</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">조합 키를 누르세요...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">시스템 예약 키 불가</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">경고: 다음 단축키가 이미 사용 중이어서 등록할 수 없습니다: {0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">채널</sys:String>
     <sys:String x:Key="Str_ChannelTeam">팀</sys:String>
     <sys:String x:Key="Str_ChannelAll">전체 (/all)</sys:String>

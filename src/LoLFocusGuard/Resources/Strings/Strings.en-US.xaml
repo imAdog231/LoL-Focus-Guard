@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">In-Game Quick Chat Hotkeys</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">Send preset Unicode messages in League of Legends using hotkeys (only active while League of Legends.exe is in foreground).</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">Hotkey</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">Click to record hotkey</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">Press key combo...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">System-reserved key</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">Warning: The following hotkey(s) could not be registered (already in use): {0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">Channel</sys:String>
     <sys:String x:Key="Str_ChannelTeam">Team</sys:String>
     <sys:String x:Key="Str_ChannelAll">All (/all)</sys:String>

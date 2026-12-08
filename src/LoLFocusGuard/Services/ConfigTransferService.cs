@@ -903,12 +903,10 @@ public static class ConfigTransferService
                     target.QuickChatEnabled = bundle.QuickChat.QuickChatEnabled.Value;
                 if (bundle.QuickChat.QuickChatRandomPoolEnabled.HasValue)
                     target.QuickChatRandomPoolEnabled = bundle.QuickChat.QuickChatRandomPoolEnabled.Value;
-                if (!string.IsNullOrWhiteSpace(bundle.QuickChat.QuickChatRandomPoolKey))
+                if (!string.IsNullOrWhiteSpace(bundle.QuickChat.QuickChatRandomPoolKey) &&
+                    HotkeyHelper.TryParse(bundle.QuickChat.QuickChatRandomPoolKey, out _, out _, out string canonicalPoolKey))
                 {
-                    string? canonicalPoolKey = QuickChatService.SupportedKeys
-                        .FirstOrDefault(k => string.Equals(k, bundle.QuickChat.QuickChatRandomPoolKey.Trim(), StringComparison.OrdinalIgnoreCase));
-                    if (!string.IsNullOrEmpty(canonicalPoolKey))
-                        target.QuickChatRandomPoolKey = canonicalPoolKey;
+                    target.QuickChatRandomPoolKey = canonicalPoolKey;
                 }
                 if (bundle.QuickChat.QuickChatRandomPoolChannel.HasValue && Enum.IsDefined(typeof(QuickChatChannel), bundle.QuickChat.QuickChatRandomPoolChannel.Value))
                     target.QuickChatRandomPoolChannel = bundle.QuickChat.QuickChatRandomPoolChannel.Value;
@@ -1165,9 +1163,10 @@ public static class ConfigTransferService
             string msg = (r.Message ?? string.Empty).Trim();
             if (string.IsNullOrEmpty(msg)) continue;
 
-            string? canonicalKey = QuickChatService.SupportedKeys
-                .FirstOrDefault(k => string.Equals(k, r.KeyName?.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (string.IsNullOrEmpty(canonicalKey) || !seenKeys.Add(canonicalKey))
+            if (!HotkeyHelper.TryResolveRule(r, out HotkeyModifiers mods, out uint vk, out string canonicalKey))
+                continue;
+
+            if (!seenKeys.Add(canonicalKey))
                 continue;
 
             QuickChatChannel channel = Enum.IsDefined(typeof(QuickChatChannel), r.Channel)
@@ -1184,6 +1183,8 @@ public static class ConfigTransferService
             result.Add(new QuickChatRule
             {
                 KeyName = canonicalKey,
+                Modifiers = mods,
+                VirtualKey = (int)vk,
                 Channel = channel,
                 SendMode = sendMode,
                 RepeatIntervalMs = interval,
@@ -1206,6 +1207,8 @@ public static class ConfigTransferService
     private static QuickChatRule CloneQuickChatRule(QuickChatRule r) => new()
     {
         KeyName = r.KeyName,
+        Modifiers = r.Modifiers,
+        VirtualKey = r.VirtualKey,
         Channel = r.Channel,
         SendMode = r.SendMode,
         RepeatIntervalMs = r.RepeatIntervalMs,

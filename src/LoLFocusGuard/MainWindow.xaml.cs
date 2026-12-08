@@ -191,13 +191,10 @@ public partial class MainWindow : Window
         AutoTransferDelaySlider.Value = _settings.AutoTransferOwnerDelaySeconds;
         AutoTransferDelayText.Text = $"{_settings.AutoTransferOwnerDelaySeconds}s";
 
-        QuickChatKeyComboBox.ItemsSource = QuickChatService.SupportedKeys;
-        QuickChatKeyComboBox.SelectedItem = "F9";
+        QuickChatHotkeyRecorder.SetHotkey("F9");
 
-        RandomPoolKeyComboBox.ItemsSource = QuickChatService.SupportedKeys;
-        RandomPoolKeyComboBox.SelectedItem = QuickChatService.SupportedKeys.Contains(_settings.QuickChatRandomPoolKey)
-            ? _settings.QuickChatRandomPoolKey
-            : "F8";
+        RandomPoolHotkeyRecorder.SetHotkey(
+            string.IsNullOrWhiteSpace(_settings.QuickChatRandomPoolKey) ? "F8" : _settings.QuickChatRandomPoolKey);
         RandomPoolToggle.IsChecked = _settings.QuickChatRandomPoolEnabled;
         RandomPoolChannelComboBox.SelectedIndex = _settings.QuickChatRandomPoolChannel == QuickChatChannel.All ? 1 : 0;
         RandomPoolAvoidRepeatCheck.IsChecked = _settings.QuickChatRandomAvoidRepeat;
@@ -246,6 +243,8 @@ public partial class MainWindow : Window
         _quickChatService.LogEmitted += OnLogReceived;
         _quickChatService.RepeatStateChanged += (active, rule) =>
             Dispatcher.BeginInvoke(() => UpdateRepeatStatusUi(active, rule));
+        _quickChatService.HotkeyConflictsChanged += failed =>
+            Dispatcher.BeginInvoke(() => UpdateHotkeyConflictBanner(failed));
 
         _zhuyinService = new ZhuyinTraditionalSimplifiedService(Dispatcher);
         _zhuyinService.LogEmitted += OnLogReceived;
@@ -1080,10 +1079,44 @@ public partial class MainWindow : Window
         RepeatIntervalPanel.Opacity = isRepeat ? 1.0 : 0.5;
     }
 
+    private void OnHotkeyRecordingStarted()
+    {
+        _quickChatService.SetRecordingPaused(true);
+    }
+
+    private void OnHotkeyRecordingEnded()
+    {
+        _quickChatService.SetRecordingPaused(false);
+        ApplyFriendHotkeyServices();
+    }
+
+    private void OnRandomPoolHotkeyChanged()
+    {
+        if (_isInitializing) return;
+        _settings.QuickChatRandomPoolKey = RandomPoolHotkeyRecorder.HotkeyText;
+        _settingsService.Save(_settings);
+        ApplyFriendHotkeyServices();
+    }
+
+    private void UpdateHotkeyConflictBanner(IReadOnlyList<string> failedKeys)
+    {
+        if (QuickChatConflictBanner == null || QuickChatConflictText == null) return;
+        if (failedKeys == null || failedKeys.Count == 0)
+        {
+            QuickChatConflictBanner.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        QuickChatConflictText.Text = LocalizationService.Format(
+            "Str_HotkeyConflictWarning",
+            string.Join(", ", failedKeys));
+        QuickChatConflictBanner.Visibility = Visibility.Visible;
+    }
+
     private void OnQuickChatRuleSelected(object sender, SelectionChangedEventArgs e)
     {
         if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
-        QuickChatKeyComboBox.SelectedItem = item.Rule.KeyName;
+        QuickChatHotkeyRecorder.SetHotkey(item.Rule.KeyName, item.Rule.Modifiers, (uint)item.Rule.VirtualKey);
         QuickChatChannelComboBox.SelectedIndex = item.Rule.Channel == QuickChatChannel.All ? 1 : 0;
         QuickChatModeComboBox.SelectedIndex = item.Rule.SendMode == QuickChatSendMode.ToggleRepeat ? 1 : 0;
         QuickChatIntervalBox.Text = Math.Clamp(item.Rule.RepeatIntervalMs, QuickChatService.MinRepeatIntervalMs, QuickChatService.MaxRepeatIntervalMs).ToString();
@@ -1092,7 +1125,9 @@ public partial class MainWindow : Window
 
     private void OnAddQuickChatRuleClick(object sender, RoutedEventArgs e)
     {
-        string key = QuickChatKeyComboBox.SelectedItem as string ?? "F9";
+        string key = QuickChatHotkeyRecorder.HotkeyText;
+        HotkeyModifiers modifiers = QuickChatHotkeyRecorder.Modifiers;
+        uint vk = QuickChatHotkeyRecorder.VirtualKey;
         string msg = (QuickChatMessageBox.Text ?? string.Empty).Trim();
         if (string.IsNullOrEmpty(msg)) return;
 
@@ -1118,6 +1153,9 @@ public partial class MainWindow : Window
 
         if (existing != null)
         {
+            existing.KeyName = key;
+            existing.Modifiers = modifiers;
+            existing.VirtualKey = (int)vk;
             existing.Channel = channel;
             existing.SendMode = sendMode;
             existing.RepeatIntervalMs = intervalMs;
@@ -1128,6 +1166,8 @@ public partial class MainWindow : Window
             _settings.QuickChatRules.Add(new QuickChatRule
             {
                 KeyName = key,
+                Modifiers = modifiers,
+                VirtualKey = (int)vk,
                 Channel = channel,
                 SendMode = sendMode,
                 RepeatIntervalMs = intervalMs,
@@ -1633,7 +1673,7 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
 
         _settings.QuickChatRandomPoolEnabled = RandomPoolToggle.IsChecked ?? false;
-        _settings.QuickChatRandomPoolKey = RandomPoolKeyComboBox.SelectedItem as string ?? "F8";
+        _settings.QuickChatRandomPoolKey = RandomPoolHotkeyRecorder.HotkeyText;
         string chTag = (RandomPoolChannelComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Team";
         _settings.QuickChatRandomPoolChannel = string.Equals(chTag, "All", StringComparison.OrdinalIgnoreCase)
             ? QuickChatChannel.All
@@ -2033,9 +2073,8 @@ public partial class MainWindow : Window
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
         RandomPoolToggle.IsChecked = _settings.QuickChatRandomPoolEnabled;
-        RandomPoolKeyComboBox.SelectedItem = QuickChatService.SupportedKeys.Contains(_settings.QuickChatRandomPoolKey)
-            ? _settings.QuickChatRandomPoolKey
-            : "F8";
+        RandomPoolHotkeyRecorder.SetHotkey(
+            string.IsNullOrWhiteSpace(_settings.QuickChatRandomPoolKey) ? "F8" : _settings.QuickChatRandomPoolKey);
         RandomPoolChannelComboBox.SelectedIndex = _settings.QuickChatRandomPoolChannel == QuickChatChannel.All ? 1 : 0;
         RandomPoolAvoidRepeatCheck.IsChecked = _settings.QuickChatRandomAvoidRepeat;
         QuickChatAutoSimplifiedToggle.IsChecked = _settings.QuickChatAutoConvertSimplified;

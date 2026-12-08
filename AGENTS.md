@@ -72,4 +72,5 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - **單一匯出／匯入入口**：「設定檔匯出與匯入」卡片僅保留於「系統設定」分頁，頂部 Header 列專注於主題、語言與 LoL／LCU 狀態。
 - **側邊欄分組小標視覺規範**：左側導覽欄分組標題（`Str_NavHeader`、`Str_NavExperimental`、`Str_NavSystemHeader`）一律使用主題高對比強調色 `{DynamicResource AccentSelectedText}`（`FontWeight="Bold"`）以確保全 9 套主題下清晰可辨。
 - **繁體中文（`zh-TW`）熱鍵發話命名規範**：功能本身在全通道皆正常運作，僅於繁體中文介面依目前通道動態切換顯示名稱——`stable` 正式版一律顯示通用名稱「熱鍵發話」（不出現「一鍵摳字」），切換至 `beta` 或 `dev` 通道後即時顯示為「一鍵摳字」。
+- **互動式快捷鍵錄製與熱鍵支援規範**：熱鍵發話與隨機語錄池支援互動式快捷鍵錄製（`HotkeyRecorderBox`），支援 `Ctrl`／`Alt`／`Shift`／`Win` 修飾鍵組合、`F1`～`F24`、數字小鍵盤（`NumPad0`～`NumPad9` 與運算符號）及導覽／特殊鍵（`Insert`、`Delete`、`Home`、`End`、`PageUp`、`PageDown`、`Pause`、`ScrollLock`、`~` 等），禁止單獨修飾鍵、`Enter`、`Esc` 與系統保留組合，並透過 `RegisterHotKey` 搭配 `Modifiers` + `VirtualKey` 註冊且向後相容舊版單鍵設定。
 - **問題回報環境資訊規範**：`FeedbackDialog` 與 `DiagnosticsService.BuildFullReportText` 一律自動附加目前 `Channel`、`Version`、`Edition`（Standard／Admin）與 `Language`（即使未勾選完整系統診斷日誌亦會附加），且一律經 `SanitizeText` 過濾本機路徑與個人使用者名稱。

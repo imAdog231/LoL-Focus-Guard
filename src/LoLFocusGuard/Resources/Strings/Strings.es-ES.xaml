@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">Chat Rápido en Partida</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">Envía mensajes Unicode predefinidos con atajos de teclado (solo activo con League of Legends.exe en primer plano).</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">Atajo</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">Clic para grabar atajo</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">Pulsa una combinación...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">Tecla reservada del sistema</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">Aviso: Los siguientes atajos ya están en uso: {0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">Canal</sys:String>
     <sys:String x:Key="Str_ChannelTeam">Equipo</sys:String>
     <sys:String x:Key="Str_ChannelAll">Todos (/all)</sys:String>

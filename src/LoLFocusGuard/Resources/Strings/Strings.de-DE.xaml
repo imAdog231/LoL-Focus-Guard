@@ -141,6 +141,10 @@
     <sys:String x:Key="Str_QuickChatTitle">In-Game Quick-Chat Hotkeys</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">Sendet voreingestellte Unicode-Nachrichten per Hotkey (nur aktiv, wenn League of Legends.exe im Vordergrund ist).</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">Hotkey</sys:String>
+    <sys:String x:Key="Str_HotkeyClickToRecord">Klicken zum Aufnehmen</sys:String>
+    <sys:String x:Key="Str_HotkeyPressKeys">Tastenkombination drücken...</sys:String>
+    <sys:String x:Key="Str_HotkeyForbidden">Systemtaste nicht erlaubt</sys:String>
+    <sys:String x:Key="Str_HotkeyConflictWarning">Warnung: Folgende Hotkeys sind bereits belegt: {0}</sys:String>
     <sys:String x:Key="Str_ChannelLabel">Kanal</sys:String>
     <sys:String x:Key="Str_ChannelTeam">Team</sys:String>
     <sys:String x:Key="Str_ChannelAll">Alle (/all)</sys:String>

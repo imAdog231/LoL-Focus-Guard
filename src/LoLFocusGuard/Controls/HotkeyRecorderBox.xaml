@@ -1,0 +1,28 @@
+<UserControl x:Class="LoLFocusGuard.Controls.HotkeyRecorderBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="True"
+             Cursor="Hand"
+             MinWidth="138"
+             Height="32"
+             PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
+             PreviewKeyDown="OnPreviewKeyDown"
+             PreviewKeyUp="OnPreviewKeyUp"
+             LostKeyboardFocus="OnLostKeyboardFocus">
+    <Border x:Name="RootBorder"
+            Background="{DynamicResource BgInput}"
+            BorderBrush="{DynamicResource BorderSubtle}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="10,0">
+        <Grid>
+            <TextBlock x:Name="DisplayText"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontSize="12.5"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimary}"
+                       TextTrimming="CharacterEllipsis" />
+        </Grid>
+    </Border>
+</UserControl>
