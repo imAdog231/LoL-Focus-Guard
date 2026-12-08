@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="LoL Focus Guard"
         Icon="pack://application:,,,/Resources/app.ico"
-        Width="1060"
+        Width="1120"
         Height="720"
-        MinWidth="980"
+        MinWidth="1020"
         MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgWindow}"
@@ -87,7 +87,7 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Str_ThemeLabel}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
                             <ComboBox x:Name="ThemeComboBox"
-                                      Width="150"
+                                      Width="142"
                                       Height="24"
                                       Margin="0,2,0,0"
                                       FontSize="11.5"
@@ -114,7 +114,7 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Str_LanguageLabel}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
                             <ComboBox x:Name="LanguageComboBox"
-                                      Width="116"
+                                      Width="104"
                                       Height="24"
                                       Margin="0,2,0,0"
                                       FontSize="11.5"
@@ -128,6 +128,35 @@
                                 <ComboBoxItem Content="Deutsch" Tag="de-DE" />
                                 <ComboBoxItem Content="Français" Tag="fr-FR" />
                             </ComboBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Profile Export / Import -->
+                    <Border Background="{DynamicResource BgSurface}"
+                            BorderBrush="{DynamicResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="8,5"
+                            Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Str_HeaderProfileLabel}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <Button Content="{DynamicResource Str_HeaderExportBtn}"
+                                        ToolTip="{DynamicResource Str_HeaderExportTooltip}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="24"
+                                        Padding="8,0"
+                                        FontSize="11.5"
+                                        Margin="0,0,5,0"
+                                        Click="OnExportProfileClick" />
+                                <Button Content="{DynamicResource Str_HeaderImportBtn}"
+                                        ToolTip="{DynamicResource Str_HeaderImportTooltip}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="24"
+                                        Padding="8,0"
+                                        FontSize="11.5"
+                                        Click="OnImportProfileClick" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 
@@ -525,25 +554,10 @@
                                            Foreground="{DynamicResource TextSecondary}"
                                            TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="{DynamicResource Str_ExportListsShort}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Padding="10,5"
-                                            FontSize="12"
-                                            Margin="0,0,6,0"
-                                            Click="OnExportChampListsClick" />
-                                    <Button Content="{DynamicResource Str_ImportListsShort}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Padding="10,5"
-                                            FontSize="12"
-                                            Margin="0,0,6,0"
-                                            Click="OnImportProfileClick" />
-                                    <Button Content="{DynamicResource Str_RefreshFromLcu}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Padding="10,5"
-                                            FontSize="12"
-                                            Click="OnRefreshGameDataClick" />
-                                </StackPanel>
+                                <Button Grid.Column="2"
+                                        Content="{DynamicResource Str_RefreshFromLcu}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Click="OnRefreshGameDataClick" />
                             </Grid>
                         </Border>
 

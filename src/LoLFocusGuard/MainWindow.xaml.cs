@@ -1065,11 +1065,6 @@ public partial class MainWindow : Window
         OpenExportDialog(ConfigModules.All);
     }
 
-    private void OnExportChampListsClick(object sender, RoutedEventArgs e)
-    {
-        OpenExportDialog(ConfigModules.AramWishlist | ConfigModules.SpellRules);
-    }
-
     private void OpenExportDialog(ConfigModules initialSelection)
     {
         ProfileTransferDialog dialog = ProfileTransferDialog.CreateExportDialog(_settings, initialSelection);

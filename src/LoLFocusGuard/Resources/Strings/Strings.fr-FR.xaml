@@ -216,8 +216,11 @@
     <sys:String x:Key="Str_ProfileTransferCardDesc">Exportez les modules sélectionnés vers un fichier JSON partageable ou importez des sections précises.</sys:String>
     <sys:String x:Key="Str_ExportProfileBtn">Exporter...</sys:String>
     <sys:String x:Key="Str_ImportProfileBtn">Importer...</sys:String>
-    <sys:String x:Key="Str_ExportListsShort">Exporter Listes...</sys:String>
-    <sys:String x:Key="Str_ImportListsShort">Importer Listes...</sys:String>
+    <sys:String x:Key="Str_HeaderProfileLabel">Profil</sys:String>
+    <sys:String x:Key="Str_HeaderExportBtn">Exporter</sys:String>
+    <sys:String x:Key="Str_HeaderImportBtn">Importer</sys:String>
+    <sys:String x:Key="Str_HeaderExportTooltip">Exporter un profil JSON modulaire (Focus, liste ARAM, Sorts, Chat Rapide ou Apparence)</sys:String>
+    <sys:String x:Key="Str_HeaderImportTooltip">Importer des paramètres depuis un profil JSON (modules et mode Écraser/Fusionner)</sys:String>
     <sys:String x:Key="Str_TransferExportTitle">Exporter le Profil</sys:String>
     <sys:String x:Key="Str_TransferExportSubtitle">Cochez les modules à inclure dans votre fichier JSON pour sauvegarde ou partage.</sys:String>
     <sys:String x:Key="Str_TransferImportTitle">Importer un Profil</sys:String>

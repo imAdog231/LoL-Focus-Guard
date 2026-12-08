@@ -216,8 +216,11 @@
     <sys:String x:Key="Str_ProfileTransferCardDesc">将配置导出为可分享的 JSON 文件，并支持按模块自由勾选要导出或导入的项目。</sys:String>
     <sys:String x:Key="Str_ExportProfileBtn">导出配置...</sys:String>
     <sys:String x:Key="Str_ImportProfileBtn">导入配置...</sys:String>
-    <sys:String x:Key="Str_ExportListsShort">导出清单...</sys:String>
-    <sys:String x:Key="Str_ImportListsShort">导入清单...</sys:String>
+    <sys:String x:Key="Str_HeaderProfileLabel">配置文件</sys:String>
+    <sys:String x:Key="Str_HeaderExportBtn">导出配置</sys:String>
+    <sys:String x:Key="Str_HeaderImportBtn">导入配置</sys:String>
+    <sys:String x:Key="Str_HeaderExportTooltip">导出模块化 JSON 配置文件（可自定义勾选防抢焦点、大乱斗清单、召唤师技能、快捷喊话与外观偏好）</sys:String>
+    <sys:String x:Key="Str_HeaderImportTooltip">从 JSON 配置文件导入设置（可自定义勾选项目与覆盖／合并模式）</sys:String>
     <sys:String x:Key="Str_TransferExportTitle">导出配置文件</sys:String>
     <sys:String x:Key="Str_TransferExportSubtitle">勾选要导出的功能模块，生成标准 JSON 配置文件以便备份或分享。</sys:String>
     <sys:String x:Key="Str_TransferImportTitle">导入配置文件</sys:String>

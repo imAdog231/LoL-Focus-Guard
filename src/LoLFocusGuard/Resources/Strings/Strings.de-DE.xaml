@@ -216,8 +216,11 @@
     <sys:String x:Key="Str_ProfileTransferCardDesc">Exportiere ausgewählte Module als teilbare JSON-Profildatei oder importiere gezielt einzelne Bereiche.</sys:String>
     <sys:String x:Key="Str_ExportProfileBtn">Exportieren...</sys:String>
     <sys:String x:Key="Str_ImportProfileBtn">Importieren...</sys:String>
-    <sys:String x:Key="Str_ExportListsShort">Listen exportieren...</sys:String>
-    <sys:String x:Key="Str_ImportListsShort">Listen importieren...</sys:String>
+    <sys:String x:Key="Str_HeaderProfileLabel">Profil</sys:String>
+    <sys:String x:Key="Str_HeaderExportBtn">Export</sys:String>
+    <sys:String x:Key="Str_HeaderImportBtn">Import</sys:String>
+    <sys:String x:Key="Str_HeaderExportTooltip">Modulares JSON-Profil exportieren (Fokus, ARAM-Liste, Zauber, Quick-Chat oder Design auswählbar)</sys:String>
+    <sys:String x:Key="Str_HeaderImportTooltip">Einstellungen aus JSON-Profil importieren (Module und Überschreiben/Zusammenführen wählbar)</sys:String>
     <sys:String x:Key="Str_TransferExportTitle">Profil exportieren</sys:String>
     <sys:String x:Key="Str_TransferExportSubtitle">Wähle die Module aus, die in die JSON-Profildatei aufgenommen werden sollen.</sys:String>
     <sys:String x:Key="Str_TransferImportTitle">Profil importieren</sys:String>

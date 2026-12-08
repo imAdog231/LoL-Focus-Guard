@@ -216,8 +216,11 @@
     <sys:String x:Key="Str_ProfileTransferCardDesc">將設定匯出為可分享的 JSON 設定檔，並可自由勾選要匯出或匯入的模組項目。</sys:String>
     <sys:String x:Key="Str_ExportProfileBtn">匯出設定...</sys:String>
     <sys:String x:Key="Str_ImportProfileBtn">匯入設定...</sys:String>
-    <sys:String x:Key="Str_ExportListsShort">匯出清單...</sys:String>
-    <sys:String x:Key="Str_ImportListsShort">匯入清單...</sys:String>
+    <sys:String x:Key="Str_HeaderProfileLabel">設定檔</sys:String>
+    <sys:String x:Key="Str_HeaderExportBtn">匯出設定</sys:String>
+    <sys:String x:Key="Str_HeaderImportBtn">匯入設定</sys:String>
+    <sys:String x:Key="Str_HeaderExportTooltip">匯出模組化 JSON 設定檔（可自訂勾選防搶焦點、單中清單、召喚師技能、一鍵摳字與外觀偏好）</sys:String>
+    <sys:String x:Key="Str_HeaderImportTooltip">從 JSON 設定檔匯入設定（可自訂勾選項目與覆蓋／合併模式）</sys:String>
     <sys:String x:Key="Str_TransferExportTitle">匯出設定檔</sys:String>
     <sys:String x:Key="Str_TransferExportSubtitle">勾選要匯出的功能模組，產生標準 JSON 設定檔以供備份或分享。</sys:String>
     <sys:String x:Key="Str_TransferImportTitle">匯入設定檔</sys:String>

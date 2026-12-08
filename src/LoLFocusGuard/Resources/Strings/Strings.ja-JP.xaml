@@ -216,8 +216,11 @@
     <sys:String x:Key="Str_ProfileTransferCardDesc">選択したモジュールを JSON ファイルとして書き出し、または既存ファイルから必要な項目のみを取り込みます。</sys:String>
     <sys:String x:Key="Str_ExportProfileBtn">エクスポート...</sys:String>
     <sys:String x:Key="Str_ImportProfileBtn">インポート...</sys:String>
-    <sys:String x:Key="Str_ExportListsShort">リスト書き出し...</sys:String>
-    <sys:String x:Key="Str_ImportListsShort">リスト読み込み...</sys:String>
+    <sys:String x:Key="Str_HeaderProfileLabel">プロファイル</sys:String>
+    <sys:String x:Key="Str_HeaderExportBtn">書き出し</sys:String>
+    <sys:String x:Key="Str_HeaderImportBtn">読み込み</sys:String>
+    <sys:String x:Key="Str_HeaderExportTooltip">モジュール別 JSON プロファイルを書き出し（フォーカス保護・ARAM リスト・スペル・クイックチャット・外観を選択可）</sys:String>
+    <sys:String x:Key="Str_HeaderImportTooltip">JSON プロファイルから設定を読み込み（項目選択・上書き／マージ対応）</sys:String>
     <sys:String x:Key="Str_TransferExportTitle">プロファイルのエクスポート</sys:String>
     <sys:String x:Key="Str_TransferExportSubtitle">バックアップや共有用に JSON ファイルへ含めるモジュールを選択してください。</sys:String>
     <sys:String x:Key="Str_TransferImportTitle">プロファイルのインポート</sys:String>

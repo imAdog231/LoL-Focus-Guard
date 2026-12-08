@@ -216,8 +216,11 @@
     <sys:String x:Key="Str_ProfileTransferCardDesc">원하는 모듈만 선택하여 JSON 파일로 내보내거나 기존 파일에서 선택적으로 가져옵니다.</sys:String>
     <sys:String x:Key="Str_ExportProfileBtn">내보내기...</sys:String>
     <sys:String x:Key="Str_ImportProfileBtn">가져오기...</sys:String>
-    <sys:String x:Key="Str_ExportListsShort">목록 내보내기...</sys:String>
-    <sys:String x:Key="Str_ImportListsShort">목록 가져오기...</sys:String>
+    <sys:String x:Key="Str_HeaderProfileLabel">프로필</sys:String>
+    <sys:String x:Key="Str_HeaderExportBtn">내보내기</sys:String>
+    <sys:String x:Key="Str_HeaderImportBtn">가져오기</sys:String>
+    <sys:String x:Key="Str_HeaderExportTooltip">모듈별 JSON 프로필 내보내기 (포커스 보호, 칼바람 목록, 소환사 주문, 빠른 채팅, 테마/언어 선택 가능)</sys:String>
+    <sys:String x:Key="Str_HeaderImportTooltip">JSON 프로필에서 설정 가져오기 (항목 선택 및 덮어쓰기/병합 지원)</sys:String>
     <sys:String x:Key="Str_TransferExportTitle">프로필 내보내기</sys:String>
     <sys:String x:Key="Str_TransferExportSubtitle">백업 또는 공유할 JSON 파일에 포함할 모듈을 선택하세요.</sys:String>
     <sys:String x:Key="Str_TransferImportTitle">프로필 가져오기</sys:String>

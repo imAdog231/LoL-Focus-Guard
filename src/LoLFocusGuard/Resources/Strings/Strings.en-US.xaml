@@ -216,8 +216,11 @@
     <sys:String x:Key="Str_ProfileTransferCardDesc">Export selected modules to a shareable JSON profile, or import specific sections from an existing file.</sys:String>
     <sys:String x:Key="Str_ExportProfileBtn">Export Profile...</sys:String>
     <sys:String x:Key="Str_ImportProfileBtn">Import Profile...</sys:String>
-    <sys:String x:Key="Str_ExportListsShort">Export Lists...</sys:String>
-    <sys:String x:Key="Str_ImportListsShort">Import Lists...</sys:String>
+    <sys:String x:Key="Str_HeaderProfileLabel">Profile</sys:String>
+    <sys:String x:Key="Str_HeaderExportBtn">Export</sys:String>
+    <sys:String x:Key="Str_HeaderImportBtn">Import</sys:String>
+    <sys:String x:Key="Str_HeaderExportTooltip">Export a modular JSON profile (select Focus Guard, ARAM list, Summoner Spells, Quick Chat, or Appearance)</sys:String>
+    <sys:String x:Key="Str_HeaderImportTooltip">Import settings from a JSON profile (choose included modules and Overwrite/Merge mode)</sys:String>
     <sys:String x:Key="Str_TransferExportTitle">Export Profile</sys:String>
     <sys:String x:Key="Str_TransferExportSubtitle">Select the modules to include in your JSON profile for backup or sharing.</sys:String>
     <sys:String x:Key="Str_TransferImportTitle">Import Profile</sys:String>
