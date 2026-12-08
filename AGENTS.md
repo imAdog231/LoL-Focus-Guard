@@ -40,3 +40,10 @@ All theme dropdown labels (`Strings.*.xaml`) and README theme lists (`README.md`
 8. `愛歐尼亞（Ionia）` (`艾欧尼亚（Ionia）` in `zh-CN`)
 
 Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must keep concise single-word localized names paired with `(English)` (except `en-US`, which uses the English name directly).
+
+## Post-Edit Local Update Workflow
+
+### 每次修改程式碼／介面後的自動本機更新流程
+- 只要在本專案中修改了任何程式碼、XAML 介面、主題資源、語系檔或建置腳本，在完成編譯驗證並 Commit、Push 至 `main` 之後，**最後一步必須自動執行專案根目錄的 `Update-Local-Admin.cmd`**（例如透過 `cmd /c start "" "Update-Local-Admin.cmd"` 啟動，讓系統跳出 UAC 確認後自動完成本機版本覆蓋、5 秒倒數關閉並重開新版程式）。
+- 若本次僅修改純文字文件（如 `README.md`、`AGENTS.md`）且未動到程式與建置產物，則可跳過執行 `Update-Local-Admin.cmd`。
+- 維持「未經明確指示絕不建立 Git Tag 或發布 GitHub Release」的原則。
