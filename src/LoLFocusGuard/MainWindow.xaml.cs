@@ -135,7 +135,6 @@ public partial class MainWindow : Window
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         StartWithWindowsToggle.IsChecked = _settings.StartWithWindowsEnabled;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
-        SettingsVersionText.Text = $"v{UpdateCheckService.GetCurrentVersionString()}";
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
@@ -256,13 +255,11 @@ public partial class MainWindow : Window
     private void SelectLanguageInCombo(string langCode)
     {
         SelectComboBoxByTag(LanguageComboBox, langCode);
-        SelectComboBoxByTag(SettingsLanguageComboBox, langCode);
     }
 
     private void SelectThemeInCombo(string themeName)
     {
         SelectComboBoxByTag(ThemeComboBox, themeName);
-        SelectComboBoxByTag(SettingsThemeComboBox, themeName);
     }
 
     private static void SelectComboBoxByTag(ComboBox combo, string tag)
@@ -287,14 +284,6 @@ public partial class MainWindow : Window
         ApplySelectedTheme(cbi.Tag?.ToString() ?? ThemeService.Dark);
     }
 
-    private void OnSettingsThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isInitializing) return;
-        if (SettingsThemeComboBox.SelectedItem is not ComboBoxItem cbi) return;
-
-        ApplySelectedTheme(cbi.Tag?.ToString() ?? ThemeService.Dark);
-    }
-
     private void ApplySelectedTheme(string themeName)
     {
         ThemeService.ApplyTheme(themeName);
@@ -310,14 +299,6 @@ public partial class MainWindow : Window
     {
         if (_isInitializing) return;
         if (LanguageComboBox.SelectedItem is not ComboBoxItem cbi) return;
-
-        ApplySelectedLanguage(cbi.Tag?.ToString() ?? LocalizationService.English);
-    }
-
-    private void OnSettingsLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isInitializing) return;
-        if (SettingsLanguageComboBox.SelectedItem is not ComboBoxItem cbi) return;
 
         ApplySelectedLanguage(cbi.Tag?.ToString() ?? LocalizationService.English);
     }
@@ -1039,12 +1020,6 @@ public partial class MainWindow : Window
                 LogCategory.Warn,
                 LocalizationService.Format("Log_AutoLaunchFailed", error ?? "Unknown error")));
         }
-    }
-
-    private void OnShowWhatsNewClick(object sender, RoutedEventArgs e)
-    {
-        WhatsNewDialog dialog = new() { Owner = this };
-        dialog.ShowDialog();
     }
 
     private void OnOpenFeedbackClick(object sender, RoutedEventArgs e)
