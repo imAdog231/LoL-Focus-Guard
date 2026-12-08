@@ -32,7 +32,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.4.3`**（`stable` 顯示 `v2.4.3`、`beta` 顯示 `v2.4.3-beta`、`dev` 顯示 `v2.4.3-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒）。
+   - **`v2.4.4`**（`stable` 顯示 `v2.4.4`、`beta` 顯示 `v2.4.4-beta`、`dev` 顯示 `v2.4.4-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。
@@ -68,12 +68,12 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - `scripts\build-channel.ps1`：支援 `-Channel beta` / `-Channel dev`，自動編譯並打包對應通道 `.zip` 與 `SHA256SUMS.txt` 至 `dist/`（三層漸進通道架構：`dev` → `beta` → `stable`）。
 
 ### FeatureFlags 通道功能分配規範
-- **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊；「搶角與技能」採「單中區 ARAM／峽谷區 Summoner's Rift」切換分頁，提供 ARAM 搶角與專屬 D / F 召喚師技能、召喚峽谷自動 Ban 角／自動選喜好英雄與倒數鎖定／D / F 召喚師技能自動切換；選角大廳一鍵多人戰績速查 OP.GG / U.GG 同時支援單中與峽谷對局；左側「功能導覽」獨立分頁「繁簡切換（僅支援 Windows 預設輸入法）」；一鍵摳字／熱鍵發話及中文介面下之「發送前自動轉為簡體中文」；頂部「重啟客戶端介面（Restart UX）」）。
+- **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊；「搶角與技能」採「單中區 ARAM／峽谷區 Summoner's Rift」切換分頁，提供 ARAM 搶角與專屬 D / F 召喚師技能、召喚峽谷自動 Ban 角／自動選喜好英雄與倒數鎖定／D / F 召喚師技能自動切換；選角大廳一鍵多人戰績速查 OP.GG / U.GG 同時支援單中與峽谷對局；左側「功能導覽」獨立分頁「繁簡切換（僅支援 Windows 預設輸入法）」與「自動按讚」；一鍵摳字／熱鍵發話及中文介面下之「發送前自動轉為簡體中文」；頂部「重啟客戶端介面（Restart UX）」）。
 - **`beta`（測試版，包含全部 `stable` 功能）**：
   - `beta.early-access`：搶先體驗與純 C# 原地 Rename-and-Swap 免 UAC Zip 一鍵自動更新（若目前位於 `Program Files` 等受保護目錄，自動遷移至 `%LocalAppData%\LoL-AFK2Ready-Beta` 或 `%LocalAppData%\LoL-AFK2Ready-Dev` 並接續完成更新，無外部 `.bat`／`.cmd`／PowerShell 腳本）。
   - `beta.random-quote-pool`：一鍵摳字隨機語錄池。
   - `beta.champselect-auto-chat`：選角大廳自動發話（支援延遲毫秒與防重複送出）。
-  - `beta.postgame-honor-report`：左側導覽列「功能導覽」分組獨立分頁「自動按讚與自動舉報」（結算自動按讚策略，以及支援指定召喚師／指定敵方英雄／一鍵檢舉所有敵方玩家與「每場生效／單場生效」模式切換之自動舉報）。
+  - `beta.postgame-honor-report`：於左側導覽列「功能導覽」將「自動按讚」升級顯示為「自動按讚與舉報」，解鎖「結算自動舉報」卡片（支援指定召喚師／指定敵方英雄／一鍵檢舉所有敵方玩家與「每場生效／單場生效」模式切換；`stable` 版僅顯示並執行「自動按讚」）。
   - 預設 `F12` 一鍵切換無限連發 `?`（`ToggleRepeat`、`300ms` 間隔，按一下啟動、再按一下暫停）。
 - **`dev`（開發版，包含全部 `stable` + `beta` 功能）**：
   - `dev.sandbox`：Dev 通道實驗沙盒。
@@ -81,7 +81,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
   - `dev.auto-transfer-owner`：自動轉交房主（僅 `dev` 通道可見與啟用；支援轉交第一位或隨機其他成員，轉交後暫停本機自動列隊）。
 
 ### 通道解鎖與介面佈局規範
-- **純隱藏密語觸發**：`stable` 正式版模式下，「系統設定」頁面**不得**顯示任何測試通道或解鎖輸入框；僅能透過連點左下角版本號標籤（`VersionLabel`）5 下開啟 `ChannelUnlockDialog`（SHA-256 雜湊比對：`-beta` 解鎖 `beta`、`-dev` 解鎖 `dev`）。進入 `beta` / `dev` 後才於「系統設定」顯示通道狀態與「切回正式版」按鈕。
+- **純隱藏密語觸發與持久化雙向切換**：從未解鎖過 `beta` 或 `dev` 的純 `stable` 正式版使用者，「系統設定」頁面**不得**顯示任何測試通道或解鎖輸入框；僅能透過連點左下角版本號標籤（`VersionLabel`）5 下開啟 `ChannelUnlockDialog`（SHA-256 雜湊比對：`-beta` 解鎖 `beta`、`-dev` 解鎖 `dev`）。成功解鎖後，最高解鎖資格將持久化儲存於本機 `UnlockedChannelTier`（不隨設定檔匯出／匯入外洩），之後無論處於 `stable`、`beta` 或 `dev` 皆可在「系統設定」自由雙向切換而無需重複輸入密語。
 - **單一匯出／匯入入口**：「設定檔匯出與匯入」卡片僅保留於「系統設定」分頁，頂部 Header 列專注於主題、語言與 LoL／LCU 狀態。
 - **側邊欄分組小標視覺規範**：左側導覽欄分組標題（`Str_NavHeader`、`Str_NavExperimental`、`Str_NavSystemHeader`）一律使用主題高對比強調色 `{DynamicResource AccentSelectedText}`（`FontWeight="Bold"`）以確保全 9 套主題下清晰可辨。
 - **繁體中文（`zh-TW`）熱鍵發話命名規範**：功能本身在全通道皆正常運作，僅於繁體中文介面依目前通道動態切換顯示名稱——`stable` 正式版一律顯示通用名稱「熱鍵發話」（不出現「一鍵摳字」），切換至 `beta` 或 `dev` 通道後即時顯示為「一鍵摳字」。

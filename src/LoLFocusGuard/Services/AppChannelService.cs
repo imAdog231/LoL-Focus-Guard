@@ -322,6 +322,19 @@ public static class AppChannelService
         return AppChannel.Stable;
     }
 
+    public static AppChannel ParseChannelOrStable(string? raw) =>
+        TryParseChannel(raw, out AppChannel ch) ? ch : AppChannel.Stable;
+
+    public static AppChannel GetHighestTier(AppChannel a, AppChannel b) =>
+        a >= b ? a : b;
+
+    public static string ChannelToString(AppChannel channel) => channel switch
+    {
+        AppChannel.Dev => "dev",
+        AppChannel.Beta => "beta",
+        _ => "stable"
+    };
+
     private static bool TryParseChannel(string? raw, out AppChannel channel)
     {
         string clean = (raw ?? string.Empty).Trim().ToLowerInvariant();

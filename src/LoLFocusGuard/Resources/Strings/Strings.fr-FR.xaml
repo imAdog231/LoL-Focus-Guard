@@ -277,6 +277,12 @@
     <sys:String x:Key="Str_ChannelUnlockBtn">Débloquer</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Code invalide. Veuillez vérifier et réessayer.</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">Canal de Test Beta Actif</sys:String>
+    <sys:String x:Key="Str_NavAutoHonor">Honneur auto</sys:String>
+    <sys:String x:Key="Str_ChannelStableActiveTitle">Version Stable Active</sys:String>
+    <sys:String x:Key="Str_ChannelStableActiveDesc">Votre accès déverrouillé aux canaux de test est conservé. Basculez librement via le menu à droite.</sys:String>
+    <sys:String x:Key="Str_ChannelOptionStable">Stable</sys:String>
+    <sys:String x:Key="Str_ChannelOptionBeta">Bêta (Beta)</sys:String>
+    <sys:String x:Key="Str_ChannelOptionDev">Dev</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveDesc">Réception des mises à jour du canal beta avec les Feature Flags Beta. Retour à la version stable possible à tout moment.</sys:String>
     <sys:String x:Key="Str_ChannelDevActiveTitle">Canal de Test Dev Actif</sys:String>
     <sys:String x:Key="Str_ChannelDevActiveDesc">Réception des mises à jour du canal dev avec les Feature Flags Beta et Dev. Retour à la version stable possible à tout moment.</sys:String>

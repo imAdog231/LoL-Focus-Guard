@@ -116,6 +116,15 @@ public partial class MainWindow : Window
         _settings = _settingsService.Load();
         _settings.PostGameExemptionDurationSeconds = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
         AppChannelService.ApplyPersistedChannel(_settings.UpdateChannel);
+        AppChannel highestAtStartup = AppChannelService.GetHighestTier(
+            AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
+            AppChannelService.CurrentChannel);
+        string normalizedTier = AppChannelService.ChannelToString(highestAtStartup);
+        if (!string.Equals(_settings.UnlockedChannelTier, normalizedTier, StringComparison.OrdinalIgnoreCase))
+        {
+            _settings.UnlockedChannelTier = normalizedTier;
+            _settingsService.Save(_settings);
+        }
         FeatureFlags.ApplyRemoteEnabledFeatures(_settings.CachedRemoteEnabledFeatures);
 
         string activeLang = LocalizationService.NormalizeLanguage(_settings.Language);
@@ -425,6 +434,7 @@ public partial class MainWindow : Window
 
         ApplyPrivilegeBadge();
         RefreshConnectionStatusTexts();
+        RefreshChannelUi();
         RefreshSidebarSummary();
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
@@ -1603,19 +1613,60 @@ public partial class MainWindow : Window
             SidebarActionButtonsPanel.Margin = new Thickness(0);
         }
 
-        ChannelUnlockCard.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
-        ChannelFriendActivePanel.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
+        AppChannel highestUnlocked = AppChannelService.GetHighestTier(
+            AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
+            currentChannel);
+        bool hasUnlockedPreRelease = highestUnlocked > AppChannel.Stable;
+
+        ChannelUnlockCard.Visibility = hasUnlockedPreRelease ? Visibility.Visible : Visibility.Collapsed;
+        ChannelFriendActivePanel.Visibility = hasUnlockedPreRelease ? Visibility.Visible : Visibility.Collapsed;
+        ChannelAutoUpdatePanel.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
         AutoUpdateButton.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
 
-        if (AppChannelService.IsDevChannel)
+        if (currentChannel == AppChannel.Dev)
         {
             ChannelActiveTitleText.Text = LocalizationService.Get("Str_ChannelDevActiveTitle");
             ChannelActiveDescText.Text = LocalizationService.Get("Str_ChannelDevActiveDesc");
         }
-        else
+        else if (currentChannel == AppChannel.Beta)
         {
             ChannelActiveTitleText.Text = LocalizationService.Get("Str_ChannelBetaActiveTitle");
             ChannelActiveDescText.Text = LocalizationService.Get("Str_ChannelBetaActiveDesc");
+        }
+        else
+        {
+            ChannelActiveTitleText.Text = LocalizationService.Get("Str_ChannelStableActiveTitle");
+            ChannelActiveDescText.Text = LocalizationService.Get("Str_ChannelStableActiveDesc");
+        }
+
+        if (ChannelSwitchComboBox != null)
+        {
+            bool prevInit = _isInitializing;
+            _isInitializing = true;
+            ChannelSwitchComboBox.Items.Clear();
+            ChannelSwitchComboBox.Items.Add(new ComboBoxItem
+            {
+                Content = LocalizationService.Get("Str_ChannelOptionStable"),
+                Tag = "stable"
+            });
+            if (highestUnlocked >= AppChannel.Beta)
+            {
+                ChannelSwitchComboBox.Items.Add(new ComboBoxItem
+                {
+                    Content = LocalizationService.Get("Str_ChannelOptionBeta"),
+                    Tag = "beta"
+                });
+            }
+            if (highestUnlocked >= AppChannel.Dev)
+            {
+                ChannelSwitchComboBox.Items.Add(new ComboBoxItem
+                {
+                    Content = LocalizationService.Get("Str_ChannelOptionDev"),
+                    Tag = "dev"
+                });
+            }
+            SelectComboBoxByTag(ChannelSwitchComboBox, AppChannelService.ChannelToString(currentChannel));
+            _isInitializing = prevInit;
         }
 
         bool randomPoolUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool);
@@ -1640,12 +1691,10 @@ public partial class MainWindow : Window
             ? Visibility.Visible
             : Visibility.Collapsed;
 
-        bool honorReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
-        NavHonorReportTab.Visibility = honorReportUnlocked ? Visibility.Visible : Visibility.Collapsed;
-        if (!honorReportUnlocked && NavHonorReportTab.IsChecked == true)
-        {
-            NavFocusTab.IsChecked = true;
-        }
+        bool autoReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        NavHonorReportTab.Visibility = Visibility.Visible;
+        NavHonorReportTab.Content = LocalizationService.Get(autoReportUnlocked ? "Str_NavHonorReport" : "Str_NavAutoHonor");
+        AutoReportCard.Visibility = autoReportUnlocked ? Visibility.Visible : Visibility.Collapsed;
 
         BetaF12LoopHintBanner.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
         if (isPreRelease)
@@ -1690,11 +1739,11 @@ public partial class MainWindow : Window
     private void SyncLcuHonorReportSettings()
     {
         if (_lcuService == null) return;
-        bool unlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
-        _lcuService.AutoHonorEnabled = unlocked && _settings.AutoHonorEnabled;
+        bool autoReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        _lcuService.AutoHonorEnabled = _settings.AutoHonorEnabled;
         _lcuService.AutoHonorStrategy = _settings.AutoHonorStrategy;
         _lcuService.AutoHonorTargetNames = _settings.AutoHonorTargetNames ?? string.Empty;
-        _lcuService.AutoReportEnabled = unlocked && _settings.AutoReportEnabled;
+        _lcuService.AutoReportEnabled = autoReportUnlocked && _settings.AutoReportEnabled;
         _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
         _lcuService.AutoReportChampionIds = _settings.AutoReportChampionIds.ToList();
         _lcuService.AutoReportAllEnemies = _settings.AutoReportAllEnemies;
@@ -2107,6 +2156,10 @@ public partial class MainWindow : Window
             if (dialog.ShowDialog() == true)
             {
                 _settings.UpdateChannel = AppChannelService.ChannelName;
+                AppChannel highest = AppChannelService.GetHighestTier(
+                    AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
+                    AppChannelService.CurrentChannel);
+                _settings.UnlockedChannelTier = AppChannelService.ChannelToString(highest);
                 _settingsService.Save(_settings);
 
                 RefreshChannelUi();
@@ -2118,20 +2171,49 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnSwitchToStableClick(object sender, RoutedEventArgs e)
+    private void OnChannelSwitchComboChanged(object sender, SelectionChangedEventArgs e)
     {
-        AppChannelService.SetChannel(AppChannel.Stable);
+        if (_isInitializing || ChannelSwitchComboBox?.SelectedItem is not ComboBoxItem item) return;
 
-        _settings.UpdateChannel = "stable";
-        _settings.CachedRemoteEnabledFeatures.Clear();
-        FeatureFlags.ApplyRemoteEnabledFeatures(null);
+        AppChannel highestUnlocked = AppChannelService.GetHighestTier(
+            AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
+            AppChannelService.CurrentChannel);
+
+        AppChannel requested = AppChannelService.ParseChannelOrStable(item.Tag?.ToString());
+        if (requested > highestUnlocked)
+        {
+            requested = highestUnlocked;
+        }
+
+        if (requested == AppChannelService.CurrentChannel)
+            return;
+
+        AppChannelService.SetChannel(requested);
+        _settings.UpdateChannel = AppChannelService.ChannelToString(requested);
+
+        if (requested == AppChannel.Stable)
+        {
+            _settings.CachedRemoteEnabledFeatures.Clear();
+            FeatureFlags.ApplyRemoteEnabledFeatures(null);
+        }
+
         _settingsService.Save(_settings);
 
         _pendingUpdate = null;
         UpdateBanner.Visibility = Visibility.Collapsed;
 
         RefreshChannelUi();
-        AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Get("Log_ChannelSwitchedStable")));
+        if (requested == AppChannel.Stable)
+        {
+            AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Get("Log_ChannelSwitchedStable")));
+        }
+        else
+        {
+            AppendLog(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_ChannelSwitchedPreRelease", AppChannelService.ChannelName)));
+            _ = CheckForUpdatesOnStartupAsync(delayMs: 300);
+        }
     }
 
     private void OnFriendAutoUpdateChanged(object sender, RoutedEventArgs e)

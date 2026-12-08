@@ -396,15 +396,15 @@ public partial class ProfileTransferDialog : Window
                 Subtitle = _currentSettings.AutoTransferOwnerEnabled ? $"{_currentSettings.AutoTransferOwnerDelaySeconds}s" : "OFF"
             }, fqChecked);
         }
-        if (FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+        bool honorReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        gFocus.AddChild(new TransferNodeItem
         {
-            gFocus.AddChild(new TransferNodeItem
-            {
-                Kind = TransferNodeKind.FocusHonorReport,
-                Title = LocalizationService.Get("Str_NavHonorReport"),
-                Subtitle = (_currentSettings.AutoHonorEnabled || _currentSettings.AutoReportEnabled) ? "ON" : "OFF"
-            }, fqChecked);
-        }
+            Kind = TransferNodeKind.FocusHonorReport,
+            Title = LocalizationService.Get(honorReportUnlocked ? "Str_NavHonorReport" : "Str_NavAutoHonor"),
+            Subtitle = honorReportUnlocked
+                ? ((_currentSettings.AutoHonorEnabled || _currentSettings.AutoReportEnabled) ? "ON" : "OFF")
+                : (_currentSettings.AutoHonorEnabled ? "ON" : "OFF")
+        }, fqChecked);
         gFocus.InitializeState();
         _groups.Add(gFocus);
 

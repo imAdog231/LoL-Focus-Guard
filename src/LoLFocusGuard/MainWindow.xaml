@@ -289,9 +289,8 @@
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
                         <RadioButton x:Name="NavHonorReportTab"
-                                     Visibility="Collapsed"
                                      GroupName="MainNav"
-                                     Content="{DynamicResource Str_NavHonorReport}"
+                                     Content="{DynamicResource Str_NavAutoHonor}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
 
@@ -2265,18 +2264,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="{DynamicResource Str_AutoHonorTitle}" FontSize="14.5" FontWeight="SemiBold" />
-                                            <Border Margin="8,0,0,0"
-                                                    Padding="7,1"
-                                                    CornerRadius="4"
-                                                    Background="{DynamicResource AccentSelectedBg}"
-                                                    BorderBrush="{DynamicResource AccentTeal}"
-                                                    BorderThickness="1"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock Text="{DynamicResource Str_BetaBadge}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentSelectedText}" />
-                                            </Border>
-                                        </StackPanel>
+                                        <TextBlock Text="{DynamicResource Str_AutoHonorTitle}" FontSize="14.5" FontWeight="SemiBold" />
                                         <TextBlock Text="{DynamicResource Str_AutoHonorDesc}"
                                                    FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
                                     </StackPanel>
@@ -2314,8 +2302,10 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Auto Report Card -->
-                        <Border Style="{StaticResource GlassCardBorderStyle}"
+                        <!-- Auto Report Card (Beta/Dev Only) -->
+                        <Border x:Name="AutoReportCard"
+                                Visibility="Collapsed"
+                                Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14">
                             <StackPanel>
                                 <Border Background="{DynamicResource RiskBannerBg}"
@@ -2711,35 +2701,38 @@
                                                        TextWrapping="Wrap"
                                                        Margin="0,3,12,0" />
                                         </StackPanel>
-                                        <Button Grid.Column="1"
-                                                Content="{DynamicResource Str_ChannelSwitchStableBtn}"
-                                                Style="{StaticResource SecondaryButtonStyle}"
-                                                VerticalAlignment="Center"
-                                                Click="OnSwitchToStableClick" />
-                                    </Grid>
-
-                                    <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{DynamicResource Str_ChannelPreReleaseAutoUpdateTitle}" FontSize="13.5" FontWeight="SemiBold" />
-                                            <TextBlock Text="{DynamicResource Str_ChannelPreReleaseAutoUpdateDesc}"
-                                                       FontSize="11.5"
-                                                       Foreground="{DynamicResource TextSecondary}"
-                                                       TextWrapping="Wrap"
-                                                       Margin="0,2,12,0" />
-                                        </StackPanel>
-                                        <CheckBox x:Name="FriendAutoUpdateToggle"
+                                        <ComboBox x:Name="ChannelSwitchComboBox"
                                                   Grid.Column="1"
-                                                  Style="{StaticResource ToggleSwitchStyle}"
+                                                  Width="185"
+                                                  Height="32"
                                                   VerticalAlignment="Center"
-                                                  Checked="OnFriendAutoUpdateChanged"
-                                                  Unchecked="OnFriendAutoUpdateChanged" />
+                                                  SelectionChanged="OnChannelSwitchComboChanged" />
                                     </Grid>
+
+                                    <StackPanel x:Name="ChannelAutoUpdatePanel">
+                                        <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{DynamicResource Str_ChannelPreReleaseAutoUpdateTitle}" FontSize="13.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="{DynamicResource Str_ChannelPreReleaseAutoUpdateDesc}"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,2,12,0" />
+                                            </StackPanel>
+                                            <CheckBox x:Name="FriendAutoUpdateToggle"
+                                                      Grid.Column="1"
+                                                      Style="{StaticResource ToggleSwitchStyle}"
+                                                      VerticalAlignment="Center"
+                                                      Checked="OnFriendAutoUpdateChanged"
+                                                      Unchecked="OnFriendAutoUpdateChanged" />
+                                        </Grid>
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Border>

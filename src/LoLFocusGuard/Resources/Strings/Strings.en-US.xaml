@@ -277,6 +277,12 @@
     <sys:String x:Key="Str_ChannelUnlockBtn">Unlock</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Invalid invite code. Please check and try again.</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta Test Channel Active</sys:String>
+    <sys:String x:Key="Str_NavAutoHonor">Auto Honor</sys:String>
+    <sys:String x:Key="Str_ChannelStableActiveTitle">Stable Channel Active</sys:String>
+    <sys:String x:Key="Str_ChannelStableActiveDesc">Your unlocked pre-release eligibility is saved. Switch channels freely on the right anytime.</sys:String>
+    <sys:String x:Key="Str_ChannelOptionStable">Stable</sys:String>
+    <sys:String x:Key="Str_ChannelOptionBeta">Beta</sys:String>
+    <sys:String x:Key="Str_ChannelOptionDev">Dev</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveDesc">Receiving updates from the beta channel with Beta Feature Flags enabled. You can switch back anytime.</sys:String>
     <sys:String x:Key="Str_ChannelDevActiveTitle">Dev Test Channel Active</sys:String>
     <sys:String x:Key="Str_ChannelDevActiveDesc">Receiving updates from the dev channel with both Beta and Dev Feature Flags enabled. You can switch back anytime.</sys:String>

@@ -277,6 +277,12 @@
     <sys:String x:Key="Str_ChannelUnlockBtn">解鎖切換</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">邀請碼無效，請確認後重試。</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveTitle">目前已啟用 Beta 公開測試通道</sys:String>
+    <sys:String x:Key="Str_NavAutoHonor">自動按讚</sys:String>
+    <sys:String x:Key="Str_ChannelStableActiveTitle">目前使用一般版（Stable）</sys:String>
+    <sys:String x:Key="Str_ChannelStableActiveDesc">已保留您解鎖的測試通道資格，可隨時於右側選單自由切換。</sys:String>
+    <sys:String x:Key="Str_ChannelOptionStable">一般版（Stable）</sys:String>
+    <sys:String x:Key="Str_ChannelOptionBeta">測試版（Beta）</sys:String>
+    <sys:String x:Key="Str_ChannelOptionDev">開發版（Dev）</sys:String>
     <sys:String x:Key="Str_ChannelBetaActiveDesc">目前使用 beta 通道接收測試更新並解鎖 Beta 內測功能（Feature Flags），隨時可切回正式版。</sys:String>
     <sys:String x:Key="Str_ChannelDevActiveTitle">目前已啟用 Dev 開發測試通道</sys:String>
     <sys:String x:Key="Str_ChannelDevActiveDesc">目前使用最高優先級的 dev 通道，同時解鎖 Beta 與 Dev 實驗功能，隨時可切回正式版。</sys:String>
