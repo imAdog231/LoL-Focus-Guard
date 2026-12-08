@@ -6,7 +6,7 @@
   "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.3.0-beta.1",
   "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.3.0-beta.1/LoL-Focus-Guard-Beta-v2.3.0-beta.1-Admin.zip",
   "sha256": "87944f36896e74d7e34e914cf970345b975be3a05eefa07a3241ed782bbb2994",
-  "releaseNotes": "v2.3.0 Beta pre-release with standalone Trad/Simp IME tab, dual-mode hotkey recorder, Auto Honor/Report, and Auto Ban/Lock-In.",
+  "releaseNotes": "Beta channel release with standalone Trad/Simp IME toggle, dual-mode hotkey recorder, Auto Honor/Report, and pure-C# Rename-and-Swap auto-update.",
   "enabledFeatures": [
     "beta.early-access",
     "beta.random-quote-pool",
@@ -17,8 +17,9 @@
     "beta.postgame-honor-report"
   ],
   "channelHighlights": [
-    "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
-    "Quick Chat Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
-    "Pure-C# UAC-free Zip auto-update"
+    "Standalone Trad/Simp IME toggle tab (Windows Default IME only) & Quick Chat auto-Simplified",
+    "Dual-mode hotkey recorder, Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
+    "Auto Honor & Auto Report, Champ Select Auto Chat & Auto Ban/Lock-In",
+    "Pure-C# Rename-and-Swap UAC-free Zip auto-update"
   ]
 }

@@ -11,9 +11,9 @@
     <PlatformTarget>x64</PlatformTarget>
     <Edition Condition="'$(Edition)' == ''">Standard</Edition>
     <AppChannel Condition="'$(AppChannel)' == ''">stable</AppChannel>
-    <Version>2.3.0</Version>
-    <AssemblyVersion>2.3.0.0</AssemblyVersion>
-    <FileVersion>2.3.0.0</FileVersion>
+    <Version>2.4.0</Version>
+    <AssemblyVersion>2.4.0.0</AssemblyVersion>
+    <FileVersion>2.4.0.0</FileVersion>
     <AssemblyTitle>LoL AFK2Ready</AssemblyTitle>
     <Product>LoL AFK2Ready</Product>
     <Company>LoL AFK2Ready Contributors</Company>

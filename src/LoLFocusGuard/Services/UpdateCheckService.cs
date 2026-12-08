@@ -507,11 +507,23 @@ public sealed class UpdateCheckService
             .ToArray();
     }
 
+    private static bool IsDevOnlyHighlight(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        return text.Contains("(Dev only)", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("dev-only", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("dev.sandbox", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("dev.channel-matrix", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("dev.auto-transfer-owner", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("Channel Feature Matrix", StringComparison.OrdinalIgnoreCase) ||
+               text.Contains("Auto Transfer", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static IReadOnlyList<string> NormalizeHighlightList(IEnumerable<string>? items)
     {
         if (items == null) return Array.Empty<string>();
         return items
-            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Where(s => !string.IsNullOrWhiteSpace(s) && !IsDevOnlyHighlight(s))
             .Select(s => s.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -526,7 +538,7 @@ public sealed class UpdateCheckService
         return m.Groups[1].Value
             .Split('|', StringSplitOptions.RemoveEmptyEntries)
             .Select(s => s.Trim())
-            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Where(s => !string.IsNullOrWhiteSpace(s) && !IsDevOnlyHighlight(s))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
@@ -538,16 +550,23 @@ public sealed class UpdateCheckService
 
         var active = new HashSet<string>(FeatureFlags.GetActiveFlags(), StringComparer.OrdinalIgnoreCase);
         var matrixLookup = FeatureFlags.GetFeatureMatrix()
-            .ToDictionary(e => e.Key, e => e.NameResourceKey, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(e => e.Key, e => e, StringComparer.OrdinalIgnoreCase);
 
         var newlyUnlocked = new List<string>();
         foreach (string flag in remoteFeatures)
         {
+            if (flag.StartsWith("dev.", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (matrixLookup.TryGetValue(flag, out FeatureMatrixEntry? entry) &&
+                entry.MinimumChannel >= AppChannel.Dev)
+                continue;
+
             if (active.Contains(flag))
                 continue;
 
-            string display = matrixLookup.TryGetValue(flag, out string? resKey)
-                ? LocalizationService.Get(resKey)
+            string display = entry != null
+                ? LocalizationService.Get(entry.NameResourceKey)
                 : flag;
             newlyUnlocked.Add(display);
         }

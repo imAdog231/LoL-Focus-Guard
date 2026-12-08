@@ -32,7 +32,11 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.3.0`**（`stable` 顯示 `v2.3.0`、`beta` 顯示 `v2.3.0-beta`、`dev` 顯示 `v2.3.0-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`）。
+   - **`v2.4.0`**（`stable` 顯示 `v2.4.0`、`beta` 顯示 `v2.4.0-beta`、`dev` 顯示 `v2.4.0-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`）。
+
+7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
+   - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。
+   - 日誌與發版說明僅允許列出 **`Stable` 與 `Beta` 層級**的更新內容（`Beta` 搶先體驗功能可正常寫入日誌）。
 
 ## UI Theme Naming Convention
 
