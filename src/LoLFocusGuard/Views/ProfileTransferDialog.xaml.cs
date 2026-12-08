@@ -525,13 +525,28 @@ public partial class ProfileTransferDialog : Window
         gSr.InitializeState();
         _groups.Add(gSr);
 
+        // 3b. Traditional/Simplified IME Toggle (Windows Default IME Only)
+        if (FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle) &&
+            (LocalizationService.IsCurrentLanguageChinese || _currentSettings.ZhuyinToggleEnabled))
+        {
+            bool imeChecked = initialSelection.HasFlag(ConfigModules.ImeToggle);
+            var gIme = CreateGroup(ConfigModules.ImeToggle, "Str_TransferModImeTitle", "Str_TransferModImeDesc", true, normalTitle, tealBadge);
+            gIme.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.ZhuyinSettings,
+                Title = LocalizationService.Get("Str_ZhuyinToggleTitle"),
+                Subtitle = $"{(_currentSettings.ZhuyinToggleEnabled ? "ON" : "OFF")} · {_currentSettings.ZhuyinToggleHotkey}"
+            }, imeChecked);
+            gIme.InitializeState();
+            _groups.Add(gIme);
+        }
+
         // 4. Quick Chat & Experimental
         bool qcChecked = initialSelection.HasFlag(ConfigModules.QuickChat);
         List<QuickChatRule> qcRules = _currentSettings.QuickChatRules ?? new List<QuickChatRule>();
         List<string> quotes = (_currentSettings.QuickChatRandomQuotes ?? new List<string>()).Where(q => !string.IsNullOrWhiteSpace(q)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         bool hasAnyQcItems = qcRules.Count > 0 ||
                              quotes.Count > 0 ||
-                             FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle) ||
                              FeatureFlags.IsEnabled(FeatureFlagKeys.ChampSelectAutoChat);
         var gQc = CreateGroup(ConfigModules.QuickChat, "Str_TransferModQuickChatTitle", "Str_TransferModQuickChatDesc", true, expTitle, hasAnyQcItems ? expTitle : mutedBadge, isZeroRulesEmpty: !hasAnyQcItems);
         if (hasAnyQcItems)
@@ -559,15 +574,6 @@ public partial class ProfileTransferDialog : Window
                     Kind = TransferNodeKind.RandomQuote,
                     StringKey = q,
                     Title = $"🎲 {q}"
-                }, qcChecked);
-            }
-            if (FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle))
-            {
-                gQc.AddChild(new TransferNodeItem
-                {
-                    Kind = TransferNodeKind.ZhuyinSettings,
-                    Title = LocalizationService.Get("Str_ZhuyinToggleTitle"),
-                    Subtitle = _currentSettings.ZhuyinToggleHotkey
                 }, qcChecked);
             }
             if (FeatureFlags.IsEnabled(FeatureFlagKeys.ChampSelectAutoChat))
@@ -725,6 +731,22 @@ public partial class ProfileTransferDialog : Window
         gSr.InitializeState();
         _groups.Add(gSr);
 
+        // 3b. Traditional/Simplified IME Toggle (Windows Default IME Only)
+        ImeToggleSection? ime = _importBundle.ImeToggle;
+        bool imeAvail = _availableModules.HasFlag(ConfigModules.ImeToggle) && ime != null;
+        var gIme = CreateGroup(ConfigModules.ImeToggle, "Str_TransferModImeTitle", "Str_TransferModImeDesc", imeAvail, normalTitle, imeAvail ? tealBadge : mutedBadge);
+        if (imeAvail && ime != null)
+        {
+            gIme.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.ZhuyinSettings,
+                Title = LocalizationService.Get("Str_ZhuyinToggleTitle"),
+                Subtitle = ime.ZhuyinToggleHotkey ?? string.Empty
+            }, true);
+        }
+        gIme.InitializeState();
+        _groups.Add(gIme);
+
         // 4. Quick Chat & Experimental
         QuickChatSection? qc = _importBundle.QuickChat;
         bool qcAvail = _availableModules.HasFlag(ConfigModules.QuickChat) && qc != null;
@@ -753,8 +775,6 @@ public partial class ProfileTransferDialog : Window
                     gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.RandomQuote, StringKey = q.Trim(), Title = $"🎲 {q.Trim()}" }, true);
                 }
             }
-            if (qc.ZhuyinToggleEnabled.HasValue || !string.IsNullOrWhiteSpace(qc.ZhuyinToggleHotkey))
-                gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.ZhuyinSettings, Title = LocalizationService.Get("Str_ZhuyinToggleTitle"), Subtitle = qc.ZhuyinToggleHotkey ?? string.Empty }, true);
             if (qc.ChampSelectAutoChatEnabled.HasValue || qc.ChampSelectAutoChatMessage != null || qc.ChampSelectAutoChatDelayMs.HasValue)
                 gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.ChampSelectAutoChatSettings, Title = LocalizationService.Get("Str_ChampSelectAutoChatTitle") }, true);
         }

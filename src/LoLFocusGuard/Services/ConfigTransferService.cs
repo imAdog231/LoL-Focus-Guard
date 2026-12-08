@@ -79,10 +79,13 @@ public static class ConfigTransferService
                 }
             }
         }
+        if (modules.HasFlag(ConfigModules.ImeToggle))
+        {
+            sel.ZhuyinToggleSettings = true;
+        }
         if (modules.HasFlag(ConfigModules.QuickChat))
         {
             sel.QuickChatMainFlag = true;
-            sel.ZhuyinToggleSettings = true;
             sel.ChampSelectAutoChatSettings = true;
             if (settings.QuickChatRules != null)
             {
@@ -187,14 +190,17 @@ public static class ConfigTransferService
                 }
             }
         }
+        if (modules.HasFlag(ConfigModules.ImeToggle) && bundle.ImeToggle != null)
+        {
+            sel.ZhuyinToggleSettings = bundle.ImeToggle.ZhuyinToggleEnabled.HasValue ||
+                                       !string.IsNullOrWhiteSpace(bundle.ImeToggle.ZhuyinToggleHotkey) ||
+                                       bundle.ImeToggle.ZhuyinToggleOnlyInLol.HasValue;
+        }
         if (modules.HasFlag(ConfigModules.QuickChat) && bundle.QuickChat != null)
         {
             sel.QuickChatMainFlag = bundle.QuickChat.QuickChatEnabled.HasValue ||
                                     bundle.QuickChat.QuickChatRandomPoolEnabled.HasValue ||
                                     bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue;
-            sel.ZhuyinToggleSettings = bundle.QuickChat.ZhuyinToggleEnabled.HasValue ||
-                                       !string.IsNullOrWhiteSpace(bundle.QuickChat.ZhuyinToggleHotkey) ||
-                                       bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue;
             sel.ChampSelectAutoChatSettings = bundle.QuickChat.ChampSelectAutoChatEnabled.HasValue ||
                                               bundle.QuickChat.ChampSelectAutoChatMessage != null ||
                                               bundle.QuickChat.ChampSelectAutoChatDelayMs.HasValue;
@@ -401,10 +407,19 @@ public static class ConfigTransferService
             bundle.SummonersRift = sr;
         }
 
+        if (selection.ZhuyinToggleSettings)
+        {
+            bundle.ImeToggle = new ImeToggleSection
+            {
+                ZhuyinToggleEnabled = settings.ZhuyinToggleEnabled,
+                ZhuyinToggleHotkey = settings.ZhuyinToggleHotkey,
+                ZhuyinToggleOnlyInLol = settings.ZhuyinToggleOnlyInLol
+            };
+        }
+
         if (selection.QuickChatMainFlag ||
             selection.SelectedQuickChatRuleKeys.Count > 0 ||
             selection.SelectedRandomQuotes.Count > 0 ||
-            selection.ZhuyinToggleSettings ||
             selection.ChampSelectAutoChatSettings)
         {
             var qc = new QuickChatSection();
@@ -431,12 +446,6 @@ public static class ConfigTransferService
                     .Select(q => q.Trim())
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
-            }
-            if (selection.ZhuyinToggleSettings)
-            {
-                qc.ZhuyinToggleEnabled = settings.ZhuyinToggleEnabled;
-                qc.ZhuyinToggleHotkey = settings.ZhuyinToggleHotkey;
-                qc.ZhuyinToggleOnlyInLol = settings.ZhuyinToggleOnlyInLol;
             }
             if (selection.ChampSelectAutoChatSettings)
             {
@@ -543,6 +552,7 @@ public static class ConfigTransferService
                 available |= ConfigModules.AramWishlist;
             }
             if (parsed.SummonersRift != null) available |= ConfigModules.SummonersRiftPickBan;
+            if (parsed.ImeToggle != null) available |= ConfigModules.ImeToggle;
             if (parsed.QuickChat != null) available |= ConfigModules.QuickChat;
             if (parsed.AppearanceSystem != null) available |= ConfigModules.AppearanceSystem;
 
@@ -967,11 +977,28 @@ public static class ConfigTransferService
             summary.AppliedModules |= ConfigModules.SpellRules;
         }
 
+        if (selection.ZhuyinToggleSettings && (bundle.ImeToggle != null || bundle.QuickChat != null))
+        {
+            bool? enabled = bundle.ImeToggle?.ZhuyinToggleEnabled ?? bundle.QuickChat?.ZhuyinToggleEnabled;
+            string? hotkey = !string.IsNullOrWhiteSpace(bundle.ImeToggle?.ZhuyinToggleHotkey)
+                ? bundle.ImeToggle!.ZhuyinToggleHotkey
+                : bundle.QuickChat?.ZhuyinToggleHotkey;
+            bool? onlyInLol = bundle.ImeToggle?.ZhuyinToggleOnlyInLol ?? bundle.QuickChat?.ZhuyinToggleOnlyInLol;
+
+            if (enabled.HasValue)
+                target.ZhuyinToggleEnabled = enabled.Value;
+            if (!string.IsNullOrWhiteSpace(hotkey))
+                target.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(hotkey);
+            if (onlyInLol.HasValue)
+                target.ZhuyinToggleOnlyInLol = onlyInLol.Value;
+
+            summary.AppliedModules |= ConfigModules.ImeToggle;
+        }
+
         if (bundle.QuickChat != null &&
             (selection.QuickChatMainFlag ||
              selection.SelectedQuickChatRuleKeys.Count > 0 ||
              selection.SelectedRandomQuotes.Count > 0 ||
-             selection.ZhuyinToggleSettings ||
              selection.ChampSelectAutoChatSettings))
         {
             if (selection.QuickChatMainFlag)
@@ -1057,15 +1084,6 @@ public static class ConfigTransferService
                 }
             }
 
-            if (selection.ZhuyinToggleSettings)
-            {
-                if (bundle.QuickChat.ZhuyinToggleEnabled.HasValue)
-                    target.ZhuyinToggleEnabled = bundle.QuickChat.ZhuyinToggleEnabled.Value;
-                if (!string.IsNullOrWhiteSpace(bundle.QuickChat.ZhuyinToggleHotkey))
-                    target.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(bundle.QuickChat.ZhuyinToggleHotkey);
-                if (bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue)
-                    target.ZhuyinToggleOnlyInLol = bundle.QuickChat.ZhuyinToggleOnlyInLol.Value;
-            }
             if (selection.ChampSelectAutoChatSettings)
             {
                 if (bundle.QuickChat.ChampSelectAutoChatEnabled.HasValue)
@@ -1206,6 +1224,40 @@ public static class ConfigTransferService
             }
 
             bundle.SpellRules = null;
+        }
+
+        if (bundle.ImeToggle == null && bundle.QuickChat != null)
+        {
+            QuickChatSection legacyQc = bundle.QuickChat;
+            if (legacyQc.ZhuyinToggleEnabled.HasValue ||
+                !string.IsNullOrWhiteSpace(legacyQc.ZhuyinToggleHotkey) ||
+                legacyQc.ZhuyinToggleOnlyInLol.HasValue)
+            {
+                bundle.ImeToggle = new ImeToggleSection
+                {
+                    ZhuyinToggleEnabled = legacyQc.ZhuyinToggleEnabled,
+                    ZhuyinToggleHotkey = legacyQc.ZhuyinToggleHotkey,
+                    ZhuyinToggleOnlyInLol = legacyQc.ZhuyinToggleOnlyInLol
+                };
+                legacyQc.ZhuyinToggleEnabled = null;
+                legacyQc.ZhuyinToggleHotkey = null;
+                legacyQc.ZhuyinToggleOnlyInLol = null;
+
+                if (!legacyQc.QuickChatEnabled.HasValue &&
+                    legacyQc.QuickChatRules == null &&
+                    !legacyQc.QuickChatRandomPoolEnabled.HasValue &&
+                    string.IsNullOrWhiteSpace(legacyQc.QuickChatRandomPoolKey) &&
+                    !legacyQc.QuickChatRandomPoolChannel.HasValue &&
+                    !legacyQc.QuickChatRandomAvoidRepeat.HasValue &&
+                    legacyQc.QuickChatRandomQuotes == null &&
+                    !legacyQc.QuickChatAutoConvertSimplified.HasValue &&
+                    !legacyQc.ChampSelectAutoChatEnabled.HasValue &&
+                    legacyQc.ChampSelectAutoChatMessage == null &&
+                    !legacyQc.ChampSelectAutoChatDelayMs.HasValue)
+                {
+                    bundle.QuickChat = null;
+                }
+            }
         }
     }
 

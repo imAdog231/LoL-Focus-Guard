@@ -326,7 +326,12 @@
     <sys:String x:Key="Str_QuickChatAutoSimpTitle">Vor dem Senden in vereinfachtes Chinesisch umwandeln</sys:String>
     <sys:String x:Key="Str_QuickChatAutoSimpDesc">Gilt offline für Einzel-, Wiederholungs- und Zufallssprüche.</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleTitle">Microsoft Bopomofo Trad./Vereinf. Umschalter</sys:String>
-    <sys:String x:Key="Str_ZhuyinToggleDesc">Wechselt Microsoft Bopomofo ohne dauerhaften Fokusverlust.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">Wechselt Microsoft Bopomofo (Windows-Standard-IME) ohne dauerhaften Fokusverlust. Nur Windows-Standard-IME wird unterstützt; Drittanbieter-IMEs nicht.</sys:String>
+    <sys:String x:Key="Str_NavZhuyinToggle">Trad./Vereinf. IME</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultBadge">Nur Windows-Standard-IME</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultNote">⚠ Hinweis: Diese Funktion schaltet über den integrierten Windows-IME-Modus um. Es wird nur der Windows-Standard-IME unterstützt, keine Drittanbieter-IMEs.</sys:String>
+    <sys:String x:Key="Str_TransferModImeTitle">Trad./Vereinf. IME (Windows-Standard-IME)</sys:String>
+    <sys:String x:Key="Str_TransferModImeDesc">Umschalter, Hotkey und Vordergrundfenster-Filter für den Windows-Standard-IME.</sys:String>
     <sys:String x:Key="Str_ZhuyinModeTraditional">Traditionell</sys:String>
     <sys:String x:Key="Str_ZhuyinModeSimplified">Vereinfacht</sys:String>
     <sys:String x:Key="Str_ZhuyinModeUnknown">Nicht erkannt</sys:String>
@@ -348,7 +353,7 @@
     <sys:String x:Key="Str_MatrixFeatBetaEarly">Vorabzugang &amp; reines C#-Zip-Auto-Update</sys:String>
     <sys:String x:Key="Str_MatrixFeatRandomPool">Zufallsspruch-Pool</sys:String>
     <sys:String x:Key="Str_MatrixFeatMultiSearch">Lobby Multi-Search (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Microsoft Bopomofo Trad./Vereinf. Umschalter</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Trad./Vereinf. IME (Nur Windows-Standard-IME)</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoSimp">Auto-Umwandlung in vereinfachtes Chinesisch</sys:String>
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev-Kanal-Sandbox</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">Kanal-Funktionsmatrix-Panel</sys:String>

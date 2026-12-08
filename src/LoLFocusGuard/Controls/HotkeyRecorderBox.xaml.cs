@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,6 +13,7 @@ public partial class HotkeyRecorderBox : UserControl
 {
     private bool _isRecording;
     private bool _suppressSelectionChanged;
+    private IReadOnlyList<string> _quickPickKeys = QuickChatService.SupportedKeys;
     private string _savedKeyText = "F9";
     private HotkeyModifiers _savedModifiers = HotkeyModifiers.None;
     private uint _savedVirtualKey = 0x78;
@@ -43,6 +45,12 @@ public partial class HotkeyRecorderBox : UserControl
         ToolTip = LocalizationService.Get("Str_HotkeyHybridTooltip");
         ResetButton.ToolTip = LocalizationService.Get("Str_HotkeyResetTooltip");
         QuickPickButton.ToolTip = LocalizationService.Get("Str_HotkeyQuickPickTooltip");
+    }
+
+    public void SetQuickPickKeys(IReadOnlyList<string>? keys)
+    {
+        _quickPickKeys = keys is { Count: > 0 } ? keys : QuickChatService.SupportedKeys;
+        QuickPickListBox.ItemsSource = _quickPickKeys;
     }
 
     public void SetHotkey(string? keyName, HotkeyModifiers modifiers = HotkeyModifiers.None, uint virtualKey = 0)
@@ -98,7 +106,7 @@ public partial class HotkeyRecorderBox : UserControl
         }
 
         _suppressSelectionChanged = true;
-        QuickPickListBox.SelectedItem = QuickChatService.SupportedKeys.Contains(HotkeyText)
+        QuickPickListBox.SelectedItem = _quickPickKeys.Contains(HotkeyText)
             ? HotkeyText
             : null;
         _suppressSelectionChanged = false;

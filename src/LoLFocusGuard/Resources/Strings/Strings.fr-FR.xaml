@@ -326,7 +326,12 @@
     <sys:String x:Key="Str_QuickChatAutoSimpTitle">Convertir en chinois simplifié avant l'envoi</sys:String>
     <sys:String x:Key="Str_QuickChatAutoSimpDesc">S'applique hors ligne aux envois simples, répétés et aléatoires.</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleTitle">Bascule Trad./Simp. Microsoft Bopomofo</sys:String>
-    <sys:String x:Key="Str_ZhuyinToggleDesc">Bascule la sortie Bopomofo sans voler le focus du jeu.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">Bascule la sortie Microsoft Bopomofo (IME Windows par défaut) sans voler le focus du jeu. IME Windows par défaut uniquement ; les IME tiers ne sont pas pris en charge.</sys:String>
+    <sys:String x:Key="Str_NavZhuyinToggle">IME Trad./Simp.</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultBadge">IME Windows par défaut uniquement</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultNote">⚠ Portée : cette fonction bascule via le mode IME intégré de Windows. Seul l'IME Windows par défaut est pris en charge (les IME tiers ne le sont pas).</sys:String>
+    <sys:String x:Key="Str_TransferModImeTitle">Bascule Trad./Simp. (IME Windows par défaut)</sys:String>
+    <sys:String x:Key="Str_TransferModImeDesc">Interrupteur, raccourci clavier et filtre de fenêtre active pour l'IME Windows par défaut.</sys:String>
     <sys:String x:Key="Str_ZhuyinModeTraditional">Chinois traditionnel</sys:String>
     <sys:String x:Key="Str_ZhuyinModeSimplified">Chinois simplifié</sys:String>
     <sys:String x:Key="Str_ZhuyinModeUnknown">Non détecté</sys:String>
@@ -348,7 +353,7 @@
     <sys:String x:Key="Str_MatrixFeatBetaEarly">Accès anticipé et mise à jour Zip C# pure</sys:String>
     <sys:String x:Key="Str_MatrixFeatRandomPool">Banque de phrases aléatoires</sys:String>
     <sys:String x:Key="Str_MatrixFeatMultiSearch">Multi-recherche de salon (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Bascule Trad./Simp. Microsoft Bopomofo</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">IME Trad./Simp. (IME Windows par défaut uniquement)</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoSimp">Conversion auto en chinois simplifié</sys:String>
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Bac à sable Dev</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">Panneau de matrice des canaux</sys:String>

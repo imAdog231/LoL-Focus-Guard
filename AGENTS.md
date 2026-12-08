@@ -55,7 +55,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - `scripts\build-channel.ps1`：支援 `-Channel beta` / `-Channel dev`，自動編譯並打包對應通道 `.zip` 與 `SHA256SUMS.txt` 至 `dist/`（三層漸進通道架構：`dev` → `beta` → `stable`）。
 
 ### FeatureFlags 通道功能分配規範
-- **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊；「搶角與技能」明確劃分為「單中區 ARAM 搶角與專屬 D / F 召喚師技能（含預設規則與 ARAM 技能過濾）」與「召喚峽谷區自動 Ban 角／自動選喜好英雄與倒數鎖定／召喚峽谷 D / F 召喚師技能自動切換」；選角大廳一鍵多人戰績速查 OP.GG / U.GG；一鍵摳字／熱鍵發話及中文介面下之「發送前自動轉為簡體中文」與「微軟注音繁簡一鍵切換」；頂部「重啟客戶端介面（Restart UX）」）。
+- **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊；「搶角與技能」明確劃分為「單中區 ARAM 搶角與專屬 D / F 召喚師技能（含預設規則與 ARAM 技能過濾）」與「召喚峽谷區自動 Ban 角／自動選喜好英雄與倒數鎖定／召喚峽谷 D / F 召喚師技能自動切換」；選角大廳一鍵多人戰績速查 OP.GG / U.GG；左側「功能導覽」獨立分頁「繁簡切換（僅支援 Windows 預設輸入法）」；一鍵摳字／熱鍵發話及中文介面下之「發送前自動轉為簡體中文」；頂部「重啟客戶端介面（Restart UX）」）。
 - **`beta`（測試版，包含全部 `stable` 功能）**：
   - `beta.early-access`：搶先體驗與純 C# 免 UAC Zip 一鍵自動更新。
   - `beta.random-quote-pool`：一鍵摳字隨機語錄池。
@@ -72,5 +72,5 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - **單一匯出／匯入入口**：「設定檔匯出與匯入」卡片僅保留於「系統設定」分頁，頂部 Header 列專注於主題、語言與 LoL／LCU 狀態。
 - **側邊欄分組小標視覺規範**：左側導覽欄分組標題（`Str_NavHeader`、`Str_NavExperimental`、`Str_NavSystemHeader`）一律使用主題高對比強調色 `{DynamicResource AccentSelectedText}`（`FontWeight="Bold"`）以確保全 9 套主題下清晰可辨。
 - **繁體中文（`zh-TW`）熱鍵發話命名規範**：功能本身在全通道皆正常運作，僅於繁體中文介面依目前通道動態切換顯示名稱——`stable` 正式版一律顯示通用名稱「熱鍵發話」（不出現「一鍵摳字」），切換至 `beta` 或 `dev` 通道後即時顯示為「一鍵摳字」。
-- **雙模式快捷鍵設定規範**：熱鍵發話與隨機語錄池採用「原有常用按鍵下拉快選（`QuickChatService.SupportedKeys`）」與「互動式快捷鍵錄製（`HotkeyRecorderBox`）」雙模式並存設計，支援 `Ctrl`／`Alt`／`Shift`／`Win` 修飾鍵組合、`F1`～`F24`、數字小鍵盤（`NumPad0`～`NumPad9` 與運算符號）及導覽／特殊鍵（`Insert`、`Delete`、`Home`、`End`、`PageUp`、`PageDown`、`Pause`、`ScrollLock`、`~` 等），支援 `Esc` 取消與 `Backspace`／清除鍵重設，禁止單獨修飾鍵、`Enter`、`Esc` 與系統保留組合，並透過 `RegisterHotKey` 搭配 `Modifiers` + `VirtualKey` 註冊且向後相容舊版單鍵設定。
+- **雙模式快捷鍵設定規範**：熱鍵發話、隨機語錄池與「繁簡切換（僅支援 Windows 預設輸入法）」採用「原有常用按鍵下拉快選」與「互動式快捷鍵錄製（`HotkeyRecorderBox`）」雙模式並存設計，支援 `Ctrl`／`Alt`／`Shift`／`Win` 修飾鍵組合、`F1`～`F24`、數字小鍵盤（`NumPad0`～`NumPad9` 與運算符號）及導覽／特殊鍵（`Insert`、`Delete`、`Home`、`End`、`PageUp`、`PageDown`、`Pause`、`ScrollLock`、`~` 等），支援 `Esc` 取消與 `Backspace`／清除鍵重設，禁止單獨修飾鍵、`Enter`、`Esc` 與系統保留組合，並透過 `RegisterHotKey` 搭配 `Modifiers` + `VirtualKey` 註冊且向後相容舊版單鍵設定。
 - **問題回報環境資訊規範**：`FeedbackDialog` 與 `DiagnosticsService.BuildFullReportText` 一律自動附加目前 `Channel`、`Version`、`Edition`（Standard／Admin）與 `Language`（即使未勾選完整系統診斷日誌亦會附加），且一律經 `SanitizeText` 過濾本機路徑與個人使用者名稱。

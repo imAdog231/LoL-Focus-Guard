@@ -326,7 +326,12 @@
     <sys:String x:Key="Str_QuickChatAutoSimpTitle">Auto-convert to Simplified Chinese before sending</sys:String>
     <sys:String x:Key="Str_QuickChatAutoSimpDesc">Applies locally offline to Single Send, Toggle Repeat, and Random Quote Pool before pasting into chat.</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleTitle">Microsoft Bopomofo Trad/Simp One-Key Toggle</sys:String>
-    <sys:String x:Key="Str_ZhuyinToggleDesc">Non-intrusive focus-safe toggle for Microsoft Bopomofo Traditional/Simplified Chinese output.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">Non-intrusive focus-safe toggle for Windows default IME (Microsoft Bopomofo) Traditional/Simplified Chinese output. Windows Default IME Only — third-party IMEs are not supported.</sys:String>
+    <sys:String x:Key="Str_NavZhuyinToggle">Trad/Simp IME</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultBadge">Windows Default IME Only</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultNote">⚠ Scope: This feature switches via Windows built-in IME mode (Microsoft Bopomofo Trad/Simp). Only Windows Default IME is supported; third-party IMEs are not supported.</sys:String>
+    <sys:String x:Key="Str_TransferModImeTitle">Trad/Simp IME Toggle (Windows Default IME)</sys:String>
+    <sys:String x:Key="Str_TransferModImeDesc">Windows Default IME Trad/Simp toggle switch, hotkey, and foreground-window filter.</sys:String>
     <sys:String x:Key="Str_ZhuyinModeTraditional">Traditional Chinese</sys:String>
     <sys:String x:Key="Str_ZhuyinModeSimplified">Simplified Chinese</sys:String>
     <sys:String x:Key="Str_ZhuyinModeUnknown">Not Detected</sys:String>
@@ -348,7 +353,7 @@
     <sys:String x:Key="Str_MatrixFeatBetaEarly">Pre-Release Early Access &amp; Pure-C# Zip Auto-Update</sys:String>
     <sys:String x:Key="Str_MatrixFeatRandomPool">Quick Chat Random Quote Pool</sys:String>
     <sys:String x:Key="Str_MatrixFeatMultiSearch">Lobby Multi-Search (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Microsoft Bopomofo Trad/Simp One-Key Toggle</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Trad/Simp IME Toggle (Windows Default IME Only)</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoSimp">Quick Chat Auto-Convert to Simplified Chinese</sys:String>
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev Channel Diagnostics &amp; Sandbox</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">Channel Feature Matrix Panel</sys:String>

@@ -326,7 +326,12 @@
     <sys:String x:Key="Str_QuickChatAutoSimpTitle">전송 전 중국어 간체로 자동 변환</sys:String>
     <sys:String x:Key="Str_QuickChatAutoSimpDesc">단일, 반복 및 랜덤 문구 전송 전에 오프라인으로 변환합니다.</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleTitle">Microsoft 병음/주음 번체/간체 원키 전환</sys:String>
-    <sys:String x:Key="Str_ZhuyinToggleDesc">포커스를 빼앗지 않고 Microsoft 주음 입력기의 번체/간체 출력을 전환합니다.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">포커스를 빼앗지 않고 Windows 기본 입력기(Microsoft 주음)의 번체/간체 출력을 전환합니다. Windows 기본 입력기만 지원하며 타사 입력기는 지원하지 않습니다.</sys:String>
+    <sys:String x:Key="Str_NavZhuyinToggle">번체/간체 전환</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultBadge">Windows 기본 입력기만 지원</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultNote">⚠ 적용 범위: 이 기능은 Windows 기본 입력기 모드(Microsoft 주음 번체/간체)로 전환합니다. Windows 기본 입력기만 지원하며 타사 입력기는 지원하지 않습니다.</sys:String>
+    <sys:String x:Key="Str_TransferModImeTitle">번체/간체 전환 (Windows 기본 입력기)</sys:String>
+    <sys:String x:Key="Str_TransferModImeDesc">Windows 기본 입력기 번체/간체 전환 스위치, 단축키 및 포그라운드 창 제한 설정.</sys:String>
     <sys:String x:Key="Str_ZhuyinModeTraditional">번체 중국어</sys:String>
     <sys:String x:Key="Str_ZhuyinModeSimplified">간체 중국어</sys:String>
     <sys:String x:Key="Str_ZhuyinModeUnknown">감지 안 됨</sys:String>
@@ -348,7 +353,7 @@
     <sys:String x:Key="Str_MatrixFeatBetaEarly">사전 체험 및 순수 C# Zip 자동 업데이트</sys:String>
     <sys:String x:Key="Str_MatrixFeatRandomPool">빠른 채팅 랜덤 문구 풀</sys:String>
     <sys:String x:Key="Str_MatrixFeatMultiSearch">로비 멀티서치 (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Microsoft 주음 번체/간체 원키 전환</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">번체/간체 전환 (Windows 기본 입력기만 지원)</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoSimp">전송 전 중국어 간체 자동 변환</sys:String>
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev 샌드박스</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">채널 기능 매트릭스 패널</sys:String>

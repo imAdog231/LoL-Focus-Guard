@@ -227,8 +227,8 @@ public partial class MainWindow : Window
 
         QuickChatAutoSimplifiedToggle.IsChecked = _settings.QuickChatAutoConvertSimplified;
         ZhuyinToggleSwitch.IsChecked = _settings.ZhuyinToggleEnabled;
-        ZhuyinHotkeyComboBox.ItemsSource = ZhuyinTraditionalSimplifiedService.SupportedHotkeys;
-        ZhuyinHotkeyComboBox.SelectedItem = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey);
+        ZhuyinHotkeyRecorder.SetQuickPickKeys(ZhuyinTraditionalSimplifiedService.SupportedHotkeys);
+        ZhuyinHotkeyRecorder.SetHotkey(ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey));
         ZhuyinOnlyInLolToggle.IsChecked = _settings.ZhuyinToggleOnlyInLol;
 
         _gameDataService = new GameDataService();
@@ -471,11 +471,12 @@ public partial class MainWindow : Window
 
     private void OnNavTabChanged(object sender, RoutedEventArgs e)
     {
-        if (FocusTabPanel == null || AramTabPanel == null || ExperimentalTabPanel == null || LogTabPanel == null || SystemTabPanel == null) return;
+        if (FocusTabPanel == null || AramTabPanel == null || ExperimentalTabPanel == null || ZhuyinTabPanel == null || HonorReportTabPanel == null || LogTabPanel == null || SystemTabPanel == null) return;
 
         FocusTabPanel.Visibility = NavFocusTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         AramTabPanel.Visibility = NavAramTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ExperimentalTabPanel.Visibility = NavQuickChatTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        ZhuyinTabPanel.Visibility = NavZhuyinTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         HonorReportTabPanel.Visibility = NavHonorReportTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SystemTabPanel.Visibility = NavSystemTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1112,11 +1113,13 @@ public partial class MainWindow : Window
     private void OnHotkeyRecordingStarted()
     {
         _quickChatService.SetRecordingPaused(true);
+        _zhuyinService?.SetRecordingPaused(true);
     }
 
     private void OnHotkeyRecordingEnded()
     {
         _quickChatService.SetRecordingPaused(false);
+        _zhuyinService?.SetRecordingPaused(false);
         ApplyFriendHotkeyServices();
     }
 
@@ -1532,7 +1535,11 @@ public partial class MainWindow : Window
 
         FriendRandomQuotePoolCard.Visibility = randomPoolUnlocked ? Visibility.Visible : Visibility.Collapsed;
         FriendMultiSearchCard.Visibility = multiSearchUnlocked ? Visibility.Visible : Visibility.Collapsed;
-        DevZhuyinToggleCard.Visibility = zhuyinUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        NavZhuyinTab.Visibility = zhuyinUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        if (!zhuyinUnlocked && NavZhuyinTab.IsChecked == true)
+        {
+            NavFocusTab.IsChecked = true;
+        }
         DevAutoSimplifiedPanel.Visibility = autoSimpUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevChannelMatrixCard.Visibility = AppChannelService.IsPreReleaseChannel ? Visibility.Visible : Visibility.Collapsed;
         DevAutoTransferOwnerCard.Visibility = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner)
@@ -1867,11 +1874,28 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
 
         _settings.QuickChatAutoConvertSimplified = QuickChatAutoSimplifiedToggle.IsChecked ?? false;
+
+        _settingsService.Save(_settings);
+        ApplyFriendHotkeyServices();
+    }
+
+    private void OnZhuyinConfigChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
         _settings.ZhuyinToggleEnabled = ZhuyinToggleSwitch.IsChecked ?? false;
-        _settings.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(
-            ZhuyinHotkeyComboBox.SelectedItem as string);
+        _settings.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(ZhuyinHotkeyRecorder.HotkeyText);
         _settings.ZhuyinToggleOnlyInLol = ZhuyinOnlyInLolToggle.IsChecked ?? true;
 
+        _settingsService.Save(_settings);
+        ApplyFriendHotkeyServices();
+    }
+
+    private void OnZhuyinHotkeyChanged()
+    {
+        if (_isInitializing) return;
+
+        _settings.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(ZhuyinHotkeyRecorder.HotkeyText);
         _settingsService.Save(_settings);
         ApplyFriendHotkeyServices();
     }
@@ -2298,7 +2322,7 @@ public partial class MainWindow : Window
         RandomPoolAvoidRepeatCheck.IsChecked = _settings.QuickChatRandomAvoidRepeat;
         QuickChatAutoSimplifiedToggle.IsChecked = _settings.QuickChatAutoConvertSimplified;
         ZhuyinToggleSwitch.IsChecked = _settings.ZhuyinToggleEnabled;
-        ZhuyinHotkeyComboBox.SelectedItem = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey);
+        ZhuyinHotkeyRecorder.SetHotkey(ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey));
         ZhuyinOnlyInLolToggle.IsChecked = _settings.ZhuyinToggleOnlyInLol;
         SelectComboBoxByTag(MultiSearchProviderComboBox, _settings.MultiSearchProvider);
         SelectComboBoxByTag(MultiSearchRegionComboBox, _settings.MultiSearchRegion);
@@ -2383,6 +2407,8 @@ public partial class MainWindow : Window
             names.Add(LocalizationService.Get("Str_TransferModSpellsTitle"));
         if (modules.HasFlag(ConfigModules.QuickChat))
             names.Add(LocalizationService.Get("Str_TransferModQuickChatTitle"));
+        if (modules.HasFlag(ConfigModules.ImeToggle))
+            names.Add(LocalizationService.Get("Str_TransferModImeTitle"));
         if (modules.HasFlag(ConfigModules.AppearanceSystem))
             names.Add(LocalizationService.Get("Str_TransferModSystemTitle"));
 

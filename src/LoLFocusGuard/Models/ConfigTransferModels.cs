@@ -13,7 +13,8 @@ public enum ConfigModules
     QuickChat = 1 << 3,
     AppearanceSystem = 1 << 4,
     SummonersRiftPickBan = 1 << 5,
-    All = FocusQueue | AramWishlist | SummonersRiftPickBan | QuickChat | AppearanceSystem
+    ImeToggle = 1 << 6,
+    All = FocusQueue | AramWishlist | SummonersRiftPickBan | ImeToggle | QuickChat | AppearanceSystem
 }
 
 public enum ListConflictStrategy
@@ -79,8 +80,10 @@ public sealed class ConfigTransferSelection
             SelectedSpellRules.Count > 0 ||
             MultiSearchSettings)
             mask |= ConfigModules.SummonersRiftPickBan;
-        if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ZhuyinToggleSettings || ChampSelectAutoChatSettings)
+        if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ChampSelectAutoChatSettings)
             mask |= ConfigModules.QuickChat;
+        if (ZhuyinToggleSettings)
+            mask |= ConfigModules.ImeToggle;
         if (Theme || Language || SystemBehavior)
             mask |= ConfigModules.AppearanceSystem;
         return mask;
@@ -96,6 +99,7 @@ public sealed class ConfigTransferBundle
     public AramWishlistSection? AramWishlist { get; set; }
     public SummonersRiftSection? SummonersRift { get; set; }
     public SpellRulesSection? SpellRules { get; set; }
+    public ImeToggleSection? ImeToggle { get; set; }
     public QuickChatSection? QuickChat { get; set; }
     public AppearanceSystemSection? AppearanceSystem { get; set; }
 }
@@ -175,6 +179,13 @@ public sealed class SpellRulesSection
 {
     public bool? AutoSummonerSpellsEnabled { get; set; }
     public List<ChampionSpellRule>? ChampionSpellRules { get; set; }
+}
+
+public sealed class ImeToggleSection
+{
+    public bool? ZhuyinToggleEnabled { get; set; }
+    public string? ZhuyinToggleHotkey { get; set; }
+    public bool? ZhuyinToggleOnlyInLol { get; set; }
 }
 
 public sealed class QuickChatSection

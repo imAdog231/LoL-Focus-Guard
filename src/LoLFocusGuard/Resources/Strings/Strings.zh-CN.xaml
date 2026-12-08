@@ -326,7 +326,12 @@
     <sys:String x:Key="Str_QuickChatAutoSimpTitle">发送前自动转为简体中文</sys:String>
     <sys:String x:Key="Str_QuickChatAutoSimpDesc">离线本地转换，适用于快捷喊话的单发、连发与随机语录池。</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleTitle">微软注音繁简一键切换</sys:String>
-    <sys:String x:Key="Str_ZhuyinToggleDesc">无焦点干扰快速切换微软注音“繁体／简体中文”输出模式，游戏中不抢夺永久焦点。</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">无焦点干扰快速切换 Windows 默认输入法（微软注音）“繁体／简体中文”输出模式，游戏中不抢夺永久焦点。仅支持 Windows 默认输入法，不支持第三方输入法。</sys:String>
+    <sys:String x:Key="Str_NavZhuyinToggle">繁简切换</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultBadge">仅支持 Windows 默认输入法</sys:String>
+    <sys:String x:Key="Str_ZhuyinWinDefaultNote">⚠ 适用范围：此功能仅通过 Windows 内置输入法模式切换（微软注音繁／简输出），仅支持 Windows 默认输入法，不支持第三方输入法。</sys:String>
+    <sys:String x:Key="Str_TransferModImeTitle">繁简切换（Windows 默认输入法）</sys:String>
+    <sys:String x:Key="Str_TransferModImeDesc">Windows 默认输入法繁简切换开关、快捷键与前台窗口限定设置。</sys:String>
     <sys:String x:Key="Str_ZhuyinModeTraditional">繁体中文</sys:String>
     <sys:String x:Key="Str_ZhuyinModeSimplified">简体中文</sys:String>
     <sys:String x:Key="Str_ZhuyinModeUnknown">未检测</sys:String>
@@ -348,7 +353,7 @@
     <sys:String x:Key="Str_MatrixFeatBetaEarly">抢先体验与纯 C# 免 UAC Zip 一键自动更新</sys:String>
     <sys:String x:Key="Str_MatrixFeatRandomPool">快捷喊话随机语录池</sys:String>
     <sys:String x:Key="Str_MatrixFeatMultiSearch">选人阶段一键多人战绩速查（OP.GG / U.GG）</sys:String>
-    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">微软注音繁简一键切换</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">繁简切换（仅支持 Windows 默认输入法）</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoSimp">快捷喊话发送前自动转为简体中文</sys:String>
     <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev 通道专属实验沙盒</sys:String>
     <sys:String x:Key="Str_MatrixFeatChannelMatrix">各版本通道功能对照面板</sys:String>
