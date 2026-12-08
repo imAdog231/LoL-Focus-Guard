@@ -32,7 +32,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.4.5`**（`stable` 顯示 `v2.4.5`、`beta` 顯示 `v2.4.5-beta`、`dev` 顯示 `v2.4.5-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒）。
+   - **`v2.4.6`**（`stable` 顯示 `v2.4.6`、`beta` 顯示 `v2.4.6-beta`、`dev` 顯示 `v2.4.6-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。
@@ -82,6 +82,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 
 ### 通道解鎖與介面佈局規範
 - **純隱藏密語觸發與持久化雙向切換**：從未解鎖過 `beta` 或 `dev` 的純 `stable` 正式版使用者，「系統設定」頁面**不得**顯示任何測試通道或解鎖輸入框；僅能透過連點左下角版本號標籤（`VersionLabel`）5 下開啟 `ChannelUnlockDialog`（SHA-256 雜湊比對：`-beta` 解鎖 `beta`、`-dev` 解鎖 `dev`）。成功解鎖後，最高解鎖資格將持久化儲存於本機 `UnlockedChannelTier`（不隨設定檔匯出／匯入外洩），之後無論處於 `stable`、`beta` 或 `dev` 皆可在「系統設定」自由雙向切換而無需重複輸入密語。
+- **功能卡片通道徽章動態遮罩規範**：所有標示測試層級功能卡片的通道徽章（`Str_BetaBadge`）必須依當前通道與解鎖權限動態呈現——當目前處於 `beta` 通道且未解鎖 `dev` 權限時，全 8 國語系皆僅顯示純 `Beta`，嚴禁出現 `Beta / Dev` 或任何 `Dev` 字樣；僅於 `dev` 通道（或已解鎖 `dev` 最高權限）時維持顯示 `Beta / Dev`，`Dev` 專屬功能卡片則維持顯示 `Dev`。
 - **單一匯出／匯入入口**：「設定檔匯出與匯入」卡片僅保留於「系統設定」分頁，頂部 Header 列專注於主題、語言與 LoL／LCU 狀態。
 - **側邊欄分組小標視覺規範**：左側導覽欄分組標題（`Str_NavHeader`、`Str_NavExperimental`、`Str_NavSystemHeader`）一律使用主題高對比強調色 `{DynamicResource AccentSelectedText}`（`FontWeight="Bold"`）以確保全 9 套主題下清晰可辨。
 - **繁體中文（`zh-TW`）熱鍵發話命名規範**：功能本身在全通道皆正常運作，僅於繁體中文介面依目前通道動態切換顯示名稱——`stable` 正式版一律顯示通用名稱「熱鍵發話」（不出現「一鍵摳字」），切換至 `beta` 或 `dev` 通道後即時顯示為「一鍵摳字」。

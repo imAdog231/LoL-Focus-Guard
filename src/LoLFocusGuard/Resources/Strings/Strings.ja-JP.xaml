@@ -309,7 +309,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">自動ホバー実行：[{0}]。</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">残り {1} 秒で自動ロックイン：[{0}]。</sys:String>
 
-    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">クイックチャット・ランダム定型文プール</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">試合中にホットキーを押すと下のリストからランダムに 1 つ送信します（クイックチャット有効時）。</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">2 回連続で同じ文を送信しない</sys:String>

@@ -309,7 +309,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">Preselección automática: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">Bloqueo automático de [{0}] con {1}s restantes.</sys:String>
 
-    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">Grupo de Frases Aleatorias</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">Pulsa la tecla rápida en partida para enviar una frase aleatoria de la lista (requiere Chat Rápido activo).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">Evitar repetir la misma frase dos veces seguidas</sys:String>

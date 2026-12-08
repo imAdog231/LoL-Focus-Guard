@@ -309,7 +309,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">Champion pré-sélectionné : [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">[{0}] verrouillé à {1}s restantes.</sys:String>
 
-    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">Réserve de Phrases Aléatoires</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">Appuyez sur le raccourci en jeu pour envoyer une phrase aléatoire (nécessite Chat Rapide actif).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">Éviter de répéter deux fois de suite la même phrase</sys:String>

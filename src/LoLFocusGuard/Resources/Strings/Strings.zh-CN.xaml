@@ -309,7 +309,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">已自动预选：[{0}]。</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">已于倒计时 {1} 秒自动锁定：[{0}]。</sys:String>
 
-    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">快捷喊话随机语录池（Random Quote Pool）</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">按下指定热键时从下方语录列表随机挑选一条发送（需开启快捷喊话总开关）。</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">避免连续两次重复同一句</sys:String>

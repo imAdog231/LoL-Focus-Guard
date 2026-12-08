@@ -309,7 +309,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">已自動亮角：[{0}]。</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">已於倒數 {1} 秒自動鎖定：[{0}]。</sys:String>
 
-    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">一鍵摳字隨機語錄池（Random Quote Pool）</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">按下指定熱鍵時從下方語錄清單隨機挑選一句發送（需開啟一鍵摳字主開關）。</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">避免連續兩次重複同一句</sys:String>

@@ -309,7 +309,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">Champion vorgewählt: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">[{0}] mit {1}s Restzeit eingeloggt.</sys:String>
 
-    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">Quick-Chat Zufallsspruch-Pool</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">Sendet per Hotkey im Spiel einen zufälligen Spruch aus der Liste (erfordert aktiven Quick-Chat).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">Wiederholung desselben Spruchs direkt nacheinander vermeiden</sys:String>

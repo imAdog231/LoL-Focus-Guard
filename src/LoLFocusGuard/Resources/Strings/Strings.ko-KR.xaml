@@ -309,7 +309,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">자동 호버 적용: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">{1}초 남기고 자동 확정: [{0}].</sys:String>
 
-    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">빠른 채팅 랜덤 문구 풀 (Random Quote Pool)</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">게임 중 단축키를 누르면 아래 목록에서 무작위 문구 하나를 전송합니다 (빠른 채팅 활성화 필요).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">연속으로 같은 문구 중복 방지</sys:String>

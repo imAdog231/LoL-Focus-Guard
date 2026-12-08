@@ -104,6 +104,7 @@ public partial class MainWindow : Window
     private int _versionClickCount;
     private DateTime _lastVersionClickUtc = DateTime.MinValue;
     private AppChannel? _lastAppliedTerminologyChannel;
+    private bool? _lastShowDevInBetaBadge;
 
     public MainWindow()
     {
@@ -128,6 +129,9 @@ public partial class MainWindow : Window
         FeatureFlags.ApplyRemoteEnabledFeatures(_settings.CachedRemoteEnabledFeatures);
 
         string activeLang = LocalizationService.NormalizeLanguage(_settings.Language);
+        bool showDevBadgeAtStartup = highestAtStartup == AppChannel.Dev;
+        LocalizationService.ShowDevInBetaBadge = showDevBadgeAtStartup;
+        _lastShowDevInBetaBadge = showDevBadgeAtStartup;
         LocalizationService.ApplyLanguage(activeLang);
         if (string.IsNullOrEmpty(_settings.Language))
         {
@@ -1598,14 +1602,18 @@ public partial class MainWindow : Window
     private void RefreshChannelUi()
     {
         AppChannel currentChannel = AppChannelService.CurrentChannel;
-        if (_lastAppliedTerminologyChannel != currentChannel)
+        AppChannel highestUnlocked = AppChannelService.GetHighestTier(
+            AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
+            currentChannel);
+        bool showDevInBetaBadge = currentChannel == AppChannel.Dev || highestUnlocked == AppChannel.Dev;
+        LocalizationService.ShowDevInBetaBadge = showDevInBetaBadge;
+
+        if (_lastAppliedTerminologyChannel != currentChannel || _lastShowDevInBetaBadge != showDevInBetaBadge)
         {
             _lastAppliedTerminologyChannel = currentChannel;
-            if (string.Equals(LocalizationService.CurrentLanguage, LocalizationService.TraditionalChinese, StringComparison.OrdinalIgnoreCase))
-            {
-                LocalizationService.ApplyLanguage(LocalizationService.CurrentLanguage);
-                RefreshSidebarSummary();
-            }
+            _lastShowDevInBetaBadge = showDevInBetaBadge;
+            LocalizationService.ApplyLanguage(LocalizationService.CurrentLanguage);
+            RefreshSidebarSummary();
         }
 
         VersionLabel.Text = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
@@ -1626,9 +1634,6 @@ public partial class MainWindow : Window
             SidebarActionButtonsPanel.Margin = new Thickness(0);
         }
 
-        AppChannel highestUnlocked = AppChannelService.GetHighestTier(
-            AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
-            currentChannel);
         bool hasUnlockedPreRelease = highestUnlocked > AppChannel.Stable;
 
         ChannelUnlockCard.Visibility = hasUnlockedPreRelease ? Visibility.Visible : Visibility.Collapsed;

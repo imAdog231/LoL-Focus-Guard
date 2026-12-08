@@ -20,6 +20,7 @@ public static class LocalizationService
 
     public static string CurrentLanguage => _currentLanguage;
     public static bool IsCurrentLanguageChinese => IsChineseLanguage(_currentLanguage);
+    public static bool ShowDevInBetaBadge { get; set; }
     public static event Action? LanguageChanged;
 
     public static bool IsChineseLanguage(string? code)
@@ -112,6 +113,9 @@ public static class LocalizationService
 
     private static void ApplyChannelTerminologyOverrides(ResourceDictionary dict, string normalizedLanguage)
     {
+        bool showDevBadge = AppChannelService.IsDevChannel || ShowDevInBetaBadge;
+        dict["Str_BetaBadge"] = showDevBadge ? "Beta / Dev" : "Beta";
+
         if (!string.Equals(normalizedLanguage, TraditionalChinese, StringComparison.OrdinalIgnoreCase))
             return;
 
