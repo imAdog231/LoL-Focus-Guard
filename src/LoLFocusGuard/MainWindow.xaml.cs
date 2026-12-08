@@ -100,6 +100,7 @@ public partial class MainWindow : Window
     private bool _isExiting;
     private int _versionClickCount;
     private DateTime _lastVersionClickUtc = DateTime.MinValue;
+    private AppChannel? _lastAppliedTerminologyChannel;
 
     public MainWindow()
     {
@@ -1408,6 +1409,17 @@ public partial class MainWindow : Window
 
     private void RefreshChannelUi()
     {
+        AppChannel currentChannel = AppChannelService.CurrentChannel;
+        if (_lastAppliedTerminologyChannel != currentChannel)
+        {
+            _lastAppliedTerminologyChannel = currentChannel;
+            if (string.Equals(LocalizationService.CurrentLanguage, LocalizationService.TraditionalChinese, StringComparison.OrdinalIgnoreCase))
+            {
+                LocalizationService.ApplyLanguage(LocalizationService.CurrentLanguage);
+                RefreshSidebarSummary();
+            }
+        }
+
         VersionLabel.Text = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
         bool isPreRelease = AppChannelService.IsPreReleaseChannel;
 

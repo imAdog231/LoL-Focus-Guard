@@ -71,4 +71,5 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - **純隱藏密語觸發**：`stable` 正式版模式下，「系統設定」頁面**不得**顯示任何測試通道或解鎖輸入框；僅能透過連點左下角版本號標籤（`VersionLabel`）5 下開啟 `ChannelUnlockDialog`（SHA-256 雜湊比對：`-beta` 解鎖 `beta`、`-dev` 解鎖 `dev`）。進入 `beta` / `dev` 後才於「系統設定」顯示通道狀態與「切回正式版」按鈕。
 - **單一匯出／匯入入口**：「設定檔匯出與匯入」卡片僅保留於「系統設定」分頁，頂部 Header 列專注於主題、語言與 LoL／LCU 狀態。
 - **側邊欄分組小標視覺規範**：左側導覽欄分組標題（`Str_NavHeader`、`Str_NavExperimental`、`Str_NavSystemHeader`）一律使用主題高對比強調色 `{DynamicResource AccentSelectedText}`（`FontWeight="Bold"`）以確保全 9 套主題下清晰可辨。
+- **繁體中文（`zh-TW`）熱鍵發話命名規範**：功能本身在全通道皆正常運作，僅於繁體中文介面依目前通道動態切換顯示名稱——`stable` 正式版一律顯示通用名稱「熱鍵發話」（不出現「一鍵摳字」），切換至 `beta` 或 `dev` 通道後即時顯示為「一鍵摳字」。
 - **問題回報環境資訊規範**：`FeedbackDialog` 與 `DiagnosticsService.BuildFullReportText` 一律自動附加目前 `Channel`、`Version`、`Edition`（Standard／Admin）與 `Language`（即使未勾選完整系統診斷日誌亦會附加），且一律經 `SanitizeText` 過濾本機路徑與個人使用者名稱。

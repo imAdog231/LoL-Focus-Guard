@@ -80,6 +80,8 @@ public static class LocalizationService
             Source = new Uri(uriString, UriKind.Relative)
         };
 
+        ApplyChannelTerminologyOverrides(newDict, normalized);
+
         var merged = app.Resources.MergedDictionaries;
         ResourceDictionary? existing = merged.FirstOrDefault(d =>
             d.Source != null && d.Source.OriginalString.Contains("Resources/Strings/Strings.", StringComparison.OrdinalIgnoreCase));
@@ -95,6 +97,36 @@ public static class LocalizationService
         }
 
         LanguageChanged?.Invoke();
+    }
+
+    public static string ApplyZhTwChannelTerminology(string text, AppChannel channel)
+    {
+        if (string.IsNullOrEmpty(text) || channel != AppChannel.Stable)
+            return text;
+
+        if (text.Contains("一鍵摳字（遊戲內熱鍵發話）", StringComparison.Ordinal))
+            return text.Replace("一鍵摳字（遊戲內熱鍵發話）", "遊戲內熱鍵發話", StringComparison.Ordinal);
+
+        return text.Replace("一鍵摳字", "熱鍵發話", StringComparison.Ordinal);
+    }
+
+    private static void ApplyChannelTerminologyOverrides(ResourceDictionary dict, string normalizedLanguage)
+    {
+        if (!string.Equals(normalizedLanguage, TraditionalChinese, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        AppChannel channel = AppChannelService.CurrentChannel;
+        if (channel != AppChannel.Stable)
+            return;
+
+        var keysToUpdate = dict.Keys.Cast<object>().OfType<string>().ToList();
+        foreach (string key in keysToUpdate)
+        {
+            if (dict[key] is string val && val.Contains("一鍵摳字", StringComparison.Ordinal))
+            {
+                dict[key] = ApplyZhTwChannelTerminology(val, channel);
+            }
+        }
     }
 
     public static string Get(string key)
