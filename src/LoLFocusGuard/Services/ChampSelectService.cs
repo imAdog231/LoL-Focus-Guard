@@ -24,6 +24,10 @@ public sealed class ChampSelectService
     private SpellRuleMode _autoHoverMode = SpellRuleMode.All;
     private bool _autoLockInEnabled;
     private int _autoLockInRemainingSeconds = 5;
+    private bool _autoBanEnabled;
+    private List<int> _autoBanChampionIds = new();
+    private bool _autoBanConfirmEnabled = true;
+    private int _autoBanConfirmRemainingSeconds = 5;
 
     private string? _sessionGameMode;
     private DateTime _lastSwapAttemptUtc = DateTime.MinValue;
@@ -36,6 +40,9 @@ public sealed class ChampSelectService
     private int _autoHoveredActionId = -1;
     private int _autoLockedActionId = -1;
     private DateTime _lastHoverPatchUtc = DateTime.MinValue;
+    private int _autoBanHoveredActionId = -1;
+    private int _autoBanConfirmedActionId = -1;
+    private DateTime _lastBanPatchUtc = DateTime.MinValue;
 
     public event Action<LogEntry>? LogEmitted;
 
@@ -70,6 +77,14 @@ public sealed class ChampSelectService
             _autoHoverMode = settings.AutoHoverMode;
             _autoLockInEnabled = settings.AutoLockInEnabled;
             _autoLockInRemainingSeconds = Math.Clamp(settings.AutoLockInRemainingSeconds, 1, 15);
+            _autoBanEnabled = settings.AutoBanEnabled;
+            _autoBanChampionIds = settings.AutoBanChampionIds
+                .Where(id => id > 0)
+                .Distinct()
+                .Take(3)
+                .ToList();
+            _autoBanConfirmEnabled = settings.AutoBanConfirmEnabled;
+            _autoBanConfirmRemainingSeconds = Math.Clamp(settings.AutoBanConfirmRemainingSeconds, 1, 15);
         }
     }
 
@@ -84,6 +99,9 @@ public sealed class ChampSelectService
         _autoHoveredActionId = -1;
         _autoLockedActionId = -1;
         _lastHoverPatchUtc = DateTime.MinValue;
+        _autoBanHoveredActionId = -1;
+        _autoBanConfirmedActionId = -1;
+        _lastBanPatchUtc = DateTime.MinValue;
     }
 
     public async Task PollChampSelectAsync(HttpClient client, CancellationToken ct)
@@ -97,6 +115,10 @@ public sealed class ChampSelectService
         SpellRuleMode hoverMode;
         bool autoLockEnabled;
         int lockRemainingSec;
+        bool autoBanEnabled;
+        List<int> banChamps;
+        bool autoBanConfirmEnabled;
+        int banConfirmSec;
 
         lock (_settingsLock)
         {
@@ -109,9 +131,19 @@ public sealed class ChampSelectService
             hoverMode = _autoHoverMode;
             autoLockEnabled = _autoLockInEnabled;
             lockRemainingSec = _autoLockInRemainingSeconds;
+            autoBanEnabled = _autoBanEnabled;
+            banChamps = _autoBanChampionIds;
+            autoBanConfirmEnabled = _autoBanConfirmEnabled;
+            banConfirmSec = _autoBanConfirmRemainingSeconds;
         }
 
-        if (!aramEnabled && !spellsEnabled && !(autoHoverEnabled && hoverChamps.Count > 0)) return;
+        if (!aramEnabled &&
+            !spellsEnabled &&
+            !(autoHoverEnabled && hoverChamps.Count > 0) &&
+            !(autoBanEnabled && banChamps.Count > 0))
+        {
+            return;
+        }
 
         if (_sessionGameMode == null)
         {
@@ -162,7 +194,20 @@ public sealed class ChampSelectService
             await TryApplySummonerSpellsAsync(client, myChampId, mySpell1, mySpell2, rules, ct);
         }
 
-        // 3. Auto Hover & Lock-in
+        // 3. Auto Ban (Summoner's Rift)
+        if (autoBanEnabled && banChamps.Count > 0)
+        {
+            await TryAutoBanAsync(
+                client,
+                root,
+                localCellId,
+                banChamps,
+                autoBanConfirmEnabled,
+                banConfirmSec,
+                ct);
+        }
+
+        // 4. Auto Hover & Lock-in
         if (autoHoverEnabled && hoverChamps.Count > 0)
         {
             await TryAutoHoverAndLockInAsync(
@@ -174,6 +219,140 @@ public sealed class ChampSelectService
                 autoLockEnabled,
                 lockRemainingSec,
                 ct);
+        }
+    }
+
+    private async Task TryAutoBanAsync(
+        HttpClient client,
+        JsonElement root,
+        int localCellId,
+        List<int> banChamps,
+        bool confirmEnabled,
+        int confirmRemainingSec,
+        CancellationToken ct)
+    {
+        if ((_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (!root.TryGetProperty("actions", out JsonElement actionsEl) || actionsEl.ValueKind != JsonValueKind.Array)
+            return;
+
+        var unavailable = new HashSet<int>();
+        var teammateIntents = new HashSet<int>();
+
+        if (root.TryGetProperty("bans", out JsonElement bansEl) && bansEl.ValueKind == JsonValueKind.Object)
+        {
+            CollectIntArray(bansEl, "myTeamBans", unavailable);
+            CollectIntArray(bansEl, "theirTeamBans", unavailable);
+        }
+
+        if (root.TryGetProperty("myTeam", out JsonElement myTeamEl) && myTeamEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement member in myTeamEl.EnumerateArray())
+            {
+                int cellId = member.TryGetProperty("cellId", out JsonElement cEl) && cEl.TryGetInt32(out int cVal) ? cVal : -1;
+                if (cellId != localCellId &&
+                    member.TryGetProperty("championPickIntent", out JsonElement intentEl) &&
+                    intentEl.TryGetInt32(out int intentVal) && intentVal > 0)
+                {
+                    teammateIntents.Add(intentVal);
+                }
+                if (member.TryGetProperty("championId", out JsonElement chEl) && chEl.TryGetInt32(out int chVal) && chVal > 0)
+                {
+                    unavailable.Add(chVal);
+                }
+            }
+        }
+
+        int activeBanActionId = -1;
+        int currentActionChampId = 0;
+
+        foreach (JsonElement group in actionsEl.EnumerateArray())
+        {
+            if (group.ValueKind != JsonValueKind.Array) continue;
+            foreach (JsonElement action in group.EnumerateArray())
+            {
+                string type = action.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                int actorCellId = action.TryGetProperty("actorCellId", out JsonElement acEl) && acEl.TryGetInt32(out int ac) ? ac : -1;
+                int champId = action.TryGetProperty("championId", out JsonElement chEl) && chEl.TryGetInt32(out int ch) ? ch : 0;
+                bool completed = action.TryGetProperty("completed", out JsonElement coEl) && coEl.ValueKind == JsonValueKind.True;
+                bool inProgress = action.TryGetProperty("isInProgress", out JsonElement ipEl) && ipEl.ValueKind == JsonValueKind.True;
+
+                if (type.Equals("ban", StringComparison.OrdinalIgnoreCase) && completed && champId > 0)
+                {
+                    unavailable.Add(champId);
+                }
+
+                if (type.Equals("ban", StringComparison.OrdinalIgnoreCase) &&
+                    actorCellId == localCellId &&
+                    !completed &&
+                    inProgress &&
+                    action.TryGetProperty("id", out JsonElement idEl) &&
+                    idEl.TryGetInt32(out int actionId))
+                {
+                    activeBanActionId = actionId;
+                    currentActionChampId = champId;
+                }
+            }
+        }
+
+        if (activeBanActionId < 0) return;
+
+        int effectiveChampId = currentActionChampId;
+        bool needHover = (_autoBanHoveredActionId != activeBanActionId && currentActionChampId == 0) ||
+                         (currentActionChampId > 0 && (unavailable.Contains(currentActionChampId) || teammateIntents.Contains(currentActionChampId)));
+
+        if (needHover && (DateTime.UtcNow - _lastBanPatchUtc).TotalMilliseconds >= 1200)
+        {
+            int targetChampId = banChamps.FirstOrDefault(id => !unavailable.Contains(id) && !teammateIntents.Contains(id));
+            if (targetChampId > 0 && targetChampId != currentActionChampId)
+            {
+                _lastBanPatchUtc = DateTime.UtcNow;
+                string hoverPayload = JsonSerializer.Serialize(new { championId = targetChampId, completed = false });
+                using StringContent hoverContent = new(hoverPayload, Encoding.UTF8, "application/json");
+                using HttpResponseMessage hoverResp = await client.PatchAsync(
+                    $"/lol-champ-select/v1/session/actions/{activeBanActionId}",
+                    hoverContent,
+                    ct);
+
+                if (hoverResp.IsSuccessStatusCode)
+                {
+                    _autoBanHoveredActionId = activeBanActionId;
+                    effectiveChampId = targetChampId;
+                    LogEmitted?.Invoke(new LogEntry(
+                        LogCategory.Lcu,
+                        LocalizationService.Format("Log_AutoBanHovered", _gameData.GetChampionName(targetChampId))));
+                }
+            }
+        }
+
+        if (!confirmEnabled || _autoBanConfirmedActionId == activeBanActionId || effectiveChampId <= 0)
+            return;
+
+        if (!root.TryGetProperty("timer", out JsonElement timerEl) ||
+            !timerEl.TryGetProperty("adjustedTimeLeftInPhase", out JsonElement msEl) ||
+            !msEl.TryGetInt64(out long msLeft))
+        {
+            return;
+        }
+
+        double secLeft = msLeft / 1000.0;
+        if (secLeft > 0.0 && secLeft <= confirmRemainingSec)
+        {
+            string confirmPayload = JsonSerializer.Serialize(new { championId = effectiveChampId, completed = true });
+            using StringContent confirmContent = new(confirmPayload, Encoding.UTF8, "application/json");
+            using HttpResponseMessage confirmResp = await client.PatchAsync(
+                $"/lol-champ-select/v1/session/actions/{activeBanActionId}",
+                confirmContent,
+                ct);
+
+            if (confirmResp.IsSuccessStatusCode)
+            {
+                _autoBanConfirmedActionId = activeBanActionId;
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Lcu,
+                    LocalizationService.Format("Log_AutoBanConfirmed", _gameData.GetChampionName(effectiveChampId), Math.Max(1, (int)Math.Ceiling(secLeft)))));
+            }
         }
     }
 

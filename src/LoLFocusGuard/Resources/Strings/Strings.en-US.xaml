@@ -353,4 +353,16 @@
     <sys:String x:Key="Str_TransferSubAutoAccept">Auto Accept &amp; Delay</sys:String>
     <sys:String x:Key="Str_TransferSubPostGame">Post-Game Exemption, Play Again &amp; Requeue</sys:String>
     <sys:String x:Key="Str_TransferSubSystemBehavior">Auto-Launch with LoL &amp; Tray Behavior</sys:String>
+    <sys:String x:Key="Str_SectionAramHeader">ARAM</sys:String>
+    <sys:String x:Key="Str_SectionSrHeader">Summoner's Rift</sys:String>
+    <sys:String x:Key="Str_AutoBanTitle">Auto Ban Champions</sys:String>
+    <sys:String x:Key="Str_AutoBanDesc">Automatically hovers your top available priority ban target during the ban phase, avoiding teammates' hovered picks.</sys:String>
+    <sys:String x:Key="Str_AutoBanMaxHint">(Up to 3 priority ban champions; duplicates with Preferred Picks are blocked)</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmTitle">Auto-confirm Ban before timer expires</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmDesc">Locks in the ban when remaining phase time drops to or below the threshold.</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmSecLabel">Remaining seconds threshold (1 – 15 s)</sys:String>
+    <sys:String x:Key="Str_AutoBanConflictWithHover">[{0}] is already in your Preferred Picks list and cannot be added to Auto Ban.</sys:String>
+    <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] is already in your Auto Ban list and cannot be added to Preferred Picks.</sys:String>
+    <sys:String x:Key="Log_AutoBanHovered">Auto-hovered ban target: [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoBanConfirmed">Auto-confirmed ban [{0}] with {1}s remaining.</sys:String>
 </ResourceDictionary>

@@ -43,6 +43,12 @@ public sealed class AppSettings
     public bool AutoLockInEnabled { get; set; } = false;
     public int AutoLockInRemainingSeconds { get; set; } = 5;
 
+    // Summoner's Rift Auto Ban (all channels)
+    public bool AutoBanEnabled { get; set; } = false;
+    public List<int> AutoBanChampionIds { get; set; } = new();
+    public bool AutoBanConfirmEnabled { get; set; } = true;
+    public int AutoBanConfirmRemainingSeconds { get; set; } = 5;
+
     // Post-game Play Again & Requeue (all channels)
     public bool AutoPlayAgainEnabled { get; set; } = false;
     public bool AutoRequeueEnabled { get; set; } = false;

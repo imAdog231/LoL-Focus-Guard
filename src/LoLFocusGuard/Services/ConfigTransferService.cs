@@ -37,10 +37,16 @@ public static class ConfigTransferService
         if (modules.HasFlag(ConfigModules.AramWishlist))
         {
             sel.AramBenchEnabledFlag = true;
+            sel.AutoBanFlag = true;
             sel.AutoHoverAndLock = true;
             sel.SelectedAramChampionIds = settings.AramWishlistChampionIds?
                 .Where(id => id > 0)
                 .Distinct()
+                .ToList() ?? new List<int>();
+            sel.SelectedAutoBanChampionIds = settings.AutoBanChampionIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .Take(3)
                 .ToList() ?? new List<int>();
         }
         if (modules.HasFlag(ConfigModules.SpellRules))
@@ -99,12 +105,20 @@ public static class ConfigTransferService
         if (modules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
         {
             sel.AramBenchEnabledFlag = bundle.AramWishlist.AramBenchSniperEnabled.HasValue;
+            sel.AutoBanFlag = bundle.AramWishlist.AutoBanEnabled.HasValue ||
+                              bundle.AramWishlist.AutoBanConfirmEnabled.HasValue ||
+                              bundle.AramWishlist.AutoBanConfirmRemainingSeconds.HasValue;
             sel.AutoHoverAndLock = bundle.AramWishlist.AutoHoverEnabled.HasValue ||
                                    bundle.AramWishlist.AutoHoverChampionIds != null ||
                                    bundle.AramWishlist.AutoLockInEnabled.HasValue;
             sel.SelectedAramChampionIds = bundle.AramWishlist.AramWishlistChampionIds?
                 .Where(id => id > 0)
                 .Distinct()
+                .ToList() ?? new List<int>();
+            sel.SelectedAutoBanChampionIds = bundle.AramWishlist.AutoBanChampionIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .Take(3)
                 .ToList() ?? new List<int>();
         }
         if (modules.HasFlag(ConfigModules.SpellRules) && bundle.SpellRules != null)
@@ -199,7 +213,11 @@ public static class ConfigTransferService
             bundle.FocusQueue = fq;
         }
 
-        if (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0 || selection.AutoHoverAndLock)
+        if (selection.AramBenchEnabledFlag ||
+            selection.SelectedAramChampionIds.Count > 0 ||
+            selection.AutoBanFlag ||
+            selection.SelectedAutoBanChampionIds.Count > 0 ||
+            selection.AutoHoverAndLock)
         {
             var aram = new AramWishlistSection();
             if (selection.AramBenchEnabledFlag)
@@ -212,6 +230,21 @@ public static class ConfigTransferService
                 aram.AramWishlistChampionIds = (settings.AramWishlistChampionIds ?? new List<int>())
                     .Where(id => id > 0 && selectedSet.Contains(id))
                     .Distinct()
+                    .ToList();
+            }
+            if (selection.AutoBanFlag)
+            {
+                aram.AutoBanEnabled = settings.AutoBanEnabled;
+                aram.AutoBanConfirmEnabled = settings.AutoBanConfirmEnabled;
+                aram.AutoBanConfirmRemainingSeconds = Math.Clamp(settings.AutoBanConfirmRemainingSeconds, 1, 15);
+            }
+            if (selection.SelectedAutoBanChampionIds.Count > 0)
+            {
+                var selectedBanSet = new HashSet<int>(selection.SelectedAutoBanChampionIds.Where(id => id > 0));
+                aram.AutoBanChampionIds = (settings.AutoBanChampionIds ?? new List<int>())
+                    .Where(id => id > 0 && selectedBanSet.Contains(id))
+                    .Distinct()
+                    .Take(3)
                     .ToList();
             }
             if (selection.AutoHoverAndLock)
@@ -447,7 +480,12 @@ public static class ConfigTransferService
             summary.AppliedModules |= ConfigModules.FocusQueue;
         }
 
-        if (bundle.AramWishlist != null && (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0 || selection.AutoHoverAndLock))
+        if (bundle.AramWishlist != null &&
+            (selection.AramBenchEnabledFlag ||
+             selection.SelectedAramChampionIds.Count > 0 ||
+             selection.AutoBanFlag ||
+             selection.SelectedAutoBanChampionIds.Count > 0 ||
+             selection.AutoHoverAndLock))
         {
             if (selection.AramBenchEnabledFlag && bundle.AramWishlist.AramBenchSniperEnabled.HasValue)
             {
@@ -489,6 +527,44 @@ public static class ConfigTransferService
 
                     summary.AramAddedOrTotalCount = added;
                     summary.AramSkippedCount = skipped;
+                }
+            }
+
+            if (selection.AutoBanFlag)
+            {
+                if (bundle.AramWishlist.AutoBanEnabled.HasValue)
+                    target.AutoBanEnabled = bundle.AramWishlist.AutoBanEnabled.Value;
+                if (bundle.AramWishlist.AutoBanConfirmEnabled.HasValue)
+                    target.AutoBanConfirmEnabled = bundle.AramWishlist.AutoBanConfirmEnabled.Value;
+                if (bundle.AramWishlist.AutoBanConfirmRemainingSeconds.HasValue)
+                    target.AutoBanConfirmRemainingSeconds = Math.Clamp(bundle.AramWishlist.AutoBanConfirmRemainingSeconds.Value, 1, 15);
+            }
+
+            if (selection.SelectedAutoBanChampionIds.Count > 0 && bundle.AramWishlist.AutoBanChampionIds != null)
+            {
+                var selectedBanSet = new HashSet<int>(selection.SelectedAutoBanChampionIds.Where(id => id > 0));
+                List<int> incomingBan = bundle.AramWishlist.AutoBanChampionIds
+                    .Where(id => id > 0 && selectedBanSet.Contains(id))
+                    .Distinct()
+                    .Take(3)
+                    .ToList();
+
+                if (strategy == ListConflictStrategy.Overwrite)
+                {
+                    target.AutoBanChampionIds = incomingBan;
+                }
+                else
+                {
+                    target.AutoBanChampionIds ??= new List<int>();
+                    var existingBan = new HashSet<int>(target.AutoBanChampionIds);
+                    foreach (int id in incomingBan)
+                    {
+                        if (target.AutoBanChampionIds.Count >= 3) break;
+                        if (existingBan.Add(id))
+                        {
+                            target.AutoBanChampionIds.Add(id);
+                        }
+                    }
                 }
             }
 

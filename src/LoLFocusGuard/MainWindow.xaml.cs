@@ -167,6 +167,12 @@ public partial class MainWindow : Window
         AutoLockInSlider.Value = _settings.AutoLockInRemainingSeconds;
         AutoLockInValueText.Text = $"{_settings.AutoLockInRemainingSeconds}s";
 
+        AutoBanToggle.IsChecked = _settings.AutoBanEnabled;
+        AutoBanConfirmToggle.IsChecked = _settings.AutoBanConfirmEnabled;
+        _settings.AutoBanConfirmRemainingSeconds = Math.Clamp(_settings.AutoBanConfirmRemainingSeconds, 1, 15);
+        AutoBanSlider.Value = _settings.AutoBanConfirmRemainingSeconds;
+        AutoBanValueText.Text = $"{_settings.AutoBanConfirmRemainingSeconds}s";
+
         QuickChatKeyComboBox.ItemsSource = QuickChatService.SupportedKeys;
         QuickChatKeyComboBox.SelectedItem = "F9";
 
@@ -510,6 +516,7 @@ public partial class MainWindow : Window
 
         UpdateSelectedSpellChampionPreview();
         RefreshAramWishlistUi();
+        RefreshAutoBanUi();
         RefreshAutoHoverUi();
         RefreshSpellRulesUi();
     }
@@ -543,6 +550,104 @@ public partial class MainWindow : Window
         AramWishlistBox.ItemsSource = items;
     }
 
+    private void RefreshAutoBanUi()
+    {
+        if (AutoBanListBox == null) return;
+        List<WishlistItemView> items = _settings.AutoBanChampionIds
+            .Take(3)
+            .Select((id, idx) => new WishlistItemView
+            {
+                ChampionId = id,
+                RankText = $"#{idx + 1}",
+                ChampionName = _gameDataService.GetChampionName(id),
+                Icon = _gameDataService.GetChampionIcon(id)
+            })
+            .ToList();
+
+        AutoBanListBox.ItemsSource = items;
+        if (AddAutoBanButton != null)
+        {
+            bool canAdd = _settings.AutoBanChampionIds.Count < 3;
+            AddAutoBanButton.IsEnabled = canAdd;
+            AddAutoBanButton.Opacity = canAdd ? 1.0 : 0.45;
+        }
+    }
+
+    private void OnPickAutoBanChampionClick(object sender, RoutedEventArgs e)
+    {
+        if (_settings.AutoBanChampionIds.Count >= 3) return;
+
+        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
+        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        {
+            int cid = picker.SelectedChampion.Id;
+            if (_settings.AutoHoverChampionIds.Contains(cid))
+            {
+                MessageBox.Show(
+                    this,
+                    LocalizationService.Format("Str_AutoBanConflictWithHover", picker.SelectedChampion.Name),
+                    LocalizationService.Get("Str_AutoBanTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!_settings.AutoBanChampionIds.Contains(cid))
+            {
+                _settings.AutoBanChampionIds.Add(cid);
+                SaveAndSyncAutomationSettings();
+                RefreshAutoBanUi();
+            }
+        }
+    }
+
+    private void OnMoveAutoBanUpClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AutoBanListBox.SelectedIndex;
+        if (idx <= 0 || idx >= _settings.AutoBanChampionIds.Count) return;
+
+        (_settings.AutoBanChampionIds[idx - 1], _settings.AutoBanChampionIds[idx]) =
+            (_settings.AutoBanChampionIds[idx], _settings.AutoBanChampionIds[idx - 1]);
+
+        SaveAndSyncAutomationSettings();
+        RefreshAutoBanUi();
+        AutoBanListBox.SelectedIndex = idx - 1;
+    }
+
+    private void OnMoveAutoBanDownClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AutoBanListBox.SelectedIndex;
+        if (idx < 0 || idx >= _settings.AutoBanChampionIds.Count - 1) return;
+
+        (_settings.AutoBanChampionIds[idx + 1], _settings.AutoBanChampionIds[idx]) =
+            (_settings.AutoBanChampionIds[idx], _settings.AutoBanChampionIds[idx + 1]);
+
+        SaveAndSyncAutomationSettings();
+        RefreshAutoBanUi();
+        AutoBanListBox.SelectedIndex = idx + 1;
+    }
+
+    private void OnRemoveAutoBanClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AutoBanListBox.SelectedIndex;
+        if (idx < 0 || idx >= _settings.AutoBanChampionIds.Count) return;
+
+        _settings.AutoBanChampionIds.RemoveAt(idx);
+        SaveAndSyncAutomationSettings();
+        RefreshAutoBanUi();
+    }
+
+    private void OnAutoBanSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (AutoBanValueText == null) return;
+        int sec = Math.Clamp((int)Math.Round(e.NewValue), 1, 15);
+        AutoBanValueText.Text = $"{sec}s";
+
+        if (_isInitializing) return;
+        _settings.AutoBanConfirmRemainingSeconds = sec;
+        SaveAndSyncAutomationSettings();
+    }
+
     private void RefreshAutoHoverUi()
     {
         List<WishlistItemView> items = _settings.AutoHoverChampionIds
@@ -572,9 +677,21 @@ public partial class MainWindow : Window
         ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
         if (picker.ShowDialog() == true && picker.SelectedChampion != null)
         {
-            if (!_settings.AutoHoverChampionIds.Contains(picker.SelectedChampion.Id))
+            int cid = picker.SelectedChampion.Id;
+            if (_settings.AutoBanChampionIds.Contains(cid))
             {
-                _settings.AutoHoverChampionIds.Add(picker.SelectedChampion.Id);
+                MessageBox.Show(
+                    this,
+                    LocalizationService.Format("Str_AutoHoverConflictWithBan", picker.SelectedChampion.Name),
+                    LocalizationService.Get("Str_AutoHoverTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!_settings.AutoHoverChampionIds.Contains(cid))
+            {
+                _settings.AutoHoverChampionIds.Add(cid);
                 SaveAndSyncAutomationSettings();
                 RefreshAutoHoverUi();
             }
@@ -981,6 +1098,8 @@ public partial class MainWindow : Window
         _settings.AutoRequeueEnabled = AutoRequeueToggle.IsChecked ?? false;
         _settings.MinimizeToTrayOnClose = MinimizeToTrayToggle.IsChecked ?? true;
         _settings.AramBenchSniperEnabled = AramSniperToggle.IsChecked ?? false;
+        _settings.AutoBanEnabled = AutoBanToggle.IsChecked ?? false;
+        _settings.AutoBanConfirmEnabled = AutoBanConfirmToggle.IsChecked ?? true;
         _settings.AutoHoverEnabled = AutoHoverToggle.IsChecked ?? false;
         _settings.AutoLockInEnabled = AutoLockInToggle.IsChecked ?? false;
         _settings.AutoSummonerSpellsEnabled = AutoSpellsToggle.IsChecked ?? false;
@@ -1653,6 +1772,11 @@ public partial class MainWindow : Window
         _settings.AutoLockInRemainingSeconds = Math.Clamp(_settings.AutoLockInRemainingSeconds, 1, 15);
         AutoLockInSlider.Value = _settings.AutoLockInRemainingSeconds;
         AutoLockInValueText.Text = $"{_settings.AutoLockInRemainingSeconds}s";
+        AutoBanToggle.IsChecked = _settings.AutoBanEnabled;
+        AutoBanConfirmToggle.IsChecked = _settings.AutoBanConfirmEnabled;
+        _settings.AutoBanConfirmRemainingSeconds = Math.Clamp(_settings.AutoBanConfirmRemainingSeconds, 1, 15);
+        AutoBanSlider.Value = _settings.AutoBanConfirmRemainingSeconds;
+        AutoBanValueText.Text = $"{_settings.AutoBanConfirmRemainingSeconds}s";
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
         RandomPoolToggle.IsChecked = _settings.QuickChatRandomPoolEnabled;
@@ -1684,6 +1808,7 @@ public partial class MainWindow : Window
         RefreshConnectionStatusTexts();
         RefreshSidebarSummary();
         RefreshAramWishlistUi();
+        RefreshAutoBanUi();
         RefreshAutoHoverUi();
         RefreshSpellRulesUi();
         RefreshQuickChatRulesUi();

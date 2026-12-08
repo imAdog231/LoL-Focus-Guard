@@ -353,4 +353,16 @@
     <sys:String x:Key="Str_TransferSubAutoAccept">配對自動接受與延遲</sys:String>
     <sys:String x:Key="Str_TransferSubPostGame">對戰結束自動放行、再來一局與自動列隊</sys:String>
     <sys:String x:Key="Str_TransferSubSystemBehavior">隨 LOL 自動啟動與工作列行為</sys:String>
+    <sys:String x:Key="Str_SectionAramHeader">單中區（ARAM）</sys:String>
+    <sys:String x:Key="Str_SectionSrHeader">召喚峽谷區（Summoner's Rift）</sys:String>
+    <sys:String x:Key="Str_AutoBanTitle">自動 Ban 角（Auto Ban）</sys:String>
+    <sys:String x:Key="Str_AutoBanDesc">進入 Ban 階段輪到自己時，自動依順位預選尚未被亮出或已 Ban 的目標英雄（自動避開隊友預選角）。</sys:String>
+    <sys:String x:Key="Str_AutoBanMaxHint">（最多設定 3 順位 Ban 英雄；防呆不可與喜好英雄重複）</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmTitle">倒數結束前自動確認 Ban</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmDesc">僅在輪到自己 Ban 且剩餘秒數低於門檻時自動確認禁用該英雄。</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmSecLabel">剩餘秒數門檻（1 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Str_AutoBanConflictWithHover">[{0}] 已存在於「自動選喜好英雄」清單中，不可重複加入自動 Ban。</sys:String>
+    <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] 已存在於「自動 Ban 角」清單中，不可重複加入喜好英雄。</sys:String>
+    <sys:String x:Key="Log_AutoBanHovered">已自動預選 Ban 目標：[{0}]。</sys:String>
+    <sys:String x:Key="Log_AutoBanConfirmed">已於倒數 {1} 秒自動確認 Ban：[{0}]。</sys:String>
 </ResourceDictionary>

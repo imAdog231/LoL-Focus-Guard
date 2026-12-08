@@ -353,4 +353,16 @@
     <sys:String x:Key="Str_TransferSubAutoAccept">自動承諾と遅延</sys:String>
     <sys:String x:Key="Str_TransferSubPostGame">試合終了後の免除・再戦・自動キュー</sys:String>
     <sys:String x:Key="Str_TransferSubSystemBehavior">LoL 連動起動とトレイ動作</sys:String>
+    <sys:String x:Key="Str_SectionAramHeader">ARAM（ランダムミッド）</sys:String>
+    <sys:String x:Key="Str_SectionSrHeader">サモナーズリフト（Summoner's Rift）</sys:String>
+    <sys:String x:Key="Str_AutoBanTitle">自動 BAN（Auto Ban）</sys:String>
+    <sys:String x:Key="Str_AutoBanDesc">BAN フェーズで自分の番になると、味方のピック予定を避けて優先度の高いチャンピオンを自動選択します。</sys:String>
+    <sys:String x:Key="Str_AutoBanMaxHint">（最大 3 体まで；お気に入りピックとの重複不可）</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmTitle">制限時間前に自動 BAN 確定</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmDesc">残り秒数がしきい値以下になったときに自動で BAN を確定します。</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmSecLabel">残り秒数しきい値（1 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Str_AutoBanConflictWithHover">[{0}] はお気に入りピックに登録済みのため、自動 BAN に追加できません。</sys:String>
+    <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] は自動 BAN に登録済みのため、お気に入りピックに追加できません。</sys:String>
+    <sys:String x:Key="Log_AutoBanHovered">BAN 対象を自動選択しました：[{0}]。</sys:String>
+    <sys:String x:Key="Log_AutoBanConfirmed">残り {1} 秒で [{0}] を自動 BAN 確定しました。</sys:String>
 </ResourceDictionary>

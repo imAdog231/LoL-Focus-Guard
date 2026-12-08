@@ -353,4 +353,16 @@
     <sys:String x:Key="Str_TransferSubAutoAccept">자동 수락 및 지연</sys:String>
     <sys:String x:Key="Str_TransferSubPostGame">게임 종료 후 면제, 다시 하기 및 자동 큐</sys:String>
     <sys:String x:Key="Str_TransferSubSystemBehavior">LoL 연동 자동 실행 및 트레이 동작</sys:String>
+    <sys:String x:Key="Str_SectionAramHeader">칼바람 나락 (ARAM)</sys:String>
+    <sys:String x:Key="Str_SectionSrHeader">소환사의 협곡 (Summoner's Rift)</sys:String>
+    <sys:String x:Key="Str_AutoBanTitle">자동 밴 (Auto Ban)</sys:String>
+    <sys:String x:Key="Str_AutoBanDesc">밴 단계에서 차례가 되면 아군의 선호 챔피언을 피해 우선순위대로 자동 선택합니다.</sys:String>
+    <sys:String x:Key="Str_AutoBanMaxHint">(최대 3순위까지; 선호 픽과 중복 등록 불가)</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmTitle">제한 시간 전 자동 밴 확정</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmDesc">남은 시간이 임계값 이하가 되면 자동으로 밴을 확정합니다.</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmSecLabel">남은 시간 임계값 (1 ~ 15초)</sys:String>
+    <sys:String x:Key="Str_AutoBanConflictWithHover">[{0}]은(는) 선호 픽 목록에 있어 자동 밴에 추가할 수 없습니다.</sys:String>
+    <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}]은(는) 자동 밴 목록에 있어 선호 픽에 추가할 수 없습니다.</sys:String>
+    <sys:String x:Key="Log_AutoBanHovered">자동 밴 대상 선택: [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoBanConfirmed">남은 시간 {1}초에 [{0}] 자동 밴 확정.</sys:String>
 </ResourceDictionary>

@@ -353,4 +353,16 @@
     <sys:String x:Key="Str_TransferSubAutoAccept">匹配自动接受与延迟</sys:String>
     <sys:String x:Key="Str_TransferSubPostGame">对局结束自动放行、再来一局与自动排队</sys:String>
     <sys:String x:Key="Str_TransferSubSystemBehavior">随 LOL 自动启动与托盘行为</sys:String>
+    <sys:String x:Key="Str_SectionAramHeader">大乱斗区（ARAM）</sys:String>
+    <sys:String x:Key="Str_SectionSrHeader">召唤师峡谷区（Summoner's Rift）</sys:String>
+    <sys:String x:Key="Str_AutoBanTitle">自动禁用英雄（Auto Ban）</sys:String>
+    <sys:String x:Key="Str_AutoBanDesc">进入禁用阶段轮到自己时，按顺位自动预选尚未被亮出或已禁用的目标英雄（自动避开队友预选）。</sys:String>
+    <sys:String x:Key="Str_AutoBanMaxHint">（最多设置 3 顺位禁用英雄；不可与喜好英雄重复）</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmTitle">倒计时结束前自动确认禁用</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmDesc">仅在轮到自己禁用且剩余秒数低于阈值时自动确认禁用。</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmSecLabel">剩余秒数阈值（1 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Str_AutoBanConflictWithHover">[{0}] 已存在于“自动选喜好英雄”列表中，不可重复加入自动禁用。</sys:String>
+    <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] 已存在于“自动禁用”列表中，不可重复加入喜好英雄。</sys:String>
+    <sys:String x:Key="Log_AutoBanHovered">已自动预选禁用目标：[{0}]。</sys:String>
+    <sys:String x:Key="Log_AutoBanConfirmed">已于倒计时 {1} 秒自动确认禁用：[{0}]。</sys:String>
 </ResourceDictionary>

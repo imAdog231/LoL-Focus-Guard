@@ -353,4 +353,16 @@
     <sys:String x:Key="Str_TransferSubAutoAccept">Aceptar automáticamente y retraso</sys:String>
     <sys:String x:Key="Str_TransferSubPostGame">Exención post-partida, Jugar de nuevo y cola</sys:String>
     <sys:String x:Key="Str_TransferSubSystemBehavior">Inicio con LoL y bandeja del sistema</sys:String>
+    <sys:String x:Key="Str_SectionAramHeader">ARAM</sys:String>
+    <sys:String x:Key="Str_SectionSrHeader">Grieta del Invocador (Summoner's Rift)</sys:String>
+    <sys:String x:Key="Str_AutoBanTitle">Auto-Banear campeones</sys:String>
+    <sys:String x:Key="Str_AutoBanDesc">Preselecciona automáticamente tu objetivo de ban prioritario evitando los campeones de tus compañeros.</sys:String>
+    <sys:String x:Key="Str_AutoBanMaxHint">(Hasta 3 campeones; no puede duplicarse con Selecciones preferidas)</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmTitle">Confirmar Ban automáticamente antes de acabar el tiempo</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmDesc">Bloquea el ban cuando los segundos restantes bajan del umbral.</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmSecLabel">Umbral de segundos restantes (1 – 15 s)</sys:String>
+    <sys:String x:Key="Str_AutoBanConflictWithHover">[{0}] ya está en Selecciones preferidas y no se puede añadir a Auto-Ban.</sys:String>
+    <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] ya está en Auto-Ban y no se puede añadir a Selecciones preferidas.</sys:String>
+    <sys:String x:Key="Log_AutoBanHovered">Objetivo de ban preseleccionado: [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoBanConfirmed">Ban confirmado automáticamente [{0}] con {1}s restantes.</sys:String>
 </ResourceDictionary>

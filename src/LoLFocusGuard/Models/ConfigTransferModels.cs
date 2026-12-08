@@ -28,9 +28,11 @@ public sealed class ConfigTransferSelection
     public bool AutoAccept { get; set; }
     public bool PostGameAndPlayAgain { get; set; }
 
-    // 2. ARAM Wishlist & Auto Hover
+    // 2. ARAM Wishlist, Auto Ban & Auto Hover
     public bool AramBenchEnabledFlag { get; set; }
     public List<int> SelectedAramChampionIds { get; set; } = new();
+    public bool AutoBanFlag { get; set; }
+    public List<int> SelectedAutoBanChampionIds { get; set; } = new();
     public bool AutoHoverAndLock { get; set; }
 
     // 3. Summoner Spell Rules
@@ -53,7 +55,7 @@ public sealed class ConfigTransferSelection
         ConfigModules mask = ConfigModules.None;
         if (FocusGuard || AutoAccept || PostGameAndPlayAgain)
             mask |= ConfigModules.FocusQueue;
-        if (AramBenchEnabledFlag || SelectedAramChampionIds.Count > 0 || AutoHoverAndLock)
+        if (AramBenchEnabledFlag || SelectedAramChampionIds.Count > 0 || AutoBanFlag || SelectedAutoBanChampionIds.Count > 0 || AutoHoverAndLock)
             mask |= ConfigModules.AramWishlist;
         if (AutoSummonerSpellsFlag || SelectedSpellRules.Count > 0)
             mask |= ConfigModules.SpellRules;
@@ -97,6 +99,10 @@ public sealed class AramWishlistSection
     public SpellRuleMode? AutoHoverMode { get; set; }
     public bool? AutoLockInEnabled { get; set; }
     public int? AutoLockInRemainingSeconds { get; set; }
+    public bool? AutoBanEnabled { get; set; }
+    public List<int>? AutoBanChampionIds { get; set; }
+    public bool? AutoBanConfirmEnabled { get; set; }
+    public int? AutoBanConfirmRemainingSeconds { get; set; }
 }
 
 public sealed class SpellRulesSection

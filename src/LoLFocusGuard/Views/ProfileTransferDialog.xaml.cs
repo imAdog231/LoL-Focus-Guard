@@ -21,6 +21,8 @@ public partial class ProfileTransferDialog : Window
         PostGameAndPlayAgain,
         AramBenchToggle,
         AramChampion,
+        AutoBanToggle,
+        AutoBanChampion,
         AutoHoverAndLock,
         SpellAutoToggle,
         SpellRule,
@@ -396,6 +398,23 @@ public partial class ProfileTransferDialog : Window
         }
         gAram.AddChild(new TransferNodeItem
         {
+            Kind = TransferNodeKind.AutoBanToggle,
+            Title = LocalizationService.Get("Str_AutoBanTitle"),
+            Subtitle = _currentSettings.AutoBanEnabled ? "ON" : "OFF"
+        }, aramChecked);
+        List<int> banIds = (_currentSettings.AutoBanChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
+        for (int i = 0; i < banIds.Count; i++)
+        {
+            int cid = banIds[i];
+            gAram.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.AutoBanChampion,
+                ChampionId = cid,
+                Title = $"Ban #{i + 1} {ResolveChampionName(cid)}"
+            }, aramChecked);
+        }
+        gAram.AddChild(new TransferNodeItem
+        {
             Kind = TransferNodeKind.AutoHoverAndLock,
             Title = LocalizationService.Get("Str_AutoHoverTitle"),
             Subtitle = _currentSettings.AutoHoverEnabled ? "ON" : "OFF"
@@ -543,6 +562,14 @@ public partial class ProfileTransferDialog : Window
                 int cid = ids[i];
                 gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AramChampion, ChampionId = cid, Title = $"#{i + 1} {ResolveChampionName(cid)}" }, true);
             }
+            if (aram.AutoBanEnabled.HasValue || aram.AutoBanConfirmEnabled.HasValue || aram.AutoBanConfirmRemainingSeconds.HasValue)
+                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoBanToggle, Title = LocalizationService.Get("Str_AutoBanTitle"), Subtitle = aram.AutoBanEnabled == true ? "ON" : "OFF" }, true);
+            List<int> banIds = (aram.AutoBanChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
+            for (int i = 0; i < banIds.Count; i++)
+            {
+                int cid = banIds[i];
+                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoBanChampion, ChampionId = cid, Title = $"Ban #{i + 1} {ResolveChampionName(cid)}" }, true);
+            }
             if (aram.AutoHoverEnabled.HasValue || aram.AutoHoverChampionIds != null || aram.AutoLockInEnabled.HasValue)
                 gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoHoverAndLock, Title = LocalizationService.Get("Str_AutoHoverTitle") }, true);
         }
@@ -686,6 +713,12 @@ public partial class ProfileTransferDialog : Window
                         break;
                     case TransferNodeKind.AramChampion:
                         sel.SelectedAramChampionIds.Add(child.ChampionId);
+                        break;
+                    case TransferNodeKind.AutoBanToggle:
+                        sel.AutoBanFlag = true;
+                        break;
+                    case TransferNodeKind.AutoBanChampion:
+                        sel.SelectedAutoBanChampionIds.Add(child.ChampionId);
                         break;
                     case TransferNodeKind.AutoHoverAndLock:
                         sel.AutoHoverAndLock = true;

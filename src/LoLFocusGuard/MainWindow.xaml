@@ -585,6 +585,16 @@
                             </Grid>
                         </Border>
 
+                        <!-- Section 1: ARAM -->
+                        <StackPanel Orientation="Horizontal" Margin="2,2,0,8">
+                            <Border Width="3" Height="15" CornerRadius="1.5" Background="{DynamicResource AccentTeal}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Str_SectionAramHeader}"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentSelectedText}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
                         <!-- ARAM Bench Sniper -->
                         <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="16,14"
@@ -664,6 +674,130 @@
                                         <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramDownClick" />
                                         <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAramClick" />
                                     </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Section 2: Summoner's Rift -->
+                        <StackPanel Orientation="Horizontal" Margin="2,6,0,8">
+                            <Border Width="3" Height="15" CornerRadius="1.5" Background="{DynamicResource AccentGold}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Str_SectionSrHeader}"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentSelectedText}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- SR Auto Ban -->
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="16,14"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_AutoBanTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AutoBanDesc}"
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AutoBanToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <TextBlock Text="{DynamicResource Str_AutoBanMaxHint}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,8" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ListBox x:Name="AutoBanListBox"
+                                             Grid.Column="0"
+                                             Height="104"
+                                             Background="{DynamicResource BgInput}"
+                                             BorderBrush="{DynamicResource BorderSubtle}"
+                                             BorderThickness="1"
+                                             Foreground="{DynamicResource TextPrimary}">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="8,4" />
+                                                <Setter Property="Margin" Value="2,1" />
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding RankText}" Width="32" FontFamily="Consolas" FontWeight="Bold" Foreground="{DynamicResource AccentGold}" VerticalAlignment="Center" />
+                                                    <Border Width="24" Height="24" CornerRadius="5" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" ClipToBounds="True" Margin="0,0,10,0">
+                                                        <Image Source="{Binding Icon}" Width="24" Height="24" Stretch="UniformToFill" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding ChampionName}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Top" MinWidth="128">
+                                        <Button x:Name="AddAutoBanButton" Content="{DynamicResource Str_PickChampion}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" Click="OnPickAutoBanChampionClick" />
+                                        <Button Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoBanUpClick" />
+                                        <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoBanDownClick" />
+                                        <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoBanClick" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_AutoBanConfirmTitle}" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AutoBanConfirmDesc}"
+                                                   FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AutoBanConfirmToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="52" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoBanConfirmSecLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <Slider x:Name="AutoBanSlider"
+                                            Grid.Column="1"
+                                            Minimum="1"
+                                            Maximum="15"
+                                            Value="5"
+                                            TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center"
+                                            ValueChanged="OnAutoBanSliderChanged" />
+                                    <TextBlock x:Name="AutoBanValueText"
+                                               Grid.Column="2"
+                                               Text="5s"
+                                               TextAlignment="Right"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentGold}"
+                                               VerticalAlignment="Center" />
                                 </Grid>
                             </StackPanel>
                         </Border>

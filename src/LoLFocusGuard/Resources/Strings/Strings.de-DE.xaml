@@ -353,4 +353,16 @@
     <sys:String x:Key="Str_TransferSubAutoAccept">Auto-Annehmen &amp; Verzögerung</sys:String>
     <sys:String x:Key="Str_TransferSubPostGame">Nach-Spiel-Ausnahme, Erneut spielen &amp; Queue</sys:String>
     <sys:String x:Key="Str_TransferSubSystemBehavior">Mit LoL starten &amp; Tray-Verhalten</sys:String>
+    <sys:String x:Key="Str_SectionAramHeader">ARAM</sys:String>
+    <sys:String x:Key="Str_SectionSrHeader">Kluft der Beschwörer (Summoner's Rift)</sys:String>
+    <sys:String x:Key="Str_AutoBanTitle">Auto-Ban Champions</sys:String>
+    <sys:String x:Key="Str_AutoBanDesc">Wählt in der Bann-Phase automatisch dein höchstes verfügbares Bann-Ziel und meidet Team-Picks.</sys:String>
+    <sys:String x:Key="Str_AutoBanMaxHint">(Max. 3 Bann-Ziele; Duplikate mit Wunsch-Picks werden blockiert)</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmTitle">Bann vor Ablauf automatisch bestätigen</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmDesc">Bestätigt den Bann, sobald die Restzeit den Schwellenwert unterschreitet.</sys:String>
+    <sys:String x:Key="Str_AutoBanConfirmSecLabel">Restsekunden-Schwellenwert (1 – 15 s)</sys:String>
+    <sys:String x:Key="Str_AutoBanConflictWithHover">[{0}] ist bereits in den Wunsch-Picks und kann nicht zu Auto-Ban hinzugefügt werden.</sys:String>
+    <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] ist bereits in Auto-Ban und kann nicht zu Wunsch-Picks hinzugefügt werden.</sys:String>
+    <sys:String x:Key="Log_AutoBanHovered">Bann-Ziel automatisch markiert: [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoBanConfirmed">Bann [{0}] bei {1}s Restzeit automatisch bestätigt.</sys:String>
 </ResourceDictionary>
