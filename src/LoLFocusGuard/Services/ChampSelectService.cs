@@ -17,6 +17,11 @@ public sealed class ChampSelectService
 
     private bool _aramSniperEnabled;
     private List<int> _aramWishlist = new();
+    private bool _aramAutoSpellsEnabled;
+    private bool _aramDefaultSpellEnabled = true;
+    private int _aramDefaultSpell1Id = 4;
+    private int _aramDefaultSpell2Id = 32;
+    private List<ChampionSpellRule> _aramSpellRules = new();
     private bool _autoSpellsEnabled;
     private List<ChampionSpellRule> _spellRules = new();
     private bool _autoHoverEnabled;
@@ -57,6 +62,20 @@ public sealed class ChampSelectService
         {
             _aramSniperEnabled = settings.AramBenchSniperEnabled;
             _aramWishlist = settings.AramWishlistChampionIds.ToList();
+            _aramAutoSpellsEnabled = settings.AramAutoSummonerSpellsEnabled;
+            _aramDefaultSpellEnabled = settings.AramDefaultSpellEnabled;
+            _aramDefaultSpell1Id = settings.AramDefaultSpell1Id;
+            _aramDefaultSpell2Id = settings.AramDefaultSpell2Id;
+            _aramSpellRules = settings.AramChampionSpellRules
+                .Select(r => new ChampionSpellRule
+                {
+                    ChampionId = r.ChampionId,
+                    ChampionName = r.ChampionName,
+                    Spell1Id = r.Spell1Id,
+                    Spell2Id = r.Spell2Id,
+                    Mode = SpellRuleMode.AramOnly
+                })
+                .ToList();
             _autoSpellsEnabled = settings.AutoSummonerSpellsEnabled;
             _spellRules = settings.ChampionSpellRules
                 .Select(r => new ChampionSpellRule
@@ -108,6 +127,11 @@ public sealed class ChampSelectService
     {
         bool aramEnabled;
         List<int> wishlist;
+        bool aramSpellsEnabled;
+        bool aramDefaultEnabled;
+        int aramDefaultSpell1;
+        int aramDefaultSpell2;
+        List<ChampionSpellRule> aramRules;
         bool spellsEnabled;
         List<ChampionSpellRule> rules;
         bool autoHoverEnabled;
@@ -124,6 +148,11 @@ public sealed class ChampSelectService
         {
             aramEnabled = _aramSniperEnabled;
             wishlist = _aramWishlist;
+            aramSpellsEnabled = _aramAutoSpellsEnabled;
+            aramDefaultEnabled = _aramDefaultSpellEnabled;
+            aramDefaultSpell1 = _aramDefaultSpell1Id;
+            aramDefaultSpell2 = _aramDefaultSpell2Id;
+            aramRules = _aramSpellRules;
             spellsEnabled = _autoSpellsEnabled;
             rules = _spellRules;
             autoHoverEnabled = _autoHoverEnabled;
@@ -138,6 +167,7 @@ public sealed class ChampSelectService
         }
 
         if (!aramEnabled &&
+            !aramSpellsEnabled &&
             !spellsEnabled &&
             !(autoHoverEnabled && hoverChamps.Count > 0) &&
             !(autoBanEnabled && banChamps.Count > 0))
@@ -188,8 +218,25 @@ public sealed class ChampSelectService
             }
         }
 
-        // 2. Champion -> Summoner Spells Auto-Switch
-        if (spellsEnabled && myChampId > 0 && rules.Count > 0)
+        // 2. Champion -> Summoner Spells Auto-Switch (ARAM vs. Summoner's Rift)
+        bool isAramMode = (_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase);
+        if (isAramMode)
+        {
+            if (aramSpellsEnabled && myChampId > 0)
+            {
+                await TryApplyAramSummonerSpellsAsync(
+                    client,
+                    myChampId,
+                    mySpell1,
+                    mySpell2,
+                    aramRules,
+                    aramDefaultEnabled,
+                    aramDefaultSpell1,
+                    aramDefaultSpell2,
+                    ct);
+            }
+        }
+        else if (spellsEnabled && myChampId > 0 && rules.Count > 0)
         {
             await TryApplySummonerSpellsAsync(client, myChampId, mySpell1, mySpell2, rules, ct);
         }
@@ -595,6 +642,37 @@ public sealed class ChampSelectService
         }
     }
 
+    private async Task TryApplyAramSummonerSpellsAsync(
+        HttpClient client,
+        int myChampId,
+        int currentSpell1,
+        int currentSpell2,
+        List<ChampionSpellRule> aramRules,
+        bool defaultEnabled,
+        int defaultSpell1,
+        int defaultSpell2,
+        CancellationToken ct)
+    {
+        ChampionSpellRule? matched = aramRules.FirstOrDefault(r => r.ChampionId == myChampId);
+        int targetSpell1 = 0;
+        int targetSpell2 = 0;
+
+        if (matched != null)
+        {
+            targetSpell1 = matched.Spell1Id;
+            targetSpell2 = matched.Spell2Id;
+        }
+        else if (defaultEnabled && defaultSpell1 > 0 && defaultSpell2 > 0 && defaultSpell1 != defaultSpell2)
+        {
+            targetSpell1 = defaultSpell1;
+            targetSpell2 = defaultSpell2;
+        }
+
+        if (targetSpell1 <= 0 || targetSpell2 <= 0) return;
+
+        await PatchSummonerSpellsIfNeededAsync(client, myChampId, currentSpell1, currentSpell2, targetSpell1, targetSpell2, ct);
+    }
+
     private async Task TryApplySummonerSpellsAsync(
         HttpClient client,
         int myChampId,
@@ -603,16 +681,28 @@ public sealed class ChampSelectService
         List<ChampionSpellRule> rules,
         CancellationToken ct)
     {
+        ChampionSpellRule? matched = FindMatchingRule(myChampId, _sessionGameMode ?? string.Empty, rules);
+        if (matched == null) return;
+
+        await PatchSummonerSpellsIfNeededAsync(client, myChampId, currentSpell1, currentSpell2, matched.Spell1Id, matched.Spell2Id, ct);
+    }
+
+    private async Task PatchSummonerSpellsIfNeededAsync(
+        HttpClient client,
+        int myChampId,
+        int currentSpell1,
+        int currentSpell2,
+        int targetSpell1,
+        int targetSpell2,
+        CancellationToken ct)
+    {
         if (myChampId != _lastPatchedChampId)
         {
             _lastPatchedChampId = myChampId;
             _spellPatchRetryCount = 0;
         }
 
-        ChampionSpellRule? matched = FindMatchingRule(myChampId, _sessionGameMode ?? string.Empty, rules);
-        if (matched == null) return;
-
-        if (currentSpell1 == matched.Spell1Id && currentSpell2 == matched.Spell2Id)
+        if (currentSpell1 == targetSpell1 && currentSpell2 == targetSpell2)
             return;
 
         if (_spellPatchRetryCount >= 2) return;
@@ -625,16 +715,16 @@ public sealed class ChampSelectService
 
         string payload = JsonSerializer.Serialize(new
         {
-            spell1Id = matched.Spell1Id,
-            spell2Id = matched.Spell2Id
+            spell1Id = targetSpell1,
+            spell2Id = targetSpell2
         });
 
         using StringContent content = new(payload, Encoding.UTF8, "application/json");
         using HttpResponseMessage patchResp = await client.PatchAsync("/lol-champ-select/v1/session/my-selection", content, ct);
 
         string champName = _gameData.GetChampionName(myChampId);
-        string dName = _gameData.GetSpellName(matched.Spell1Id);
-        string fName = _gameData.GetSpellName(matched.Spell2Id);
+        string dName = _gameData.GetSpellName(targetSpell1);
+        string fName = _gameData.GetSpellName(targetSpell2);
 
         if (patchResp.IsSuccessStatusCode)
         {
@@ -648,14 +738,11 @@ public sealed class ChampSelectService
 
     private static ChampionSpellRule? FindMatchingRule(int championId, string gameMode, List<ChampionSpellRule> rules)
     {
-        bool isAram = gameMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase);
-        bool isClassic = gameMode.Equals("CLASSIC", StringComparison.OrdinalIgnoreCase);
+        if (gameMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase))
+            return null;
 
-        // Prefer mode-specific rule first
         ChampionSpellRule? specific = rules.FirstOrDefault(r =>
-            r.ChampionId == championId &&
-            ((r.Mode == SpellRuleMode.AramOnly && isAram) ||
-             (r.Mode == SpellRuleMode.SummonersRiftOnly && isClassic)));
+            r.ChampionId == championId && r.Mode == SpellRuleMode.SummonersRiftOnly);
 
         if (specific != null) return specific;
 

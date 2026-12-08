@@ -43,6 +43,16 @@ public static class ConfigTransferService
                 .Where(id => id > 0)
                 .Distinct()
                 .ToList() ?? new List<int>();
+            sel.AramAutoSummonerSpellsFlag = true;
+            sel.AramDefaultSpellFlag = true;
+            if (settings.AramChampionSpellRules != null)
+            {
+                foreach (ChampionSpellRule r in settings.AramChampionSpellRules)
+                {
+                    if (r.ChampionId > 0)
+                        sel.SelectedAramSpellRuleChampionIds.Add(r.ChampionId);
+                }
+            }
         }
         if (modules.HasFlag(ConfigModules.SummonersRiftPickBan))
         {
@@ -58,9 +68,6 @@ public static class ConfigTransferService
                 .Distinct()
                 .Take(3)
                 .ToList() ?? new List<int>();
-        }
-        if (modules.HasFlag(ConfigModules.SpellRules))
-        {
             sel.AutoSummonerSpellsFlag = true;
             if (settings.ChampionSpellRules != null)
             {
@@ -130,6 +137,18 @@ public static class ConfigTransferService
                 .Where(id => id > 0)
                 .Distinct()
                 .ToList() ?? new List<int>();
+            sel.AramAutoSummonerSpellsFlag = bundle.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue;
+            sel.AramDefaultSpellFlag = bundle.AramWishlist.AramDefaultSpellEnabled.HasValue ||
+                                       bundle.AramWishlist.AramDefaultSpell1Id.HasValue ||
+                                       bundle.AramWishlist.AramDefaultSpell2Id.HasValue;
+            if (bundle.AramWishlist.AramChampionSpellRules != null)
+            {
+                foreach (ChampionSpellRule r in bundle.AramWishlist.AramChampionSpellRules)
+                {
+                    if (r.ChampionId > 0)
+                        sel.SelectedAramSpellRuleChampionIds.Add(r.ChampionId);
+                }
+            }
         }
         if (modules.HasFlag(ConfigModules.SummonersRiftPickBan) && bundle.SummonersRift != null)
         {
@@ -150,13 +169,10 @@ public static class ConfigTransferService
                 .Distinct()
                 .Take(3)
                 .ToList() ?? new List<int>();
-        }
-        if (modules.HasFlag(ConfigModules.SpellRules) && bundle.SpellRules != null)
-        {
-            sel.AutoSummonerSpellsFlag = bundle.SpellRules.AutoSummonerSpellsEnabled.HasValue;
-            if (bundle.SpellRules.ChampionSpellRules != null)
+            sel.AutoSummonerSpellsFlag = bundle.SummonersRift.AutoSummonerSpellsEnabled.HasValue;
+            if (bundle.SummonersRift.ChampionSpellRules != null)
             {
-                foreach (ChampionSpellRule r in bundle.SpellRules.ChampionSpellRules)
+                foreach (ChampionSpellRule r in bundle.SummonersRift.ChampionSpellRules)
                 {
                     sel.SelectedSpellRules.Add((r.ChampionId, r.Mode));
                 }
@@ -260,7 +276,11 @@ public static class ConfigTransferService
             bundle.FocusQueue = fq;
         }
 
-        if (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0)
+        if (selection.AramBenchEnabledFlag ||
+            selection.SelectedAramChampionIds.Count > 0 ||
+            selection.AramAutoSummonerSpellsFlag ||
+            selection.AramDefaultSpellFlag ||
+            selection.SelectedAramSpellRuleChampionIds.Count > 0)
         {
             var aram = new AramWishlistSection();
             if (selection.AramBenchEnabledFlag)
@@ -275,13 +295,32 @@ public static class ConfigTransferService
                     .Distinct()
                     .ToList();
             }
+            if (selection.AramAutoSummonerSpellsFlag)
+            {
+                aram.AramAutoSummonerSpellsEnabled = settings.AramAutoSummonerSpellsEnabled;
+            }
+            if (selection.AramDefaultSpellFlag)
+            {
+                aram.AramDefaultSpellEnabled = settings.AramDefaultSpellEnabled;
+                aram.AramDefaultSpell1Id = settings.AramDefaultSpell1Id;
+                aram.AramDefaultSpell2Id = settings.AramDefaultSpell2Id;
+            }
+            if (selection.SelectedAramSpellRuleChampionIds.Count > 0)
+            {
+                aram.AramChampionSpellRules = (settings.AramChampionSpellRules ?? new List<ChampionSpellRule>())
+                    .Where(r => selection.SelectedAramSpellRuleChampionIds.Contains(r.ChampionId))
+                    .Select(CloneSpellRule)
+                    .ToList();
+            }
             bundle.AramWishlist = aram;
         }
 
         if (selection.AutoBanFlag ||
             selection.SelectedAutoBanChampionIds.Count > 0 ||
             selection.AutoHoverAndLock ||
-            selection.SelectedAutoHoverChampionIds.Count > 0)
+            selection.SelectedAutoHoverChampionIds.Count > 0 ||
+            selection.AutoSummonerSpellsFlag ||
+            selection.SelectedSpellRules.Count > 0)
         {
             var sr = new SummonersRiftSection();
             if (selection.AutoBanFlag)
@@ -315,24 +354,18 @@ public static class ConfigTransferService
                     .Take(3)
                     .ToList();
             }
-            bundle.SummonersRift = sr;
-        }
-
-        if (selection.AutoSummonerSpellsFlag || selection.SelectedSpellRules.Count > 0)
-        {
-            var spells = new SpellRulesSection();
             if (selection.AutoSummonerSpellsFlag)
             {
-                spells.AutoSummonerSpellsEnabled = settings.AutoSummonerSpellsEnabled;
+                sr.AutoSummonerSpellsEnabled = settings.AutoSummonerSpellsEnabled;
             }
             if (selection.SelectedSpellRules.Count > 0)
             {
-                spells.ChampionSpellRules = (settings.ChampionSpellRules ?? new List<ChampionSpellRule>())
+                sr.ChampionSpellRules = (settings.ChampionSpellRules ?? new List<ChampionSpellRule>())
                     .Where(r => selection.SelectedSpellRules.Contains((r.ChampionId, r.Mode)))
                     .Select(CloneSpellRule)
                     .ToList();
             }
-            bundle.SpellRules = spells;
+            bundle.SummonersRift = sr;
         }
 
         if (selection.QuickChatMainFlag ||
@@ -459,12 +492,17 @@ public static class ConfigTransferService
             ConfigModules available = ConfigModules.None;
             if (parsed.FocusQueue != null) available |= ConfigModules.FocusQueue;
             if (parsed.AramWishlist != null &&
-                (parsed.AramWishlist.AramBenchSniperEnabled.HasValue || parsed.AramWishlist.AramWishlistChampionIds != null))
+                (parsed.AramWishlist.AramBenchSniperEnabled.HasValue ||
+                 parsed.AramWishlist.AramWishlistChampionIds != null ||
+                 parsed.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue ||
+                 parsed.AramWishlist.AramDefaultSpellEnabled.HasValue ||
+                 parsed.AramWishlist.AramDefaultSpell1Id.HasValue ||
+                 parsed.AramWishlist.AramDefaultSpell2Id.HasValue ||
+                 parsed.AramWishlist.AramChampionSpellRules != null))
             {
                 available |= ConfigModules.AramWishlist;
             }
             if (parsed.SummonersRift != null) available |= ConfigModules.SummonersRiftPickBan;
-            if (parsed.SpellRules != null) available |= ConfigModules.SpellRules;
             if (parsed.QuickChat != null) available |= ConfigModules.QuickChat;
             if (parsed.AppearanceSystem != null) available |= ConfigModules.AppearanceSystem;
 
@@ -571,7 +609,12 @@ public static class ConfigTransferService
             summary.AppliedModules |= ConfigModules.FocusQueue;
         }
 
-        if (bundle.AramWishlist != null && (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0))
+        if (bundle.AramWishlist != null &&
+            (selection.AramBenchEnabledFlag ||
+             selection.SelectedAramChampionIds.Count > 0 ||
+             selection.AramAutoSummonerSpellsFlag ||
+             selection.AramDefaultSpellFlag ||
+             selection.SelectedAramSpellRuleChampionIds.Count > 0))
         {
             if (selection.AramBenchEnabledFlag && bundle.AramWishlist.AramBenchSniperEnabled.HasValue)
             {
@@ -616,6 +659,61 @@ public static class ConfigTransferService
                 }
             }
 
+            if (selection.AramAutoSummonerSpellsFlag && bundle.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue)
+            {
+                target.AramAutoSummonerSpellsEnabled = bundle.AramWishlist.AramAutoSummonerSpellsEnabled.Value;
+            }
+
+            if (selection.AramDefaultSpellFlag)
+            {
+                if (bundle.AramWishlist.AramDefaultSpellEnabled.HasValue)
+                    target.AramDefaultSpellEnabled = bundle.AramWishlist.AramDefaultSpellEnabled.Value;
+                if (bundle.AramWishlist.AramDefaultSpell1Id.HasValue && GameDataService.IsAramValidSpell(bundle.AramWishlist.AramDefaultSpell1Id.Value))
+                    target.AramDefaultSpell1Id = bundle.AramWishlist.AramDefaultSpell1Id.Value;
+                if (bundle.AramWishlist.AramDefaultSpell2Id.HasValue && GameDataService.IsAramValidSpell(bundle.AramWishlist.AramDefaultSpell2Id.Value))
+                    target.AramDefaultSpell2Id = bundle.AramWishlist.AramDefaultSpell2Id.Value;
+            }
+
+            if (selection.SelectedAramSpellRuleChampionIds.Count > 0 && bundle.AramWishlist.AramChampionSpellRules != null)
+            {
+                List<ChampionSpellRule> incomingAramSpells = SanitizeSpellRules(bundle.AramWishlist.AramChampionSpellRules)
+                    .Where(r => selection.SelectedAramSpellRuleChampionIds.Contains(r.ChampionId) &&
+                                GameDataService.IsAramValidSpell(r.Spell1Id) &&
+                                GameDataService.IsAramValidSpell(r.Spell2Id))
+                    .Select(r => new ChampionSpellRule
+                    {
+                        ChampionId = r.ChampionId,
+                        ChampionName = r.ChampionName,
+                        Spell1Id = r.Spell1Id,
+                        Spell2Id = r.Spell2Id,
+                        Mode = SpellRuleMode.AramOnly
+                    })
+                    .ToList();
+
+                if (strategy == ListConflictStrategy.Overwrite)
+                {
+                    target.AramChampionSpellRules = incomingAramSpells;
+                    summary.SpellAddedOrTotalCount += incomingAramSpells.Count;
+                }
+                else
+                {
+                    target.AramChampionSpellRules ??= new List<ChampionSpellRule>();
+                    var existingKeys = new HashSet<int>(target.AramChampionSpellRules.Select(r => r.ChampionId));
+                    foreach (ChampionSpellRule rule in incomingAramSpells)
+                    {
+                        if (existingKeys.Add(rule.ChampionId))
+                        {
+                            target.AramChampionSpellRules.Add(rule);
+                            summary.SpellAddedOrTotalCount++;
+                        }
+                        else
+                        {
+                            summary.SpellSkippedCount++;
+                        }
+                    }
+                }
+            }
+
             summary.AppliedModules |= ConfigModules.AramWishlist;
         }
 
@@ -624,7 +722,9 @@ public static class ConfigTransferService
             (selection.AutoBanFlag ||
              selection.SelectedAutoBanChampionIds.Count > 0 ||
              selection.AutoHoverAndLock ||
-             selection.SelectedAutoHoverChampionIds.Count > 0))
+             selection.SelectedAutoHoverChampionIds.Count > 0 ||
+             selection.AutoSummonerSpellsFlag ||
+             selection.SelectedSpellRules.Count > 0))
         {
             if (selection.AutoBanFlag)
             {
@@ -699,6 +799,43 @@ public static class ConfigTransferService
                         if (existingHover.Add(id))
                         {
                             target.AutoHoverChampionIds.Add(id);
+                        }
+                    }
+                }
+            }
+
+            if (selection.AutoSummonerSpellsFlag && srSection.AutoSummonerSpellsEnabled.HasValue)
+            {
+                target.AutoSummonerSpellsEnabled = srSection.AutoSummonerSpellsEnabled.Value;
+            }
+
+            if (selection.SelectedSpellRules.Count > 0 && srSection.ChampionSpellRules != null)
+            {
+                List<ChampionSpellRule> incomingSrSpells = SanitizeSpellRules(srSection.ChampionSpellRules)
+                    .Where(r => selection.SelectedSpellRules.Contains((r.ChampionId, r.Mode)))
+                    .ToList();
+
+                if (strategy == ListConflictStrategy.Overwrite)
+                {
+                    target.ChampionSpellRules = incomingSrSpells;
+                    summary.SpellAddedOrTotalCount += incomingSrSpells.Count;
+                }
+                else
+                {
+                    target.ChampionSpellRules ??= new List<ChampionSpellRule>();
+                    var existingKeys = new HashSet<(int ChampionId, SpellRuleMode Mode)>(
+                        target.ChampionSpellRules.Select(r => (r.ChampionId, r.Mode)));
+
+                    foreach (ChampionSpellRule rule in incomingSrSpells)
+                    {
+                        if (existingKeys.Add((rule.ChampionId, rule.Mode)))
+                        {
+                            target.ChampionSpellRules.Add(rule);
+                            summary.SpellAddedOrTotalCount++;
+                        }
+                        else
+                        {
+                            summary.SpellSkippedCount++;
                         }
                     }
                 }
@@ -894,34 +1031,98 @@ public static class ConfigTransferService
 
     private static void MigrateLegacyAramToSummonersRift(ConfigTransferBundle bundle)
     {
-        if (bundle.SummonersRift != null || bundle.AramWishlist == null)
-            return;
-
-        AramWishlistSection legacy = bundle.AramWishlist;
-        bool hasLegacySr = legacy.AutoBanEnabled.HasValue ||
-                           legacy.AutoBanChampionIds != null ||
-                           legacy.AutoBanConfirmEnabled.HasValue ||
-                           legacy.AutoBanConfirmRemainingSeconds.HasValue ||
-                           legacy.AutoHoverEnabled.HasValue ||
-                           legacy.AutoHoverChampionIds != null ||
-                           legacy.AutoHoverMode.HasValue ||
-                           legacy.AutoLockInEnabled.HasValue ||
-                           legacy.AutoLockInRemainingSeconds.HasValue;
-
-        if (!hasLegacySr) return;
-
-        bundle.SummonersRift = new SummonersRiftSection
+        if (bundle.SummonersRift == null && bundle.AramWishlist != null)
         {
-            AutoBanEnabled = legacy.AutoBanEnabled,
-            AutoBanChampionIds = legacy.AutoBanChampionIds,
-            AutoBanConfirmEnabled = legacy.AutoBanConfirmEnabled,
-            AutoBanConfirmRemainingSeconds = legacy.AutoBanConfirmRemainingSeconds,
-            AutoHoverEnabled = legacy.AutoHoverEnabled,
-            AutoHoverChampionIds = legacy.AutoHoverChampionIds,
-            AutoHoverMode = legacy.AutoHoverMode,
-            AutoLockInEnabled = legacy.AutoLockInEnabled,
-            AutoLockInRemainingSeconds = legacy.AutoLockInRemainingSeconds
-        };
+            AramWishlistSection legacy = bundle.AramWishlist;
+            bool hasLegacySr = legacy.AutoBanEnabled.HasValue ||
+                               legacy.AutoBanChampionIds != null ||
+                               legacy.AutoBanConfirmEnabled.HasValue ||
+                               legacy.AutoBanConfirmRemainingSeconds.HasValue ||
+                               legacy.AutoHoverEnabled.HasValue ||
+                               legacy.AutoHoverChampionIds != null ||
+                               legacy.AutoHoverMode.HasValue ||
+                               legacy.AutoLockInEnabled.HasValue ||
+                               legacy.AutoLockInRemainingSeconds.HasValue;
+
+            if (hasLegacySr)
+            {
+                bundle.SummonersRift = new SummonersRiftSection
+                {
+                    AutoBanEnabled = legacy.AutoBanEnabled,
+                    AutoBanChampionIds = legacy.AutoBanChampionIds,
+                    AutoBanConfirmEnabled = legacy.AutoBanConfirmEnabled,
+                    AutoBanConfirmRemainingSeconds = legacy.AutoBanConfirmRemainingSeconds,
+                    AutoHoverEnabled = legacy.AutoHoverEnabled,
+                    AutoHoverChampionIds = legacy.AutoHoverChampionIds,
+                    AutoHoverMode = legacy.AutoHoverMode,
+                    AutoLockInEnabled = legacy.AutoLockInEnabled,
+                    AutoLockInRemainingSeconds = legacy.AutoLockInRemainingSeconds
+                };
+            }
+        }
+
+        if (bundle.SpellRules != null)
+        {
+            SpellRulesSection legacySpells = bundle.SpellRules;
+            var aramRules = new List<ChampionSpellRule>();
+            var srRules = new List<ChampionSpellRule>();
+
+            if (legacySpells.ChampionSpellRules != null)
+            {
+                foreach (ChampionSpellRule r in SanitizeSpellRules(legacySpells.ChampionSpellRules))
+                {
+                    if (r.Mode == SpellRuleMode.AramOnly)
+                    {
+                        if (GameDataService.IsAramValidSpell(r.Spell1Id) && GameDataService.IsAramValidSpell(r.Spell2Id))
+                            aramRules.Add(r);
+                    }
+                    else if (r.Mode == SpellRuleMode.SummonersRiftOnly)
+                    {
+                        srRules.Add(r);
+                    }
+                    else
+                    {
+                        srRules.Add(new ChampionSpellRule
+                        {
+                            ChampionId = r.ChampionId,
+                            ChampionName = r.ChampionName,
+                            Spell1Id = r.Spell1Id,
+                            Spell2Id = r.Spell2Id,
+                            Mode = SpellRuleMode.SummonersRiftOnly
+                        });
+
+                        if (GameDataService.IsAramValidSpell(r.Spell1Id) && GameDataService.IsAramValidSpell(r.Spell2Id))
+                        {
+                            aramRules.Add(new ChampionSpellRule
+                            {
+                                ChampionId = r.ChampionId,
+                                ChampionName = r.ChampionName,
+                                Spell1Id = r.Spell1Id,
+                                Spell2Id = r.Spell2Id,
+                                Mode = SpellRuleMode.AramOnly
+                            });
+                        }
+                    }
+                }
+            }
+
+            if (aramRules.Count > 0 || legacySpells.AutoSummonerSpellsEnabled.HasValue)
+            {
+                bundle.AramWishlist ??= new AramWishlistSection();
+                bundle.AramWishlist.AramChampionSpellRules ??= aramRules;
+                if (!bundle.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue && aramRules.Count > 0)
+                    bundle.AramWishlist.AramAutoSummonerSpellsEnabled = legacySpells.AutoSummonerSpellsEnabled;
+            }
+
+            if (srRules.Count > 0 || legacySpells.AutoSummonerSpellsEnabled.HasValue)
+            {
+                bundle.SummonersRift ??= new SummonersRiftSection();
+                bundle.SummonersRift.ChampionSpellRules ??= srRules;
+                bundle.SummonersRift.AutoSummonerSpellsEnabled ??= legacySpells.AutoSummonerSpellsEnabled;
+            }
+
+            bundle.SpellRules = null;
+        }
     }
 
     private static List<ChampionSpellRule> SanitizeSpellRules(IEnumerable<ChampionSpellRule>? rules)

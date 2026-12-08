@@ -70,6 +70,12 @@
 
     <sys:String x:Key="Str_SpellsTitle">Hechizos Automáticos por Campeón (D / F)</sys:String>
     <sys:String x:Key="Str_SpellsDesc">Configura automáticamente D (hechizo 1) y F (hechizo 2) en selección de campeón según tus reglas.</sys:String>
+    <sys:String x:Key="Str_AramSpellsTitle">Hechizos Automáticos en ARAM (D / F)</sys:String>
+    <sys:String x:Key="Str_AramSpellsDesc">Aplica hechizos válidos de ARAM al recibir, intercambiar o tomar un campeón del banquillo según regla o por defecto.</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellTitle">Hechizos por defecto en ARAM</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellDesc">Se aplica cuando tu campeón de ARAM no tiene una regla específica.</sys:String>
+    <sys:String x:Key="Str_SrSpellsTitle">Hechizos en Grieta del Invocador (D / F)</sys:String>
+    <sys:String x:Key="Str_SrSpellsDesc">Solo aplica en Grieta del Invocador (incluye Aplastar y Teleportar).</sys:String>
     <sys:String x:Key="Str_ModeAll">Todos los modos</sys:String>
     <sys:String x:Key="Str_ModeAramOnly">Solo ARAM</sys:String>
     <sys:String x:Key="Str_ModeSR">Grieta del Invocador</sys:String>

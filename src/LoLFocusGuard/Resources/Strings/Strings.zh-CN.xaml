@@ -70,6 +70,12 @@
 
     <sys:String x:Key="Str_SpellsTitle">英雄对应自动切换召唤师技能（D / F）</sys:String>
     <sys:String x:Key="Str_SpellsDesc">选人或换人后若英雄符合下方规则，自动应用指定的 D 键与 F 键召唤师技能。</sys:String>
+    <sys:String x:Key="Str_AramSpellsTitle">大乱斗英雄对应自动切换召唤师技能（D / F）</sys:String>
+    <sys:String x:Key="Str_AramSpellsDesc">进入大乱斗选人、换人或抢板凳成功后，按英雄规则或默认规则自动切换 D / F 技能（仅显示 ARAM 可用技能）。</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellTitle">大乱斗默认技能（未指定英雄时应用）</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellDesc">当随机到的英雄未配置专属规则时，自动应用此组默认 D / F 召唤师技能。</sys:String>
+    <sys:String x:Key="Str_SrSpellsTitle">召唤师峡谷英雄对应自动切换召唤师技能（D / F）</sys:String>
+    <sys:String x:Key="Str_SrSpellsDesc">仅用于召唤师峡谷模式，选人或换人后按英雄规则自动切换 D / F 技能（含惩戒与传送）。</sys:String>
     <sys:String x:Key="Str_ModeAll">全部模式</sys:String>
     <sys:String x:Key="Str_ModeAramOnly">仅限大乱斗 ARAM</sys:String>
     <sys:String x:Key="Str_ModeSR">仅限召唤师峡谷</sys:String>

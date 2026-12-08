@@ -870,6 +870,252 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- ARAM Champion -> Summoner Spells (D / F) -->
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="16,14"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_AramSpellsTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AramSpellsDesc}"
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AramAutoSpellsToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <!-- ARAM Default Fallback Rule -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="8" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{DynamicResource Str_AramDefaultSpellTitle}" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="{DynamicResource Str_AramDefaultSpellDesc}"
+                                                       FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,12,0" />
+                                        </StackPanel>
+                                        <CheckBox x:Name="AramDefaultSpellToggle"
+                                                  Grid.Column="1"
+                                                  Style="{StaticResource ToggleSwitchStyle}"
+                                                  VerticalAlignment="Center"
+                                                  Checked="OnSettingChanged"
+                                                  Unchecked="OnSettingChanged" />
+                                    </Grid>
+                                    <Grid Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="D:" VerticalAlignment="Center" Foreground="{StaticResource AccentGold}" FontWeight="Bold" />
+                                        <ComboBox x:Name="AramDefaultSpell1ComboBox" Grid.Column="2" Height="34" SelectionChanged="OnAramDefaultSpellChanged">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Border Width="20" Height="20" CornerRadius="4" Background="#1E293B" ClipToBounds="True" Margin="0,0,8,0">
+                                                            <Image Source="{Binding Icon}" Width="20" Height="20" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Grid.Column="4" Text="F:" VerticalAlignment="Center" Foreground="{StaticResource AccentTeal}" FontWeight="Bold" />
+                                        <ComboBox x:Name="AramDefaultSpell2ComboBox" Grid.Column="6" Height="34" SelectionChanged="OnAramDefaultSpellChanged">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Border Width="20" Height="20" CornerRadius="4" Background="#1E293B" ClipToBounds="True" Margin="0,0,8,0">
+                                                            <Image Source="{Binding Icon}" Width="20" Height="20" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,0,0,12" />
+
+                                <!-- ARAM Champion-Specific Rules -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0"
+                                                Background="{DynamicResource BgInput}"
+                                                BorderBrush="{DynamicResource BorderSubtle}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="8,4"
+                                                Height="34">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="24"
+                                                        Height="24"
+                                                        CornerRadius="5"
+                                                        Background="{DynamicResource BgSurface}"
+                                                        ClipToBounds="True"
+                                                        Margin="0,0,8,0">
+                                                    <Image x:Name="SelectedAramSpellChampIcon" Width="24" Height="24" Stretch="UniformToFill" />
+                                                </Border>
+                                                <TextBlock x:Name="SelectedAramSpellChampText"
+                                                           Text="{DynamicResource Str_NoChampionSelected}"
+                                                           FontSize="12.5"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource TextPrimary}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Button Grid.Column="2"
+                                                Content="{DynamicResource Str_SelectChampionBtn}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Height="34"
+                                                Click="OnPickAramSpellChampionClick" />
+                                    </Grid>
+
+                                    <Grid Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="D:" VerticalAlignment="Center" Foreground="{StaticResource AccentGold}" FontWeight="Bold" />
+                                        <ComboBox x:Name="AramSpell1ComboBox" Grid.Column="2" Height="34">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Border Width="20" Height="20" CornerRadius="4" Background="#1E293B" ClipToBounds="True" Margin="0,0,8,0">
+                                                            <Image Source="{Binding Icon}" Width="20" Height="20" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Grid.Column="4" Text="F:" VerticalAlignment="Center" Foreground="{StaticResource AccentTeal}" FontWeight="Bold" />
+                                        <ComboBox x:Name="AramSpell2ComboBox" Grid.Column="6" Height="34">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Border Width="20" Height="20" CornerRadius="4" Background="#1E293B" ClipToBounds="True" Margin="0,0,8,0">
+                                                            <Image Source="{Binding Icon}" Width="20" Height="20" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <Button Grid.Column="8" Content="{DynamicResource Str_AddUpdateRule}" Height="34" Style="{StaticResource PrimaryButtonStyle}" Click="OnAddAramSpellRuleClick" />
+                                    </Grid>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ListBox x:Name="AramSpellRulesListBox"
+                                             Grid.Column="0"
+                                             Height="135"
+                                             Background="{DynamicResource BgInput}"
+                                             BorderBrush="{DynamicResource BorderSubtle}"
+                                             BorderThickness="1"
+                                             Foreground="{DynamicResource TextPrimary}">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="8,5" />
+                                                <Setter Property="Margin" Value="2,1" />
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="140" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="5" Background="#1E293B" ClipToBounds="True" Margin="0,0,8,0">
+                                                        <Image Source="{Binding ChampionIcon}" Width="26" Height="26" Stretch="UniformToFill" />
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" Text="{Binding ChampionName}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,12,0">
+                                                        <TextBlock Text="D:" Foreground="#C89B3C" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                        <Border Width="20" Height="20" CornerRadius="4" Background="#1E293B" ClipToBounds="True" Margin="0,0,5,0">
+                                                            <Image Source="{Binding Spell1Icon}" Width="20" Height="20" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Spell1Name}" FontSize="12" VerticalAlignment="Center" />
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                        <TextBlock Text="F:" Foreground="#0AC8B9" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                        <Border Width="20" Height="20" CornerRadius="4" Background="#1E293B" ClipToBounds="True" Margin="0,0,5,0">
+                                                            <Image Source="{Binding Spell2Icon}" Width="20" Height="20" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Spell2Name}" FontSize="12" VerticalAlignment="Center" />
+                                                    </StackPanel>
+
+                                                    <TextBlock Grid.Column="4" Text="{Binding ModeLabel}" FontSize="11.5" Foreground="#94A3B8" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <Button Grid.Column="2"
+                                            Content="{DynamicResource Str_DeleteRule}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            MinWidth="128"
+                                            VerticalAlignment="Top"
+                                            Click="OnDeleteAramSpellRuleClick" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Section 2: Summoner's Rift -->
                         <StackPanel Orientation="Horizontal" Margin="2,6,0,8">
                             <Border Width="3" Height="15" CornerRadius="1.5" Background="{DynamicResource AccentGold}" Margin="0,0,8,0" VerticalAlignment="Center" />
@@ -1126,8 +1372,8 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{DynamicResource Str_SpellsTitle}" FontSize="14.5" FontWeight="SemiBold" />
-                                        <TextBlock Text="{DynamicResource Str_SpellsDesc}"
+                                        <TextBlock Text="{DynamicResource Str_SrSpellsTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_SrSpellsDesc}"
                                                    FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
                                     </StackPanel>
                                     <CheckBox x:Name="AutoSpellsToggle"
@@ -1152,8 +1398,6 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="10" />
                                             <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="165" />
                                         </Grid.ColumnDefinitions>
 
                                         <!-- Selected Champion Preview Pill -->
@@ -1186,15 +1430,6 @@
                                                 Style="{StaticResource SecondaryButtonStyle}"
                                                 Height="34"
                                                 Click="OnPickSpellChampionClick" />
-
-                                        <ComboBox x:Name="SpellModeComboBox"
-                                                  Grid.Column="4"
-                                                  Height="34"
-                                                  SelectedIndex="0">
-                                            <ComboBoxItem Content="{DynamicResource Str_ModeAll}" Tag="All" />
-                                            <ComboBoxItem Content="{DynamicResource Str_ModeAramOnly}" Tag="AramOnly" />
-                                            <ComboBoxItem Content="{DynamicResource Str_ModeSR}" Tag="SummonersRiftOnly" />
-                                        </ComboBox>
                                     </Grid>
 
                                     <Grid Grid.Row="2">

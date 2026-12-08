@@ -55,7 +55,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - `scripts\build-channel.ps1`：支援 `-Channel beta` / `-Channel dev`，自動編譯並打包對應通道 `.zip` 與 `SHA256SUMS.txt` 至 `dist/`（三層漸進通道架構：`dev` → `beta` → `stable`）。
 
 ### FeatureFlags 通道功能分配規範
-- **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊；「搶角與技能」明確劃分為「單中區 ARAM 搶角」與「召喚峽谷區自動 Ban 角／自動選喜好英雄與倒數鎖定／召喚師技能自動切換」；一鍵摳字）。
+- **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊；「搶角與技能」明確劃分為「單中區 ARAM 搶角與專屬 D / F 召喚師技能（含預設規則與 ARAM 技能過濾）」與「召喚峽谷區自動 Ban 角／自動選喜好英雄與倒數鎖定／召喚峽谷 D / F 召喚師技能自動切換」；一鍵摳字）。
 - **`beta`（測試版，包含全部 `stable` 功能）**：
   - `beta.early-access`：搶先體驗與純 C# 免 UAC Zip 一鍵自動更新。
   - `beta.random-quote-pool`：一鍵摳字隨機語錄池。

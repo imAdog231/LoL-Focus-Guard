@@ -70,6 +70,12 @@
 
     <sys:String x:Key="Str_SpellsTitle">Automatische Beschwörerzauber pro Champion (D / F)</sys:String>
     <sys:String x:Key="Str_SpellsDesc">Setzt D (Zauber 1) und F (Zauber 2) in der Champion-Auswahl automatisch gemäß deinen Regeln.</sys:String>
+    <sys:String x:Key="Str_AramSpellsTitle">ARAM-Beschwörerzauber pro Champion (D / F)</sys:String>
+    <sys:String x:Key="Str_AramSpellsDesc">Setzt ARAM-Zauber bei Champion-Zuweisung, Tausch oder Bank-Snipe automatisch gemäß Champion- oder Standardregel.</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellTitle">ARAM-Standardzauber (Fallback)</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellDesc">Wird angewendet, wenn keine Champion-Regel für ARAM definiert ist.</sys:String>
+    <sys:String x:Key="Str_SrSpellsTitle">Kluft-Beschwörerzauber pro Champion (D / F)</sys:String>
+    <sys:String x:Key="Str_SrSpellsDesc">Gilt nur für Kluft der Beschwörer (inkl. Zerschmettern &amp; Teleportation).</sys:String>
     <sys:String x:Key="Str_ModeAll">Alle Modi</sys:String>
     <sys:String x:Key="Str_ModeAramOnly">Nur ARAM</sys:String>
     <sys:String x:Key="Str_ModeSR">Kluft der Beschwörer</sys:String>

@@ -70,6 +70,12 @@
 
     <sys:String x:Key="Str_SpellsTitle">챔피언별 소환사 주문 자동 설정 (D / F)</sys:String>
     <sys:String x:Key="Str_SpellsDesc">챔피언 선택 또는 교환 시 규칙과 일치하면 지정한 D / F 소환사 주문을 자동 적용합니다.</sys:String>
+    <sys:String x:Key="Str_AramSpellsTitle">칼바람 나락 소환사 주문 자동 설정 (D / F)</sys:String>
+    <sys:String x:Key="Str_AramSpellsDesc">칼바람 나락에서 챔피언 배정/교환/벤치 스나이프 성공 시 개별 규칙 또는 기본 규칙으로 D / F 주문을 자동 전환합니다.</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellTitle">칼바람 기본 주문 (미지정 챔피언용)</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellDesc">개별 규칙이 없는 챔피언에게 자동으로 적용할 기본 D / F 소환사 주문입니다.</sys:String>
+    <sys:String x:Key="Str_SrSpellsTitle">소환사의 협곡 소환사 주문 자동 설정 (D / F)</sys:String>
+    <sys:String x:Key="Str_SrSpellsDesc">소환사의 협곡 전용(강타/순간이동 포함)으로 규칙 일치 시 D / F 주문을 자동 적용합니다.</sys:String>
     <sys:String x:Key="Str_ModeAll">모든 모드</sys:String>
     <sys:String x:Key="Str_ModeAramOnly">칼바람 나락 전용</sys:String>
     <sys:String x:Key="Str_ModeSR">소환사의 협곡</sys:String>

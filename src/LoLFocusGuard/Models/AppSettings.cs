@@ -27,7 +27,15 @@ public sealed class AppSettings
     public bool AramBenchSniperEnabled { get; set; } = false;
     public List<int> AramWishlistChampionIds { get; set; } = new();
 
-    // Champion -> Summoner Spells Auto-Switch (disabled by default)
+    // ARAM Champion -> Summoner Spells Auto-Switch (disabled by default)
+    public bool AramAutoSummonerSpellsEnabled { get; set; } = false;
+    public bool AramDefaultSpellEnabled { get; set; } = true;
+    public int AramDefaultSpell1Id { get; set; } = 4; // Flash
+    public int AramDefaultSpell2Id { get; set; } = 32; // Mark (Snowball)
+    public List<ChampionSpellRule> AramChampionSpellRules { get; set; } = new();
+    public bool AramSpellRulesMigrated { get; set; } = false;
+
+    // Summoner's Rift Champion -> Summoner Spells Auto-Switch (disabled by default)
     public bool AutoSummonerSpellsEnabled { get; set; } = false;
     public List<ChampionSpellRule> ChampionSpellRules { get; set; } = new();
 

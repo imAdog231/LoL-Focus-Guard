@@ -17,6 +17,8 @@ public sealed class GameDataService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly HashSet<int> StandardSpellIds = new() { 1, 3, 4, 6, 7, 11, 12, 13, 14, 21, 32 };
+    private static readonly HashSet<int> AramSpellIds = new() { 1, 3, 4, 6, 7, 13, 14, 21, 32 };
+    private static readonly HashSet<int> SummonersRiftSpellIds = new() { 1, 3, 4, 6, 7, 11, 12, 14, 21 };
     private static readonly string[] ExcludedAliasPrefixes = { "Strawberry", "Ruby", "DoomBot", "Practice", "TFT" };
 
     private readonly string _cachePath;
@@ -57,6 +59,32 @@ public sealed class GameDataService
             return _cache.Spells.ToList();
         }
     }
+
+    public IReadOnlyList<SummonerSpellInfo> GetAramSpells()
+    {
+        lock (_lock)
+        {
+            return _cache.Spells
+                .Where(s => s.Id != 11 && s.Id != 12 &&
+                            (AramSpellIds.Contains(s.Id) ||
+                             s.GameModes.Any(m => m.Equals("ARAM", StringComparison.OrdinalIgnoreCase))))
+                .ToList();
+        }
+    }
+
+    public IReadOnlyList<SummonerSpellInfo> GetSummonersRiftSpells()
+    {
+        lock (_lock)
+        {
+            return _cache.Spells
+                .Where(s => s.Id != 13 && s.Id != 32 &&
+                            (SummonersRiftSpellIds.Contains(s.Id) ||
+                             s.GameModes.Any(m => m.Equals("CLASSIC", StringComparison.OrdinalIgnoreCase))))
+                .ToList();
+        }
+    }
+
+    public static bool IsAramValidSpell(int spellId) => AramSpellIds.Contains(spellId);
 
     public string GetChampionName(int championId)
     {

@@ -13,7 +13,7 @@ public enum ConfigModules
     QuickChat = 1 << 3,
     AppearanceSystem = 1 << 4,
     SummonersRiftPickBan = 1 << 5,
-    All = FocusQueue | AramWishlist | SummonersRiftPickBan | SpellRules | QuickChat | AppearanceSystem
+    All = FocusQueue | AramWishlist | SummonersRiftPickBan | QuickChat | AppearanceSystem
 }
 
 public enum ListConflictStrategy
@@ -31,17 +31,18 @@ public sealed class ConfigTransferSelection
     public bool PostGameAndPlayAgain { get; set; }
     public bool FocusAutoTransferOwner { get; set; }
 
-    // 2. ARAM Selection
+    // 2. ARAM Selection & Spells
     public bool AramBenchEnabledFlag { get; set; }
     public List<int> SelectedAramChampionIds { get; set; } = new();
+    public bool AramAutoSummonerSpellsFlag { get; set; }
+    public bool AramDefaultSpellFlag { get; set; }
+    public HashSet<int> SelectedAramSpellRuleChampionIds { get; set; } = new();
 
-    // 2b. Summoner's Rift Pick & Ban
+    // 2b. Summoner's Rift Pick, Ban & Spells
     public bool AutoBanFlag { get; set; }
     public List<int> SelectedAutoBanChampionIds { get; set; } = new();
     public bool AutoHoverAndLock { get; set; }
     public List<int> SelectedAutoHoverChampionIds { get; set; } = new();
-
-    // 3. Summoner Spell Rules
     public bool AutoSummonerSpellsFlag { get; set; }
     public HashSet<(int ChampionId, SpellRuleMode Mode)> SelectedSpellRules { get; set; } = new();
 
@@ -61,12 +62,19 @@ public sealed class ConfigTransferSelection
         ConfigModules mask = ConfigModules.None;
         if (FocusGuard || FocusPopupPolicies || AutoAccept || PostGameAndPlayAgain || FocusAutoTransferOwner)
             mask |= ConfigModules.FocusQueue;
-        if (AramBenchEnabledFlag || SelectedAramChampionIds.Count > 0)
+        if (AramBenchEnabledFlag ||
+            SelectedAramChampionIds.Count > 0 ||
+            AramAutoSummonerSpellsFlag ||
+            AramDefaultSpellFlag ||
+            SelectedAramSpellRuleChampionIds.Count > 0)
             mask |= ConfigModules.AramWishlist;
-        if (AutoBanFlag || SelectedAutoBanChampionIds.Count > 0 || AutoHoverAndLock || SelectedAutoHoverChampionIds.Count > 0)
+        if (AutoBanFlag ||
+            SelectedAutoBanChampionIds.Count > 0 ||
+            AutoHoverAndLock ||
+            SelectedAutoHoverChampionIds.Count > 0 ||
+            AutoSummonerSpellsFlag ||
+            SelectedSpellRules.Count > 0)
             mask |= ConfigModules.SummonersRiftPickBan;
-        if (AutoSummonerSpellsFlag || SelectedSpellRules.Count > 0)
-            mask |= ConfigModules.SpellRules;
         if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ZhuyinToggleSettings)
             mask |= ConfigModules.QuickChat;
         if (Theme || Language || SystemBehavior)
@@ -114,6 +122,11 @@ public sealed class AramWishlistSection
 {
     public bool? AramBenchSniperEnabled { get; set; }
     public List<int>? AramWishlistChampionIds { get; set; }
+    public bool? AramAutoSummonerSpellsEnabled { get; set; }
+    public bool? AramDefaultSpellEnabled { get; set; }
+    public int? AramDefaultSpell1Id { get; set; }
+    public int? AramDefaultSpell2Id { get; set; }
+    public List<ChampionSpellRule>? AramChampionSpellRules { get; set; }
     public bool? AutoHoverEnabled { get; set; }
     public List<int>? AutoHoverChampionIds { get; set; }
     public SpellRuleMode? AutoHoverMode { get; set; }
@@ -136,6 +149,8 @@ public sealed class SummonersRiftSection
     public SpellRuleMode? AutoHoverMode { get; set; }
     public bool? AutoLockInEnabled { get; set; }
     public int? AutoLockInRemainingSeconds { get; set; }
+    public bool? AutoSummonerSpellsEnabled { get; set; }
+    public List<ChampionSpellRule>? ChampionSpellRules { get; set; }
 }
 
 public sealed class SpellRulesSection

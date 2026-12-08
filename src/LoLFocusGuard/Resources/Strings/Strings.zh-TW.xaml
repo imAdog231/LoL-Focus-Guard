@@ -70,6 +70,12 @@
 
     <sys:String x:Key="Str_SpellsTitle">英雄對應自動切換召喚師技能（D / F）</sys:String>
     <sys:String x:Key="Str_SpellsDesc">選角或換角後若英雄符合下方規則，自動套用指定的 D 鍵與 F 鍵召喚師技能。</sys:String>
+    <sys:String x:Key="Str_AramSpellsTitle">單中英雄對應自動切換召喚師技能（D / F）</sys:String>
+    <sys:String x:Key="Str_AramSpellsDesc">進入單中選角、交換或搶板凳成功後，依指定英雄規則或單中預設規則自動切換 D / F 技能（僅列出 ARAM 可用技能）。</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellTitle">單中預設技能（未指定英雄時套用）</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellDesc">當抽到的英雄未設定專屬規則時，自動套用此組預設 D / F 召喚師技能。</sys:String>
+    <sys:String x:Key="Str_SrSpellsTitle">召喚峽谷英雄對應自動切換召喚師技能（D / F）</sys:String>
+    <sys:String x:Key="Str_SrSpellsDesc">僅套用於召喚峽谷模式，選角或換角後依英雄規則自動切換 D / F 技能（含重擊與傳送）。</sys:String>
     <sys:String x:Key="Str_ModeAll">全部模式</sys:String>
     <sys:String x:Key="Str_ModeAramOnly">僅限單中 ARAM</sys:String>
     <sys:String x:Key="Str_ModeSR">僅限召喚峽谷</sys:String>

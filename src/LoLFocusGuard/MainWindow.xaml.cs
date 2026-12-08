@@ -89,6 +89,7 @@ public partial class MainWindow : Window
 
     private UpdateCheckResult? _pendingUpdate;
     private ChampionInfo? _selectedSpellChampion;
+    private ChampionInfo? _selectedAramSpellChampion;
     private DateTime _postGameExemptUntilUtc = DateTime.MinValue;
     private bool _wasPostGameExemptActive;
     private bool _lolDetected;
@@ -162,6 +163,8 @@ public partial class MainWindow : Window
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
         FriendAutoUpdateToggle.IsChecked = _settings.AutoUpdateOnStartupForPreRelease;
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
+        AramAutoSpellsToggle.IsChecked = _settings.AramAutoSummonerSpellsEnabled;
+        AramDefaultSpellToggle.IsChecked = _settings.AramDefaultSpellEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
         AutoPlayAgainToggle.IsChecked = _settings.AutoPlayAgainEnabled;
@@ -466,7 +469,8 @@ public partial class MainWindow : Window
         SidebarFocusSummary.Text = LocalizationService.Format("Str_SummaryFocus", _settings.FocusGuardEnabled ? on : off);
         SidebarQueueSummary.Text = LocalizationService.Format("Str_SummaryQueue", _settings.AutoAcceptEnabled ? on : off);
         SidebarAramSummary.Text = LocalizationService.Format("Str_SummaryAram", _settings.AramBenchSniperEnabled ? on : off);
-        SidebarSpellSummary.Text = LocalizationService.Format("Str_SummarySpell", _settings.AutoSummonerSpellsEnabled ? on : off);
+        bool anySpellsOn = _settings.AutoSummonerSpellsEnabled || _settings.AramAutoSummonerSpellsEnabled;
+        SidebarSpellSummary.Text = LocalizationService.Format("Str_SummarySpell", anySpellsOn ? on : off);
         SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChat", _settings.QuickChatEnabled ? on : off);
         SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, _settings.QuickChatEnabled ? "ExpStatusOn" : "ExpStatusOff");
         SidebarChatSummary.FontWeight = _settings.QuickChatEnabled ? FontWeights.Bold : FontWeights.Normal;
@@ -506,16 +510,18 @@ public partial class MainWindow : Window
     private void RefreshGameDataPickers()
     {
         IReadOnlyList<ChampionInfo> champs = _gameDataService.GetChampions();
-        IReadOnlyList<SummonerSpellInfo> spells = _gameDataService.GetSpells();
+        IReadOnlyList<SummonerSpellInfo> allSpells = _gameDataService.GetSpells();
+        IReadOnlyList<SummonerSpellInfo> srSpells = _gameDataService.GetSummonersRiftSpells();
+        IReadOnlyList<SummonerSpellInfo> aramSpells = _gameDataService.GetAramSpells();
 
         GameDataStatusText.Text = champs.Count > 0
-            ? LocalizationService.Format("Str_GameDataLoaded", champs.Count, spells.Count)
+            ? LocalizationService.Format("Str_GameDataLoaded", champs.Count, allSpells.Count)
             : LocalizationService.Get("Str_GameDataWaiting");
 
         int? prevS1 = (Spell1ComboBox.SelectedItem as SpellComboItemView)?.Spell.Id;
         int? prevS2 = (Spell2ComboBox.SelectedItem as SpellComboItemView)?.Spell.Id;
 
-        List<SpellComboItemView> spellItems = spells
+        List<SpellComboItemView> srSpellItems = srSpells
             .Select(s => new SpellComboItemView
             {
                 Spell = s,
@@ -523,17 +529,47 @@ public partial class MainWindow : Window
             })
             .ToList();
 
-        Spell1ComboBox.ItemsSource = spellItems;
-        Spell2ComboBox.ItemsSource = spellItems;
+        Spell1ComboBox.ItemsSource = srSpellItems;
+        Spell2ComboBox.ItemsSource = srSpellItems;
 
-        Spell1ComboBox.SelectedItem = spellItems.FirstOrDefault(s => s.Spell.Id == (prevS1 ?? 4)) ?? spellItems.FirstOrDefault();
-        Spell2ComboBox.SelectedItem = spellItems.FirstOrDefault(s => s.Spell.Id == (prevS2 ?? 14)) ?? spellItems.FirstOrDefault();
+        Spell1ComboBox.SelectedItem = srSpellItems.FirstOrDefault(s => s.Spell.Id == (prevS1 ?? 4)) ?? srSpellItems.FirstOrDefault();
+        Spell2ComboBox.SelectedItem = srSpellItems.FirstOrDefault(s => s.Spell.Id == (prevS2 ?? 14)) ?? srSpellItems.FirstOrDefault();
+
+        int? prevAramS1 = (AramSpell1ComboBox.SelectedItem as SpellComboItemView)?.Spell.Id;
+        int? prevAramS2 = (AramSpell2ComboBox.SelectedItem as SpellComboItemView)?.Spell.Id;
+
+        List<SpellComboItemView> aramSpellItems = aramSpells
+            .Select(s => new SpellComboItemView
+            {
+                Spell = s,
+                Icon = _gameDataService.GetSpellIcon(s.Id)
+            })
+            .ToList();
+
+        bool prevInit = _isInitializing;
+        _isInitializing = true;
+        AramDefaultSpell1ComboBox.ItemsSource = aramSpellItems;
+        AramDefaultSpell2ComboBox.ItemsSource = aramSpellItems;
+        AramDefaultSpell1ComboBox.SelectedItem = aramSpellItems.FirstOrDefault(s => s.Spell.Id == _settings.AramDefaultSpell1Id)
+                                                  ?? aramSpellItems.FirstOrDefault(s => s.Spell.Id == 4)
+                                                  ?? aramSpellItems.FirstOrDefault();
+        AramDefaultSpell2ComboBox.SelectedItem = aramSpellItems.FirstOrDefault(s => s.Spell.Id == _settings.AramDefaultSpell2Id)
+                                                  ?? aramSpellItems.FirstOrDefault(s => s.Spell.Id == 32)
+                                                  ?? aramSpellItems.FirstOrDefault();
+        _isInitializing = prevInit;
+
+        AramSpell1ComboBox.ItemsSource = aramSpellItems;
+        AramSpell2ComboBox.ItemsSource = aramSpellItems;
+        AramSpell1ComboBox.SelectedItem = aramSpellItems.FirstOrDefault(s => s.Spell.Id == (prevAramS1 ?? 4)) ?? aramSpellItems.FirstOrDefault();
+        AramSpell2ComboBox.SelectedItem = aramSpellItems.FirstOrDefault(s => s.Spell.Id == (prevAramS2 ?? 32)) ?? aramSpellItems.FirstOrDefault();
 
         UpdateSelectedSpellChampionPreview();
+        UpdateSelectedAramSpellChampionPreview();
         RefreshAramWishlistUi();
         RefreshAutoBanUi();
         RefreshAutoHoverUi();
         RefreshSpellRulesUi();
+        RefreshAramSpellRulesUi();
     }
 
     private void UpdateSelectedSpellChampionPreview()
@@ -547,6 +583,20 @@ public partial class MainWindow : Window
         {
             SelectedSpellChampIcon.Source = _gameDataService.GetChampionIcon(_selectedSpellChampion.Id);
             SelectedSpellChampText.Text = _selectedSpellChampion.Name;
+        }
+    }
+
+    private void UpdateSelectedAramSpellChampionPreview()
+    {
+        if (_selectedAramSpellChampion == null)
+        {
+            SelectedAramSpellChampIcon.Source = null;
+            SelectedAramSpellChampText.Text = LocalizationService.Get("Str_NoChampionSelected");
+        }
+        else
+        {
+            SelectedAramSpellChampIcon.Source = _gameDataService.GetChampionIcon(_selectedAramSpellChampion.Id);
+            SelectedAramSpellChampText.Text = _selectedAramSpellChampion.Name;
         }
     }
 
@@ -804,6 +854,34 @@ public partial class MainWindow : Window
         SpellRulesListBox.ItemsSource = items;
     }
 
+    private void RefreshAramSpellRulesUi()
+    {
+        List<SpellRuleItemView> items = _settings.AramChampionSpellRules
+            .Select(r =>
+            {
+                string champ = string.IsNullOrEmpty(r.ChampionName)
+                    ? _gameDataService.GetChampionName(r.ChampionId)
+                    : r.ChampionName;
+                string dName = _gameDataService.GetSpellName(r.Spell1Id);
+                string fName = _gameDataService.GetSpellName(r.Spell2Id);
+
+                return new SpellRuleItemView
+                {
+                    Rule = r,
+                    ChampionIcon = _gameDataService.GetChampionIcon(r.ChampionId),
+                    ChampionName = champ,
+                    Spell1Icon = _gameDataService.GetSpellIcon(r.Spell1Id),
+                    Spell1Name = dName,
+                    Spell2Icon = _gameDataService.GetSpellIcon(r.Spell2Id),
+                    Spell2Name = fName,
+                    ModeLabel = LocalizationService.Get("Str_ModeAramOnly")
+                };
+            })
+            .ToList();
+
+        AramSpellRulesListBox.ItemsSource = items;
+    }
+
     private async void OnRefreshGameDataClick(object sender, RoutedEventArgs e)
     {
         bool ok = await _lcuService.RefreshGameDataNowAsync();
@@ -835,6 +913,26 @@ public partial class MainWindow : Window
             _selectedSpellChampion = picker.SelectedChampion;
             UpdateSelectedSpellChampionPreview();
         }
+    }
+
+    private void OnPickAramSpellChampionClick(object sender, RoutedEventArgs e)
+    {
+        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
+        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        {
+            _selectedAramSpellChampion = picker.SelectedChampion;
+            UpdateSelectedAramSpellChampionPreview();
+        }
+    }
+
+    private void OnAramDefaultSpellChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (AramDefaultSpell1ComboBox.SelectedItem is SpellComboItemView s1)
+            _settings.AramDefaultSpell1Id = s1.Spell.Id;
+        if (AramDefaultSpell2ComboBox.SelectedItem is SpellComboItemView s2)
+            _settings.AramDefaultSpell2Id = s2.Spell.Id;
+        SaveAndSyncAutomationSettings();
     }
 
     private void OnMoveAramUpClick(object sender, RoutedEventArgs e)
@@ -879,19 +977,17 @@ public partial class MainWindow : Window
         if (Spell1ComboBox.SelectedItem is not SpellComboItemView s1) return;
         if (Spell2ComboBox.SelectedItem is not SpellComboItemView s2) return;
 
-        string modeTag = (SpellModeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
-        SpellRuleMode mode = Enum.TryParse<SpellRuleMode>(modeTag, out SpellRuleMode parsed)
-            ? parsed
-            : SpellRuleMode.All;
+        SpellRuleMode mode = SpellRuleMode.SummonersRiftOnly;
 
         ChampionSpellRule? existing = _settings.ChampionSpellRules
-            .FirstOrDefault(r => r.ChampionId == _selectedSpellChampion.Id && r.Mode == mode);
+            .FirstOrDefault(r => r.ChampionId == _selectedSpellChampion.Id);
 
         if (existing != null)
         {
             existing.ChampionName = _selectedSpellChampion.Name;
             existing.Spell1Id = s1.Spell.Id;
             existing.Spell2Id = s2.Spell.Id;
+            existing.Mode = mode;
         }
         else
         {
@@ -915,6 +1011,46 @@ public partial class MainWindow : Window
         _settings.ChampionSpellRules.Remove(item.Rule);
         SaveAndSyncAutomationSettings();
         RefreshSpellRulesUi();
+    }
+
+    private void OnAddAramSpellRuleClick(object sender, RoutedEventArgs e)
+    {
+        if (_selectedAramSpellChampion == null) return;
+        if (AramSpell1ComboBox.SelectedItem is not SpellComboItemView s1) return;
+        if (AramSpell2ComboBox.SelectedItem is not SpellComboItemView s2) return;
+
+        ChampionSpellRule? existing = _settings.AramChampionSpellRules
+            .FirstOrDefault(r => r.ChampionId == _selectedAramSpellChampion.Id);
+
+        if (existing != null)
+        {
+            existing.ChampionName = _selectedAramSpellChampion.Name;
+            existing.Spell1Id = s1.Spell.Id;
+            existing.Spell2Id = s2.Spell.Id;
+            existing.Mode = SpellRuleMode.AramOnly;
+        }
+        else
+        {
+            _settings.AramChampionSpellRules.Add(new ChampionSpellRule
+            {
+                ChampionId = _selectedAramSpellChampion.Id,
+                ChampionName = _selectedAramSpellChampion.Name,
+                Spell1Id = s1.Spell.Id,
+                Spell2Id = s2.Spell.Id,
+                Mode = SpellRuleMode.AramOnly
+            });
+        }
+
+        SaveAndSyncAutomationSettings();
+        RefreshAramSpellRulesUi();
+    }
+
+    private void OnDeleteAramSpellRuleClick(object sender, RoutedEventArgs e)
+    {
+        if (AramSpellRulesListBox.SelectedItem is not SpellRuleItemView item) return;
+        _settings.AramChampionSpellRules.Remove(item.Rule);
+        SaveAndSyncAutomationSettings();
+        RefreshAramSpellRulesUi();
     }
 
     private void RefreshQuickChatRulesUi()
@@ -1146,6 +1282,8 @@ public partial class MainWindow : Window
         _settings.AutoRequeueEnabled = AutoRequeueToggle.IsChecked ?? false;
         _settings.MinimizeToTrayOnClose = MinimizeToTrayToggle.IsChecked ?? true;
         _settings.AramBenchSniperEnabled = AramSniperToggle.IsChecked ?? false;
+        _settings.AramAutoSummonerSpellsEnabled = AramAutoSpellsToggle.IsChecked ?? false;
+        _settings.AramDefaultSpellEnabled = AramDefaultSpellToggle.IsChecked ?? true;
         _settings.AutoBanEnabled = AutoBanToggle.IsChecked ?? false;
         _settings.AutoBanConfirmEnabled = AutoBanConfirmToggle.IsChecked ?? true;
         _settings.AutoHoverEnabled = AutoHoverToggle.IsChecked ?? false;
@@ -1878,6 +2016,8 @@ public partial class MainWindow : Window
         _settings.AutoBanConfirmRemainingSeconds = Math.Clamp(_settings.AutoBanConfirmRemainingSeconds, 1, 15);
         AutoBanSlider.Value = _settings.AutoBanConfirmRemainingSeconds;
         AutoBanValueText.Text = $"{_settings.AutoBanConfirmRemainingSeconds}s";
+        AramAutoSpellsToggle.IsChecked = _settings.AramAutoSummonerSpellsEnabled;
+        AramDefaultSpellToggle.IsChecked = _settings.AramDefaultSpellEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
         RandomPoolToggle.IsChecked = _settings.QuickChatRandomPoolEnabled;
@@ -1913,6 +2053,8 @@ public partial class MainWindow : Window
         RefreshAutoBanUi();
         RefreshAutoHoverUi();
         RefreshSpellRulesUi();
+        RefreshAramSpellRulesUi();
+        RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
         RefreshRandomQuotesUi();
         UpdateSelectedSpellChampionPreview();

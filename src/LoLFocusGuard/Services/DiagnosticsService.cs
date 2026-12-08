@@ -49,6 +49,7 @@ public static class DiagnosticsService
         sb.AppendLine($"StartWithWindowsEnabled        : {settings.StartWithWindowsEnabled}");
         sb.AppendLine($"AutoLaunchWithLolEnabled       : {settings.AutoLaunchWithLolEnabled}");
         sb.AppendLine($"AramBenchSniperEnabled         : {settings.AramBenchSniperEnabled} (WishlistCount={settings.AramWishlistChampionIds.Count})");
+        sb.AppendLine($"AramAutoSummonerSpellsEnabled  : {settings.AramAutoSummonerSpellsEnabled} (Default={settings.AramDefaultSpellEnabled} [{settings.AramDefaultSpell1Id}/{settings.AramDefaultSpell2Id}], RuleCount={settings.AramChampionSpellRules.Count})");
         sb.AppendLine($"AutoBanEnabled                 : {settings.AutoBanEnabled} (BanCount={settings.AutoBanChampionIds.Count})");
         sb.AppendLine($"AutoHoverEnabled               : {settings.AutoHoverEnabled} (HoverCount={settings.AutoHoverChampionIds.Count}, AutoLock={settings.AutoLockInEnabled})");
         sb.AppendLine($"AutoSummonerSpellsEnabled      : {settings.AutoSummonerSpellsEnabled} (RuleCount={settings.ChampionSpellRules.Count})");

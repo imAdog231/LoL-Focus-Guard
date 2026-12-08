@@ -70,6 +70,12 @@
 
     <sys:String x:Key="Str_SpellsTitle">Sorts d'invocateur auto par champion (D / F)</sys:String>
     <sys:String x:Key="Str_SpellsDesc">Définit automatiquement D (sort 1) et F (sort 2) en sélection des champions selon vos règles.</sys:String>
+    <sys:String x:Key="Str_AramSpellsTitle">Sorts d'invocateur auto en ARAM (D / F)</sys:String>
+    <sys:String x:Key="Str_AramSpellsDesc">Applique les sorts ARAM sur tirage, échange ou banc selon la règle du champion ou la règle ARAM par défaut.</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellTitle">Sorts ARAM par défaut</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellDesc">Appliqué si votre champion ARAM n'a pas de règle spécifique.</sys:String>
+    <sys:String x:Key="Str_SrSpellsTitle">Sorts Faille de l'invocateur (D / F)</sys:String>
+    <sys:String x:Key="Str_SrSpellsDesc">S'applique uniquement dans la Faille de l'invocateur (inclut Châtiment et Téléportation).</sys:String>
     <sys:String x:Key="Str_ModeAll">Tous les modes</sys:String>
     <sys:String x:Key="Str_ModeAramOnly">ARAM uniquement</sys:String>
     <sys:String x:Key="Str_ModeSR">Faille de l'invocateur</sys:String>

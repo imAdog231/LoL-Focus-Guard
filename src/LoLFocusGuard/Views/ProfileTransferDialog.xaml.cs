@@ -23,6 +23,9 @@ public partial class ProfileTransferDialog : Window
         FocusAutoTransferOwner,
         AramBenchToggle,
         AramChampion,
+        AramSpellAutoToggle,
+        AramDefaultSpellRule,
+        AramSpellRule,
         AutoBanToggle,
         AutoBanChampion,
         AutoHoverAndLock,
@@ -393,10 +396,11 @@ public partial class ProfileTransferDialog : Window
         gFocus.InitializeState();
         _groups.Add(gFocus);
 
-        // 2. ARAM Selection
+        // 2. ARAM Selection & Spells
         bool aramChecked = initialSelection.HasFlag(ConfigModules.AramWishlist);
         List<int> aramIds = (_currentSettings.AramWishlistChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
-        var gAram = CreateGroup(ConfigModules.AramWishlist, "Str_TransferModAramTitle", "Str_TransferModAramDesc", true, normalTitle, aramIds.Count > 0 ? tealBadge : mutedBadge);
+        List<ChampionSpellRule> aramSpellRules = _currentSettings.AramChampionSpellRules ?? new List<ChampionSpellRule>();
+        var gAram = CreateGroup(ConfigModules.AramWishlist, "Str_TransferModAramTitle", "Str_TransferModAramDesc", true, normalTitle, (aramIds.Count + aramSpellRules.Count) > 0 ? tealBadge : mutedBadge);
         gAram.AddChild(new TransferNodeItem
         {
             Kind = TransferNodeKind.AramBenchToggle,
@@ -413,14 +417,42 @@ public partial class ProfileTransferDialog : Window
                 Title = $"#{i + 1} {ResolveChampionName(cid)}"
             }, aramChecked);
         }
+        gAram.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.AramSpellAutoToggle,
+            Title = LocalizationService.Get("Str_AramSpellsTitle"),
+            Subtitle = _currentSettings.AramAutoSummonerSpellsEnabled ? "ON" : "OFF"
+        }, aramChecked);
+        gAram.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.AramDefaultSpellRule,
+            Title = LocalizationService.Get("Str_AramDefaultSpellTitle"),
+            Subtitle = _currentSettings.AramDefaultSpellEnabled
+                ? $"{ResolveSpellName(_currentSettings.AramDefaultSpell1Id)} + {ResolveSpellName(_currentSettings.AramDefaultSpell2Id)}"
+                : "OFF"
+        }, aramChecked);
+        foreach (ChampionSpellRule r in aramSpellRules)
+        {
+            string champName = !string.IsNullOrWhiteSpace(r.ChampionName) ? r.ChampionName : ResolveChampionName(r.ChampionId);
+            string s1 = ResolveSpellName(r.Spell1Id);
+            string s2 = ResolveSpellName(r.Spell2Id);
+            gAram.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.AramSpellRule,
+                ChampionId = r.ChampionId,
+                SpellMode = SpellRuleMode.AramOnly,
+                Title = $"{champName} · {s1} + {s2}"
+            }, aramChecked);
+        }
         gAram.InitializeState();
         _groups.Add(gAram);
 
-        // 2b. Summoner's Rift Pick & Ban
+        // 2b. Summoner's Rift Pick, Ban & Spells
         bool srChecked = initialSelection.HasFlag(ConfigModules.SummonersRiftPickBan);
         List<int> banIds = (_currentSettings.AutoBanChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
         List<int> hoverIds = (_currentSettings.AutoHoverChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
-        var gSr = CreateGroup(ConfigModules.SummonersRiftPickBan, "Str_TransferModSrTitle", "Str_TransferModSrDesc", true, normalTitle, (banIds.Count + hoverIds.Count) > 0 ? tealBadge : mutedBadge);
+        List<ChampionSpellRule> srSpellRules = _currentSettings.ChampionSpellRules ?? new List<ChampionSpellRule>();
+        var gSr = CreateGroup(ConfigModules.SummonersRiftPickBan, "Str_TransferModSrTitle", "Str_TransferModSrDesc", true, normalTitle, (banIds.Count + hoverIds.Count + srSpellRules.Count) > 0 ? tealBadge : mutedBadge);
         gSr.AddChild(new TransferNodeItem
         {
             Kind = TransferNodeKind.AutoBanToggle,
@@ -453,38 +485,27 @@ public partial class ProfileTransferDialog : Window
                 Title = $"Pick #{i + 1} {ResolveChampionName(cid)}"
             }, srChecked);
         }
+        gSr.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.SpellAutoToggle,
+            Title = LocalizationService.Get("Str_SrSpellsTitle"),
+            Subtitle = _currentSettings.AutoSummonerSpellsEnabled ? "ON" : "OFF"
+        }, srChecked);
+        foreach (ChampionSpellRule r in srSpellRules)
+        {
+            string champName = !string.IsNullOrWhiteSpace(r.ChampionName) ? r.ChampionName : ResolveChampionName(r.ChampionId);
+            string s1 = ResolveSpellName(r.Spell1Id);
+            string s2 = ResolveSpellName(r.Spell2Id);
+            gSr.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.SpellRule,
+                ChampionId = r.ChampionId,
+                SpellMode = r.Mode,
+                Title = $"{champName} · {s1} + {s2}"
+            }, srChecked);
+        }
         gSr.InitializeState();
         _groups.Add(gSr);
-
-        // 3. Summoner Spell Rules
-        bool spellChecked = initialSelection.HasFlag(ConfigModules.SpellRules);
-        List<ChampionSpellRule> spellRules = _currentSettings.ChampionSpellRules ?? new List<ChampionSpellRule>();
-        var gSpells = CreateGroup(ConfigModules.SpellRules, "Str_TransferModSpellsTitle", "Str_TransferModSpellsDesc", true, normalTitle, spellRules.Count > 0 ? tealBadge : mutedBadge, isZeroRulesEmpty: spellRules.Count == 0);
-        if (spellRules.Count > 0)
-        {
-            gSpells.AddChild(new TransferNodeItem
-            {
-                Kind = TransferNodeKind.SpellAutoToggle,
-                Title = LocalizationService.Get("Str_AutoSpellsTitle"),
-                Subtitle = _currentSettings.AutoSummonerSpellsEnabled ? "ON" : "OFF"
-            }, spellChecked);
-            foreach (ChampionSpellRule r in spellRules)
-            {
-                string champName = !string.IsNullOrWhiteSpace(r.ChampionName) ? r.ChampionName : ResolveChampionName(r.ChampionId);
-                string s1 = ResolveSpellName(r.Spell1Id);
-                string s2 = ResolveSpellName(r.Spell2Id);
-                gSpells.AddChild(new TransferNodeItem
-                {
-                    Kind = TransferNodeKind.SpellRule,
-                    ChampionId = r.ChampionId,
-                    SpellMode = r.Mode,
-                    Title = $"{champName} · {s1} + {s2}",
-                    Subtitle = r.Mode.ToString()
-                }, spellChecked);
-            }
-        }
-        gSpells.InitializeState();
-        _groups.Add(gSpells);
 
         // 4. Quick Chat & Experimental
         bool qcChecked = initialSelection.HasFlag(ConfigModules.QuickChat);
@@ -587,7 +608,7 @@ public partial class ProfileTransferDialog : Window
         gFocus.InitializeState();
         _groups.Add(gFocus);
 
-        // 2. ARAM Selection
+        // 2. ARAM Selection & Spells
         AramWishlistSection? aram = _importBundle.AramWishlist;
         bool aramAvail = _availableModules.HasFlag(ConfigModules.AramWishlist) && aram != null;
         var gAram = CreateGroup(ConfigModules.AramWishlist, "Str_TransferModAramTitle", "Str_TransferModAramDesc", aramAvail, normalTitle, aramAvail ? tealBadge : mutedBadge);
@@ -601,11 +622,34 @@ public partial class ProfileTransferDialog : Window
                 int cid = ids[i];
                 gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AramChampion, ChampionId = cid, Title = $"#{i + 1} {ResolveChampionName(cid)}" }, true);
             }
+            if (aram.AramAutoSummonerSpellsEnabled.HasValue)
+                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AramSpellAutoToggle, Title = LocalizationService.Get("Str_AramSpellsTitle"), Subtitle = aram.AramAutoSummonerSpellsEnabled.Value ? "ON" : "OFF" }, true);
+            if (aram.AramDefaultSpellEnabled.HasValue || aram.AramDefaultSpell1Id.HasValue || aram.AramDefaultSpell2Id.HasValue)
+            {
+                string sub = aram.AramDefaultSpellEnabled == false
+                    ? "OFF"
+                    : $"{ResolveSpellName(aram.AramDefaultSpell1Id ?? 4)} + {ResolveSpellName(aram.AramDefaultSpell2Id ?? 32)}";
+                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AramDefaultSpellRule, Title = LocalizationService.Get("Str_AramDefaultSpellTitle"), Subtitle = sub }, true);
+            }
+            if (aram.AramChampionSpellRules != null)
+            {
+                foreach (ChampionSpellRule r in aram.AramChampionSpellRules)
+                {
+                    string champName = !string.IsNullOrWhiteSpace(r.ChampionName) ? r.ChampionName : ResolveChampionName(r.ChampionId);
+                    gAram.AddChild(new TransferNodeItem
+                    {
+                        Kind = TransferNodeKind.AramSpellRule,
+                        ChampionId = r.ChampionId,
+                        SpellMode = SpellRuleMode.AramOnly,
+                        Title = $"{champName} · {ResolveSpellName(r.Spell1Id)} + {ResolveSpellName(r.Spell2Id)}"
+                    }, true);
+                }
+            }
         }
         gAram.InitializeState();
         _groups.Add(gAram);
 
-        // 2b. Summoner's Rift Pick & Ban
+        // 2b. Summoner's Rift Pick, Ban & Spells
         SummonersRiftSection? sr = _importBundle.SummonersRift;
         bool srAvail = _availableModules.HasFlag(ConfigModules.SummonersRiftPickBan) && sr != null;
         var gSr = CreateGroup(ConfigModules.SummonersRiftPickBan, "Str_TransferModSrTitle", "Str_TransferModSrDesc", srAvail, normalTitle, srAvail ? tealBadge : mutedBadge);
@@ -627,36 +671,25 @@ public partial class ProfileTransferDialog : Window
                 int cid = hoverIds[i];
                 gSr.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoHoverChampion, ChampionId = cid, Title = $"Pick #{i + 1} {ResolveChampionName(cid)}" }, true);
             }
-        }
-        gSr.InitializeState();
-        _groups.Add(gSr);
-
-        // 3. Summoner Spell Rules
-        SpellRulesSection? spells = _importBundle.SpellRules;
-        bool spellAvail = _availableModules.HasFlag(ConfigModules.SpellRules) && spells != null;
-        var gSpells = CreateGroup(ConfigModules.SpellRules, "Str_TransferModSpellsTitle", "Str_TransferModSpellsDesc", spellAvail, normalTitle, spellAvail ? tealBadge : mutedBadge);
-        if (spellAvail && spells != null)
-        {
-            if (spells.AutoSummonerSpellsEnabled.HasValue)
-                gSpells.AddChild(new TransferNodeItem { Kind = TransferNodeKind.SpellAutoToggle, Title = LocalizationService.Get("Str_AutoSpellsTitle"), Subtitle = spells.AutoSummonerSpellsEnabled.Value ? "ON" : "OFF" }, true);
-            if (spells.ChampionSpellRules != null)
+            if (sr.AutoSummonerSpellsEnabled.HasValue)
+                gSr.AddChild(new TransferNodeItem { Kind = TransferNodeKind.SpellAutoToggle, Title = LocalizationService.Get("Str_SrSpellsTitle"), Subtitle = sr.AutoSummonerSpellsEnabled.Value ? "ON" : "OFF" }, true);
+            if (sr.ChampionSpellRules != null)
             {
-                foreach (ChampionSpellRule r in spells.ChampionSpellRules)
+                foreach (ChampionSpellRule r in sr.ChampionSpellRules)
                 {
                     string champName = !string.IsNullOrWhiteSpace(r.ChampionName) ? r.ChampionName : ResolveChampionName(r.ChampionId);
-                    gSpells.AddChild(new TransferNodeItem
+                    gSr.AddChild(new TransferNodeItem
                     {
                         Kind = TransferNodeKind.SpellRule,
                         ChampionId = r.ChampionId,
                         SpellMode = r.Mode,
-                        Title = $"{champName} · {ResolveSpellName(r.Spell1Id)} + {ResolveSpellName(r.Spell2Id)}",
-                        Subtitle = r.Mode.ToString()
+                        Title = $"{champName} · {ResolveSpellName(r.Spell1Id)} + {ResolveSpellName(r.Spell2Id)}"
                     }, true);
                 }
             }
         }
-        gSpells.InitializeState();
-        _groups.Add(gSpells);
+        gSr.InitializeState();
+        _groups.Add(gSr);
 
         // 4. Quick Chat & Experimental
         QuickChatSection? qc = _importBundle.QuickChat;
@@ -774,6 +807,15 @@ public partial class ProfileTransferDialog : Window
                         break;
                     case TransferNodeKind.AramChampion:
                         sel.SelectedAramChampionIds.Add(child.ChampionId);
+                        break;
+                    case TransferNodeKind.AramSpellAutoToggle:
+                        sel.AramAutoSummonerSpellsFlag = true;
+                        break;
+                    case TransferNodeKind.AramDefaultSpellRule:
+                        sel.AramDefaultSpellFlag = true;
+                        break;
+                    case TransferNodeKind.AramSpellRule:
+                        sel.SelectedAramSpellRuleChampionIds.Add(child.ChampionId);
                         break;
                     case TransferNodeKind.AutoBanToggle:
                         sel.AutoBanFlag = true;

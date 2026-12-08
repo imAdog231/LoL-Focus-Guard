@@ -70,6 +70,12 @@
 
     <sys:String x:Key="Str_SpellsTitle">Champion Auto Summoner Spells (D / F)</sys:String>
     <sys:String x:Key="Str_SpellsDesc">Automatically sets D (spell1) and F (spell2) during Champ Select when your picked/swapped champion matches a rule.</sys:String>
+    <sys:String x:Key="Str_AramSpellsTitle">ARAM Champion Auto Summoner Spells (D / F)</sys:String>
+    <sys:String x:Key="Str_AramSpellsDesc">Automatically sets ARAM-available D / F spells on roll, swap, or bench snipe using champion rules or the ARAM default rule.</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellTitle">ARAM Default Spells (Fallback)</sys:String>
+    <sys:String x:Key="Str_AramDefaultSpellDesc">Applied when your assigned ARAM champion has no specific rule.</sys:String>
+    <sys:String x:Key="Str_SrSpellsTitle">Summoner's Rift Auto Summoner Spells (D / F)</sys:String>
+    <sys:String x:Key="Str_SrSpellsDesc">Applies only in Summoner's Rift modes when your picked/swapped champion matches a rule (includes Smite &amp; Teleport).</sys:String>
     <sys:String x:Key="Str_ModeAll">All Modes</sys:String>
     <sys:String x:Key="Str_ModeAramOnly">ARAM Only</sys:String>
     <sys:String x:Key="Str_ModeSR">Summoner's Rift</sys:String>
