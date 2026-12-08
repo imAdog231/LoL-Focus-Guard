@@ -24,7 +24,9 @@ public static class DiagnosticsService
         var sb = new StringBuilder();
         sb.AppendLine("=== LoL Focus Guard Diagnostics ===");
         sb.AppendLine($"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
-        sb.AppendLine($"App Version    : v{UpdateCheckService.GetCurrentVersionString()}");
+        sb.AppendLine($"App Version    : {AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString())}");
+        sb.AppendLine($"Channel        : {AppChannelService.ChannelName}");
+        sb.AppendLine($"Feature Flags  : {(FeatureFlags.GetActiveFlags().Count == 0 ? "None" : string.Join(", ", FeatureFlags.GetActiveFlags()))}");
         sb.AppendLine($"Run Mode       : {(isAdminMode ? "Admin" : "Standard")}");
         sb.AppendLine($"Language       : {settings.Language}");
         sb.AppendLine($"Theme          : {settings.Theme}");

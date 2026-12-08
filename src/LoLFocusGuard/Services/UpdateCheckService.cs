@@ -1,26 +1,41 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using LoLFocusGuard.Models;
 
 namespace LoLFocusGuard.Services;
 
+public enum UpdatePackageType
+{
+    SetupExe,
+    Zip
+}
+
 public sealed class UpdateCheckResult
 {
     public bool Success { get; init; }
     public bool UpdateAvailable { get; init; }
+    public string Channel { get; init; } = AppChannelService.ChannelName;
+    public UpdatePackageType PackageType { get; init; } = UpdatePackageType.SetupExe;
     public string CurrentVersion { get; init; } = "1.0.0";
     public string LatestVersion { get; init; } = string.Empty;
     public string ReleaseUrl { get; init; } = "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest";
     public string SetupDownloadUrl { get; init; } = "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe";
     public string? ChecksumsDownloadUrl { get; init; }
+    public string? ExpectedSha256 { get; init; }
+    public string? PackageFileName { get; init; }
     public string ReleaseNotes { get; init; } = string.Empty;
+    public IReadOnlyList<string> EnabledFeatures { get; init; } = Array.Empty<string>();
 }
 
 public sealed class UpdateDownloadResult
@@ -28,12 +43,28 @@ public sealed class UpdateDownloadResult
     public bool Success { get; init; }
     public bool IsHashMismatch { get; init; }
     public string? InstallerPath { get; init; }
+    public string? StagedDirectoryPath { get; init; }
     public string? ErrorMessage { get; init; }
 }
 
 public sealed class UpdateCheckService
 {
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases/latest";
+    private const string ReleasesListApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases?per_page=15";
+    private const string DefaultFriendManifestUrl = "https://raw.githubusercontent.com/imAdog231/LoL-Focus-Guard/main/channels/friend.json";
+    private const string UpdaterExeName = "LoL-Focus-Guard-Updater.exe";
+
+    private sealed class FriendManifestDto
+    {
+        public string? Channel { get; set; }
+        public string? Version { get; set; }
+        public string? Tag { get; set; }
+        public string? ReleaseUrl { get; set; }
+        public string? ZipDownloadUrl { get; set; }
+        public string? Sha256 { get; set; }
+        public string? ReleaseNotes { get; set; }
+        public List<string>? EnabledFeatures { get; set; }
+    }
 
     public event Action<LogEntry>? LogEmitted;
 
@@ -48,15 +79,19 @@ public sealed class UpdateCheckService
     {
         string currentStr = GetCurrentVersionString();
 
+        if (AppChannelService.IsFriendChannel)
+        {
+            return await CheckFriendUpdateAsync(currentStr, ct);
+        }
+
+        return await CheckStableUpdateAsync(currentStr, ct);
+    }
+
+    private async Task<UpdateCheckResult> CheckStableUpdateAsync(string currentStr, CancellationToken ct)
+    {
         try
         {
-            using HttpClient client = new()
-            {
-                Timeout = TimeSpan.FromSeconds(5)
-            };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("LoL-Focus-Guard");
-            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
-
+            using HttpClient client = CreateGitHubClient(TimeSpan.FromSeconds(5));
             using HttpResponseMessage resp = await client.GetAsync(LatestReleaseApiUrl, ct);
             if (!resp.IsSuccessStatusCode)
             {
@@ -70,9 +105,24 @@ public sealed class UpdateCheckService
             using JsonDocument doc = JsonDocument.Parse(json);
             JsonElement root = doc.RootElement;
 
+            bool isPrerelease = root.TryGetProperty("prerelease", out JsonElement preEl) && preEl.GetBoolean();
             string rawTag = root.TryGetProperty("tag_name", out JsonElement tagEl)
                 ? tagEl.GetString() ?? string.Empty
                 : string.Empty;
+
+            if (isPrerelease || rawTag.Contains("-friend", StringComparison.OrdinalIgnoreCase))
+            {
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Info,
+                    LocalizationService.Format("Log_UpdateUpToDate", currentStr)));
+                return new UpdateCheckResult
+                {
+                    Success = true,
+                    UpdateAvailable = false,
+                    CurrentVersion = currentStr,
+                    LatestVersion = currentStr
+                };
+            }
 
             string latestStr = rawTag.Trim().TrimStart('v', 'V');
             if (string.IsNullOrWhiteSpace(latestStr))
@@ -116,28 +166,20 @@ public sealed class UpdateCheckService
             }
 
             bool isNewer = IsNewerVersion(latestStr, currentStr);
-            if (isNewer)
-            {
-                LogEmitted?.Invoke(new LogEntry(
-                    LogCategory.Info,
-                    LocalizationService.Format("Log_UpdateFound", latestStr, currentStr)));
-            }
-            else
-            {
-                LogEmitted?.Invoke(new LogEntry(
-                    LogCategory.Info,
-                    LocalizationService.Format("Log_UpdateUpToDate", currentStr)));
-            }
+            LogUpdateCheckOutcome(isNewer, latestStr, currentStr);
 
             return new UpdateCheckResult
             {
                 Success = true,
                 UpdateAvailable = isNewer,
+                Channel = "stable",
+                PackageType = UpdatePackageType.SetupExe,
                 CurrentVersion = currentStr,
                 LatestVersion = latestStr,
                 ReleaseUrl = releaseUrl,
                 SetupDownloadUrl = setupUrl,
                 ChecksumsDownloadUrl = checksumsUrl,
+                PackageFileName = "LoL-Focus-Guard-Setup.exe",
                 ReleaseNotes = releaseNotes
             };
         }
@@ -150,34 +192,335 @@ public sealed class UpdateCheckService
         }
     }
 
-    private static bool IsNewerVersion(string latest, string current)
+    private async Task<UpdateCheckResult> CheckFriendUpdateAsync(string currentStr, CancellationToken ct)
     {
-        if (TryParseSemVer(latest, out Version? latestVer) && TryParseSemVer(current, out Version? currentVer))
+        string displayCurrent = $"{currentStr}-friend";
+        IReadOnlyList<string> manifestFeatures = Array.Empty<string>();
+
+        try
         {
-            return latestVer > currentVer;
+            string manifestUrl = string.IsNullOrWhiteSpace(AppChannelService.ManifestUrlOverride)
+                ? DefaultFriendManifestUrl
+                : AppChannelService.ManifestUrlOverride!;
+
+            using HttpClient client = CreateGitHubClient(TimeSpan.FromSeconds(6));
+
+            // 1. Try channels/friend.json manifest first
+            try
+            {
+                using HttpResponseMessage manifestResp = await client.GetAsync(manifestUrl, ct);
+                if (manifestResp.IsSuccessStatusCode)
+                {
+                    string manifestJson = await manifestResp.Content.ReadAsStringAsync(ct);
+                    FriendManifestDto? manifest = JsonSerializer.Deserialize<FriendManifestDto>(
+                        manifestJson,
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                    if (manifest != null)
+                    {
+                        manifestFeatures = NormalizeFeatureList(manifest.EnabledFeatures);
+                        string candidateVer = !string.IsNullOrWhiteSpace(manifest.Tag)
+                            ? manifest.Tag.Trim().TrimStart('v', 'V')
+                            : (manifest.Version ?? string.Empty).Trim().TrimStart('v', 'V');
+
+                        if (!string.IsNullOrWhiteSpace(manifest.ZipDownloadUrl) &&
+                            !string.IsNullOrWhiteSpace(candidateVer))
+                        {
+                            bool isNewer = IsNewerVersion(candidateVer, displayCurrent);
+                            LogUpdateCheckOutcome(isNewer, candidateVer, displayCurrent);
+
+                            return new UpdateCheckResult
+                            {
+                                Success = true,
+                                UpdateAvailable = isNewer,
+                                Channel = "friend",
+                                PackageType = UpdatePackageType.Zip,
+                                CurrentVersion = displayCurrent,
+                                LatestVersion = candidateVer,
+                                ReleaseUrl = string.IsNullOrWhiteSpace(manifest.ReleaseUrl)
+                                    ? "https://github.com/imAdog231/LoL-Focus-Guard/releases"
+                                    : manifest.ReleaseUrl!,
+                                SetupDownloadUrl = manifest.ZipDownloadUrl.Trim(),
+                                ExpectedSha256 = string.IsNullOrWhiteSpace(manifest.Sha256)
+                                    ? null
+                                    : manifest.Sha256.Trim(),
+                                PackageFileName = ExtractFileNameFromUrl(manifest.ZipDownloadUrl),
+                                ReleaseNotes = (manifest.ReleaseNotes ?? string.Empty).Trim(),
+                                EnabledFeatures = manifestFeatures
+                            };
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Fall back to GitHub prerelease API if manifest is unreachable or incomplete
+            }
+
+            // 2. Fallback: GitHub Releases prerelease with "-friend" in tag_name
+            using HttpResponseMessage relResp = await client.GetAsync(ReleasesListApiUrl, ct);
+            if (!relResp.IsSuccessStatusCode)
+            {
+                if (manifestFeatures.Count > 0)
+                {
+                    LogEmitted?.Invoke(new LogEntry(
+                        LogCategory.Info,
+                        LocalizationService.Format("Log_UpdateUpToDate", displayCurrent)));
+                    return new UpdateCheckResult
+                    {
+                        Success = true,
+                        UpdateAvailable = false,
+                        Channel = "friend",
+                        PackageType = UpdatePackageType.Zip,
+                        CurrentVersion = displayCurrent,
+                        LatestVersion = displayCurrent,
+                        EnabledFeatures = manifestFeatures
+                    };
+                }
+
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Info,
+                    LocalizationService.Format("Log_UpdateCheckError", $"HTTP {(int)relResp.StatusCode}")));
+                return new UpdateCheckResult { Success = false, Channel = "friend", CurrentVersion = displayCurrent };
+            }
+
+            string relJson = await relResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(relJson);
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement rel in doc.RootElement.EnumerateArray())
+                {
+                    bool draft = rel.TryGetProperty("draft", out JsonElement dEl) && dEl.GetBoolean();
+                    bool prerelease = rel.TryGetProperty("prerelease", out JsonElement pEl) && pEl.GetBoolean();
+                    string rawTag = rel.TryGetProperty("tag_name", out JsonElement tEl)
+                        ? tEl.GetString() ?? string.Empty
+                        : string.Empty;
+
+                    if (draft || !prerelease || !rawTag.Contains("-friend", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    string latestStr = rawTag.Trim().TrimStart('v', 'V');
+                    string releaseUrl = rel.TryGetProperty("html_url", out JsonElement urlEl) &&
+                                        !string.IsNullOrWhiteSpace(urlEl.GetString())
+                        ? urlEl.GetString()!
+                        : "https://github.com/imAdog231/LoL-Focus-Guard/releases";
+                    string releaseNotes = rel.TryGetProperty("body", out JsonElement bodyEl)
+                        ? (bodyEl.GetString() ?? string.Empty).Trim()
+                        : string.Empty;
+
+                    (string? zipUrl, string? zipName, string? checksumsUrl) = FindFriendReleaseAssets(rel);
+                    if (string.IsNullOrWhiteSpace(zipUrl))
+                        continue;
+
+                    IReadOnlyList<string> releaseFeatures = manifestFeatures.Count > 0
+                        ? manifestFeatures
+                        : ParseFeaturesFromReleaseBody(releaseNotes);
+
+                    bool isNewer = IsNewerVersion(latestStr, displayCurrent);
+                    LogUpdateCheckOutcome(isNewer, latestStr, displayCurrent);
+
+                    return new UpdateCheckResult
+                    {
+                        Success = true,
+                        UpdateAvailable = isNewer,
+                        Channel = "friend",
+                        PackageType = UpdatePackageType.Zip,
+                        CurrentVersion = displayCurrent,
+                        LatestVersion = latestStr,
+                        ReleaseUrl = releaseUrl,
+                        SetupDownloadUrl = zipUrl,
+                        ChecksumsDownloadUrl = checksumsUrl,
+                        PackageFileName = zipName,
+                        ReleaseNotes = releaseNotes,
+                        EnabledFeatures = releaseFeatures
+                    };
+                }
+            }
+
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_UpdateUpToDate", displayCurrent)));
+            return new UpdateCheckResult
+            {
+                Success = true,
+                UpdateAvailable = false,
+                Channel = "friend",
+                PackageType = UpdatePackageType.Zip,
+                CurrentVersion = displayCurrent,
+                LatestVersion = displayCurrent,
+                EnabledFeatures = manifestFeatures
+            };
         }
-        return false;
+        catch (Exception ex)
+        {
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_UpdateCheckError", ex.Message)));
+            return new UpdateCheckResult { Success = false, Channel = "friend", CurrentVersion = displayCurrent };
+        }
     }
 
-    private static bool TryParseSemVer(string raw, out Version? version)
+    private void LogUpdateCheckOutcome(bool isNewer, string latestStr, string currentStr)
+    {
+        if (isNewer)
+        {
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_UpdateFound", latestStr, currentStr)));
+        }
+        else
+        {
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_UpdateUpToDate", currentStr)));
+        }
+    }
+
+    private static HttpClient CreateGitHubClient(TimeSpan timeout)
+    {
+        var client = new HttpClient { Timeout = timeout };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("LoL-Focus-Guard");
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        return client;
+    }
+
+    private static (string? zipUrl, string? zipName, string? checksumsUrl) FindFriendReleaseAssets(JsonElement rel)
+    {
+        string? fallbackZipUrl = null;
+        string? fallbackZipName = null;
+        string? preferredZipUrl = null;
+        string? preferredZipName = null;
+        string? checksumsUrl = null;
+
+        if (!rel.TryGetProperty("assets", out JsonElement assetsEl) || assetsEl.ValueKind != JsonValueKind.Array)
+            return (null, null, null);
+
+        foreach (JsonElement asset in assetsEl.EnumerateArray())
+        {
+            string name = asset.TryGetProperty("name", out JsonElement nameEl)
+                ? nameEl.GetString() ?? string.Empty
+                : string.Empty;
+            string? dl = asset.TryGetProperty("browser_download_url", out JsonElement dlEl)
+                ? dlEl.GetString()
+                : null;
+
+            if (string.IsNullOrWhiteSpace(dl)) continue;
+
+            if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            {
+                if (fallbackZipUrl == null)
+                {
+                    fallbackZipUrl = dl;
+                    fallbackZipName = name;
+                }
+
+                if (name.Contains("Friend", StringComparison.OrdinalIgnoreCase))
+                {
+                    preferredZipUrl = dl;
+                    preferredZipName = name;
+                }
+            }
+            else if (name.Contains("SHA256SUMS", StringComparison.OrdinalIgnoreCase) &&
+                     name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+            {
+                checksumsUrl = dl;
+            }
+        }
+
+        return (preferredZipUrl ?? fallbackZipUrl, preferredZipName ?? fallbackZipName, checksumsUrl);
+    }
+
+    private static IReadOnlyList<string> NormalizeFeatureList(IEnumerable<string>? items)
+    {
+        if (items == null) return Array.Empty<string>();
+        return items
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Select(s => s.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static IReadOnlyList<string> ParseFeaturesFromReleaseBody(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return Array.Empty<string>();
+        Match m = Regex.Match(body, @"enabledFeatures\s*:\s*([^\r\n>]+)", RegexOptions.IgnoreCase);
+        if (!m.Success) return Array.Empty<string>();
+
+        return m.Groups[1].Value
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s.Trim())
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static string ExtractFileNameFromUrl(string url)
+    {
+        try
+        {
+            var uri = new Uri(url);
+            string name = Path.GetFileName(uri.LocalPath);
+            return string.IsNullOrWhiteSpace(name) ? "update.zip" : name;
+        }
+        catch
+        {
+            return "update.zip";
+        }
+    }
+
+    internal static bool IsNewerVersion(string latest, string current)
+    {
+        if (!TryParseVersionWithSuffix(latest, out Version? latestVer, out int latestFriendBuild))
+            return false;
+        if (!TryParseVersionWithSuffix(current, out Version? currentVer, out int currentFriendBuild))
+            return false;
+
+        if (latestVer! > currentVer!) return true;
+        if (latestVer < currentVer) return false;
+
+        return latestFriendBuild > currentFriendBuild;
+    }
+
+    private static bool TryParseVersionWithSuffix(string raw, out Version? version, out int friendBuild)
     {
         version = null;
+        friendBuild = 0;
         if (string.IsNullOrWhiteSpace(raw)) return false;
 
-        string clean = raw.Split('-', '+')[0].Trim();
-        string[] parts = clean.Split('.');
-        if (parts.Length == 2) clean += ".0";
-        else if (parts.Length == 1) clean += ".0.0";
+        string trimmed = raw.Trim().TrimStart('v', 'V');
+        string[] split = trimmed.Split('-', 2);
+        string core = split[0].Trim();
+        string[] parts = core.Split('.');
+        if (parts.Length == 2) core += ".0";
+        else if (parts.Length == 1) core += ".0.0";
 
-        if (Version.TryParse(clean, out Version? parsed))
+        if (!Version.TryParse(core, out Version? parsed))
+            return false;
+
+        version = new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build));
+
+        if (split.Length > 1)
         {
-            version = new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build));
-            return true;
+            Match m = Regex.Match(split[1], @"friend\.(\d+)", RegexOptions.IgnoreCase);
+            if (m.Success && int.TryParse(m.Groups[1].Value, out int buildNum))
+            {
+                friendBuild = buildNum;
+            }
         }
-        return false;
+
+        return true;
     }
 
-    public async Task<UpdateDownloadResult> DownloadAndVerifySetupAsync(
+    public Task<UpdateDownloadResult> DownloadAndVerifySetupAsync(
+        UpdateCheckResult update,
+        IProgress<int>? progress = null,
+        Action<string>? statusCallback = null,
+        CancellationToken ct = default)
+    {
+        return DownloadAndVerifyUpdateAsync(update, progress, statusCallback, ct);
+    }
+
+    public async Task<UpdateDownloadResult> DownloadAndVerifyUpdateAsync(
         UpdateCheckResult update,
         IProgress<int>? progress = null,
         Action<string>? statusCallback = null,
@@ -185,13 +528,19 @@ public sealed class UpdateCheckService
     {
         if (string.IsNullOrWhiteSpace(update.SetupDownloadUrl))
         {
-            return new UpdateDownloadResult { Success = false, ErrorMessage = "Missing setup download URL." };
+            return new UpdateDownloadResult { Success = false, ErrorMessage = "Missing download URL." };
         }
 
         string tempDir = Path.Combine(Path.GetTempPath(), "LoL-Focus-Guard-Update");
         Directory.CreateDirectory(tempDir);
-        string destPath = Path.Combine(tempDir, $"LoL-Focus-Guard-Setup-{update.LatestVersion}.exe");
-        string checksumPath = Path.Combine(tempDir, $"SHA256SUMS-{update.LatestVersion}.txt");
+
+        string safeVer = SanitizeFileToken(update.LatestVersion);
+        string targetFileName = update.PackageType == UpdatePackageType.Zip
+            ? $"LoL-Focus-Guard-Friend-{safeVer}.zip"
+            : $"LoL-Focus-Guard-Setup-{safeVer}.exe";
+        string destPath = Path.Combine(tempDir, targetFileName);
+        string checksumPath = Path.Combine(tempDir, $"SHA256SUMS-{safeVer}.txt");
+        string stagedDir = Path.Combine(tempDir, $"staged-{safeVer}");
 
         try
         {
@@ -243,11 +592,20 @@ public sealed class UpdateCheckService
 
             // Mandatory SHA-256 verification
             statusCallback?.Invoke(LocalizationService.Get("Str_UpdateVerifying"));
-            string checksumsUrl = !string.IsNullOrWhiteSpace(update.ChecksumsDownloadUrl)
-                ? update.ChecksumsDownloadUrl
-                : $"https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v{update.LatestVersion}/SHA256SUMS.txt";
+            string expectedFile = update.PackageFileName
+                ?? (update.PackageType == UpdatePackageType.Zip ? ".zip" : "LoL-Focus-Guard-Setup.exe");
 
-            string? expectedHash = await DownloadAndParseSetupHashAsync(client, checksumsUrl, checksumPath, ct);
+            string? expectedHash = !string.IsNullOrWhiteSpace(update.ExpectedSha256)
+                ? update.ExpectedSha256.Trim()
+                : await DownloadAndParseHashAsync(
+                    client,
+                    !string.IsNullOrWhiteSpace(update.ChecksumsDownloadUrl)
+                        ? update.ChecksumsDownloadUrl!
+                        : $"https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v{update.LatestVersion}/SHA256SUMS.txt",
+                    checksumPath,
+                    expectedFile,
+                    ct);
+
             if (string.IsNullOrWhiteSpace(expectedHash))
             {
                 SafeDeleteFile(destPath);
@@ -258,7 +616,7 @@ public sealed class UpdateCheckService
                 {
                     Success = false,
                     IsHashMismatch = true,
-                    ErrorMessage = "SHA256SUMS.txt unavailable or missing Setup hash."
+                    ErrorMessage = "SHA-256 checksum unavailable."
                 };
             }
 
@@ -287,6 +645,23 @@ public sealed class UpdateCheckService
                 LogCategory.Info,
                 LocalizationService.Format("Log_UpdateHashVerified", actualHash[..12])));
 
+            if (update.PackageType == UpdatePackageType.Zip)
+            {
+                if (Directory.Exists(stagedDir))
+                {
+                    Directory.Delete(stagedDir, recursive: true);
+                }
+                Directory.CreateDirectory(stagedDir);
+                ExtractZipSafely(destPath, stagedDir);
+
+                return new UpdateDownloadResult
+                {
+                    Success = true,
+                    InstallerPath = destPath,
+                    StagedDirectoryPath = stagedDir
+                };
+            }
+
             return new UpdateDownloadResult { Success = true, InstallerPath = destPath };
         }
         catch (Exception ex)
@@ -296,10 +671,48 @@ public sealed class UpdateCheckService
         }
     }
 
-    private static async Task<string?> DownloadAndParseSetupHashAsync(
+    private static void ExtractZipSafely(string zipPath, string destinationDir)
+    {
+        string fullDestRoot = Path.GetFullPath(destinationDir)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        using ZipArchive archive = ZipFile.OpenRead(zipPath);
+        foreach (ZipArchiveEntry entry in archive.Entries)
+        {
+            if (string.IsNullOrEmpty(entry.Name))
+                continue;
+
+            string destFile = Path.GetFullPath(Path.Combine(destinationDir, entry.FullName));
+            if (!destFile.StartsWith(fullDestRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException($"Blocked unsafe archive entry path: {entry.FullName}");
+            }
+
+            string? parent = Path.GetDirectoryName(destFile);
+            if (!string.IsNullOrEmpty(parent))
+            {
+                Directory.CreateDirectory(parent);
+            }
+
+            entry.ExtractToFile(destFile, overwrite: true);
+        }
+    }
+
+    private static string SanitizeFileToken(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "latest";
+        foreach (char c in Path.GetInvalidFileNameChars())
+        {
+            raw = raw.Replace(c, '_');
+        }
+        return raw;
+    }
+
+    private static async Task<string?> DownloadAndParseHashAsync(
         HttpClient client,
         string checksumsUrl,
         string checksumPath,
+        string targetFileName,
         CancellationToken ct)
     {
         try
@@ -310,7 +723,7 @@ public sealed class UpdateCheckService
             foreach (string rawLine in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
             {
                 string line = rawLine.Trim();
-                if (line.EndsWith("LoL-Focus-Guard-Setup.exe", StringComparison.OrdinalIgnoreCase))
+                if (line.EndsWith(targetFileName, StringComparison.OrdinalIgnoreCase))
                 {
                     string[] parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                     if (parts.Length >= 1 && parts[0].Length == 64)
@@ -337,6 +750,106 @@ public sealed class UpdateCheckService
         {
             // Ignore cleanup failure
         }
+    }
+
+    public static bool LaunchUpdate(UpdateCheckResult update, UpdateDownloadResult download, out string? error)
+    {
+        if (update.PackageType == UpdatePackageType.Zip)
+        {
+            return LaunchZipUpdater(download.StagedDirectoryPath, download.InstallerPath, out error);
+        }
+
+        return LaunchInstaller(download.InstallerPath ?? string.Empty, out error);
+    }
+
+    private static bool LaunchZipUpdater(string? stagedDir, string? zipPath, out string? error)
+    {
+        error = null;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(stagedDir) || !Directory.Exists(stagedDir))
+            {
+                error = "Staged update directory not found.";
+                return false;
+            }
+
+            string targetDir = Path.GetFullPath(AppContext.BaseDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            if (IsProtectedSystemDirectory(targetDir))
+            {
+                error = $"Refused to update protected system directory: {targetDir}";
+                return false;
+            }
+
+            string updaterPath = Path.Combine(stagedDir, UpdaterExeName);
+            if (!File.Exists(updaterPath))
+            {
+                error = $"Updater helper not found: {UpdaterExeName}";
+                return false;
+            }
+
+            string currentExe = Path.GetFileName(Environment.ProcessPath ?? "LoL-Focus-Guard.exe");
+
+            var psi = new ProcessStartInfo(updaterPath)
+            {
+                UseShellExecute = false,
+                WorkingDirectory = stagedDir
+            };
+            psi.ArgumentList.Add("--pid");
+            psi.ArgumentList.Add(Environment.ProcessId.ToString());
+            psi.ArgumentList.Add("--source");
+            psi.ArgumentList.Add(stagedDir);
+            psi.ArgumentList.Add("--target");
+            psi.ArgumentList.Add(targetDir);
+            psi.ArgumentList.Add("--exe");
+            psi.ArgumentList.Add(currentExe);
+            if (!string.IsNullOrWhiteSpace(zipPath))
+            {
+                psi.ArgumentList.Add("--zip");
+                psi.ArgumentList.Add(zipPath);
+            }
+
+            Process.Start(psi);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    private static bool IsProtectedSystemDirectory(string fullPath)
+    {
+        string normalized = Path.GetFullPath(fullPath)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+        Environment.SpecialFolder[] protectedFolders =
+        {
+            Environment.SpecialFolder.Windows,
+            Environment.SpecialFolder.System,
+            Environment.SpecialFolder.SystemX86,
+            Environment.SpecialFolder.ProgramFiles,
+            Environment.SpecialFolder.ProgramFilesX86
+        };
+
+        foreach (Environment.SpecialFolder folder in protectedFolders)
+        {
+            string baseDir = Environment.GetFolderPath(folder);
+            if (string.IsNullOrWhiteSpace(baseDir)) continue;
+
+            string normBase = Path.GetFullPath(baseDir)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            if (string.Equals(normalized, normBase, StringComparison.OrdinalIgnoreCase) ||
+                normalized.StartsWith(normBase + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static bool LaunchInstaller(string setupPath, out string? error)

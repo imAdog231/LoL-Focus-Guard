@@ -57,7 +57,7 @@ public partial class UpdatePromptDialog : Window
             StatusText.Text = LocalizationService.Format("Str_UpdateDownloading", pct);
         });
 
-        UpdateDownloadResult dl = await _updateService.DownloadAndVerifySetupAsync(
+        UpdateDownloadResult dl = await _updateService.DownloadAndVerifyUpdateAsync(
             _update,
             progress,
             status => Dispatcher.BeginInvoke(() => StatusText.Text = status),
@@ -73,7 +73,7 @@ public partial class UpdatePromptDialog : Window
             DownloadProgressBar.Value = 100;
             StatusText.Text = LocalizationService.Get("Str_UpdateLaunching");
 
-            if (UpdateCheckService.LaunchInstaller(dl.InstallerPath, out string? launchErr))
+            if (UpdateCheckService.LaunchUpdate(_update, dl, out string? launchErr))
             {
                 ShouldExitApp = true;
                 DialogResult = true;

@@ -1,6 +1,8 @@
 param(
     [string]$DotnetPath = "dotnet",
     [string]$Configuration = "Release",
+    [ValidateSet("stable", "friend")]
+    [string]$Channel = "stable",
     [switch]$SelfContained = $true
 )
 
@@ -42,6 +44,7 @@ function Build-PortableEdition {
         -c $Configuration `
         -r win-x64 `
         -p:Edition=$EditionName `
+        -p:AppChannel=$Channel `
         -p:SelfContained=$scFlag `
         -p:PublishSingleFile=true `
         -p:IncludeNativeLibrariesForSelfExtract=true `
@@ -92,6 +95,7 @@ function Build-InstallerPayload {
         -c $Configuration `
         -r win-x64 `
         -p:Edition=Admin `
+        -p:AppChannel=$Channel `
         -p:InstallerMode=true `
         -p:SelfContained=$scFlag `
         -p:PublishSingleFile=false `
@@ -116,6 +120,7 @@ function Build-InstallerPayload {
         -c $Configuration `
         -r win-x64 `
         -p:Edition=Standard `
+        -p:AppChannel=$Channel `
         -p:InstallerMode=true `
         -p:SelfContained=$scFlag `
         -p:PublishSingleFile=false `

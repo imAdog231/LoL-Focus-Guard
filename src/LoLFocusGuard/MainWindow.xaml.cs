@@ -93,6 +93,7 @@ public partial class MainWindow : Window
 
         _settings = _settingsService.Load();
         _settings.PostGameExemptionDurationSeconds = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
+        FeatureFlags.ApplyRemoteEnabledFeatures(_settings.CachedRemoteEnabledFeatures);
 
         string activeLang = LocalizationService.NormalizeLanguage(_settings.Language);
         LocalizationService.ApplyLanguage(activeLang);
@@ -178,7 +179,14 @@ public partial class MainWindow : Window
 
         _updateCheckService = new UpdateCheckService();
         _updateCheckService.LogEmitted += OnLogReceived;
-        VersionLabel.Text = $"v{UpdateCheckService.GetCurrentVersionString()}";
+        VersionLabel.Text = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
+        if (AppChannelService.IsFriendChannel)
+        {
+            Grid.SetColumnSpan(VersionLabel, 2);
+            Grid.SetRow(SidebarActionButtonsPanel, 1);
+            SidebarActionButtonsPanel.HorizontalAlignment = HorizontalAlignment.Right;
+            SidebarActionButtonsPanel.Margin = new Thickness(0, 5, 0, 0);
+        }
 
         _focusGuard = new FocusGuardService(Dispatcher)
         {
@@ -862,7 +870,10 @@ public partial class MainWindow : Window
     {
         await Task.Delay(3000);
         UpdateCheckResult result = await _updateCheckService.CheckForUpdateAsync();
-        if (!result.Success || !result.UpdateAvailable) return;
+        if (!result.Success) return;
+
+        SyncRemoteFeatureFlags(result);
+        if (!result.UpdateAvailable) return;
 
         if (!string.IsNullOrEmpty(_settings.SkippedUpdateVersion) &&
             string.Equals(_settings.SkippedUpdateVersion, result.LatestVersion, StringComparison.OrdinalIgnoreCase))
@@ -904,6 +915,8 @@ public partial class MainWindow : Window
             return;
         }
 
+        SyncRemoteFeatureFlags(result);
+
         if (result.UpdateAvailable)
         {
             UpdateStatusText.Visibility = Visibility.Collapsed;
@@ -923,6 +936,21 @@ public partial class MainWindow : Window
             UpdateStatusText.Text = LocalizationService.Get("Str_UpToDate");
             UpdateStatusText.Foreground = new SolidColorBrush(Color.FromRgb(94, 234, 212));
             await HideUpdateStatusAfterDelayAsync();
+        }
+    }
+
+    private void SyncRemoteFeatureFlags(UpdateCheckResult result)
+    {
+        FeatureFlags.ApplyRemoteEnabledFeatures(result.EnabledFeatures);
+
+        var nextList = result.EnabledFeatures?.ToList() ?? new List<string>();
+        bool listChanged = _settings.CachedRemoteEnabledFeatures.Count != nextList.Count ||
+                           !_settings.CachedRemoteEnabledFeatures.SequenceEqual(nextList, StringComparer.OrdinalIgnoreCase);
+
+        if (listChanged)
+        {
+            _settings.CachedRemoteEnabledFeatures = nextList;
+            _settingsService.Save(_settings);
         }
     }
 

@@ -349,18 +349,27 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <Grid Grid.Row="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="VersionLabel"
+                                           Grid.Row="0"
                                            Grid.Column="0"
                                            Text="v1.0.0"
                                            FontFamily="Consolas"
                                            FontSize="11"
                                            Foreground="#64748B"
                                            VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel x:Name="SidebarActionButtonsPanel"
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center">
                                     <Button x:Name="SidebarFeedbackButton"
                                             Content="{DynamicResource Str_FeedbackBtn}"
                                             Style="{StaticResource SecondaryButtonStyle}"

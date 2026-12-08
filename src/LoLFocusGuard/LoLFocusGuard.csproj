@@ -10,6 +10,7 @@
     <LangVersion>12.0</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
     <Edition Condition="'$(Edition)' == ''">Standard</Edition>
+    <AppChannel Condition="'$(AppChannel)' == ''">stable</AppChannel>
     <Version>1.1.0</Version>
     <AssemblyVersion>1.1.0.0</AssemblyVersion>
     <FileVersion>1.1.0.0</FileVersion>
@@ -33,6 +34,10 @@
 
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="AppChannel" Value="$(AppChannel)" />
   </ItemGroup>
 
   <ItemGroup>

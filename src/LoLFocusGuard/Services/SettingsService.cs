@@ -14,12 +14,14 @@ public sealed class SettingsService
 
     private readonly string _settingsPath;
 
+    public string SettingsFilePath => _settingsPath;
+
     public SettingsService()
     {
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string dir = Path.Combine(appData, "LoL-Focus-Guard");
         Directory.CreateDirectory(dir);
-        _settingsPath = Path.Combine(dir, "settings.json");
+        _settingsPath = Path.Combine(dir, AppChannelService.GetSettingsFileName());
     }
 
     public AppSettings Load()
