@@ -9,6 +9,12 @@ public sealed class AppSettings
     public string? SkippedUpdateVersion { get; set; }
     public string? LastSeenWhatsNewVersion { get; set; }
     public bool FocusGuardEnabled { get; set; } = true;
+    public bool SrBlockReadyCheckPopup { get; set; } = true;
+    public bool SrAllowChampSelectPopup { get; set; } = true;
+    public bool SrBlockOtherBackgroundPopup { get; set; } = true;
+    public bool AramBlockReadyCheckPopup { get; set; } = true;
+    public bool AramAllowChampSelectPopup { get; set; } = true;
+    public bool AramBlockOtherBackgroundPopup { get; set; } = true;
     public bool AutoAcceptEnabled { get; set; } = false;
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;
     public bool PostGameExemptionEnabled { get; set; } = true;

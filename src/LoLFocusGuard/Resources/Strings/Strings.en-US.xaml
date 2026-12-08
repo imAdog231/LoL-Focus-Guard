@@ -33,8 +33,8 @@
     <sys:String x:Key="Str_On">ON</sys:String>
     <sys:String x:Key="Str_Off">OFF</sys:String>
 
-    <sys:String x:Key="Str_FocusTitle">Focus Guard (Z-Order Restoration)</sys:String>
-    <sys:String x:Key="Str_FocusDesc">Blocks background focus steals and restores LoL behind its previous window layer without minimizing.</sys:String>
+    <sys:String x:Key="Str_FocusTitle">Prevent LoL Forced Popups</sys:String>
+    <sys:String x:Key="Str_FocusDesc">Prevents the LoL client from popping up in front of your active window without minimizing it.</sys:String>
     <sys:String x:Key="Str_AutoAcceptTitle">Auto-Accept Match (LCU Ready-Check)</sys:String>
     <sys:String x:Key="Str_AutoAcceptDesc">Automatically accepts matchmaking ready-check via local HTTPS LCU API.</sys:String>
     <sys:String x:Key="Str_AcceptDelayLabel">Accept Delay (0.0s – 5.0s)</sys:String>
@@ -374,4 +374,9 @@
     <sys:String x:Key="Str_FeedbackEnvLanguage">Language</sys:String>
     <sys:String x:Key="Str_EditionAdmin">Admin</sys:String>
     <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
+    <sys:String x:Key="Str_FocusPopupDetailsToggle">Popup Rules by Mode &amp; Phase (Summoner's Rift / ARAM)</sys:String>
+    <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">Ready-Check: Block forced popups</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Champ Select: Allow client to pop up</sys:String>
+    <sys:String x:Key="Str_PopupPhaseOtherBlock">Other Background: Block forced popups</sys:String>
+    <sys:String x:Key="Str_TransferSubPopupPolicies">SR &amp; ARAM Per-Phase Popup Rules</sys:String>
 </ResourceDictionary>

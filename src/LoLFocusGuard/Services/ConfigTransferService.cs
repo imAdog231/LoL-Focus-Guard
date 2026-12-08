@@ -31,6 +31,7 @@ public static class ConfigTransferService
         if (modules.HasFlag(ConfigModules.FocusQueue))
         {
             sel.FocusGuard = true;
+            sel.FocusPopupPolicies = true;
             sel.AutoAccept = true;
             sel.PostGameAndPlayAgain = true;
         }
@@ -104,6 +105,12 @@ public static class ConfigTransferService
         if (modules.HasFlag(ConfigModules.FocusQueue) && bundle.FocusQueue != null)
         {
             sel.FocusGuard = bundle.FocusQueue.FocusGuardEnabled.HasValue;
+            sel.FocusPopupPolicies = bundle.FocusQueue.SrBlockReadyCheckPopup.HasValue ||
+                                     bundle.FocusQueue.SrAllowChampSelectPopup.HasValue ||
+                                     bundle.FocusQueue.SrBlockOtherBackgroundPopup.HasValue ||
+                                     bundle.FocusQueue.AramBlockReadyCheckPopup.HasValue ||
+                                     bundle.FocusQueue.AramAllowChampSelectPopup.HasValue ||
+                                     bundle.FocusQueue.AramBlockOtherBackgroundPopup.HasValue;
             sel.AutoAccept = bundle.FocusQueue.AutoAcceptEnabled.HasValue || bundle.FocusQueue.AutoAcceptDelaySeconds.HasValue;
             sel.PostGameAndPlayAgain = bundle.FocusQueue.PostGameExemptionEnabled.HasValue ||
                                        bundle.FocusQueue.PostGameExemptionDurationSeconds.HasValue ||
@@ -208,12 +215,21 @@ public static class ConfigTransferService
             ExportedAtUtc = DateTime.UtcNow
         };
 
-        if (selection.FocusGuard || selection.AutoAccept || selection.PostGameAndPlayAgain)
+        if (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain)
         {
             var fq = new FocusQueueSection();
             if (selection.FocusGuard)
             {
                 fq.FocusGuardEnabled = settings.FocusGuardEnabled;
+            }
+            if (selection.FocusPopupPolicies)
+            {
+                fq.SrBlockReadyCheckPopup = settings.SrBlockReadyCheckPopup;
+                fq.SrAllowChampSelectPopup = settings.SrAllowChampSelectPopup;
+                fq.SrBlockOtherBackgroundPopup = settings.SrBlockOtherBackgroundPopup;
+                fq.AramBlockReadyCheckPopup = settings.AramBlockReadyCheckPopup;
+                fq.AramAllowChampSelectPopup = settings.AramAllowChampSelectPopup;
+                fq.AramBlockOtherBackgroundPopup = settings.AramBlockOtherBackgroundPopup;
             }
             if (selection.AutoAccept)
             {
@@ -481,11 +497,26 @@ public static class ConfigTransferService
             Strategy = strategy
         };
 
-        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.AutoAccept || selection.PostGameAndPlayAgain))
+        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain))
         {
             if (selection.FocusGuard && bundle.FocusQueue.FocusGuardEnabled.HasValue)
             {
                 target.FocusGuardEnabled = bundle.FocusQueue.FocusGuardEnabled.Value;
+            }
+            if (selection.FocusPopupPolicies)
+            {
+                if (bundle.FocusQueue.SrBlockReadyCheckPopup.HasValue)
+                    target.SrBlockReadyCheckPopup = bundle.FocusQueue.SrBlockReadyCheckPopup.Value;
+                if (bundle.FocusQueue.SrAllowChampSelectPopup.HasValue)
+                    target.SrAllowChampSelectPopup = bundle.FocusQueue.SrAllowChampSelectPopup.Value;
+                if (bundle.FocusQueue.SrBlockOtherBackgroundPopup.HasValue)
+                    target.SrBlockOtherBackgroundPopup = bundle.FocusQueue.SrBlockOtherBackgroundPopup.Value;
+                if (bundle.FocusQueue.AramBlockReadyCheckPopup.HasValue)
+                    target.AramBlockReadyCheckPopup = bundle.FocusQueue.AramBlockReadyCheckPopup.Value;
+                if (bundle.FocusQueue.AramAllowChampSelectPopup.HasValue)
+                    target.AramAllowChampSelectPopup = bundle.FocusQueue.AramAllowChampSelectPopup.Value;
+                if (bundle.FocusQueue.AramBlockOtherBackgroundPopup.HasValue)
+                    target.AramBlockOtherBackgroundPopup = bundle.FocusQueue.AramBlockOtherBackgroundPopup.Value;
             }
             if (selection.AutoAccept)
             {

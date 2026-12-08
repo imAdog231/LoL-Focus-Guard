@@ -44,6 +44,7 @@ public sealed class FocusGuardService : IDisposable
 
     public bool IsEnabled { get; set; } = true;
     public Func<bool>? IsPostGameExempt { get; set; }
+    public Func<bool>? IsPopupAllowedNow { get; set; }
     public Func<bool>? IsInternalFocusRefreshActive { get; set; }
 
     public event Action<LogEntry>? LogEmitted;
@@ -370,6 +371,7 @@ public sealed class FocusGuardService : IDisposable
     {
         if (!IsEnabled) return;
         if (IsPostGameExempt?.Invoke() == true) return;
+        if (IsPopupAllowedNow?.Invoke() == true) return;
         if (_userAllowedLol) return;
 
         if (_lolHwnd == IntPtr.Zero || !IsWindow(_lolHwnd))
@@ -457,6 +459,15 @@ public sealed class FocusGuardService : IDisposable
                 _userAllowedLol = true;
                 _savedAnchorsAboveLol.Clear();
                 EmitLog(LogCategory.Allow, LocalizationService.Get("Log_PostGameAllow"));
+                _lastFgClass = cls;
+                _lastFgTick = now;
+                return;
+            }
+
+            if (IsPopupAllowedNow?.Invoke() == true)
+            {
+                _userAllowedLol = true;
+                _savedAnchorsAboveLol.Clear();
                 _lastFgClass = cls;
                 _lastFgTick = now;
                 return;

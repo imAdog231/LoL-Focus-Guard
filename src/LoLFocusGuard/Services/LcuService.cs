@@ -27,6 +27,8 @@ public sealed class LcuService : IDisposable
     private HttpClient? _httpClient;
     private int _port;
     private string _currentPhase = "None";
+    private string _currentGameMode = string.Empty;
+    private DateTime _lastModeFetchUtc = DateTime.MinValue;
     private bool _wasPostGamePhase;
     private bool _wasChampSelect;
 
@@ -45,6 +47,7 @@ public sealed class LcuService : IDisposable
 
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
+    public string CurrentGameMode => _currentGameMode;
 
     public event Action<bool, int, string>? ConnectionStateChanged;
     public event Action<string>? PostGamePhaseEntered;
@@ -148,6 +151,8 @@ public sealed class LcuService : IDisposable
         _httpClient = null;
         _port = 0;
         _currentPhase = "Disconnected";
+        _currentGameMode = string.Empty;
+        _lastModeFetchUtc = DateTime.MinValue;
         _wasPostGamePhase = false;
         if (_wasChampSelect)
         {
@@ -166,6 +171,29 @@ public sealed class LcuService : IDisposable
             EmitLog(LogCategory.Lcu, reason);
         }
         ConnectionStateChanged?.Invoke(false, 0, _currentPhase);
+    }
+
+    private static async Task<string> FetchCurrentGameModeAsync(HttpClient client, CancellationToken ct)
+    {
+        try
+        {
+            using HttpResponseMessage resp = await client.GetAsync("/lol-gameflow/v1/session", ct);
+            if (!resp.IsSuccessStatusCode) return string.Empty;
+
+            string json = await resp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("gameData", out JsonElement gd) &&
+                gd.TryGetProperty("queue", out JsonElement q) &&
+                q.TryGetProperty("gameMode", out JsonElement gm))
+            {
+                return gm.GetString() ?? string.Empty;
+            }
+        }
+        catch
+        {
+            // Ignore transient gameflow query failures
+        }
+        return string.Empty;
     }
 
     private static bool IsPostGamePhaseName(string phase)
@@ -194,7 +222,21 @@ public sealed class LcuService : IDisposable
         if (!string.Equals(rawPhase, _currentPhase, StringComparison.Ordinal))
         {
             _currentPhase = rawPhase;
+            if (_currentPhase.Equals("None", StringComparison.OrdinalIgnoreCase))
+            {
+                _currentGameMode = string.Empty;
+            }
             ConnectionStateChanged?.Invoke(true, _port, _currentPhase);
+        }
+
+        if ((_currentPhase.Equals("Lobby", StringComparison.OrdinalIgnoreCase) ||
+             _currentPhase.Equals("Matchmaking", StringComparison.OrdinalIgnoreCase) ||
+             _currentPhase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ||
+             _currentPhase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase)) &&
+            (DateTime.UtcNow - _lastModeFetchUtc).TotalSeconds >= 2.5)
+        {
+            _lastModeFetchUtc = DateTime.UtcNow;
+            _currentGameMode = await FetchCurrentGameModeAsync(client, ct);
         }
 
         bool isPostGame = IsPostGamePhaseName(_currentPhase);

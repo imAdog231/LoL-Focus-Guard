@@ -33,8 +33,8 @@
     <sys:String x:Key="Str_On">ACTIVO</sys:String>
     <sys:String x:Key="Str_Off">INACTIVO</sys:String>
 
-    <sys:String x:Key="Str_FocusTitle">Focus Guard (Restauración Z-Order)</sys:String>
-    <sys:String x:Key="Str_FocusDesc">Bloquea robos de enfoque en segundo plano y devuelve LoL detrás de su capa de ventana anterior sin minimizar.</sys:String>
+    <sys:String x:Key="Str_FocusTitle">Evitar ventanas emergentes forzadas de LoL</sys:String>
+    <sys:String x:Key="Str_FocusDesc">Evita que el cliente de LoL salte al frente en segundo plano sin minimizar la ventana.</sys:String>
     <sys:String x:Key="Str_AutoAcceptTitle">Auto-Aceptar Partida (LCU Ready-Check)</sys:String>
     <sys:String x:Key="Str_AutoAcceptDesc">Acepta automáticamente la confirmación de partida mediante la API HTTPS local de LCU.</sys:String>
     <sys:String x:Key="Str_AcceptDelayLabel">Retraso al aceptar (0.0s – 5.0s)</sys:String>
@@ -374,4 +374,9 @@
     <sys:String x:Key="Str_FeedbackEnvLanguage">Idioma</sys:String>
     <sys:String x:Key="Str_EditionAdmin">Administrador</sys:String>
     <sys:String x:Key="Str_EditionStandard">Estándar</sys:String>
+    <sys:String x:Key="Str_FocusPopupDetailsToggle">Reglas por modo y fase (Grieta / ARAM)</sys:String>
+    <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">Confirmación de partida: bloquear ventanas</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Selección de campeones: permitir emerger</sys:String>
+    <sys:String x:Key="Str_PopupPhaseOtherBlock">Otro fondo: bloquear ventanas forzadas</sys:String>
+    <sys:String x:Key="Str_TransferSubPopupPolicies">Reglas de ventanas por fase (Grieta / ARAM)</sys:String>
 </ResourceDictionary>

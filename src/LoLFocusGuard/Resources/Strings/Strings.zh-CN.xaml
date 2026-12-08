@@ -33,8 +33,8 @@
     <sys:String x:Key="Str_On">开启</sys:String>
     <sys:String x:Key="Str_Off">关闭</sys:String>
 
-    <sys:String x:Key="Str_FocusTitle">防抢焦点（原图层 Z-Order 还原）</sys:String>
-    <sys:String x:Key="Str_FocusDesc">拦截 LOL 后台抢焦点，不最小化窗口并将其直接放回原本的上一层窗口后方。</sys:String>
+    <sys:String x:Key="Str_FocusTitle">防止 LOL 强制弹窗</sys:String>
+    <sys:String x:Key="Str_FocusDesc">避免 LoL 客户端在后台突然弹出抢走画面焦点，且不会将窗口最小化。</sys:String>
     <sys:String x:Key="Str_AutoAcceptTitle">匹配自动接受（LCU Ready-Check）</sys:String>
     <sys:String x:Key="Str_AutoAcceptDesc">通过本地 HTTPS LCU API 检测对局确认并自动接受匹配。</sys:String>
     <sys:String x:Key="Str_AcceptDelayLabel">接受延迟秒数（0.0 ～ 5.0 秒）</sys:String>
@@ -374,4 +374,9 @@
     <sys:String x:Key="Str_FeedbackEnvLanguage">界面语言</sys:String>
     <sys:String x:Key="Str_EditionAdmin">管理员版</sys:String>
     <sys:String x:Key="Str_EditionStandard">标准版</sys:String>
+    <sys:String x:Key="Str_FocusPopupDetailsToggle">各模式与阶段弹窗细项设置（召唤师峡谷 / 大乱斗）</sys:String>
+    <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">匹配确认阶段：拦截强制弹窗</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">选人阶段：允许弹出／拉回前台</sys:String>
+    <sys:String x:Key="Str_PopupPhaseOtherBlock">其他后台强制弹窗：拦截抢焦点</sys:String>
+    <sys:String x:Key="Str_TransferSubPopupPolicies">召唤师峡谷 / 大乱斗各阶段弹窗规则</sys:String>
 </ResourceDictionary>

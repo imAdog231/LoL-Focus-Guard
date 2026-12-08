@@ -33,8 +33,8 @@
     <sys:String x:Key="Str_On">ACTIF</sys:String>
     <sys:String x:Key="Str_Off">INACTIF</sys:String>
 
-    <sys:String x:Key="Str_FocusTitle">Focus Guard (Restauration Z-Order)</sys:String>
-    <sys:String x:Key="Str_FocusDesc">Bloque les vols de focus en arrière-plan et replace LoL derrière sa fenêtre précédente sans le réduire.</sys:String>
+    <sys:String x:Key="Str_FocusTitle">Empêcher les pop-ups forcés de LoL</sys:String>
+    <sys:String x:Key="Str_FocusDesc">Empêche le client LoL de passer au premier plan en arrière-plan sans le réduire.</sys:String>
     <sys:String x:Key="Str_AutoAcceptTitle">Acceptation Automatique (LCU Ready-Check)</sys:String>
     <sys:String x:Key="Str_AutoAcceptDesc">Accepte automatiquement la partie trouvée via l'API HTTPS locale du LCU.</sys:String>
     <sys:String x:Key="Str_AcceptDelayLabel">Délai d'acceptation (0.0s – 5.0s)</sys:String>
@@ -374,4 +374,9 @@
     <sys:String x:Key="Str_FeedbackEnvLanguage">Langue</sys:String>
     <sys:String x:Key="Str_EditionAdmin">Admin</sys:String>
     <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
+    <sys:String x:Key="Str_FocusPopupDetailsToggle">Règles par mode et phase (Faille / ARAM)</sys:String>
+    <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">Confirmation de partie : bloquer les pop-ups</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Sélection des champions : autoriser le pop-up</sys:String>
+    <sys:String x:Key="Str_PopupPhaseOtherBlock">Autre arrière-plan : bloquer les pop-ups</sys:String>
+    <sys:String x:Key="Str_TransferSubPopupPolicies">Règles de pop-up par phase (Faille / ARAM)</sys:String>
 </ResourceDictionary>

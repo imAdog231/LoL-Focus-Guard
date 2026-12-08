@@ -33,8 +33,8 @@
     <sys:String x:Key="Str_On">ON</sys:String>
     <sys:String x:Key="Str_Off">OFF</sys:String>
 
-    <sys:String x:Key="Str_FocusTitle">フォーカス保護（Z-Order 復元）</sys:String>
-    <sys:String x:Key="Str_FocusDesc">バックグラウンドでのフォーカス奪取をブロックし、最小化せずに元のウィンドウ階層へ戻します。</sys:String>
+    <sys:String x:Key="Str_FocusTitle">LoL 強制ポップアップ防止</sys:String>
+    <sys:String x:Key="Str_FocusDesc">LoL クライアントが最小化せずに背面で突然前面へ割り込むのを防ぎます。</sys:String>
     <sys:String x:Key="Str_AutoAcceptTitle">マッチング自動承認（LCU Ready-Check）</sys:String>
     <sys:String x:Key="Str_AutoAcceptDesc">ローカル HTTPS LCU API 経由でマッチング確認を検出し、自動的に承認します。</sys:String>
     <sys:String x:Key="Str_AcceptDelayLabel">承認遅延（0.0 ～ 5.0 秒）</sys:String>
@@ -374,4 +374,9 @@
     <sys:String x:Key="Str_FeedbackEnvLanguage">表示言語</sys:String>
     <sys:String x:Key="Str_EditionAdmin">管理者版</sys:String>
     <sys:String x:Key="Str_EditionStandard">標準版</sys:String>
+    <sys:String x:Key="Str_FocusPopupDetailsToggle">モード＆フェーズ別ポップアップ設定（SR / ARAM）</sys:String>
+    <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">マッチ確認：強制ポップアップをブロック</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">チャンピオン選択：前面表示を許可</sys:String>
+    <sys:String x:Key="Str_PopupPhaseOtherBlock">その他のバックグラウンド：強制割り込みをブロック</sys:String>
+    <sys:String x:Key="Str_TransferSubPopupPolicies">SR / ARAM フェーズ別ポップアップ設定</sys:String>
 </ResourceDictionary>

@@ -145,6 +145,12 @@ public partial class MainWindow : Window
         ApplyPrivilegeBadge();
 
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
+        SrBlockReadyCheckToggle.IsChecked = _settings.SrBlockReadyCheckPopup;
+        SrAllowChampSelectToggle.IsChecked = _settings.SrAllowChampSelectPopup;
+        SrBlockOtherBgToggle.IsChecked = _settings.SrBlockOtherBackgroundPopup;
+        AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
+        AramAllowChampSelectToggle.IsChecked = _settings.AramAllowChampSelectPopup;
+        AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
         DelayValueText.Text = $"{DelaySlider.Value:0.0}s";
@@ -254,6 +260,7 @@ public partial class MainWindow : Window
             IsPostGameExempt = () =>
                 _settings.PostGameExemptionEnabled &&
                 DateTime.UtcNow < _postGameExemptUntilUtc,
+            IsPopupAllowedNow = ShouldAllowPopupForCurrentPhase,
             IsInternalFocusRefreshActive = () => _zhuyinService.IsFocusRefreshing
         };
         _focusGuard.LogEmitted += OnLogReceived;
@@ -1087,11 +1094,44 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool ShouldAllowPopupForCurrentPhase()
+    {
+        string phase = _lcuService.CurrentPhase;
+        string mode = _lcuService.CurrentGameMode;
+        bool isAram = mode.Equals("ARAM", StringComparison.OrdinalIgnoreCase);
+
+        if (phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase))
+        {
+            return isAram ? !_settings.AramBlockReadyCheckPopup : !_settings.SrBlockReadyCheckPopup;
+        }
+
+        if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
+        {
+            return isAram ? _settings.AramAllowChampSelectPopup : _settings.SrAllowChampSelectPopup;
+        }
+
+        return isAram ? !_settings.AramBlockOtherBackgroundPopup : !_settings.SrBlockOtherBackgroundPopup;
+    }
+
+    private void OnFocusPopupDetailToggleChanged(object sender, RoutedEventArgs e)
+    {
+        if (FocusPopupDetailsPanel == null) return;
+        FocusPopupDetailsPanel.Visibility = FocusPopupDetailToggle.IsChecked == true
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
     private void OnSettingChanged(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
 
         _settings.FocusGuardEnabled = FocusGuardToggle.IsChecked ?? true;
+        _settings.SrBlockReadyCheckPopup = SrBlockReadyCheckToggle.IsChecked ?? true;
+        _settings.SrAllowChampSelectPopup = SrAllowChampSelectToggle.IsChecked ?? true;
+        _settings.SrBlockOtherBackgroundPopup = SrBlockOtherBgToggle.IsChecked ?? true;
+        _settings.AramBlockReadyCheckPopup = AramBlockReadyCheckToggle.IsChecked ?? true;
+        _settings.AramAllowChampSelectPopup = AramAllowChampSelectToggle.IsChecked ?? true;
+        _settings.AramBlockOtherBackgroundPopup = AramBlockOtherBgToggle.IsChecked ?? true;
         _settings.AutoAcceptEnabled = AutoAcceptToggle.IsChecked ?? false;
         _settings.PostGameExemptionEnabled = PostGameToggle.IsChecked ?? true;
         _settings.AutoPlayAgainEnabled = AutoPlayAgainToggle.IsChecked ?? false;
@@ -1757,6 +1797,12 @@ public partial class MainWindow : Window
         SelectThemeInCombo(_settings.Theme);
         SelectLanguageInCombo(_settings.Language ?? LocalizationService.CurrentLanguage);
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
+        SrBlockReadyCheckToggle.IsChecked = _settings.SrBlockReadyCheckPopup;
+        SrAllowChampSelectToggle.IsChecked = _settings.SrAllowChampSelectPopup;
+        SrBlockOtherBgToggle.IsChecked = _settings.SrBlockOtherBackgroundPopup;
+        AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
+        AramAllowChampSelectToggle.IsChecked = _settings.AramAllowChampSelectPopup;
+        AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
         DelayValueText.Text = $"{DelaySlider.Value:0.0}s";

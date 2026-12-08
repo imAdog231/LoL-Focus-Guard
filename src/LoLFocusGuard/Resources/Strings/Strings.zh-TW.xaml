@@ -33,8 +33,8 @@
     <sys:String x:Key="Str_On">開啟</sys:String>
     <sys:String x:Key="Str_Off">關閉</sys:String>
 
-    <sys:String x:Key="Str_FocusTitle">防搶焦點（原圖層 Z-Order 還原）</sys:String>
-    <sys:String x:Key="Str_FocusDesc">攔截 LOL 背景搶焦點，不最小化視窗並將其直接塞回原本的上一層視窗後方。</sys:String>
+    <sys:String x:Key="Str_FocusTitle">防止 LOL 強制彈窗</sys:String>
+    <sys:String x:Key="Str_FocusDesc">避免 LoL 客戶端在背景突然彈出搶走畫面焦點，且不會將視窗縮小。</sys:String>
     <sys:String x:Key="Str_AutoAcceptTitle">配對自動接受（LCU Ready-Check）</sys:String>
     <sys:String x:Key="Str_AutoAcceptDesc">透過本機 HTTPS LCU API 偵測對戰確認並自動接受列隊。</sys:String>
     <sys:String x:Key="Str_AcceptDelayLabel">接受延遲秒數（0.0 ～ 5.0 秒）</sys:String>
@@ -374,4 +374,9 @@
     <sys:String x:Key="Str_FeedbackEnvLanguage">介面語言</sys:String>
     <sys:String x:Key="Str_EditionAdmin">管理員版</sys:String>
     <sys:String x:Key="Str_EditionStandard">標準版</sys:String>
+    <sys:String x:Key="Str_FocusPopupDetailsToggle">各模式與階段彈窗細項設定（召喚峽谷 / 單中）</sys:String>
+    <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">配對確認階段：攔截強制彈窗</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">選角階段：允許彈出／拉回前景</sys:String>
+    <sys:String x:Key="Str_PopupPhaseOtherBlock">其他背景強制彈窗：攔截搶焦點</sys:String>
+    <sys:String x:Key="Str_TransferSubPopupPolicies">召喚峽谷 / 單中各階段彈窗規則</sys:String>
 </ResourceDictionary>

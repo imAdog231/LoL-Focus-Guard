@@ -17,6 +17,7 @@ public partial class ProfileTransferDialog : Window
     private enum TransferNodeKind
     {
         FocusGuard,
+        FocusPopupPolicies,
         AutoAccept,
         PostGameAndPlayAgain,
         AramBenchToggle,
@@ -364,6 +365,11 @@ public partial class ProfileTransferDialog : Window
         }, fqChecked);
         gFocus.AddChild(new TransferNodeItem
         {
+            Kind = TransferNodeKind.FocusPopupPolicies,
+            Title = LocalizationService.Get("Str_TransferSubPopupPolicies")
+        }, fqChecked);
+        gFocus.AddChild(new TransferNodeItem
+        {
             Kind = TransferNodeKind.AutoAccept,
             Title = LocalizationService.Get("Str_TransferSubAutoAccept"),
             Subtitle = _currentSettings.AutoAcceptEnabled ? $"{_currentSettings.AutoAcceptDelaySeconds:0.0}s" : "OFF"
@@ -558,6 +564,9 @@ public partial class ProfileTransferDialog : Window
         {
             if (fq.FocusGuardEnabled.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusGuard, Title = LocalizationService.Get("Str_TransferSubFocusGuard"), Subtitle = fq.FocusGuardEnabled.Value ? "ON" : "OFF" }, true);
+            if (fq.SrBlockReadyCheckPopup.HasValue || fq.SrAllowChampSelectPopup.HasValue || fq.SrBlockOtherBackgroundPopup.HasValue ||
+                fq.AramBlockReadyCheckPopup.HasValue || fq.AramAllowChampSelectPopup.HasValue || fq.AramBlockOtherBackgroundPopup.HasValue)
+                gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusPopupPolicies, Title = LocalizationService.Get("Str_TransferSubPopupPolicies") }, true);
             if (fq.AutoAcceptEnabled.HasValue || fq.AutoAcceptDelaySeconds.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoAccept, Title = LocalizationService.Get("Str_TransferSubAutoAccept"), Subtitle = fq.AutoAcceptEnabled == true ? $"{fq.AutoAcceptDelaySeconds ?? 1.0:0.0}s" : "OFF" }, true);
             if (fq.PostGameExemptionEnabled.HasValue || fq.AutoPlayAgainEnabled.HasValue || fq.AutoRequeueEnabled.HasValue)
@@ -735,6 +744,9 @@ public partial class ProfileTransferDialog : Window
                 {
                     case TransferNodeKind.FocusGuard:
                         sel.FocusGuard = true;
+                        break;
+                    case TransferNodeKind.FocusPopupPolicies:
+                        sel.FocusPopupPolicies = true;
                         break;
                     case TransferNodeKind.AutoAccept:
                         sel.AutoAccept = true;

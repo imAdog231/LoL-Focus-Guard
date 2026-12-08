@@ -33,8 +33,8 @@
     <sys:String x:Key="Str_On">EIN</sys:String>
     <sys:String x:Key="Str_Off">AUS</sys:String>
 
-    <sys:String x:Key="Str_FocusTitle">Focus Guard (Z-Order-Wiederherstellung)</sys:String>
-    <sys:String x:Key="Str_FocusDesc">Blockiert Hintergrund-Fokusdiebstahl und setzt LoL ohne Minimieren hinter die vorherige Fensterebene zurück.</sys:String>
+    <sys:String x:Key="Str_FocusTitle">Erzwungene LoL-Popups verhindern</sys:String>
+    <sys:String x:Key="Str_FocusDesc">Verhindert, dass sich der LoL-Client im Hintergrund ohne Minimieren nach vorne drängt.</sys:String>
     <sys:String x:Key="Str_AutoAcceptTitle">Spiel automatisch annehmen (LCU Ready-Check)</sys:String>
     <sys:String x:Key="Str_AutoAcceptDesc">Nimmt Matchmaking-Anfragen automatisch über die lokale HTTPS-LCU-API an.</sys:String>
     <sys:String x:Key="Str_AcceptDelayLabel">Annahmeverzögerung (0.0s – 5.0s)</sys:String>
@@ -374,4 +374,9 @@
     <sys:String x:Key="Str_FeedbackEnvLanguage">Sprache</sys:String>
     <sys:String x:Key="Str_EditionAdmin">Admin</sys:String>
     <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
+    <sys:String x:Key="Str_FocusPopupDetailsToggle">Popup-Regeln nach Modus &amp; Phase (Kluft / ARAM)</sys:String>
+    <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">Bereitschaftscheck: Popups blockieren</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Champion-Auswahl: Popup erlauben</sys:String>
+    <sys:String x:Key="Str_PopupPhaseOtherBlock">Sonstiger Hintergrund: Popups blockieren</sys:String>
+    <sys:String x:Key="Str_TransferSubPopupPolicies">SR / ARAM Popup-Regeln nach Phase</sys:String>
 </ResourceDictionary>
