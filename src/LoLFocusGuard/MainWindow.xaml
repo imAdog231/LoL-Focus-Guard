@@ -446,7 +446,7 @@
                                                     BorderBrush="{DynamicResource AccentTeal}"
                                                     BorderThickness="1">
                                                 <TextBlock x:Name="PostGameCountdownText"
-                                                           Text="Exempt: 15s"
+                                                           Text="Exempt: 8s"
                                                            FontSize="11"
                                                            FontWeight="SemiBold"
                                                            Foreground="{DynamicResource AccentSelectedText}" />
@@ -476,13 +476,14 @@
                                             Grid.Column="1"
                                             Minimum="5"
                                             Maximum="120"
-                                            TickFrequency="5"
+                                            Value="8"
+                                            TickFrequency="1"
                                             IsSnapToTickEnabled="True"
                                             VerticalAlignment="Center"
                                             ValueChanged="OnPostGameDurationChanged" />
                                     <TextBlock x:Name="PostGameDurationText"
                                                Grid.Column="2"
-                                               Text="15s"
+                                               Text="8s"
                                                TextAlignment="Right"
                                                FontSize="12.5"
                                                FontWeight="SemiBold"
