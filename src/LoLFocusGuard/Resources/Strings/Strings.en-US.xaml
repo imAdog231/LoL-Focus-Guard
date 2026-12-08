@@ -325,4 +325,20 @@
     <sys:String x:Key="Log_ZhuyinRegFail">Failed to register Bopomofo hotkey [{0}] (Win32 error {1}).</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">Compatible Microsoft Bopomofo setting not found. Toggle Trad/Simp manually once in Bopomofo settings first.</sys:String>
     <sys:String x:Key="Log_ZhuyinToggleFailed">Failed to toggle Bopomofo Trad/Simp mode: {0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelMatrixTitle">Channel Feature Matrix</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDesc">Automatically synced from FeatureFlags to compare feature availability across Stable, Beta, and Dev channels.</sys:String>
+    <sys:String x:Key="Str_MatrixColFeature">Feature</sys:String>
+    <sys:String x:Key="Str_MatrixColStable">Stable</sys:String>
+    <sys:String x:Key="Str_MatrixColBeta">Beta</sys:String>
+    <sys:String x:Key="Str_MatrixColDev">Dev</sys:String>
+    <sys:String x:Key="Str_MatrixFeatCoreBaseline">Core Suite (Focus Guard, Auto Accept, ARAM Sniper, Auto Hover/Lock, Spells, Quick Chat)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBetaEarly">Pre-Release Early Access &amp; Pure-C# Zip Auto-Update</sys:String>
+    <sys:String x:Key="Str_MatrixFeatRandomPool">Quick Chat Random Quote Pool</sys:String>
+    <sys:String x:Key="Str_MatrixFeatMultiSearch">Lobby Multi-Search (OP.GG / U.GG)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Microsoft Bopomofo Trad/Simp One-Key Toggle</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoSimp">Quick Chat Auto-Convert to Simplified Chinese</sys:String>
+    <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev Channel Diagnostics &amp; Sandbox</sys:String>
+    <sys:String x:Key="Str_MatrixFeatChannelMatrix">Channel Feature Matrix Panel</sys:String>
+    <sys:String x:Key="Str_MatrixCondChineseUi">Requires Traditional / Simplified Chinese UI (zh-TW / zh-CN)</sys:String>
 </ResourceDictionary>

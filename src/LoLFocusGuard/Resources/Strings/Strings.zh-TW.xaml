@@ -325,4 +325,20 @@
     <sys:String x:Key="Log_ZhuyinRegFail">註冊注音繁簡熱鍵 [{0}] 失敗（Win32 錯誤 {1}）。</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">找不到相容的微軟注音設定，請先於微軟注音「一般」設定手動切換一次繁簡。</sys:String>
     <sys:String x:Key="Log_ZhuyinToggleFailed">切換注音繁簡失敗：{0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelMatrixTitle">版本通道功能矩陣（Channel Feature Matrix）</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDesc">直接連動程式內建 FeatureFlags 註冊表，即時對照一般版、測試版與開發版的功能開放狀態。</sys:String>
+    <sys:String x:Key="Str_MatrixColFeature">功能項目</sys:String>
+    <sys:String x:Key="Str_MatrixColStable">一般版 (Stable)</sys:String>
+    <sys:String x:Key="Str_MatrixColBeta">測試版 (Beta)</sys:String>
+    <sys:String x:Key="Str_MatrixColDev">開發版 (Dev)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatCoreBaseline">核心功能（防搶焦點、自動接受、ARAM 搶角、亮角鎖定、召喚師技能、一鍵摳字）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBetaEarly">搶先體驗與純 C# 免 UAC Zip 一鍵自動更新</sys:String>
+    <sys:String x:Key="Str_MatrixFeatRandomPool">一鍵摳字隨機語錄池</sys:String>
+    <sys:String x:Key="Str_MatrixFeatMultiSearch">選角大廳一鍵多人戰績速查（OP.GG / U.GG）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">微軟注音繁簡一鍵切換</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoSimp">一鍵摳字發送前自動轉為簡體中文</sys:String>
+    <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev 通道專屬實驗沙盒</sys:String>
+    <sys:String x:Key="Str_MatrixFeatChannelMatrix">各版本通道功能對照面板</sys:String>
+    <sys:String x:Key="Str_MatrixCondChineseUi">需繁／簡中文介面（zh-TW / zh-CN）</sys:String>
 </ResourceDictionary>

@@ -59,6 +59,19 @@ public partial class MainWindow : Window
         public string Message => Rule.Message;
     }
 
+    private sealed class ChannelMatrixRowView
+    {
+        public string FeatureName { get; init; } = string.Empty;
+        public string ConditionText { get; init; } = string.Empty;
+        public Visibility ConditionVisibility { get; init; } = Visibility.Collapsed;
+        public string StableMark { get; init; } = "—";
+        public string BetaMark { get; init; } = "—";
+        public string DevMark { get; init; } = "✓";
+        public Brush StableBrush { get; init; } = Brushes.Gray;
+        public Brush BetaBrush { get; init; } = Brushes.Gray;
+        public Brush DevBrush { get; init; } = Brushes.Teal;
+    }
+
     private readonly ObservableCollection<LogEntry> _logs = new();
     private readonly SettingsService _settingsService = new();
     private readonly AppSettings _settings;
@@ -344,6 +357,7 @@ public partial class MainWindow : Window
         _isInitializing = true;
         SelectThemeInCombo(ThemeService.CurrentTheme);
         _isInitializing = false;
+        RefreshChannelMatrixUi();
     }
 
     private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1132,9 +1146,53 @@ public partial class MainWindow : Window
         FriendMultiSearchCard.Visibility = multiSearchUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevZhuyinToggleCard.Visibility = zhuyinUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevAutoSimplifiedPanel.Visibility = autoSimpUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        DevChannelMatrixCard.Visibility = AppChannelService.IsDevChannel ? Visibility.Visible : Visibility.Collapsed;
         RefreshZhuyinStateUi();
+        RefreshChannelMatrixUi();
 
         ApplyFriendHotkeyServices();
+    }
+
+    private void RefreshChannelMatrixUi()
+    {
+        if (ChannelMatrixItems == null) return;
+        if (!AppChannelService.IsDevChannel)
+        {
+            ChannelMatrixItems.ItemsSource = null;
+            return;
+        }
+
+        Brush enabledBrush = TryFindResource("AccentTeal") as Brush
+            ?? new SolidColorBrush(Color.FromRgb(45, 212, 191));
+        Brush disabledBrush = TryFindResource("TextSecondary") as Brush
+            ?? new SolidColorBrush(Color.FromRgb(148, 163, 184));
+
+        var rows = new List<ChannelMatrixRowView>();
+        foreach (FeatureMatrixEntry entry in FeatureFlags.GetFeatureMatrix())
+        {
+            bool onStable = AppChannel.Stable >= entry.MinimumChannel;
+            bool onBeta = AppChannel.Beta >= entry.MinimumChannel;
+            bool onDev = AppChannel.Dev >= entry.MinimumChannel;
+
+            string cond = !string.IsNullOrEmpty(entry.ConditionResourceKey)
+                ? LocalizationService.Get(entry.ConditionResourceKey)
+                : string.Empty;
+
+            rows.Add(new ChannelMatrixRowView
+            {
+                FeatureName = LocalizationService.Get(entry.NameResourceKey),
+                ConditionText = cond,
+                ConditionVisibility = string.IsNullOrEmpty(cond) ? Visibility.Collapsed : Visibility.Visible,
+                StableMark = onStable ? "✓" : "—",
+                BetaMark = onBeta ? "✓" : "—",
+                DevMark = onDev ? "✓" : "—",
+                StableBrush = onStable ? enabledBrush : disabledBrush,
+                BetaBrush = onBeta ? enabledBrush : disabledBrush,
+                DevBrush = onDev ? enabledBrush : disabledBrush
+            });
+        }
+
+        ChannelMatrixItems.ItemsSource = rows;
     }
 
     private void ApplyFriendHotkeyServices()

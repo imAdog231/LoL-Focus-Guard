@@ -9,10 +9,17 @@ public static class FeatureFlagKeys
     public const string BetaEarlyAccess = "beta.early-access";
     public const string RandomQuotePool = "beta.random-quote-pool";
     public const string LobbyMultiSearch = "beta.lobby-multi-search";
+    public const string ZhuyinTradSimpToggle = "beta.zhuyin-toggle";
+    public const string QuickChatAutoSimplified = "beta.quickchat-auto-simplified";
     public const string DevSandbox = "dev.sandbox";
-    public const string ZhuyinTradSimpToggle = "dev.zhuyin-toggle";
-    public const string QuickChatAutoSimplified = "dev.quickchat-auto-simplified";
+    public const string ChannelFeatureMatrix = "dev.channel-matrix";
 }
+
+public sealed record FeatureMatrixEntry(
+    string Key,
+    string NameResourceKey,
+    AppChannel MinimumChannel,
+    string? ConditionResourceKey = null);
 
 public static class FeatureFlags
 {
@@ -21,10 +28,23 @@ public static class FeatureFlags
         [FeatureFlagKeys.BetaEarlyAccess] = AppChannel.Beta,
         [FeatureFlagKeys.RandomQuotePool] = AppChannel.Beta,
         [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Beta,
+        [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Beta,
+        [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Beta,
         [FeatureFlagKeys.DevSandbox] = AppChannel.Dev,
-        [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Dev,
-        [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Dev
+        [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Dev
     };
+
+    private static readonly Dictionary<string, (string NameKey, string? ConditionKey)> FlagDisplayMetadata =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [FeatureFlagKeys.BetaEarlyAccess] = ("Str_MatrixFeatBetaEarly", null),
+            [FeatureFlagKeys.RandomQuotePool] = ("Str_MatrixFeatRandomPool", null),
+            [FeatureFlagKeys.LobbyMultiSearch] = ("Str_MatrixFeatMultiSearch", null),
+            [FeatureFlagKeys.ZhuyinTradSimpToggle] = ("Str_MatrixFeatZhuyinToggle", "Str_MatrixCondChineseUi"),
+            [FeatureFlagKeys.QuickChatAutoSimplified] = ("Str_MatrixFeatAutoSimp", "Str_MatrixCondChineseUi"),
+            [FeatureFlagKeys.DevSandbox] = ("Str_MatrixFeatDevSandbox", null),
+            [FeatureFlagKeys.ChannelFeatureMatrix] = ("Str_MatrixFeatChannelMatrix", null)
+        };
 
     private static readonly object SyncLock = new();
     private static HashSet<string> _remoteEnabled = new(StringComparer.OrdinalIgnoreCase);
@@ -38,7 +58,37 @@ public static class FeatureFlags
         {
             return "beta." + trimmed["friend.".Length..];
         }
+        if (trimmed.Equals("dev.zhuyin-toggle", StringComparison.OrdinalIgnoreCase))
+        {
+            return FeatureFlagKeys.ZhuyinTradSimpToggle;
+        }
+        if (trimmed.Equals("dev.quickchat-auto-simplified", StringComparison.OrdinalIgnoreCase))
+        {
+            return FeatureFlagKeys.QuickChatAutoSimplified;
+        }
         return trimmed;
+    }
+
+    public static IReadOnlyList<FeatureMatrixEntry> GetFeatureMatrix()
+    {
+        var entries = new List<FeatureMatrixEntry>
+        {
+            new("core.baseline", "Str_MatrixFeatCoreBaseline", AppChannel.Stable, null)
+        };
+
+        foreach ((string key, AppChannel minChannel) in FlagMinimumChannel)
+        {
+            if (FlagDisplayMetadata.TryGetValue(key, out var meta))
+            {
+                entries.Add(new FeatureMatrixEntry(key, meta.NameKey, minChannel, meta.ConditionKey));
+            }
+            else
+            {
+                entries.Add(new FeatureMatrixEntry(key, key, minChannel, null));
+            }
+        }
+
+        return entries;
     }
 
     public static bool IsEnabled(string featureKey)

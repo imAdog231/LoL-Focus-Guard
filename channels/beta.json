@@ -10,6 +10,8 @@
   "enabledFeatures": [
     "beta.early-access",
     "beta.random-quote-pool",
-    "beta.lobby-multi-search"
+    "beta.lobby-multi-search",
+    "beta.zhuyin-toggle",
+    "beta.quickchat-auto-simplified"
   ]
 }

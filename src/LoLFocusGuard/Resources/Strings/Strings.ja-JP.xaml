@@ -325,4 +325,20 @@
     <sys:String x:Key="Log_ZhuyinRegFail">注音ホットキー [{0}] の登録に失敗しました（Win32 エラー {1}）。</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">互換性のある Microsoft 注音設定が見つかりません。設定で一度手動切替してください。</sys:String>
     <sys:String x:Key="Log_ZhuyinToggleFailed">注音モード切替に失敗しました：{0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelMatrixTitle">チャンネル別機能マトリックス</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDesc">FeatureFlags 登録から自動同期し、Stable / Beta / Dev の機能開放状況を一覧表示します。</sys:String>
+    <sys:String x:Key="Str_MatrixColFeature">機能</sys:String>
+    <sys:String x:Key="Str_MatrixColStable">Stable</sys:String>
+    <sys:String x:Key="Str_MatrixColBeta">Beta</sys:String>
+    <sys:String x:Key="Str_MatrixColDev">Dev</sys:String>
+    <sys:String x:Key="Str_MatrixFeatCoreBaseline">基本機能（フォーカス保護、自動承諾、ARAM、自動ホバー/ロック、スペル、クイックチャット）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBetaEarly">先行アクセス＆C# Zip 自動更新</sys:String>
+    <sys:String x:Key="Str_MatrixFeatRandomPool">ランダム語録プール</sys:String>
+    <sys:String x:Key="Str_MatrixFeatMultiSearch">ロビーマルチ検索（OP.GG / U.GG）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Microsoft 注音 繁体/簡体ワンキー切替</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoSimp">送信前に簡体字中国語へ自動変換</sys:String>
+    <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev サンドボックス</sys:String>
+    <sys:String x:Key="Str_MatrixFeatChannelMatrix">チャンネル機能マトリックスパネル</sys:String>
+    <sys:String x:Key="Str_MatrixCondChineseUi">繁体/簡体中国語 UI が必要（zh-TW / zh-CN）</sys:String>
 </ResourceDictionary>

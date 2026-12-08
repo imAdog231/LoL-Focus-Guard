@@ -325,4 +325,20 @@
     <sys:String x:Key="Log_ZhuyinRegFail">Error al registrar la tecla [{0}] (Win32 {1}).</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">No se encontró configuración compatible de Bopomofo.</sys:String>
     <sys:String x:Key="Log_ZhuyinToggleFailed">Error al cambiar Bopomofo: {0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelMatrixTitle">Matriz de funciones por canal</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDesc">Sincronizada automáticamente con FeatureFlags para comparar Stable, Beta y Dev.</sys:String>
+    <sys:String x:Key="Str_MatrixColFeature">Función</sys:String>
+    <sys:String x:Key="Str_MatrixColStable">Stable</sys:String>
+    <sys:String x:Key="Str_MatrixColBeta">Beta</sys:String>
+    <sys:String x:Key="Str_MatrixColDev">Dev</sys:String>
+    <sys:String x:Key="Str_MatrixFeatCoreBaseline">Suite principal (Focus Guard, Auto-Aceptar, ARAM, Auto-Hover/Lock, Hechizos, Chat rápido)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBetaEarly">Acceso anticipado y actualización Zip en C# puro</sys:String>
+    <sys:String x:Key="Str_MatrixFeatRandomPool">Grupo de frases aleatorias</sys:String>
+    <sys:String x:Key="Str_MatrixFeatMultiSearch">Multibúsqueda de sala (OP.GG / U.GG)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">Cambio Tradicional/Simplificado (Bopomofo)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoSimp">Conversión automática a chino simplificado</sys:String>
+    <sys:String x:Key="Str_MatrixFeatDevSandbox">Sandbox de canal Dev</sys:String>
+    <sys:String x:Key="Str_MatrixFeatChannelMatrix">Panel de matriz de funciones</sys:String>
+    <sys:String x:Key="Str_MatrixCondChineseUi">Requiere interfaz en chino (zh-TW / zh-CN)</sys:String>
 </ResourceDictionary>

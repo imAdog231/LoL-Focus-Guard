@@ -325,4 +325,20 @@
     <sys:String x:Key="Log_ZhuyinRegFail">注册注音繁简热键 [{0}] 失败（Win32 错误 {1}）。</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">找不到兼容的微软注音设置，请先在微软注音“常规”设置中手动切换一次繁简。</sys:String>
     <sys:String x:Key="Log_ZhuyinToggleFailed">切换注音繁简失败：{0}</sys:String>
+
+    <sys:String x:Key="Str_ChannelMatrixTitle">版本通道功能矩阵（Channel Feature Matrix）</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDesc">直接联动程序内置 FeatureFlags 注册表，实时对照正式版、测试版与开发版的功能开放状态。</sys:String>
+    <sys:String x:Key="Str_MatrixColFeature">功能项目</sys:String>
+    <sys:String x:Key="Str_MatrixColStable">正式版 (Stable)</sys:String>
+    <sys:String x:Key="Str_MatrixColBeta">测试版 (Beta)</sys:String>
+    <sys:String x:Key="Str_MatrixColDev">开发版 (Dev)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatCoreBaseline">核心功能（防抢焦点、自动接受、大乱斗抢人、亮人锁定、召唤师技能、快捷喊话）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBetaEarly">抢先体验与纯 C# 免 UAC Zip 一键自动更新</sys:String>
+    <sys:String x:Key="Str_MatrixFeatRandomPool">快捷喊话随机语录池</sys:String>
+    <sys:String x:Key="Str_MatrixFeatMultiSearch">选人阶段一键多人战绩速查（OP.GG / U.GG）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatZhuyinToggle">微软注音繁简一键切换</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoSimp">快捷喊话发送前自动转为简体中文</sys:String>
+    <sys:String x:Key="Str_MatrixFeatDevSandbox">Dev 通道专属实验沙盒</sys:String>
+    <sys:String x:Key="Str_MatrixFeatChannelMatrix">各版本通道功能对照面板</sys:String>
+    <sys:String x:Key="Str_MatrixCondChineseUi">需繁／简中文界面（zh-TW / zh-CN）</sys:String>
 </ResourceDictionary>

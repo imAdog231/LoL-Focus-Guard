@@ -52,3 +52,15 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - `Update-Local-Admin.cmd`：以 UAC 提權呼叫 `scripts\update-local.ps1 -Edition Admin`，覆蓋更新 `%ProgramFiles%\LoL Focus Guard` 並於 5 秒倒數後自動關閉。
 - `Update-Local-Standard.cmd`：免 UAC 呼叫 `scripts\update-local.ps1 -Edition Standard`，覆蓋更新 `%LocalAppData%\LoL-Focus-Guard-Standard` 並於 5 秒倒數後自動關閉，方便切換測試標準模式與管理員模式。
 - `scripts\build-channel.ps1`：支援 `-Channel beta` / `-Channel dev`，自動編譯並打包對應通道 `.zip` 與 `SHA256SUMS.txt` 至 `dist/`（三層漸進通道架構：`dev` → `beta` → `stable`）。
+
+### FeatureFlags 通道功能分配規範
+- **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊、ARAM 搶角、自動亮角與鎖定、召喚師技能自動切換、一鍵摳字）。
+- **`beta`（測試版，包含全部 `stable` 功能）**：
+  - `beta.early-access`：搶先體驗與純 C# 免 UAC Zip 一鍵自動更新。
+  - `beta.random-quote-pool`：一鍵摳字隨機語錄池。
+  - `beta.lobby-multi-search`：選角大廳一鍵多人戰績速查（OP.GG / U.GG）。
+  - `beta.zhuyin-toggle`：微軟注音繁簡一鍵切換（**雙重門檻**：需處於 `beta` 或 `dev` 通道，且介面語言為 `zh-TW` 或 `zh-CN`）。
+  - `beta.quickchat-auto-simplified`：一鍵摳字發送前自動轉為簡體中文（**雙重門檻**：需處於 `beta` 或 `dev` 通道，且介面語言為 `zh-TW` 或 `zh-CN`）。
+- **`dev`（開發版，包含全部 `stable` + `beta` 功能）**：
+  - `dev.sandbox`：Dev 通道實驗沙盒。
+  - `dev.channel-matrix`：「系統設定」內的各版本通道功能對照面板（僅 `dev` 通道可見，直接連動 `FeatureFlags.GetFeatureMatrix()`）。
