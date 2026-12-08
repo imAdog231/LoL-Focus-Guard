@@ -115,4 +115,17 @@
     <sys:String x:Key="Str_QuickChatMessageLabel">Preset Message</sys:String>
     <sys:String x:Key="Log_QuickChatSent">Quick Chat [{0}] -> [{1}]: {2}</sys:String>
     <sys:String x:Key="Log_QuickChatRegFail">Failed to register hotkey [{0}] (Win32 error {1}).</sys:String>
+
+    <sys:String x:Key="Str_UpdateAvailable">New version v{0} is available (current: v{1}).</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadSetup">Download Setup</sys:String>
+    <sys:String x:Key="Str_UpdateViewNotes">Release Notes</sys:String>
+    <sys:String x:Key="Str_UpdateSkip">Skip This Version</sys:String>
+    <sys:String x:Key="Str_UpdateLater">Later</sys:String>
+    <sys:String x:Key="Str_CheckUpdates">Check Updates</sys:String>
+    <sys:String x:Key="Str_CheckingUpdates">Checking...</sys:String>
+    <sys:String x:Key="Str_UpToDate">You're up to date.</sys:String>
+    <sys:String x:Key="Str_UpdateCheckFailed">Check failed (offline).</sys:String>
+    <sys:String x:Key="Log_UpdateFound">Update available: v{0} (current v{1}).</sys:String>
+    <sys:String x:Key="Log_UpdateUpToDate">Version check: v{0} is up to date.</sys:String>
+    <sys:String x:Key="Log_UpdateCheckError">Update check skipped ({0}).</sys:String>
 </ResourceDictionary>

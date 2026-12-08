@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Security.Principal;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -63,10 +64,12 @@ public partial class MainWindow : Window
     private readonly LcuService _lcuService;
     private readonly GameProcessMonitor _gameMonitor;
     private readonly QuickChatService _quickChatService;
+    private readonly UpdateCheckService _updateCheckService;
     private readonly TrayService _trayService;
     private readonly DispatcherTimer _postGameCountdownTimer;
     private readonly bool _isAdminMode;
 
+    private UpdateCheckResult? _pendingUpdate;
     private ChampionInfo? _selectedSpellChampion;
     private DateTime _postGameExemptUntilUtc = DateTime.MinValue;
     private bool _wasPostGameExemptActive;
@@ -145,6 +148,10 @@ public partial class MainWindow : Window
             _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         };
 
+        _updateCheckService = new UpdateCheckService();
+        _updateCheckService.LogEmitted += OnLogReceived;
+        VersionLabel.Text = $"v{UpdateCheckService.GetCurrentVersionString()}";
+
         _focusGuard = new FocusGuardService(Dispatcher)
         {
             IsEnabled = _settings.FocusGuardEnabled,
@@ -190,6 +197,8 @@ public partial class MainWindow : Window
         _gameMonitor.Start();
         _lcuService.Start();
 
+        _ = CheckForUpdatesOnStartupAsync();
+
         if (App.StartMinimized)
         {
             ShowInTaskbar = false;
@@ -230,6 +239,7 @@ public partial class MainWindow : Window
         RefreshQuickChatRulesUi();
         UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
+        RefreshUpdateBannerText();
         _trayService.RefreshLocalization();
     }
 
@@ -706,6 +716,102 @@ public partial class MainWindow : Window
     {
         _logs.Clear();
         LogCountText.Text = $"(0 / {MaxLogEntries})";
+    }
+
+    private async Task CheckForUpdatesOnStartupAsync()
+    {
+        await Task.Delay(3000);
+        UpdateCheckResult result = await _updateCheckService.CheckForUpdateAsync();
+        if (!result.Success || !result.UpdateAvailable) return;
+
+        if (!string.IsNullOrEmpty(_settings.SkippedUpdateVersion) &&
+            string.Equals(_settings.SkippedUpdateVersion, result.LatestVersion, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        await Dispatcher.InvokeAsync(() =>
+        {
+            _pendingUpdate = result;
+            RefreshUpdateBannerText();
+            UpdateBanner.Visibility = Visibility.Visible;
+        });
+    }
+
+    private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        UpdateStatusText.Text = LocalizationService.Get("Str_CheckingUpdates");
+        UpdateStatusText.Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184));
+        UpdateStatusText.Visibility = Visibility.Visible;
+
+        UpdateCheckResult result = await _updateCheckService.CheckForUpdateAsync();
+
+        CheckUpdatesButton.IsEnabled = true;
+
+        if (!result.Success)
+        {
+            UpdateStatusText.Text = LocalizationService.Get("Str_UpdateCheckFailed");
+            UpdateStatusText.Foreground = new SolidColorBrush(Color.FromRgb(251, 191, 36));
+            await HideUpdateStatusAfterDelayAsync();
+            return;
+        }
+
+        if (result.UpdateAvailable)
+        {
+            UpdateStatusText.Visibility = Visibility.Collapsed;
+            _pendingUpdate = result;
+            RefreshUpdateBannerText();
+            UpdateBanner.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            UpdateStatusText.Text = LocalizationService.Get("Str_UpToDate");
+            UpdateStatusText.Foreground = new SolidColorBrush(Color.FromRgb(94, 234, 212));
+            await HideUpdateStatusAfterDelayAsync();
+        }
+    }
+
+    private async Task HideUpdateStatusAfterDelayAsync()
+    {
+        await Task.Delay(4000);
+        UpdateStatusText.Visibility = Visibility.Collapsed;
+    }
+
+    private void RefreshUpdateBannerText()
+    {
+        if (_pendingUpdate == null) return;
+        UpdateBannerText.Text = LocalizationService.Format(
+            "Str_UpdateAvailable",
+            _pendingUpdate.LatestVersion,
+            _pendingUpdate.CurrentVersion);
+    }
+
+    private void OnUpdateDownloadClick(object sender, RoutedEventArgs e)
+    {
+        if (_pendingUpdate == null) return;
+        UpdateCheckService.OpenUrlInBrowser(_pendingUpdate.SetupDownloadUrl);
+    }
+
+    private void OnUpdateReleaseNotesClick(object sender, RoutedEventArgs e)
+    {
+        if (_pendingUpdate == null) return;
+        UpdateCheckService.OpenUrlInBrowser(_pendingUpdate.ReleaseUrl);
+    }
+
+    private void OnUpdateSkipClick(object sender, RoutedEventArgs e)
+    {
+        if (_pendingUpdate != null)
+        {
+            _settings.SkippedUpdateVersion = _pendingUpdate.LatestVersion;
+            _settingsService.Save(_settings);
+        }
+        UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnUpdateLaterClick(object sender, RoutedEventArgs e)
+    {
+        UpdateBanner.Visibility = Visibility.Collapsed;
     }
 
     private void RestoreFromTray()

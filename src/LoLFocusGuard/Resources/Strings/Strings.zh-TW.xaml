@@ -115,4 +115,17 @@
     <sys:String x:Key="Str_QuickChatMessageLabel">預設發話內容</sys:String>
     <sys:String x:Key="Log_QuickChatSent">快捷發話 [{0}] -> [{1}]：{2}</sys:String>
     <sys:String x:Key="Log_QuickChatRegFail">註冊熱鍵 [{0}] 失敗（Win32 錯誤碼 {1}）。</sys:String>
+
+    <sys:String x:Key="Str_UpdateAvailable">發現新版本 v{0}（目前為 v{1}）</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadSetup">立即下載安裝檔</sys:String>
+    <sys:String x:Key="Str_UpdateViewNotes">查看更新內容</sys:String>
+    <sys:String x:Key="Str_UpdateSkip">略過此版本</sys:String>
+    <sys:String x:Key="Str_UpdateLater">稍後再說</sys:String>
+    <sys:String x:Key="Str_CheckUpdates">檢查更新</sys:String>
+    <sys:String x:Key="Str_CheckingUpdates">檢查中...</sys:String>
+    <sys:String x:Key="Str_UpToDate">目前已是最新版本</sys:String>
+    <sys:String x:Key="Str_UpdateCheckFailed">檢查失敗（離線或限流）</sys:String>
+    <sys:String x:Key="Log_UpdateFound">發現新版本 v{0}（目前為 v{1}）。</sys:String>
+    <sys:String x:Key="Log_UpdateUpToDate">版本檢查：v{0} 已是最新版本。</sys:String>
+    <sys:String x:Key="Log_UpdateCheckError">已略過版本檢查（{0}）。</sys:String>
 </ResourceDictionary>
