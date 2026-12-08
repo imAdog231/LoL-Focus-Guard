@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Principal;
@@ -157,10 +158,10 @@ public partial class MainWindow : Window
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
-        DelayValueText.Text = $"{DelaySlider.Value:0.0}s";
+        DelayValueBox.Text = $"{DelaySlider.Value:0.0}";
         PostGameToggle.IsChecked = _settings.PostGameExemptionEnabled;
         PostGameDurationSlider.Value = _settings.PostGameExemptionDurationSeconds;
-        PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
+        PostGameDurationBox.Text = _settings.PostGameExemptionDurationSeconds.ToString();
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         StartWithWindowsToggle.IsChecked = _settings.StartWithWindowsEnabled;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
@@ -177,13 +178,13 @@ public partial class MainWindow : Window
         AutoLockInToggle.IsChecked = _settings.AutoLockInEnabled;
         _settings.AutoLockInRemainingSeconds = Math.Clamp(_settings.AutoLockInRemainingSeconds, 1, 15);
         AutoLockInSlider.Value = _settings.AutoLockInRemainingSeconds;
-        AutoLockInValueText.Text = $"{_settings.AutoLockInRemainingSeconds}s";
+        AutoLockInValueBox.Text = _settings.AutoLockInRemainingSeconds.ToString();
 
         AutoBanToggle.IsChecked = _settings.AutoBanEnabled;
         AutoBanConfirmToggle.IsChecked = _settings.AutoBanConfirmEnabled;
         _settings.AutoBanConfirmRemainingSeconds = Math.Clamp(_settings.AutoBanConfirmRemainingSeconds, 1, 15);
         AutoBanSlider.Value = _settings.AutoBanConfirmRemainingSeconds;
-        AutoBanValueText.Text = $"{_settings.AutoBanConfirmRemainingSeconds}s";
+        AutoBanValueBox.Text = _settings.AutoBanConfirmRemainingSeconds.ToString();
 
         AutoTransferOwnerToggle.IsChecked = _settings.AutoTransferOwnerEnabled;
         AutoTransferTargetBox.Text = _settings.AutoTransferOwnerTargetName ?? string.Empty;
@@ -192,7 +193,7 @@ public partial class MainWindow : Window
         AutoTransferAfterGameCheck.IsChecked = _settings.AutoTransferOwnerOnlyAfterGame;
         _settings.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
         AutoTransferDelaySlider.Value = _settings.AutoTransferOwnerDelaySeconds;
-        AutoTransferDelayText.Text = $"{_settings.AutoTransferOwnerDelaySeconds}s";
+        AutoTransferDelayBox.Text = _settings.AutoTransferOwnerDelaySeconds.ToString();
 
         ChampSelectAutoChatToggle.IsChecked = _settings.ChampSelectAutoChatEnabled;
         ChampSelectAutoChatMessageBox.Text = _settings.ChampSelectAutoChatMessage ?? string.Empty;
@@ -743,9 +744,9 @@ public partial class MainWindow : Window
 
     private void OnAutoBanSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (AutoBanValueText == null) return;
+        if (AutoBanValueBox == null) return;
         int sec = Math.Clamp((int)Math.Round(e.NewValue), 1, 15);
-        AutoBanValueText.Text = $"{sec}s";
+        AutoBanValueBox.Text = sec.ToString();
 
         if (_isInitializing) return;
         _settings.AutoBanConfirmRemainingSeconds = sec;
@@ -850,9 +851,9 @@ public partial class MainWindow : Window
 
     private void OnAutoLockInSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (AutoLockInValueText == null) return;
+        if (AutoLockInValueBox == null) return;
         int sec = Math.Clamp((int)Math.Round(e.NewValue), 1, 15);
-        AutoLockInValueText.Text = $"{sec}s";
+        AutoLockInValueBox.Text = sec.ToString();
 
         if (_isInitializing) return;
         _settings.AutoLockInRemainingSeconds = sec;
@@ -1388,9 +1389,9 @@ public partial class MainWindow : Window
 
     private void OnDelayChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (DelayValueText == null) return;
+        if (DelayValueBox == null) return;
         double val = Math.Round(e.NewValue * 2.0, MidpointRounding.AwayFromZero) / 2.0;
-        DelayValueText.Text = $"{val:0.0}s";
+        DelayValueBox.Text = $"{val:0.0}";
 
         if (_isInitializing) return;
         _settings.AutoAcceptDelaySeconds = val;
@@ -1400,14 +1401,96 @@ public partial class MainWindow : Window
 
     private void OnPostGameDurationChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (PostGameDurationText == null) return;
+        if (PostGameDurationBox == null) return;
         int sec = Math.Clamp((int)Math.Round(e.NewValue), 5, 120);
-        PostGameDurationText.Text = $"{sec}s";
+        PostGameDurationBox.Text = sec.ToString();
 
         if (_isInitializing) return;
         _settings.PostGameExemptionDurationSeconds = sec;
         _settingsService.Save(_settings);
     }
+
+    private void OnNumericSecondsBoxKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        if (sender == DelayValueBox) CommitDelayBox();
+        else if (sender == PostGameDurationBox) CommitPostGameDurationBox();
+        else if (sender == AutoTransferDelayBox) CommitAutoTransferDelayBox();
+        else if (sender == AutoBanValueBox) CommitAutoBanBox();
+        else if (sender == AutoLockInValueBox) CommitAutoLockInBox();
+    }
+
+    private void OnDelayBoxLostFocus(object sender, RoutedEventArgs e) => CommitDelayBox();
+    private void OnPostGameDurationBoxLostFocus(object sender, RoutedEventArgs e) => CommitPostGameDurationBox();
+    private void OnAutoTransferDelayBoxLostFocus(object sender, RoutedEventArgs e) => CommitAutoTransferDelayBox();
+    private void OnAutoBanBoxLostFocus(object sender, RoutedEventArgs e) => CommitAutoBanBox();
+    private void OnAutoLockInBoxLostFocus(object sender, RoutedEventArgs e) => CommitAutoLockInBox();
+
+    private void CommitDelayBox()
+    {
+        if (_isInitializing || DelayValueBox == null || DelaySlider == null) return;
+        string raw = (DelayValueBox.Text ?? string.Empty).Trim().TrimEnd('s', 'S').Replace(',', '.');
+        if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed))
+        {
+            DelayValueBox.Text = $"{_settings.AutoAcceptDelaySeconds:0.0}";
+            return;
+        }
+
+        double clamped = Math.Clamp(parsed, 0.0, 5.0);
+        double snapped = Math.Round(clamped * 2.0, MidpointRounding.AwayFromZero) / 2.0;
+
+        _isInitializing = true;
+        DelaySlider.Value = snapped;
+        DelayValueBox.Text = $"{snapped:0.0}";
+        _isInitializing = false;
+
+        _settings.AutoAcceptDelaySeconds = snapped;
+        _lcuService.AutoAcceptDelaySeconds = snapped;
+        _settingsService.Save(_settings);
+    }
+
+    private void CommitIntSecondsBox(
+        TextBox box,
+        Slider slider,
+        int min,
+        int max,
+        int currentValue,
+        Action<int> applyValue)
+    {
+        if (_isInitializing || box == null || slider == null) return;
+        string raw = (box.Text ?? string.Empty).Trim().TrimEnd('s', 'S').Replace(',', '.');
+        if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed))
+        {
+            box.Text = currentValue.ToString();
+            return;
+        }
+
+        int sec = Math.Clamp((int)Math.Round(parsed), min, max);
+
+        _isInitializing = true;
+        slider.Value = sec;
+        box.Text = sec.ToString();
+        _isInitializing = false;
+
+        applyValue(sec);
+    }
+
+    private void CommitPostGameDurationBox() => CommitIntSecondsBox(
+        PostGameDurationBox, PostGameDurationSlider, 5, 120, _settings.PostGameExemptionDurationSeconds,
+        sec => { _settings.PostGameExemptionDurationSeconds = sec; _settingsService.Save(_settings); });
+
+    private void CommitAutoTransferDelayBox() => CommitIntSecondsBox(
+        AutoTransferDelayBox, AutoTransferDelaySlider, 0, 15, _settings.AutoTransferOwnerDelaySeconds,
+        sec => { _settings.AutoTransferOwnerDelaySeconds = sec; _settingsService.Save(_settings); SyncLcuAutoTransferSettings(); });
+
+    private void CommitAutoBanBox() => CommitIntSecondsBox(
+        AutoBanValueBox, AutoBanSlider, 1, 15, _settings.AutoBanConfirmRemainingSeconds,
+        sec => { _settings.AutoBanConfirmRemainingSeconds = sec; SaveAndSyncAutomationSettings(); });
+
+    private void CommitAutoLockInBox() => CommitIntSecondsBox(
+        AutoLockInValueBox, AutoLockInSlider, 1, 15, _settings.AutoLockInRemainingSeconds,
+        sec => { _settings.AutoLockInRemainingSeconds = sec; SaveAndSyncAutomationSettings(); });
 
     private void OnClearLogClick(object sender, RoutedEventArgs e)
     {
@@ -1770,9 +1853,9 @@ public partial class MainWindow : Window
 
     private void OnAutoTransferDelayChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (AutoTransferDelayText == null) return;
+        if (AutoTransferDelayBox == null) return;
         int sec = Math.Clamp((int)Math.Round(e.NewValue), 0, 15);
-        AutoTransferDelayText.Text = $"{sec}s";
+        AutoTransferDelayBox.Text = sec.ToString();
 
         if (_isInitializing) return;
         _settings.AutoTransferOwnerDelaySeconds = sec;
@@ -2299,10 +2382,10 @@ public partial class MainWindow : Window
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
-        DelayValueText.Text = $"{DelaySlider.Value:0.0}s";
+        DelayValueBox.Text = $"{DelaySlider.Value:0.0}";
         PostGameToggle.IsChecked = _settings.PostGameExemptionEnabled;
         PostGameDurationSlider.Value = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
-        PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
+        PostGameDurationBox.Text = _settings.PostGameExemptionDurationSeconds.ToString();
         AutoPlayAgainToggle.IsChecked = _settings.AutoPlayAgainEnabled;
         AutoRequeueToggle.IsChecked = _settings.AutoRequeueEnabled;
         AutoTransferOwnerToggle.IsChecked = _settings.AutoTransferOwnerEnabled;
@@ -2311,19 +2394,19 @@ public partial class MainWindow : Window
         AutoTransferAfterGameCheck.IsChecked = _settings.AutoTransferOwnerOnlyAfterGame;
         _settings.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
         AutoTransferDelaySlider.Value = _settings.AutoTransferOwnerDelaySeconds;
-        AutoTransferDelayText.Text = $"{_settings.AutoTransferOwnerDelaySeconds}s";
+        AutoTransferDelayBox.Text = _settings.AutoTransferOwnerDelaySeconds.ToString();
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoHoverToggle.IsChecked = _settings.AutoHoverEnabled;
         SelectComboBoxByTag(AutoHoverModeComboBox, _settings.AutoHoverMode.ToString());
         AutoLockInToggle.IsChecked = _settings.AutoLockInEnabled;
         _settings.AutoLockInRemainingSeconds = Math.Clamp(_settings.AutoLockInRemainingSeconds, 1, 15);
         AutoLockInSlider.Value = _settings.AutoLockInRemainingSeconds;
-        AutoLockInValueText.Text = $"{_settings.AutoLockInRemainingSeconds}s";
+        AutoLockInValueBox.Text = _settings.AutoLockInRemainingSeconds.ToString();
         AutoBanToggle.IsChecked = _settings.AutoBanEnabled;
         AutoBanConfirmToggle.IsChecked = _settings.AutoBanConfirmEnabled;
         _settings.AutoBanConfirmRemainingSeconds = Math.Clamp(_settings.AutoBanConfirmRemainingSeconds, 1, 15);
         AutoBanSlider.Value = _settings.AutoBanConfirmRemainingSeconds;
-        AutoBanValueText.Text = $"{_settings.AutoBanConfirmRemainingSeconds}s";
+        AutoBanValueBox.Text = _settings.AutoBanConfirmRemainingSeconds.ToString();
         AramAutoSpellsToggle.IsChecked = _settings.AramAutoSummonerSpellsEnabled;
         AramDefaultSpellToggle.IsChecked = _settings.AramDefaultSpellEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;

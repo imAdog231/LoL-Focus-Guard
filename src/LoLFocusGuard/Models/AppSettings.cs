@@ -31,7 +31,7 @@ public sealed class AppSettings
     public bool AutoAcceptEnabled { get; set; } = false;
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;
     public bool PostGameExemptionEnabled { get; set; } = true;
-    public int PostGameExemptionDurationSeconds { get; set; } = 8;
+    public int PostGameExemptionDurationSeconds { get; set; } = 7;
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool StartWithWindowsEnabled { get; set; } = false;
     public bool AutoLaunchWithLolEnabled { get; set; } = false;

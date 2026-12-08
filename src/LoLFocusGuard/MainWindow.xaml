@@ -540,26 +540,40 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="280" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AcceptDelayLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AcceptDelayLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <Slider x:Name="DelaySlider"
                                             Grid.Column="1"
                                             Minimum="0"
                                             Maximum="5"
                                             TickFrequency="0.5"
+                                            SmallChange="0.5"
+                                            LargeChange="1"
                                             IsSnapToTickEnabled="True"
+                                            IsMoveToPointEnabled="True"
                                             VerticalAlignment="Center"
                                             ValueChanged="OnDelayChanged" />
-                                    <TextBlock x:Name="DelayValueText"
-                                               Grid.Column="2"
-                                               Text="1.0s"
-                                               TextAlignment="Right"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentGold}"
-                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBox x:Name="DelayValueBox"
+                                                 Width="56"
+                                                 Height="28"
+                                                 Text="1.0"
+                                                 TextAlignment="Right"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="6,2"
+                                                 FontWeight="SemiBold"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 LostFocus="OnDelayBoxLostFocus"
+                                                 KeyDown="OnNumericSecondsBoxKeyDown" />
+                                        <TextBlock Text="s"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentGold}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0,0,0" />
+                                    </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -584,7 +598,7 @@
                                                     BorderBrush="{DynamicResource AccentTeal}"
                                                     BorderThickness="1">
                                                 <TextBlock x:Name="PostGameCountdownText"
-                                                           Text="Exempt: 8s"
+                                                           Text="Exempt: 7s"
                                                            FontSize="11"
                                                            FontWeight="SemiBold"
                                                            Foreground="{DynamicResource AccentSelectedText}" />
@@ -606,27 +620,41 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="320" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_PostGameDurationLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_PostGameDurationLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <Slider x:Name="PostGameDurationSlider"
                                             Grid.Column="1"
                                             Minimum="5"
                                             Maximum="120"
-                                            Value="8"
+                                            Value="7"
                                             TickFrequency="1"
+                                            SmallChange="1"
+                                            LargeChange="5"
                                             IsSnapToTickEnabled="True"
+                                            IsMoveToPointEnabled="True"
                                             VerticalAlignment="Center"
                                             ValueChanged="OnPostGameDurationChanged" />
-                                    <TextBlock x:Name="PostGameDurationText"
-                                               Grid.Column="2"
-                                               Text="8s"
-                                               TextAlignment="Right"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentTeal}"
-                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBox x:Name="PostGameDurationBox"
+                                                 Width="56"
+                                                 Height="28"
+                                                 Text="7"
+                                                 TextAlignment="Right"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="6,2"
+                                                 FontWeight="SemiBold"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 LostFocus="OnPostGameDurationBoxLostFocus"
+                                                 KeyDown="OnNumericSecondsBoxKeyDown" />
+                                        <TextBlock Text="s"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTeal}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0,0,0" />
+                                    </StackPanel>
                                 </Grid>
 
                                 <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
@@ -760,27 +788,41 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="280" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoTransferDelayLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoTransferDelayLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <Slider x:Name="AutoTransferDelaySlider"
                                             Grid.Column="1"
                                             Minimum="0"
                                             Maximum="15"
                                             Value="3"
                                             TickFrequency="1"
+                                            SmallChange="1"
+                                            LargeChange="3"
                                             IsSnapToTickEnabled="True"
+                                            IsMoveToPointEnabled="True"
                                             VerticalAlignment="Center"
                                             ValueChanged="OnAutoTransferDelayChanged" />
-                                    <TextBlock x:Name="AutoTransferDelayText"
-                                               Grid.Column="2"
-                                               Text="3s"
-                                               TextAlignment="Right"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentTeal}"
-                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBox x:Name="AutoTransferDelayBox"
+                                                 Width="56"
+                                                 Height="28"
+                                                 Text="3"
+                                                 TextAlignment="Right"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="6,2"
+                                                 FontWeight="SemiBold"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 LostFocus="OnAutoTransferDelayBoxLostFocus"
+                                                 KeyDown="OnNumericSecondsBoxKeyDown" />
+                                        <TextBlock Text="s"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTeal}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0,0,0" />
+                                    </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -1284,27 +1326,41 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="280" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoBanConfirmSecLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoBanConfirmSecLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <Slider x:Name="AutoBanSlider"
                                             Grid.Column="1"
                                             Minimum="1"
                                             Maximum="15"
                                             Value="5"
                                             TickFrequency="1"
+                                            SmallChange="1"
+                                            LargeChange="3"
                                             IsSnapToTickEnabled="True"
+                                            IsMoveToPointEnabled="True"
                                             VerticalAlignment="Center"
                                             ValueChanged="OnAutoBanSliderChanged" />
-                                    <TextBlock x:Name="AutoBanValueText"
-                                               Grid.Column="2"
-                                               Text="5s"
-                                               TextAlignment="Right"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentGold}"
-                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBox x:Name="AutoBanValueBox"
+                                                 Width="56"
+                                                 Height="28"
+                                                 Text="5"
+                                                 TextAlignment="Right"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="6,2"
+                                                 FontWeight="SemiBold"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 LostFocus="OnAutoBanBoxLostFocus"
+                                                 KeyDown="OnNumericSecondsBoxKeyDown" />
+                                        <TextBlock Text="s"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentGold}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0,0,0" />
+                                    </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -1406,27 +1462,41 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="280" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoLockInSecLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoLockInSecLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <Slider x:Name="AutoLockInSlider"
                                             Grid.Column="1"
                                             Minimum="1"
                                             Maximum="15"
                                             Value="5"
                                             TickFrequency="1"
+                                            SmallChange="1"
+                                            LargeChange="3"
                                             IsSnapToTickEnabled="True"
+                                            IsMoveToPointEnabled="True"
                                             VerticalAlignment="Center"
                                             ValueChanged="OnAutoLockInSliderChanged" />
-                                    <TextBlock x:Name="AutoLockInValueText"
-                                               Grid.Column="2"
-                                               Text="5s"
-                                               TextAlignment="Right"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentTeal}"
-                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBox x:Name="AutoLockInValueBox"
+                                                 Width="56"
+                                                 Height="28"
+                                                 Text="5"
+                                                 TextAlignment="Right"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="6,2"
+                                                 FontWeight="SemiBold"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 LostFocus="OnAutoLockInBoxLostFocus"
+                                                 KeyDown="OnNumericSecondsBoxKeyDown" />
+                                        <TextBlock Text="s"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTeal}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0,0,0" />
+                                    </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
