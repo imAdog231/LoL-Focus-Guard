@@ -16,6 +16,10 @@
     <sys:String x:Key="Str_ThemeGray">Gris</sys:String>
     <sys:String x:Key="Str_ThemeDark">Oscuro (Negro)</sys:String>
     <sys:String x:Key="Str_ThemeGlass">Glass (Cristal)</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata Oscuro</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">Azul Hextech</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">Pizarra Medianoche</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">Noche Sakura</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVEGACIÓN</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Enfoque y Cola</sys:String>
@@ -110,7 +114,8 @@
     <sys:String x:Key="Str_NoChampionsFound">No hay campeones. Conecta el cliente de LoL o pulsa Actualizar.</sys:String>
     <sys:String x:Key="Str_Close">Cerrar</sys:String>
 
-    <sys:String x:Key="Str_NavExperimental">Experimental</sys:String>
+    <sys:String x:Key="Str_NavExperimental">EXPERIMENTAL</sys:String>
+    <sys:String x:Key="Str_NavQuickChat">Chat Rápido</sys:String>
     <sys:String x:Key="Str_SummaryChat">Chat Rápido: {0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">Funciones Experimentales — Úsalo bajo tu propio riesgo</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">Los módulos de esta pestaña están desactivados por defecto. Al usar ganchos de teclado o simulación de entrada, pueden activar alertas heurísticas de antivirus o anti-trampas.</sys:String>

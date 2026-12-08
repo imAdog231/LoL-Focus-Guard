@@ -16,6 +16,10 @@
     <sys:String x:Key="Str_ThemeGray">グレー (灰)</sys:String>
     <sys:String x:Key="Str_ThemeDark">ダーク (黒)</sys:String>
     <sys:String x:Key="Str_ThemeGlass">Glass (ガラス)</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata ダーク</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">ヘクステックブルー</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">ミッドナイトスレート</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">サクラナイト</sys:String>
 
     <sys:String x:Key="Str_NavHeader">ナビゲーション</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">フォーカスと待機</sys:String>
@@ -111,6 +115,7 @@
     <sys:String x:Key="Str_Close">閉じる</sys:String>
 
     <sys:String x:Key="Str_NavExperimental">実験的機能</sys:String>
+    <sys:String x:Key="Str_NavQuickChat">クイックチャット</sys:String>
     <sys:String x:Key="Str_SummaryChat">クイックチャット：{0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">実験的機能 — 自己責任でご利用ください</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">このタブの機能はデフォルトで無効です。Windows ホットキーフックや入力シミュレーションを使用するため、アンチチートやウイルス対策ソフトのヒューリスティック検出に反応する可能性があります。</sys:String>

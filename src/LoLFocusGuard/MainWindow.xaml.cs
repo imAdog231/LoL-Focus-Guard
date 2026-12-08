@@ -340,7 +340,7 @@ public partial class MainWindow : Window
 
         FocusTabPanel.Visibility = NavFocusTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         AramTabPanel.Visibility = NavAramTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        ExperimentalTabPanel.Visibility = NavExperimentalTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        ExperimentalTabPanel.Visibility = NavQuickChatTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 

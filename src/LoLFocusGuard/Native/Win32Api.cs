@@ -53,6 +53,27 @@ internal static class Win32Api
         public int cyBottomHeight;
     }
 
+    internal const int WCA_ACCENT_POLICY = 19;
+    internal const int ACCENT_DISABLED = 0;
+    internal const int ACCENT_ENABLE_ACRYLICBLURBEHIND = 4;
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct AccentPolicy
+    {
+        public int AccentState;
+        public int AccentFlags;
+        public uint GradientColor;
+        public int AnimationId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct WindowCompositionAttributeData
+    {
+        public int Attribute;
+        public IntPtr Data;
+        public int SizeOfData;
+    }
+
     internal static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
     internal static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
     internal const uint SWP_NOSIZE = 0x0001;
@@ -200,6 +221,9 @@ internal static class Win32Api
 
     [DllImport("dwmapi.dll")]
     internal static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset);
+
+    [DllImport("user32.dll")]
+    internal static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     internal static extern IntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, int dwProcessId);

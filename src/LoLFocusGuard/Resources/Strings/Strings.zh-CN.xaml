@@ -16,6 +16,10 @@
     <sys:String x:Key="Str_ThemeGray">灰（Gray）</sys:String>
     <sys:String x:Key="Str_ThemeDark">黑（Dark）</sys:String>
     <sys:String x:Key="Str_ThemeGlass">Glass（玻璃）</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata 深邃黑</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">海克斯科技蓝金</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">午夜石板灰</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">暗夜樱花紫</sys:String>
 
     <sys:String x:Key="Str_NavHeader">功能导航</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">防抢焦点与匹配</sys:String>
@@ -111,6 +115,7 @@
     <sys:String x:Key="Str_Close">关闭</sys:String>
 
     <sys:String x:Key="Str_NavExperimental">实验性功能</sys:String>
+    <sys:String x:Key="Str_NavQuickChat">快捷喊话</sys:String>
     <sys:String x:Key="Str_SummaryChat">快捷喊话：{0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">实验性功能区域 — 请自行评估风险</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">此分页功能默认关闭。由于涉及 Windows 热键注册或键盘输入模拟，可能触发游戏反作弊保护或杀毒软件启发式检测，请确认了解风险后再手动启用。</sys:String>

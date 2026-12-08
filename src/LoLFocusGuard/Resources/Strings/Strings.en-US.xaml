@@ -16,6 +16,10 @@
     <sys:String x:Key="Str_ThemeGray">Gray</sys:String>
     <sys:String x:Key="Str_ThemeDark">Dark</sys:String>
     <sys:String x:Key="Str_ThemeGlass">Glass</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata Dark</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">Hextech Blue</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">Midnight Slate</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">Sakura Night</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Focus &amp; Queue</sys:String>
@@ -110,7 +114,8 @@
     <sys:String x:Key="Str_NoChampionsFound">No champions match your filter. Connect LoL client or click Refresh.</sys:String>
     <sys:String x:Key="Str_Close">Close</sys:String>
 
-    <sys:String x:Key="Str_NavExperimental">Experimental</sys:String>
+    <sys:String x:Key="Str_NavExperimental">EXPERIMENTAL</sys:String>
+    <sys:String x:Key="Str_NavQuickChat">Quick Chat</sys:String>
     <sys:String x:Key="Str_SummaryChat">Quick Chat: {0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">Experimental Features — Use at Your Own Risk</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">Modules in this tab are disabled by default. Because they use Windows hotkey hooks or input simulation, they may trigger anti-cheat heuristics or antivirus false positives. Enable only if you understand the risks.</sys:String>

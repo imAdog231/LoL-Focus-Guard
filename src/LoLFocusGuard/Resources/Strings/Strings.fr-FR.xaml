@@ -16,6 +16,10 @@
     <sys:String x:Key="Str_ThemeGray">Gris</sys:String>
     <sys:String x:Key="Str_ThemeDark">Sombre (Noir)</sys:String>
     <sys:String x:Key="Str_ThemeGlass">Glass (Verre)</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata Sombre</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">Bleu Hextech</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">Ardoise Minuit</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">Nuit Sakura</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Focus &amp; File</sys:String>
@@ -110,7 +114,8 @@
     <sys:String x:Key="Str_NoChampionsFound">Aucun champion trouvé. Connectez le client LoL ou actualisez.</sys:String>
     <sys:String x:Key="Str_Close">Fermer</sys:String>
 
-    <sys:String x:Key="Str_NavExperimental">Expérimental</sys:String>
+    <sys:String x:Key="Str_NavExperimental">EXPÉRIMENTAL</sys:String>
+    <sys:String x:Key="Str_NavQuickChat">Chat Rapide</sys:String>
     <sys:String x:Key="Str_SummaryChat">Chat Rapide : {0}</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningTitle">Fonctions Expérimentales — À vos risques et périls</sys:String>
     <sys:String x:Key="Str_ExperimentalWarningBody">Les modules de cet onglet sont désactivés par défaut. Utilisant des hooks clavier ou la simulation d'entrée, ils peuvent déclencher des alertes heuristiques antivirus ou anti-triche.</sys:String>

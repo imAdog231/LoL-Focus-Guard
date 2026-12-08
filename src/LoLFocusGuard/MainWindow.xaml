@@ -85,15 +85,19 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Str_ThemeLabel}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
                             <ComboBox x:Name="ThemeComboBox"
-                                      Width="128"
+                                      Width="140"
                                       Height="24"
                                       Margin="0,2,0,0"
                                       FontSize="11.5"
                                       SelectionChanged="OnThemeSelectionChanged">
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeLight}" Tag="Light" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeGray}" Tag="Gray" />
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeDark}" Tag="Dark" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeGray}" Tag="Gray" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeLight}" Tag="Light" />
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeGlass}" Tag="Glass" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeStrataDark}" Tag="StrataDark" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeHextechBlue}" Tag="HextechBlue" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeMidnightSlate}" Tag="MidnightSlate" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeSakuraNight}" Tag="SakuraNight" />
                             </ComboBox>
                         </StackPanel>
                     </Border>
@@ -250,20 +254,32 @@
                                    Foreground="{DynamicResource TextSecondary}"
                                    Margin="6,2,0,10" />
                         <RadioButton x:Name="NavFocusTab"
+                                     GroupName="MainNav"
                                      Content="{DynamicResource Str_NavFocusQueue}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      IsChecked="True"
                                      Checked="OnNavTabChanged" />
                         <RadioButton x:Name="NavAramTab"
+                                     GroupName="MainNav"
                                      Content="{DynamicResource Str_NavAramSpells}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
-                        <RadioButton x:Name="NavExperimentalTab"
-                                     Content="{DynamicResource Str_NavExperimental}"
+                        <RadioButton x:Name="NavLogTab"
+                                     GroupName="MainNav"
+                                     Content="{DynamicResource Str_NavLiveLog}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
-                        <RadioButton x:Name="NavLogTab"
-                                     Content="{DynamicResource Str_NavLiveLog}"
+
+                        <Separator Background="{DynamicResource BorderSubtle}" Margin="4,8,4,10" />
+
+                        <TextBlock Text="{DynamicResource Str_NavExperimental}"
+                                   FontSize="10.5"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   Margin="6,2,0,10" />
+                        <RadioButton x:Name="NavQuickChatTab"
+                                     GroupName="MainNav"
+                                     Content="{DynamicResource Str_NavQuickChat}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
                     </StackPanel>
@@ -956,8 +972,12 @@
                                         <StackPanel x:Name="RepeatIntervalPanel" Orientation="Horizontal" Margin="0,0,0,4" IsEnabled="False" Opacity="0.5">
                                             <TextBlock Text="{DynamicResource Str_RepeatIntervalLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                             <TextBox x:Name="QuickChatIntervalBox"
-                                                     Width="68"
-                                                     Height="32"
+                                                     Width="74"
+                                                     Height="34"
+                                                     Padding="8,2"
+                                                     FontSize="12.5"
+                                                     VerticalContentAlignment="Center"
+                                                     HorizontalContentAlignment="Center"
                                                      Text="500"
                                                      Style="{DynamicResource DarkTextBoxStyle}" />
                                             <TextBlock Text="ms (≥300)" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="6,0,0,0" />

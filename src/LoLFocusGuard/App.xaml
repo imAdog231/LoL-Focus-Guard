@@ -333,7 +333,7 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="Padding" Value="10,4" />
                 <Setter Property="CaretBrush" Value="{DynamicResource AccentTeal}" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="Template">
