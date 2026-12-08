@@ -33,6 +33,7 @@ public partial class ProfileTransferDialog : Window
         AutoHoverChampion,
         SpellAutoToggle,
         SpellRule,
+        MultiSearchSettings,
         QuickChatMainToggle,
         QuickChatRule,
         RandomQuote,
@@ -515,6 +516,12 @@ public partial class ProfileTransferDialog : Window
                 Title = $"{champName} · {s1} + {s2}"
             }, srChecked);
         }
+        gSr.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.MultiSearchSettings,
+            Title = LocalizationService.Get("Str_MultiSearchTitle"),
+            Subtitle = $"{_currentSettings.MultiSearchProvider} / {_currentSettings.MultiSearchRegion}"
+        }, srChecked);
         gSr.InitializeState();
         _groups.Add(gSr);
 
@@ -712,6 +719,8 @@ public partial class ProfileTransferDialog : Window
                     }, true);
                 }
             }
+            if (!string.IsNullOrWhiteSpace(sr.MultiSearchProvider) || !string.IsNullOrWhiteSpace(sr.MultiSearchRegion) || !string.IsNullOrWhiteSpace(sr.MultiSearchHotkey))
+                gSr.AddChild(new TransferNodeItem { Kind = TransferNodeKind.MultiSearchSettings, Title = LocalizationService.Get("Str_MultiSearchTitle"), Subtitle = $"{sr.MultiSearchProvider ?? "OPGG"} / {sr.MultiSearchRegion ?? "auto"}" }, true);
         }
         gSr.InitializeState();
         _groups.Add(gSr);
@@ -864,6 +873,9 @@ public partial class ProfileTransferDialog : Window
                         break;
                     case TransferNodeKind.SpellRule:
                         sel.SelectedSpellRules.Add((child.ChampionId, child.SpellMode));
+                        break;
+                    case TransferNodeKind.MultiSearchSettings:
+                        sel.MultiSearchSettings = true;
                         break;
                     case TransferNodeKind.QuickChatMainToggle:
                         sel.QuickChatMainFlag = true;

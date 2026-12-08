@@ -46,6 +46,7 @@ public sealed class ConfigTransferSelection
     public List<int> SelectedAutoHoverChampionIds { get; set; } = new();
     public bool AutoSummonerSpellsFlag { get; set; }
     public HashSet<(int ChampionId, SpellRuleMode Mode)> SelectedSpellRules { get; set; } = new();
+    public bool MultiSearchSettings { get; set; }
 
     // 4. Quick Chat & Experimental
     public bool QuickChatMainFlag { get; set; }
@@ -75,7 +76,8 @@ public sealed class ConfigTransferSelection
             AutoHoverAndLock ||
             SelectedAutoHoverChampionIds.Count > 0 ||
             AutoSummonerSpellsFlag ||
-            SelectedSpellRules.Count > 0)
+            SelectedSpellRules.Count > 0 ||
+            MultiSearchSettings)
             mask |= ConfigModules.SummonersRiftPickBan;
         if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ZhuyinToggleSettings || ChampSelectAutoChatSettings)
             mask |= ConfigModules.QuickChat;
@@ -160,6 +162,9 @@ public sealed class SummonersRiftSection
     public int? AutoLockInRemainingSeconds { get; set; }
     public bool? AutoSummonerSpellsEnabled { get; set; }
     public List<ChampionSpellRule>? ChampionSpellRules { get; set; }
+    public string? MultiSearchProvider { get; set; }
+    public string? MultiSearchRegion { get; set; }
+    public string? MultiSearchHotkey { get; set; }
 }
 
 public sealed class SpellRulesSection

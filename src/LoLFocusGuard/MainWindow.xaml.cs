@@ -2231,6 +2231,11 @@ public partial class MainWindow : Window
         ZhuyinToggleSwitch.IsChecked = _settings.ZhuyinToggleEnabled;
         ZhuyinHotkeyComboBox.SelectedItem = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey);
         ZhuyinOnlyInLolToggle.IsChecked = _settings.ZhuyinToggleOnlyInLol;
+        SelectComboBoxByTag(MultiSearchProviderComboBox, _settings.MultiSearchProvider);
+        SelectComboBoxByTag(MultiSearchRegionComboBox, _settings.MultiSearchRegion);
+        MultiSearchHotkeyComboBox.SelectedItem = string.IsNullOrWhiteSpace(_settings.MultiSearchHotkey)
+            ? "None"
+            : _settings.MultiSearchHotkey;
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
         _isInitializing = false;

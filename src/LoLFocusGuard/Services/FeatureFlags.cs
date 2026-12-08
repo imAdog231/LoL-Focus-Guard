@@ -30,8 +30,8 @@ public static class FeatureFlags
     {
         [FeatureFlagKeys.BetaEarlyAccess] = AppChannel.Beta,
         [FeatureFlagKeys.RandomQuotePool] = AppChannel.Beta,
-        [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Beta,
-        [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Beta,
+        [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Stable,
+        [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Stable,
         [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Stable,
         [FeatureFlagKeys.ChampSelectAutoChat] = AppChannel.Beta,
         [FeatureFlagKeys.PostGameHonorReport] = AppChannel.Beta,

@@ -70,6 +70,7 @@ public static class ConfigTransferService
                 .Take(3)
                 .ToList() ?? new List<int>();
             sel.AutoSummonerSpellsFlag = true;
+            sel.MultiSearchSettings = true;
             if (settings.ChampionSpellRules != null)
             {
                 foreach (ChampionSpellRule r in settings.ChampionSpellRules)
@@ -175,6 +176,9 @@ public static class ConfigTransferService
                 .Take(3)
                 .ToList() ?? new List<int>();
             sel.AutoSummonerSpellsFlag = bundle.SummonersRift.AutoSummonerSpellsEnabled.HasValue;
+            sel.MultiSearchSettings = !string.IsNullOrWhiteSpace(bundle.SummonersRift.MultiSearchProvider) ||
+                                      !string.IsNullOrWhiteSpace(bundle.SummonersRift.MultiSearchRegion) ||
+                                      !string.IsNullOrWhiteSpace(bundle.SummonersRift.MultiSearchHotkey);
             if (bundle.SummonersRift.ChampionSpellRules != null)
             {
                 foreach (ChampionSpellRule r in bundle.SummonersRift.ChampionSpellRules)
@@ -338,7 +342,8 @@ public static class ConfigTransferService
             selection.AutoHoverAndLock ||
             selection.SelectedAutoHoverChampionIds.Count > 0 ||
             selection.AutoSummonerSpellsFlag ||
-            selection.SelectedSpellRules.Count > 0)
+            selection.SelectedSpellRules.Count > 0 ||
+            selection.MultiSearchSettings)
         {
             var sr = new SummonersRiftSection();
             if (selection.AutoBanFlag)
@@ -382,6 +387,12 @@ public static class ConfigTransferService
                     .Where(r => selection.SelectedSpellRules.Contains((r.ChampionId, r.Mode)))
                     .Select(CloneSpellRule)
                     .ToList();
+            }
+            if (selection.MultiSearchSettings)
+            {
+                sr.MultiSearchProvider = settings.MultiSearchProvider;
+                sr.MultiSearchRegion = settings.MultiSearchRegion;
+                sr.MultiSearchHotkey = settings.MultiSearchHotkey;
             }
             bundle.SummonersRift = sr;
         }
@@ -766,7 +777,8 @@ public static class ConfigTransferService
              selection.AutoHoverAndLock ||
              selection.SelectedAutoHoverChampionIds.Count > 0 ||
              selection.AutoSummonerSpellsFlag ||
-             selection.SelectedSpellRules.Count > 0))
+             selection.SelectedSpellRules.Count > 0 ||
+             selection.MultiSearchSettings))
         {
             if (selection.AutoBanFlag)
             {
@@ -881,6 +893,16 @@ public static class ConfigTransferService
                         }
                     }
                 }
+            }
+
+            if (selection.MultiSearchSettings)
+            {
+                if (!string.IsNullOrWhiteSpace(srSection.MultiSearchProvider))
+                    target.MultiSearchProvider = srSection.MultiSearchProvider.Trim();
+                if (!string.IsNullOrWhiteSpace(srSection.MultiSearchRegion))
+                    target.MultiSearchRegion = srSection.MultiSearchRegion.Trim();
+                if (!string.IsNullOrWhiteSpace(srSection.MultiSearchHotkey))
+                    target.MultiSearchHotkey = srSection.MultiSearchHotkey.Trim();
             }
 
             summary.AppliedModules |= ConfigModules.SummonersRiftPickBan;
