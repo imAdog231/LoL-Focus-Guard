@@ -346,4 +346,11 @@
     <sys:String x:Key="Str_Cancel">キャンセル</sys:String>
     <sys:String x:Key="Str_TransferSystemTitle">設定プロファイルのエクスポート / インポート</sys:String>
     <sys:String x:Key="Str_TransferSystemDesc">選択したモジュールを JSON として書き出すか、上書き／統合で読み込みます。</sys:String>
+    <sys:String x:Key="Str_TransferExpandAll">すべて展開</sys:String>
+    <sys:String x:Key="Str_TransferCollapseAll">すべて折りたたむ</sys:String>
+    <sys:String x:Key="Str_TransferSelectedRatio">{0} / {1} 選択</sys:String>
+    <sys:String x:Key="Str_TransferSubFocusGuard">フォーカス保護設定</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoAccept">自動承諾と遅延</sys:String>
+    <sys:String x:Key="Str_TransferSubPostGame">試合終了後の免除・再戦・自動キュー</sys:String>
+    <sys:String x:Key="Str_TransferSubSystemBehavior">LoL 連動起動とトレイ動作</sys:String>
 </ResourceDictionary>

@@ -21,6 +21,50 @@ public enum ListConflictStrategy
     Merge
 }
 
+public sealed class ConfigTransferSelection
+{
+    // 1. Focus & Queue
+    public bool FocusGuard { get; set; }
+    public bool AutoAccept { get; set; }
+    public bool PostGameAndPlayAgain { get; set; }
+
+    // 2. ARAM Wishlist & Auto Hover
+    public bool AramBenchEnabledFlag { get; set; }
+    public List<int> SelectedAramChampionIds { get; set; } = new();
+    public bool AutoHoverAndLock { get; set; }
+
+    // 3. Summoner Spell Rules
+    public bool AutoSummonerSpellsFlag { get; set; }
+    public HashSet<(int ChampionId, SpellRuleMode Mode)> SelectedSpellRules { get; set; } = new();
+
+    // 4. Quick Chat & Experimental
+    public bool QuickChatMainFlag { get; set; }
+    public HashSet<string> SelectedQuickChatRuleKeys { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> SelectedRandomQuotes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public bool ZhuyinToggleSettings { get; set; }
+
+    // 5. Appearance & System
+    public bool Theme { get; set; }
+    public bool Language { get; set; }
+    public bool SystemBehavior { get; set; }
+
+    public ConfigModules ToModulesMask()
+    {
+        ConfigModules mask = ConfigModules.None;
+        if (FocusGuard || AutoAccept || PostGameAndPlayAgain)
+            mask |= ConfigModules.FocusQueue;
+        if (AramBenchEnabledFlag || SelectedAramChampionIds.Count > 0 || AutoHoverAndLock)
+            mask |= ConfigModules.AramWishlist;
+        if (AutoSummonerSpellsFlag || SelectedSpellRules.Count > 0)
+            mask |= ConfigModules.SpellRules;
+        if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ZhuyinToggleSettings)
+            mask |= ConfigModules.QuickChat;
+        if (Theme || Language || SystemBehavior)
+            mask |= ConfigModules.AppearanceSystem;
+        return mask;
+    }
+}
+
 public sealed class ConfigTransferBundle
 {
     public int SchemaVersion { get; set; } = 1;
@@ -35,19 +79,19 @@ public sealed class ConfigTransferBundle
 
 public sealed class FocusQueueSection
 {
-    public bool FocusGuardEnabled { get; set; } = true;
-    public bool AutoAcceptEnabled { get; set; }
-    public double AutoAcceptDelaySeconds { get; set; } = 1.0;
-    public bool PostGameExemptionEnabled { get; set; } = true;
-    public int PostGameExemptionDurationSeconds { get; set; } = 8;
+    public bool? FocusGuardEnabled { get; set; }
+    public bool? AutoAcceptEnabled { get; set; }
+    public double? AutoAcceptDelaySeconds { get; set; }
+    public bool? PostGameExemptionEnabled { get; set; }
+    public int? PostGameExemptionDurationSeconds { get; set; }
     public bool? AutoPlayAgainEnabled { get; set; }
     public bool? AutoRequeueEnabled { get; set; }
 }
 
 public sealed class AramWishlistSection
 {
-    public bool AramBenchSniperEnabled { get; set; }
-    public List<int> AramWishlistChampionIds { get; set; } = new();
+    public bool? AramBenchSniperEnabled { get; set; }
+    public List<int>? AramWishlistChampionIds { get; set; }
     public bool? AutoHoverEnabled { get; set; }
     public List<int>? AutoHoverChampionIds { get; set; }
     public SpellRuleMode? AutoHoverMode { get; set; }
@@ -57,14 +101,14 @@ public sealed class AramWishlistSection
 
 public sealed class SpellRulesSection
 {
-    public bool AutoSummonerSpellsEnabled { get; set; }
-    public List<ChampionSpellRule> ChampionSpellRules { get; set; } = new();
+    public bool? AutoSummonerSpellsEnabled { get; set; }
+    public List<ChampionSpellRule>? ChampionSpellRules { get; set; }
 }
 
 public sealed class QuickChatSection
 {
-    public bool QuickChatEnabled { get; set; }
-    public List<QuickChatRule> QuickChatRules { get; set; } = new();
+    public bool? QuickChatEnabled { get; set; }
+    public List<QuickChatRule>? QuickChatRules { get; set; }
     public bool? QuickChatRandomPoolEnabled { get; set; }
     public string? QuickChatRandomPoolKey { get; set; }
     public QuickChatChannel? QuickChatRandomPoolChannel { get; set; }
@@ -78,10 +122,10 @@ public sealed class QuickChatSection
 
 public sealed class AppearanceSystemSection
 {
-    public string Theme { get; set; } = "Dark";
+    public string? Theme { get; set; }
     public string? Language { get; set; }
-    public bool AutoLaunchWithLolEnabled { get; set; }
-    public bool MinimizeToTrayOnClose { get; set; } = true;
+    public bool? AutoLaunchWithLolEnabled { get; set; }
+    public bool? MinimizeToTrayOnClose { get; set; }
 }
 
 public sealed class ConfigImportSummary

@@ -1536,7 +1536,7 @@ public partial class MainWindow : Window
 
     private void OpenExportDialog(ConfigModules initialSelection)
     {
-        ProfileTransferDialog dialog = ProfileTransferDialog.CreateExportDialog(_settings, initialSelection);
+        ProfileTransferDialog dialog = ProfileTransferDialog.CreateExportDialog(_settings, initialSelection, _gameDataService);
         dialog.Owner = this;
 
         if (dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.ExportedFilePath))
@@ -1593,25 +1593,26 @@ public partial class MainWindow : Window
             _settings,
             bundle,
             availableModules,
-            fileName);
+            fileName,
+            _gameDataService);
         dialog.Owner = this;
 
         if (dialog.ShowDialog() == true && dialog.SelectedModules != ConfigModules.None)
         {
-            ApplyImportedProfile(bundle, dialog.SelectedModules, dialog.ConflictStrategy, fileName);
+            ApplyImportedProfile(bundle, dialog.Selection, dialog.ConflictStrategy, fileName);
         }
     }
 
     private void ApplyImportedProfile(
         ConfigTransferBundle bundle,
-        ConfigModules selectedModules,
+        ConfigTransferSelection selection,
         ListConflictStrategy strategy,
         string sourceFileName)
     {
         ConfigImportSummary summary = ConfigTransferService.ApplyImport(
             _settings,
             bundle,
-            selectedModules,
+            selection,
             strategy);
 
         if (summary.AppliedModules.HasFlag(ConfigModules.AppearanceSystem))

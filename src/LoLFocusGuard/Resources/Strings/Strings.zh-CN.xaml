@@ -346,4 +346,11 @@
     <sys:String x:Key="Str_Cancel">取消</sys:String>
     <sys:String x:Key="Str_TransferSystemTitle">配置文件导出与导入</sys:String>
     <sys:String x:Key="Str_TransferSystemDesc">将已勾选的功能模块导出为 JSON 配置文件，或选择覆盖／合并导入已有配置。</sys:String>
+    <sys:String x:Key="Str_TransferExpandAll">全部展开</sys:String>
+    <sys:String x:Key="Str_TransferCollapseAll">全部收起</sys:String>
+    <sys:String x:Key="Str_TransferSelectedRatio">已选 {0} / {1} 项</sys:String>
+    <sys:String x:Key="Str_TransferSubFocusGuard">防抢焦点设置</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoAccept">匹配自动接受与延迟</sys:String>
+    <sys:String x:Key="Str_TransferSubPostGame">对局结束自动放行、再来一局与自动排队</sys:String>
+    <sys:String x:Key="Str_TransferSubSystemBehavior">随 LOL 自动启动与托盘行为</sys:String>
 </ResourceDictionary>

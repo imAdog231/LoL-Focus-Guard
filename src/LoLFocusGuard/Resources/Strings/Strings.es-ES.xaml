@@ -346,4 +346,11 @@
     <sys:String x:Key="Str_Cancel">Cancelar</sys:String>
     <sys:String x:Key="Str_TransferSystemTitle">Exportar e importar perfil</sys:String>
     <sys:String x:Key="Str_TransferSystemDesc">Exporta los módulos seleccionados como JSON o importa un perfil existente con fusión o sobrescritura.</sys:String>
+    <sys:String x:Key="Str_TransferExpandAll">Expandir todo</sys:String>
+    <sys:String x:Key="Str_TransferCollapseAll">Contraer todo</sys:String>
+    <sys:String x:Key="Str_TransferSelectedRatio">{0} / {1} seleccionados</sys:String>
+    <sys:String x:Key="Str_TransferSubFocusGuard">Protección de enfoque</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoAccept">Aceptar automáticamente y retraso</sys:String>
+    <sys:String x:Key="Str_TransferSubPostGame">Exención post-partida, Jugar de nuevo y cola</sys:String>
+    <sys:String x:Key="Str_TransferSubSystemBehavior">Inicio con LoL y bandeja del sistema</sys:String>
 </ResourceDictionary>

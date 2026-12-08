@@ -346,4 +346,11 @@
     <sys:String x:Key="Str_Cancel">Abbrechen</sys:String>
     <sys:String x:Key="Str_TransferSystemTitle">Profil exportieren &amp; importieren</sys:String>
     <sys:String x:Key="Str_TransferSystemDesc">Ausgewählte Module als JSON-Profil exportieren oder bestehende Profile zusammenführen/überschreiben.</sys:String>
+    <sys:String x:Key="Str_TransferExpandAll">Alle aufklappen</sys:String>
+    <sys:String x:Key="Str_TransferCollapseAll">Alle einklappen</sys:String>
+    <sys:String x:Key="Str_TransferSelectedRatio">{0} / {1} ausgewählt</sys:String>
+    <sys:String x:Key="Str_TransferSubFocusGuard">Fokusschutz-Einstellungen</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoAccept">Auto-Annehmen &amp; Verzögerung</sys:String>
+    <sys:String x:Key="Str_TransferSubPostGame">Nach-Spiel-Ausnahme, Erneut spielen &amp; Queue</sys:String>
+    <sys:String x:Key="Str_TransferSubSystemBehavior">Mit LoL starten &amp; Tray-Verhalten</sys:String>
 </ResourceDictionary>

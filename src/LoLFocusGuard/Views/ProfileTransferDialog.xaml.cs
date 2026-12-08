@@ -1,6 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Media;
 using LoLFocusGuard.Models;
 using LoLFocusGuard.Services;
 using Microsoft.Win32;
@@ -9,12 +14,222 @@ namespace LoLFocusGuard.Views;
 
 public partial class ProfileTransferDialog : Window
 {
+    private enum TransferNodeKind
+    {
+        FocusGuard,
+        AutoAccept,
+        PostGameAndPlayAgain,
+        AramBenchToggle,
+        AramChampion,
+        AutoHoverAndLock,
+        SpellAutoToggle,
+        SpellRule,
+        QuickChatMainToggle,
+        QuickChatRule,
+        RandomQuote,
+        ZhuyinSettings,
+        Theme,
+        Language,
+        SystemBehavior
+    }
+
+    private sealed class TransferNodeItem : INotifyPropertyChanged
+    {
+        private bool _isChecked;
+        private bool _suppressNotify;
+
+        public TransferNodeKind Kind { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public string Subtitle { get; init; } = string.Empty;
+        public int ChampionId { get; init; }
+        public SpellRuleMode SpellMode { get; init; }
+        public string StringKey { get; init; } = string.Empty;
+        public bool IsEnabled { get; init; } = true;
+        public TransferGroupItem? Parent { get; set; }
+
+        public bool IsChecked
+        {
+            get => _isChecked;
+            set
+            {
+                if (_isChecked == value) return;
+                _isChecked = value;
+                OnPropertyChanged();
+                if (!_suppressNotify)
+                {
+                    Parent?.NotifyChildCheckChanged();
+                }
+            }
+        }
+
+        public void SetCheckedSilently(bool value)
+        {
+            if (_isChecked == value) return;
+            _suppressNotify = true;
+            _isChecked = value;
+            OnPropertyChanged(nameof(IsChecked));
+            _suppressNotify = false;
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    private sealed class TransferGroupItem : INotifyPropertyChanged
+    {
+        private bool? _isChecked = true;
+        private bool _isExpanded;
+        private string _badgeText = string.Empty;
+        private bool _suppressChildPropagation;
+
+        public ConfigModules Module { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+        public bool IsEnabled { get; init; } = true;
+        public bool IsZeroRulesEmpty { get; init; }
+        public Brush TitleBrush { get; init; } = Brushes.White;
+        public Brush BadgeBrush { get; init; } = Brushes.Gray;
+        public double RowOpacity => IsEnabled ? 1.0 : 0.45;
+        public bool CanExpand => IsEnabled && Children.Count > 0;
+        public ObservableCollection<TransferNodeItem> Children { get; } = new();
+        public Action? SelectionChangedCallback { get; set; }
+
+        public bool IsExpanded
+        {
+            get => _isExpanded;
+            set
+            {
+                if (!CanExpand) value = false;
+                if (_isExpanded == value) return;
+                _isExpanded = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool? IsChecked
+        {
+            get => _isChecked;
+            set
+            {
+                if (!IsEnabled) return;
+                if (_isChecked == value) return;
+                _isChecked = value;
+                OnPropertyChanged();
+
+                if (!_suppressChildPropagation && value.HasValue)
+                {
+                    foreach (TransferNodeItem child in Children)
+                    {
+                        if (child.IsEnabled)
+                        {
+                            child.SetCheckedSilently(value.Value);
+                        }
+                    }
+                    RefreshBadge();
+                    SelectionChangedCallback?.Invoke();
+                }
+            }
+        }
+
+        public string BadgeText
+        {
+            get => _badgeText;
+            private set
+            {
+                if (_badgeText == value) return;
+                _badgeText = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public void AddChild(TransferNodeItem child, bool initialChecked)
+        {
+            child.Parent = this;
+            child.SetCheckedSilently(initialChecked);
+            Children.Add(child);
+        }
+
+        public void InitializeState()
+        {
+            if (!IsEnabled)
+            {
+                _isChecked = false;
+                BadgeText = LocalizationService.Get("Str_TransferNotIncluded");
+                OnPropertyChanged(nameof(IsChecked));
+                OnPropertyChanged(nameof(CanExpand));
+                return;
+            }
+
+            NotifyChildCheckChanged(notifyOwner: false);
+            OnPropertyChanged(nameof(CanExpand));
+        }
+
+        public void NotifyChildCheckChanged(bool notifyOwner = true)
+        {
+            int total = Children.Count;
+            int checkedCount = Children.Count(c => c.IsChecked);
+
+            _suppressChildPropagation = true;
+            if (total == 0)
+            {
+                _isChecked = IsZeroRulesEmpty ? false : _isChecked;
+            }
+            else if (checkedCount == 0)
+            {
+                _isChecked = false;
+            }
+            else if (checkedCount == total)
+            {
+                _isChecked = true;
+            }
+            else
+            {
+                _isChecked = null;
+            }
+            OnPropertyChanged(nameof(IsChecked));
+            _suppressChildPropagation = false;
+
+            RefreshBadge();
+            if (notifyOwner)
+            {
+                SelectionChangedCallback?.Invoke();
+            }
+        }
+
+        public void RefreshBadge()
+        {
+            if (!IsEnabled)
+            {
+                BadgeText = LocalizationService.Get("Str_TransferNotIncluded");
+                return;
+            }
+
+            int total = Children.Count;
+            if (total == 0)
+            {
+                BadgeText = LocalizationService.Format("Str_TransferCountRules", 0);
+                return;
+            }
+
+            int checkedCount = Children.Count(c => c.IsChecked);
+            BadgeText = LocalizationService.Format("Str_TransferSelectedRatio", checkedCount, total);
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
     private readonly bool _isImportMode;
     private readonly AppSettings _currentSettings;
     private readonly ConfigTransferBundle? _importBundle;
     private readonly ConfigModules _availableModules;
+    private readonly GameDataService? _gameData;
+    private readonly ObservableCollection<TransferGroupItem> _groups = new();
 
     public ConfigModules SelectedModules { get; private set; }
+    public ConfigTransferSelection Selection { get; private set; } = new();
     public ListConflictStrategy ConflictStrategy =>
         MergeRadio.IsChecked == true ? ListConflictStrategy.Merge : ListConflictStrategy.Overwrite;
     public string? ExportedFilePath { get; private set; }
@@ -25,7 +240,8 @@ public partial class ProfileTransferDialog : Window
         ConfigModules initialSelection,
         ConfigTransferBundle? importBundle,
         ConfigModules availableModules,
-        string? sourceFileName)
+        string? sourceFileName,
+        GameDataService? gameData)
     {
         InitializeComponent();
         SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
@@ -34,6 +250,9 @@ public partial class ProfileTransferDialog : Window
         _currentSettings = currentSettings ?? throw new ArgumentNullException(nameof(currentSettings));
         _importBundle = importBundle;
         _availableModules = availableModules;
+        _gameData = gameData;
+
+        GroupsItemsControl.ItemsSource = _groups;
 
         if (_isImportMode)
         {
@@ -49,7 +268,8 @@ public partial class ProfileTransferDialog : Window
 
     public static ProfileTransferDialog CreateExportDialog(
         AppSettings currentSettings,
-        ConfigModules initialSelection = ConfigModules.All)
+        ConfigModules initialSelection = ConfigModules.All,
+        GameDataService? gameData = null)
     {
         return new ProfileTransferDialog(
             isImportMode: false,
@@ -57,14 +277,16 @@ public partial class ProfileTransferDialog : Window
             initialSelection: initialSelection,
             importBundle: null,
             availableModules: ConfigModules.All,
-            sourceFileName: null);
+            sourceFileName: null,
+            gameData: gameData);
     }
 
     public static ProfileTransferDialog CreateImportDialog(
         AppSettings currentSettings,
         ConfigTransferBundle bundle,
         ConfigModules availableModules,
-        string sourceFileName)
+        string sourceFileName,
+        GameDataService? gameData = null)
     {
         return new ProfileTransferDialog(
             isImportMode: true,
@@ -72,7 +294,13 @@ public partial class ProfileTransferDialog : Window
             initialSelection: availableModules,
             importBundle: bundle,
             availableModules: availableModules,
-            sourceFileName: sourceFileName);
+            sourceFileName: sourceFileName,
+            gameData: gameData);
+    }
+
+    private Brush ResolveBrush(string key, Color fallback)
+    {
+        return TryFindResource(key) as Brush ?? new SolidColorBrush(fallback);
     }
 
     private void ConfigureExportMode(ConfigModules initialSelection)
@@ -85,21 +313,7 @@ public partial class ProfileTransferDialog : Window
         SourceInfoBorder.Visibility = Visibility.Collapsed;
         ConflictPanel.Visibility = Visibility.Collapsed;
 
-        ChkFocusQueue.IsChecked = initialSelection.HasFlag(ConfigModules.FocusQueue);
-        ChkAramWishlist.IsChecked = initialSelection.HasFlag(ConfigModules.AramWishlist);
-        ChkSpellRules.IsChecked = initialSelection.HasFlag(ConfigModules.SpellRules);
-        ChkQuickChat.IsChecked = initialSelection.HasFlag(ConfigModules.QuickChat);
-        ChkAppearanceSystem.IsChecked = initialSelection.HasFlag(ConfigModules.AppearanceSystem);
-
-        BadgeAramText.Text = LocalizationService.Format(
-            "Str_TransferCountChampions",
-            _currentSettings.AramWishlistChampionIds?.Count ?? 0);
-        BadgeSpellsText.Text = LocalizationService.Format(
-            "Str_TransferCountRules",
-            _currentSettings.ChampionSpellRules?.Count ?? 0);
-        BadgeQuickChatText.Text = LocalizationService.Format(
-            "Str_TransferCountRules",
-            _currentSettings.QuickChatRules?.Count ?? 0);
+        BuildExportTree(initialSelection);
     }
 
     private void ConfigureImportMode(string sourceFileName)
@@ -111,6 +325,7 @@ public partial class ProfileTransferDialog : Window
 
         SourceInfoBorder.Visibility = Visibility.Visible;
         ConflictPanel.Visibility = Visibility.Visible;
+        MergeRadio.IsChecked = true;
 
         SourceFileText.Text = LocalizationService.Format("Str_TransferSourceFile", sourceFileName);
         if (_importBundle != null && _importBundle.ExportedAtUtc != default)
@@ -123,148 +338,450 @@ public partial class ProfileTransferDialog : Window
             SourceTimeText.Text = string.Empty;
         }
 
-        string missingText = LocalizationService.Get("Str_TransferNotIncluded");
-
-        SetupImportModuleRow(
-            ChkFocusQueue,
-            RowFocusQueue,
-            _availableModules.HasFlag(ConfigModules.FocusQueue),
-            BadgeFocusBorder,
-            BadgeFocusText,
-            null,
-            missingText);
-
-        SetupImportModuleRow(
-            ChkAramWishlist,
-            RowAramWishlist,
-            _availableModules.HasFlag(ConfigModules.AramWishlist),
-            BadgeAramBorder,
-            BadgeAramText,
-            LocalizationService.Format(
-                "Str_TransferCountChampions",
-                _importBundle?.AramWishlist?.AramWishlistChampionIds?.Count ?? 0),
-            missingText);
-
-        SetupImportModuleRow(
-            ChkSpellRules,
-            RowSpellRules,
-            _availableModules.HasFlag(ConfigModules.SpellRules),
-            BadgeSpellsBorder,
-            BadgeSpellsText,
-            LocalizationService.Format(
-                "Str_TransferCountRules",
-                _importBundle?.SpellRules?.ChampionSpellRules?.Count ?? 0),
-            missingText);
-
-        SetupImportModuleRow(
-            ChkQuickChat,
-            RowQuickChat,
-            _availableModules.HasFlag(ConfigModules.QuickChat),
-            BadgeQuickChatBorder,
-            BadgeQuickChatText,
-            LocalizationService.Format(
-                "Str_TransferCountRules",
-                _importBundle?.QuickChat?.QuickChatRules?.Count ?? 0),
-            missingText);
-
-        SetupImportModuleRow(
-            ChkAppearanceSystem,
-            RowAppearanceSystem,
-            _availableModules.HasFlag(ConfigModules.AppearanceSystem),
-            BadgeSystemBorder,
-            BadgeSystemText,
-            null,
-            missingText);
+        BuildImportTree();
     }
 
-    private static void SetupImportModuleRow(
-        CheckBox checkBox,
-        UIElement row,
-        bool isAvailable,
-        Border badgeBorder,
-        TextBlock badgeText,
-        string? availableBadgeText,
-        string missingBadgeText)
+    private void BuildExportTree(ConfigModules initialSelection)
     {
-        checkBox.IsEnabled = isAvailable;
-        checkBox.IsChecked = isAvailable;
-        row.Opacity = isAvailable ? 1.0 : 0.45;
+        _groups.Clear();
 
-        if (isAvailable)
+        Brush normalTitle = ResolveBrush("TextPrimary", Colors.White);
+        Brush expTitle = ResolveBrush("ExpStatusOff", Colors.Gold);
+        Brush tealBadge = ResolveBrush("AccentTeal", Colors.Teal);
+        Brush mutedBadge = ResolveBrush("TextSecondary", Colors.Gray);
+
+        // 1. Focus & Queue
+        bool fqChecked = initialSelection.HasFlag(ConfigModules.FocusQueue);
+        var gFocus = CreateGroup(ConfigModules.FocusQueue, "Str_TransferModFocusTitle", "Str_TransferModFocusDesc", true, normalTitle, tealBadge);
+        gFocus.AddChild(new TransferNodeItem
         {
-            if (!string.IsNullOrEmpty(availableBadgeText))
+            Kind = TransferNodeKind.FocusGuard,
+            Title = LocalizationService.Get("Str_TransferSubFocusGuard"),
+            Subtitle = _currentSettings.FocusGuardEnabled ? "ON" : "OFF"
+        }, fqChecked);
+        gFocus.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.AutoAccept,
+            Title = LocalizationService.Get("Str_TransferSubAutoAccept"),
+            Subtitle = _currentSettings.AutoAcceptEnabled ? $"{_currentSettings.AutoAcceptDelaySeconds:0.0}s" : "OFF"
+        }, fqChecked);
+        gFocus.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.PostGameAndPlayAgain,
+            Title = LocalizationService.Get("Str_TransferSubPostGame"),
+            Subtitle = _currentSettings.PostGameExemptionEnabled ? $"{_currentSettings.PostGameExemptionDurationSeconds}s" : "OFF"
+        }, fqChecked);
+        gFocus.InitializeState();
+        _groups.Add(gFocus);
+
+        // 2. ARAM Wishlist & Auto Hover
+        bool aramChecked = initialSelection.HasFlag(ConfigModules.AramWishlist);
+        List<int> aramIds = (_currentSettings.AramWishlistChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
+        var gAram = CreateGroup(ConfigModules.AramWishlist, "Str_TransferModAramTitle", "Str_TransferModAramDesc", true, normalTitle, aramIds.Count > 0 ? tealBadge : mutedBadge);
+        gAram.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.AramBenchToggle,
+            Title = LocalizationService.Get("Str_AramSniperTitle"),
+            Subtitle = _currentSettings.AramBenchSniperEnabled ? "ON" : "OFF"
+        }, aramChecked);
+        for (int i = 0; i < aramIds.Count; i++)
+        {
+            int cid = aramIds[i];
+            gAram.AddChild(new TransferNodeItem
             {
-                badgeText.Text = availableBadgeText;
-                badgeBorder.Visibility = Visibility.Visible;
-            }
-            else
+                Kind = TransferNodeKind.AramChampion,
+                ChampionId = cid,
+                Title = $"#{i + 1} {ResolveChampionName(cid)}"
+            }, aramChecked);
+        }
+        gAram.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.AutoHoverAndLock,
+            Title = LocalizationService.Get("Str_AutoHoverTitle"),
+            Subtitle = _currentSettings.AutoHoverEnabled ? "ON" : "OFF"
+        }, aramChecked);
+        gAram.InitializeState();
+        _groups.Add(gAram);
+
+        // 3. Summoner Spell Rules
+        bool spellChecked = initialSelection.HasFlag(ConfigModules.SpellRules);
+        List<ChampionSpellRule> spellRules = _currentSettings.ChampionSpellRules ?? new List<ChampionSpellRule>();
+        var gSpells = CreateGroup(ConfigModules.SpellRules, "Str_TransferModSpellsTitle", "Str_TransferModSpellsDesc", true, normalTitle, spellRules.Count > 0 ? tealBadge : mutedBadge, isZeroRulesEmpty: spellRules.Count == 0);
+        if (spellRules.Count > 0)
+        {
+            gSpells.AddChild(new TransferNodeItem
             {
-                badgeBorder.Visibility = Visibility.Collapsed;
+                Kind = TransferNodeKind.SpellAutoToggle,
+                Title = LocalizationService.Get("Str_AutoSpellsTitle"),
+                Subtitle = _currentSettings.AutoSummonerSpellsEnabled ? "ON" : "OFF"
+            }, spellChecked);
+            foreach (ChampionSpellRule r in spellRules)
+            {
+                string champName = !string.IsNullOrWhiteSpace(r.ChampionName) ? r.ChampionName : ResolveChampionName(r.ChampionId);
+                string s1 = ResolveSpellName(r.Spell1Id);
+                string s2 = ResolveSpellName(r.Spell2Id);
+                gSpells.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.SpellRule,
+                    ChampionId = r.ChampionId,
+                    SpellMode = r.Mode,
+                    Title = $"{champName} · {s1} + {s2}",
+                    Subtitle = r.Mode.ToString()
+                }, spellChecked);
             }
         }
-        else
+        gSpells.InitializeState();
+        _groups.Add(gSpells);
+
+        // 4. Quick Chat & Experimental
+        bool qcChecked = initialSelection.HasFlag(ConfigModules.QuickChat);
+        List<QuickChatRule> qcRules = _currentSettings.QuickChatRules ?? new List<QuickChatRule>();
+        List<string> quotes = (_currentSettings.QuickChatRandomQuotes ?? new List<string>()).Where(q => !string.IsNullOrWhiteSpace(q)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        bool hasAnyQcItems = qcRules.Count > 0 || quotes.Count > 0 || FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle);
+        var gQc = CreateGroup(ConfigModules.QuickChat, "Str_TransferModQuickChatTitle", "Str_TransferModQuickChatDesc", true, expTitle, hasAnyQcItems ? expTitle : mutedBadge, isZeroRulesEmpty: !hasAnyQcItems);
+        if (hasAnyQcItems)
         {
-            badgeText.Text = missingBadgeText;
-            badgeText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-            badgeBorder.Visibility = Visibility.Visible;
+            gQc.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.QuickChatMainToggle,
+                Title = LocalizationService.Get("Str_QuickChatTitle"),
+                Subtitle = _currentSettings.QuickChatEnabled ? "ON" : "OFF"
+            }, qcChecked);
+            foreach (QuickChatRule r in qcRules)
+            {
+                gQc.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.QuickChatRule,
+                    StringKey = r.KeyName,
+                    Title = $"[{r.KeyName}] {r.Message}",
+                    Subtitle = r.Channel.ToString()
+                }, qcChecked);
+            }
+            foreach (string q in quotes)
+            {
+                gQc.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.RandomQuote,
+                    StringKey = q,
+                    Title = $"🎲 {q}"
+                }, qcChecked);
+            }
+            if (FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle))
+            {
+                gQc.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.ZhuyinSettings,
+                    Title = LocalizationService.Get("Str_ZhuyinToggleTitle"),
+                    Subtitle = _currentSettings.ZhuyinToggleHotkey
+                }, qcChecked);
+            }
         }
+        gQc.InitializeState();
+        _groups.Add(gQc);
+
+        // 5. Appearance & System
+        bool sysChecked = initialSelection.HasFlag(ConfigModules.AppearanceSystem);
+        var gSys = CreateGroup(ConfigModules.AppearanceSystem, "Str_TransferModSystemTitle", "Str_TransferModSystemDesc", true, normalTitle, tealBadge);
+        gSys.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.Theme,
+            Title = LocalizationService.Get("Str_ThemeLabel"),
+            Subtitle = ThemeService.NormalizeTheme(_currentSettings.Theme)
+        }, sysChecked);
+        gSys.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.Language,
+            Title = LocalizationService.Get("Str_LanguageLabel"),
+            Subtitle = LocalizationService.NormalizeLanguage(_currentSettings.Language)
+        }, sysChecked);
+        gSys.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.SystemBehavior,
+            Title = LocalizationService.Get("Str_TransferSubSystemBehavior")
+        }, sysChecked);
+        gSys.InitializeState();
+        _groups.Add(gSys);
     }
 
-    private ConfigModules GetCheckedModules()
+    private void BuildImportTree()
     {
-        ConfigModules modules = ConfigModules.None;
-        if (ChkFocusQueue.IsEnabled && ChkFocusQueue.IsChecked == true) modules |= ConfigModules.FocusQueue;
-        if (ChkAramWishlist.IsEnabled && ChkAramWishlist.IsChecked == true) modules |= ConfigModules.AramWishlist;
-        if (ChkSpellRules.IsEnabled && ChkSpellRules.IsChecked == true) modules |= ConfigModules.SpellRules;
-        if (ChkQuickChat.IsEnabled && ChkQuickChat.IsChecked == true) modules |= ConfigModules.QuickChat;
-        if (ChkAppearanceSystem.IsEnabled && ChkAppearanceSystem.IsChecked == true) modules |= ConfigModules.AppearanceSystem;
-        return modules;
+        _groups.Clear();
+        if (_importBundle == null) return;
+
+        Brush normalTitle = ResolveBrush("TextPrimary", Colors.White);
+        Brush expTitle = ResolveBrush("ExpStatusOff", Colors.Gold);
+        Brush tealBadge = ResolveBrush("AccentTeal", Colors.Teal);
+        Brush mutedBadge = ResolveBrush("TextSecondary", Colors.Gray);
+
+        // 1. Focus & Queue
+        FocusQueueSection? fq = _importBundle.FocusQueue;
+        bool fqAvail = _availableModules.HasFlag(ConfigModules.FocusQueue) && fq != null;
+        var gFocus = CreateGroup(ConfigModules.FocusQueue, "Str_TransferModFocusTitle", "Str_TransferModFocusDesc", fqAvail, normalTitle, fqAvail ? tealBadge : mutedBadge);
+        if (fqAvail && fq != null)
+        {
+            if (fq.FocusGuardEnabled.HasValue)
+                gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusGuard, Title = LocalizationService.Get("Str_TransferSubFocusGuard"), Subtitle = fq.FocusGuardEnabled.Value ? "ON" : "OFF" }, true);
+            if (fq.AutoAcceptEnabled.HasValue || fq.AutoAcceptDelaySeconds.HasValue)
+                gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoAccept, Title = LocalizationService.Get("Str_TransferSubAutoAccept"), Subtitle = fq.AutoAcceptEnabled == true ? $"{fq.AutoAcceptDelaySeconds ?? 1.0:0.0}s" : "OFF" }, true);
+            if (fq.PostGameExemptionEnabled.HasValue || fq.AutoPlayAgainEnabled.HasValue || fq.AutoRequeueEnabled.HasValue)
+                gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.PostGameAndPlayAgain, Title = LocalizationService.Get("Str_TransferSubPostGame") }, true);
+        }
+        gFocus.InitializeState();
+        _groups.Add(gFocus);
+
+        // 2. ARAM Wishlist & Auto Hover
+        AramWishlistSection? aram = _importBundle.AramWishlist;
+        bool aramAvail = _availableModules.HasFlag(ConfigModules.AramWishlist) && aram != null;
+        var gAram = CreateGroup(ConfigModules.AramWishlist, "Str_TransferModAramTitle", "Str_TransferModAramDesc", aramAvail, normalTitle, aramAvail ? tealBadge : mutedBadge);
+        if (aramAvail && aram != null)
+        {
+            if (aram.AramBenchSniperEnabled.HasValue)
+                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AramBenchToggle, Title = LocalizationService.Get("Str_AramSniperTitle"), Subtitle = aram.AramBenchSniperEnabled.Value ? "ON" : "OFF" }, true);
+            List<int> ids = (aram.AramWishlistChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                int cid = ids[i];
+                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AramChampion, ChampionId = cid, Title = $"#{i + 1} {ResolveChampionName(cid)}" }, true);
+            }
+            if (aram.AutoHoverEnabled.HasValue || aram.AutoHoverChampionIds != null || aram.AutoLockInEnabled.HasValue)
+                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoHoverAndLock, Title = LocalizationService.Get("Str_AutoHoverTitle") }, true);
+        }
+        gAram.InitializeState();
+        _groups.Add(gAram);
+
+        // 3. Summoner Spell Rules
+        SpellRulesSection? spells = _importBundle.SpellRules;
+        bool spellAvail = _availableModules.HasFlag(ConfigModules.SpellRules) && spells != null;
+        var gSpells = CreateGroup(ConfigModules.SpellRules, "Str_TransferModSpellsTitle", "Str_TransferModSpellsDesc", spellAvail, normalTitle, spellAvail ? tealBadge : mutedBadge);
+        if (spellAvail && spells != null)
+        {
+            if (spells.AutoSummonerSpellsEnabled.HasValue)
+                gSpells.AddChild(new TransferNodeItem { Kind = TransferNodeKind.SpellAutoToggle, Title = LocalizationService.Get("Str_AutoSpellsTitle"), Subtitle = spells.AutoSummonerSpellsEnabled.Value ? "ON" : "OFF" }, true);
+            if (spells.ChampionSpellRules != null)
+            {
+                foreach (ChampionSpellRule r in spells.ChampionSpellRules)
+                {
+                    string champName = !string.IsNullOrWhiteSpace(r.ChampionName) ? r.ChampionName : ResolveChampionName(r.ChampionId);
+                    gSpells.AddChild(new TransferNodeItem
+                    {
+                        Kind = TransferNodeKind.SpellRule,
+                        ChampionId = r.ChampionId,
+                        SpellMode = r.Mode,
+                        Title = $"{champName} · {ResolveSpellName(r.Spell1Id)} + {ResolveSpellName(r.Spell2Id)}",
+                        Subtitle = r.Mode.ToString()
+                    }, true);
+                }
+            }
+        }
+        gSpells.InitializeState();
+        _groups.Add(gSpells);
+
+        // 4. Quick Chat & Experimental
+        QuickChatSection? qc = _importBundle.QuickChat;
+        bool qcAvail = _availableModules.HasFlag(ConfigModules.QuickChat) && qc != null;
+        var gQc = CreateGroup(ConfigModules.QuickChat, "Str_TransferModQuickChatTitle", "Str_TransferModQuickChatDesc", qcAvail, expTitle, qcAvail ? expTitle : mutedBadge);
+        if (qcAvail && qc != null)
+        {
+            if (qc.QuickChatEnabled.HasValue || qc.QuickChatRandomPoolEnabled.HasValue || qc.QuickChatAutoConvertSimplified.HasValue)
+                gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.QuickChatMainToggle, Title = LocalizationService.Get("Str_QuickChatTitle") }, true);
+            if (qc.QuickChatRules != null)
+            {
+                foreach (QuickChatRule r in qc.QuickChatRules)
+                {
+                    gQc.AddChild(new TransferNodeItem
+                    {
+                        Kind = TransferNodeKind.QuickChatRule,
+                        StringKey = r.KeyName,
+                        Title = $"[{r.KeyName}] {r.Message}",
+                        Subtitle = r.Channel.ToString()
+                    }, true);
+                }
+            }
+            if (qc.QuickChatRandomQuotes != null)
+            {
+                foreach (string q in qc.QuickChatRandomQuotes.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.RandomQuote, StringKey = q.Trim(), Title = $"🎲 {q.Trim()}" }, true);
+                }
+            }
+            if (qc.ZhuyinToggleEnabled.HasValue || !string.IsNullOrWhiteSpace(qc.ZhuyinToggleHotkey))
+                gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.ZhuyinSettings, Title = LocalizationService.Get("Str_ZhuyinToggleTitle"), Subtitle = qc.ZhuyinToggleHotkey ?? string.Empty }, true);
+        }
+        gQc.InitializeState();
+        _groups.Add(gQc);
+
+        // 5. Appearance & System
+        AppearanceSystemSection? sys = _importBundle.AppearanceSystem;
+        bool sysAvail = _availableModules.HasFlag(ConfigModules.AppearanceSystem) && sys != null;
+        var gSys = CreateGroup(ConfigModules.AppearanceSystem, "Str_TransferModSystemTitle", "Str_TransferModSystemDesc", sysAvail, normalTitle, sysAvail ? tealBadge : mutedBadge);
+        if (sysAvail && sys != null)
+        {
+            if (!string.IsNullOrWhiteSpace(sys.Theme))
+                gSys.AddChild(new TransferNodeItem { Kind = TransferNodeKind.Theme, Title = LocalizationService.Get("Str_ThemeLabel"), Subtitle = ThemeService.NormalizeTheme(sys.Theme) }, true);
+            if (!string.IsNullOrWhiteSpace(sys.Language))
+                gSys.AddChild(new TransferNodeItem { Kind = TransferNodeKind.Language, Title = LocalizationService.Get("Str_LanguageLabel"), Subtitle = LocalizationService.NormalizeLanguage(sys.Language) }, true);
+            if (sys.AutoLaunchWithLolEnabled.HasValue || sys.MinimizeToTrayOnClose.HasValue)
+                gSys.AddChild(new TransferNodeItem { Kind = TransferNodeKind.SystemBehavior, Title = LocalizationService.Get("Str_TransferSubSystemBehavior") }, true);
+        }
+        gSys.InitializeState();
+        _groups.Add(gSys);
+    }
+
+    private TransferGroupItem CreateGroup(
+        ConfigModules module,
+        string titleKey,
+        string descKey,
+        bool isEnabled,
+        Brush titleBrush,
+        Brush badgeBrush,
+        bool isZeroRulesEmpty = false)
+    {
+        return new TransferGroupItem
+        {
+            Module = module,
+            Title = LocalizationService.Get(titleKey),
+            Description = LocalizationService.Get(descKey),
+            IsEnabled = isEnabled,
+            IsZeroRulesEmpty = isZeroRulesEmpty,
+            TitleBrush = titleBrush,
+            BadgeBrush = badgeBrush,
+            SelectionChangedCallback = UpdateConfirmButtonState
+        };
+    }
+
+    private string ResolveChampionName(int championId)
+    {
+        string? name = _gameData?.GetChampionName(championId);
+        return !string.IsNullOrWhiteSpace(name) ? name : $"#{championId}";
+    }
+
+    private string ResolveSpellName(int spellId)
+    {
+        string? name = _gameData?.GetSpellName(spellId);
+        return !string.IsNullOrWhiteSpace(name) ? name : $"#{spellId}";
+    }
+
+    private ConfigTransferSelection BuildSelection()
+    {
+        var sel = new ConfigTransferSelection();
+        foreach (TransferGroupItem group in _groups)
+        {
+            if (!group.IsEnabled) continue;
+            foreach (TransferNodeItem child in group.Children)
+            {
+                if (!child.IsEnabled || !child.IsChecked) continue;
+                switch (child.Kind)
+                {
+                    case TransferNodeKind.FocusGuard:
+                        sel.FocusGuard = true;
+                        break;
+                    case TransferNodeKind.AutoAccept:
+                        sel.AutoAccept = true;
+                        break;
+                    case TransferNodeKind.PostGameAndPlayAgain:
+                        sel.PostGameAndPlayAgain = true;
+                        break;
+                    case TransferNodeKind.AramBenchToggle:
+                        sel.AramBenchEnabledFlag = true;
+                        break;
+                    case TransferNodeKind.AramChampion:
+                        sel.SelectedAramChampionIds.Add(child.ChampionId);
+                        break;
+                    case TransferNodeKind.AutoHoverAndLock:
+                        sel.AutoHoverAndLock = true;
+                        break;
+                    case TransferNodeKind.SpellAutoToggle:
+                        sel.AutoSummonerSpellsFlag = true;
+                        break;
+                    case TransferNodeKind.SpellRule:
+                        sel.SelectedSpellRules.Add((child.ChampionId, child.SpellMode));
+                        break;
+                    case TransferNodeKind.QuickChatMainToggle:
+                        sel.QuickChatMainFlag = true;
+                        break;
+                    case TransferNodeKind.QuickChatRule:
+                        sel.SelectedQuickChatRuleKeys.Add(child.StringKey);
+                        break;
+                    case TransferNodeKind.RandomQuote:
+                        sel.SelectedRandomQuotes.Add(child.StringKey);
+                        break;
+                    case TransferNodeKind.ZhuyinSettings:
+                        sel.ZhuyinToggleSettings = true;
+                        break;
+                    case TransferNodeKind.Theme:
+                        sel.Theme = true;
+                        break;
+                    case TransferNodeKind.Language:
+                        sel.Language = true;
+                        break;
+                    case TransferNodeKind.SystemBehavior:
+                        sel.SystemBehavior = true;
+                        break;
+                }
+            }
+        }
+        return sel;
     }
 
     private void UpdateConfirmButtonState()
     {
         if (ConfirmButton == null) return;
-        bool anySelected = GetCheckedModules() != ConfigModules.None;
+        ConfigTransferSelection sel = BuildSelection();
+        bool anySelected = sel.ToModulesMask() != ConfigModules.None;
         ConfirmButton.IsEnabled = anySelected;
         ConfirmButton.Opacity = anySelected ? 1.0 : 0.45;
     }
 
-    private void OnModuleCheckChanged(object sender, RoutedEventArgs e)
-    {
-        UpdateConfirmButtonState();
-    }
-
     private void OnSelectAllClick(object sender, RoutedEventArgs e)
     {
-        SetAllEnabledCheckBoxes(true);
-    }
-
-    private void OnDeselectAllClick(object sender, RoutedEventArgs e)
-    {
-        SetAllEnabledCheckBoxes(false);
-    }
-
-    private void SetAllEnabledCheckBoxes(bool isChecked)
-    {
-        CheckBox[] boxes = { ChkFocusQueue, ChkAramWishlist, ChkSpellRules, ChkQuickChat, ChkAppearanceSystem };
-        foreach (CheckBox box in boxes)
+        foreach (TransferGroupItem group in _groups)
         {
-            if (box.IsEnabled)
+            if (group.IsEnabled && group.Children.Count > 0)
             {
-                box.IsChecked = isChecked;
+                group.IsChecked = true;
             }
         }
         UpdateConfirmButtonState();
     }
 
+    private void OnDeselectAllClick(object sender, RoutedEventArgs e)
+    {
+        foreach (TransferGroupItem group in _groups)
+        {
+            if (group.IsEnabled)
+            {
+                group.IsChecked = false;
+            }
+        }
+        UpdateConfirmButtonState();
+    }
+
+    private void OnExpandAllClick(object sender, RoutedEventArgs e)
+    {
+        foreach (TransferGroupItem group in _groups)
+        {
+            if (group.CanExpand) group.IsExpanded = true;
+        }
+    }
+
+    private void OnCollapseAllClick(object sender, RoutedEventArgs e)
+    {
+        foreach (TransferGroupItem group in _groups)
+        {
+            group.IsExpanded = false;
+        }
+    }
+
     private void OnConfirmClick(object sender, RoutedEventArgs e)
     {
-        ConfigModules selected = GetCheckedModules();
-        if (selected == ConfigModules.None) return;
+        ConfigTransferSelection selection = BuildSelection();
+        ConfigModules modules = selection.ToModulesMask();
+        if (modules == ConfigModules.None) return;
 
         if (_isImportMode)
         {
-            SelectedModules = selected;
+            Selection = selection;
+            SelectedModules = modules;
             DialogResult = true;
             return;
         }
@@ -285,10 +802,11 @@ public partial class ProfileTransferDialog : Window
             ConfigTransferService.ExportToFile(
                 saveDialog.FileName,
                 _currentSettings,
-                selected,
+                selection,
                 UpdateCheckService.GetCurrentVersionString());
 
-            SelectedModules = selected;
+            Selection = selection;
+            SelectedModules = modules;
             ExportedFilePath = saveDialog.FileName;
             DialogResult = true;
         }

@@ -25,12 +25,150 @@ public static class ConfigTransferService
     public static string GetDefaultExportFileName() =>
         $"LoLFocusGuard-Profile-{DateTime.Now:yyyyMMdd}.json";
 
+    public static ConfigTransferSelection CreateFullSelection(AppSettings settings, ConfigModules modules = ConfigModules.All)
+    {
+        var sel = new ConfigTransferSelection();
+        if (modules.HasFlag(ConfigModules.FocusQueue))
+        {
+            sel.FocusGuard = true;
+            sel.AutoAccept = true;
+            sel.PostGameAndPlayAgain = true;
+        }
+        if (modules.HasFlag(ConfigModules.AramWishlist))
+        {
+            sel.AramBenchEnabledFlag = true;
+            sel.AutoHoverAndLock = true;
+            sel.SelectedAramChampionIds = settings.AramWishlistChampionIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList() ?? new List<int>();
+        }
+        if (modules.HasFlag(ConfigModules.SpellRules))
+        {
+            sel.AutoSummonerSpellsFlag = true;
+            if (settings.ChampionSpellRules != null)
+            {
+                foreach (ChampionSpellRule r in settings.ChampionSpellRules)
+                {
+                    sel.SelectedSpellRules.Add((r.ChampionId, r.Mode));
+                }
+            }
+        }
+        if (modules.HasFlag(ConfigModules.QuickChat))
+        {
+            sel.QuickChatMainFlag = true;
+            sel.ZhuyinToggleSettings = true;
+            if (settings.QuickChatRules != null)
+            {
+                foreach (QuickChatRule r in settings.QuickChatRules)
+                {
+                    if (!string.IsNullOrWhiteSpace(r.KeyName))
+                        sel.SelectedQuickChatRuleKeys.Add(r.KeyName);
+                }
+            }
+            if (settings.QuickChatRandomQuotes != null)
+            {
+                foreach (string q in settings.QuickChatRandomQuotes)
+                {
+                    if (!string.IsNullOrWhiteSpace(q))
+                        sel.SelectedRandomQuotes.Add(q.Trim());
+                }
+            }
+        }
+        if (modules.HasFlag(ConfigModules.AppearanceSystem))
+        {
+            sel.Theme = true;
+            sel.Language = true;
+            sel.SystemBehavior = true;
+        }
+        return sel;
+    }
+
+    public static ConfigTransferSelection CreateFullSelection(ConfigTransferBundle bundle, ConfigModules modules = ConfigModules.All)
+    {
+        var sel = new ConfigTransferSelection();
+        if (modules.HasFlag(ConfigModules.FocusQueue) && bundle.FocusQueue != null)
+        {
+            sel.FocusGuard = bundle.FocusQueue.FocusGuardEnabled.HasValue;
+            sel.AutoAccept = bundle.FocusQueue.AutoAcceptEnabled.HasValue || bundle.FocusQueue.AutoAcceptDelaySeconds.HasValue;
+            sel.PostGameAndPlayAgain = bundle.FocusQueue.PostGameExemptionEnabled.HasValue ||
+                                       bundle.FocusQueue.PostGameExemptionDurationSeconds.HasValue ||
+                                       bundle.FocusQueue.AutoPlayAgainEnabled.HasValue ||
+                                       bundle.FocusQueue.AutoRequeueEnabled.HasValue;
+        }
+        if (modules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
+        {
+            sel.AramBenchEnabledFlag = bundle.AramWishlist.AramBenchSniperEnabled.HasValue;
+            sel.AutoHoverAndLock = bundle.AramWishlist.AutoHoverEnabled.HasValue ||
+                                   bundle.AramWishlist.AutoHoverChampionIds != null ||
+                                   bundle.AramWishlist.AutoLockInEnabled.HasValue;
+            sel.SelectedAramChampionIds = bundle.AramWishlist.AramWishlistChampionIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList() ?? new List<int>();
+        }
+        if (modules.HasFlag(ConfigModules.SpellRules) && bundle.SpellRules != null)
+        {
+            sel.AutoSummonerSpellsFlag = bundle.SpellRules.AutoSummonerSpellsEnabled.HasValue;
+            if (bundle.SpellRules.ChampionSpellRules != null)
+            {
+                foreach (ChampionSpellRule r in bundle.SpellRules.ChampionSpellRules)
+                {
+                    sel.SelectedSpellRules.Add((r.ChampionId, r.Mode));
+                }
+            }
+        }
+        if (modules.HasFlag(ConfigModules.QuickChat) && bundle.QuickChat != null)
+        {
+            sel.QuickChatMainFlag = bundle.QuickChat.QuickChatEnabled.HasValue ||
+                                    bundle.QuickChat.QuickChatRandomPoolEnabled.HasValue ||
+                                    bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue;
+            sel.ZhuyinToggleSettings = bundle.QuickChat.ZhuyinToggleEnabled.HasValue ||
+                                       !string.IsNullOrWhiteSpace(bundle.QuickChat.ZhuyinToggleHotkey) ||
+                                       bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue;
+            if (bundle.QuickChat.QuickChatRules != null)
+            {
+                foreach (QuickChatRule r in bundle.QuickChat.QuickChatRules)
+                {
+                    if (!string.IsNullOrWhiteSpace(r.KeyName))
+                        sel.SelectedQuickChatRuleKeys.Add(r.KeyName);
+                }
+            }
+            if (bundle.QuickChat.QuickChatRandomQuotes != null)
+            {
+                foreach (string q in bundle.QuickChat.QuickChatRandomQuotes)
+                {
+                    if (!string.IsNullOrWhiteSpace(q))
+                        sel.SelectedRandomQuotes.Add(q.Trim());
+                }
+            }
+        }
+        if (modules.HasFlag(ConfigModules.AppearanceSystem) && bundle.AppearanceSystem != null)
+        {
+            sel.Theme = !string.IsNullOrWhiteSpace(bundle.AppearanceSystem.Theme);
+            sel.Language = !string.IsNullOrWhiteSpace(bundle.AppearanceSystem.Language);
+            sel.SystemBehavior = bundle.AppearanceSystem.AutoLaunchWithLolEnabled.HasValue ||
+                                 bundle.AppearanceSystem.MinimizeToTrayOnClose.HasValue;
+        }
+        return sel;
+    }
+
     public static ConfigTransferBundle BuildExportBundle(
         AppSettings settings,
         ConfigModules selectedModules,
         string appVersion)
     {
         if (settings == null) throw new ArgumentNullException(nameof(settings));
+        return BuildExportBundle(settings, CreateFullSelection(settings, selectedModules), appVersion);
+    }
+
+    public static ConfigTransferBundle BuildExportBundle(
+        AppSettings settings,
+        ConfigTransferSelection selection,
+        string appVersion)
+    {
+        if (settings == null) throw new ArgumentNullException(nameof(settings));
+        if (selection == null) throw new ArgumentNullException(nameof(selection));
 
         var bundle = new ConfigTransferBundle
         {
@@ -39,85 +177,131 @@ public static class ConfigTransferService
             ExportedAtUtc = DateTime.UtcNow
         };
 
-        if (selectedModules.HasFlag(ConfigModules.FocusQueue))
+        if (selection.FocusGuard || selection.AutoAccept || selection.PostGameAndPlayAgain)
         {
-            bundle.FocusQueue = new FocusQueueSection
+            var fq = new FocusQueueSection();
+            if (selection.FocusGuard)
             {
-                FocusGuardEnabled = settings.FocusGuardEnabled,
-                AutoAcceptEnabled = settings.AutoAcceptEnabled,
-                AutoAcceptDelaySeconds = Math.Round(Math.Clamp(settings.AutoAcceptDelaySeconds, 0.0, 5.0) * 2.0, MidpointRounding.AwayFromZero) / 2.0,
-                PostGameExemptionEnabled = settings.PostGameExemptionEnabled,
-                PostGameExemptionDurationSeconds = Math.Clamp(settings.PostGameExemptionDurationSeconds, 5, 120),
-                AutoPlayAgainEnabled = settings.AutoPlayAgainEnabled,
-                AutoRequeueEnabled = settings.AutoRequeueEnabled
-            };
+                fq.FocusGuardEnabled = settings.FocusGuardEnabled;
+            }
+            if (selection.AutoAccept)
+            {
+                fq.AutoAcceptEnabled = settings.AutoAcceptEnabled;
+                fq.AutoAcceptDelaySeconds = Math.Round(Math.Clamp(settings.AutoAcceptDelaySeconds, 0.0, 5.0) * 2.0, MidpointRounding.AwayFromZero) / 2.0;
+            }
+            if (selection.PostGameAndPlayAgain)
+            {
+                fq.PostGameExemptionEnabled = settings.PostGameExemptionEnabled;
+                fq.PostGameExemptionDurationSeconds = Math.Clamp(settings.PostGameExemptionDurationSeconds, 5, 120);
+                fq.AutoPlayAgainEnabled = settings.AutoPlayAgainEnabled;
+                fq.AutoRequeueEnabled = settings.AutoRequeueEnabled;
+            }
+            bundle.FocusQueue = fq;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.AramWishlist))
+        if (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0 || selection.AutoHoverAndLock)
         {
-            bundle.AramWishlist = new AramWishlistSection
+            var aram = new AramWishlistSection();
+            if (selection.AramBenchEnabledFlag)
             {
-                AramBenchSniperEnabled = settings.AramBenchSniperEnabled,
-                AramWishlistChampionIds = settings.AramWishlistChampionIds?
-                    .Where(id => id > 0)
+                aram.AramBenchSniperEnabled = settings.AramBenchSniperEnabled;
+            }
+            if (selection.SelectedAramChampionIds.Count > 0)
+            {
+                var selectedSet = new HashSet<int>(selection.SelectedAramChampionIds.Where(id => id > 0));
+                aram.AramWishlistChampionIds = (settings.AramWishlistChampionIds ?? new List<int>())
+                    .Where(id => id > 0 && selectedSet.Contains(id))
                     .Distinct()
-                    .ToList() ?? new List<int>(),
-                AutoHoverEnabled = settings.AutoHoverEnabled,
-                AutoHoverChampionIds = settings.AutoHoverChampionIds?
+                    .ToList();
+            }
+            if (selection.AutoHoverAndLock)
+            {
+                aram.AutoHoverEnabled = settings.AutoHoverEnabled;
+                aram.AutoHoverChampionIds = settings.AutoHoverChampionIds?
                     .Where(id => id > 0)
                     .Distinct()
                     .Take(3)
-                    .ToList() ?? new List<int>(),
-                AutoHoverMode = settings.AutoHoverMode,
-                AutoLockInEnabled = settings.AutoLockInEnabled,
-                AutoLockInRemainingSeconds = Math.Clamp(settings.AutoLockInRemainingSeconds, 1, 15)
-            };
+                    .ToList() ?? new List<int>();
+                aram.AutoHoverMode = settings.AutoHoverMode;
+                aram.AutoLockInEnabled = settings.AutoLockInEnabled;
+                aram.AutoLockInRemainingSeconds = Math.Clamp(settings.AutoLockInRemainingSeconds, 1, 15);
+            }
+            bundle.AramWishlist = aram;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.SpellRules))
+        if (selection.AutoSummonerSpellsFlag || selection.SelectedSpellRules.Count > 0)
         {
-            bundle.SpellRules = new SpellRulesSection
+            var spells = new SpellRulesSection();
+            if (selection.AutoSummonerSpellsFlag)
             {
-                AutoSummonerSpellsEnabled = settings.AutoSummonerSpellsEnabled,
-                ChampionSpellRules = settings.ChampionSpellRules?
+                spells.AutoSummonerSpellsEnabled = settings.AutoSummonerSpellsEnabled;
+            }
+            if (selection.SelectedSpellRules.Count > 0)
+            {
+                spells.ChampionSpellRules = (settings.ChampionSpellRules ?? new List<ChampionSpellRule>())
+                    .Where(r => selection.SelectedSpellRules.Contains((r.ChampionId, r.Mode)))
                     .Select(CloneSpellRule)
-                    .ToList() ?? new List<ChampionSpellRule>()
-            };
+                    .ToList();
+            }
+            bundle.SpellRules = spells;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.QuickChat))
+        if (selection.QuickChatMainFlag ||
+            selection.SelectedQuickChatRuleKeys.Count > 0 ||
+            selection.SelectedRandomQuotes.Count > 0 ||
+            selection.ZhuyinToggleSettings)
         {
-            bundle.QuickChat = new QuickChatSection
+            var qc = new QuickChatSection();
+            if (selection.QuickChatMainFlag)
             {
-                QuickChatEnabled = settings.QuickChatEnabled,
-                QuickChatRules = settings.QuickChatRules?
+                qc.QuickChatEnabled = settings.QuickChatEnabled;
+                qc.QuickChatRandomPoolEnabled = settings.QuickChatRandomPoolEnabled;
+                qc.QuickChatRandomPoolKey = settings.QuickChatRandomPoolKey;
+                qc.QuickChatRandomPoolChannel = settings.QuickChatRandomPoolChannel;
+                qc.QuickChatRandomAvoidRepeat = settings.QuickChatRandomAvoidRepeat;
+                qc.QuickChatAutoConvertSimplified = settings.QuickChatAutoConvertSimplified;
+            }
+            if (selection.SelectedQuickChatRuleKeys.Count > 0)
+            {
+                qc.QuickChatRules = (settings.QuickChatRules ?? new List<QuickChatRule>())
+                    .Where(r => !string.IsNullOrWhiteSpace(r.KeyName) && selection.SelectedQuickChatRuleKeys.Contains(r.KeyName))
                     .Select(CloneQuickChatRule)
-                    .ToList() ?? new List<QuickChatRule>(),
-                QuickChatRandomPoolEnabled = settings.QuickChatRandomPoolEnabled,
-                QuickChatRandomPoolKey = settings.QuickChatRandomPoolKey,
-                QuickChatRandomPoolChannel = settings.QuickChatRandomPoolChannel,
-                QuickChatRandomAvoidRepeat = settings.QuickChatRandomAvoidRepeat,
-                QuickChatRandomQuotes = settings.QuickChatRandomQuotes?
-                    .Where(q => !string.IsNullOrWhiteSpace(q))
+                    .ToList();
+            }
+            if (selection.SelectedRandomQuotes.Count > 0)
+            {
+                qc.QuickChatRandomQuotes = (settings.QuickChatRandomQuotes ?? new List<string>())
+                    .Where(q => !string.IsNullOrWhiteSpace(q) && selection.SelectedRandomQuotes.Contains(q.Trim()))
                     .Select(q => q.Trim())
                     .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToList() ?? new List<string>(),
-                QuickChatAutoConvertSimplified = settings.QuickChatAutoConvertSimplified,
-                ZhuyinToggleEnabled = settings.ZhuyinToggleEnabled,
-                ZhuyinToggleHotkey = settings.ZhuyinToggleHotkey,
-                ZhuyinToggleOnlyInLol = settings.ZhuyinToggleOnlyInLol
-            };
+                    .ToList();
+            }
+            if (selection.ZhuyinToggleSettings)
+            {
+                qc.ZhuyinToggleEnabled = settings.ZhuyinToggleEnabled;
+                qc.ZhuyinToggleHotkey = settings.ZhuyinToggleHotkey;
+                qc.ZhuyinToggleOnlyInLol = settings.ZhuyinToggleOnlyInLol;
+            }
+            bundle.QuickChat = qc;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.AppearanceSystem))
+        if (selection.Theme || selection.Language || selection.SystemBehavior)
         {
-            bundle.AppearanceSystem = new AppearanceSystemSection
+            var sys = new AppearanceSystemSection();
+            if (selection.Theme)
             {
-                Theme = ThemeService.NormalizeTheme(settings.Theme),
-                Language = LocalizationService.NormalizeLanguage(settings.Language),
-                AutoLaunchWithLolEnabled = settings.AutoLaunchWithLolEnabled,
-                MinimizeToTrayOnClose = settings.MinimizeToTrayOnClose
-            };
+                sys.Theme = ThemeService.NormalizeTheme(settings.Theme);
+            }
+            if (selection.Language)
+            {
+                sys.Language = LocalizationService.NormalizeLanguage(settings.Language);
+            }
+            if (selection.SystemBehavior)
+            {
+                sys.AutoLaunchWithLolEnabled = settings.AutoLaunchWithLolEnabled;
+                sys.MinimizeToTrayOnClose = settings.MinimizeToTrayOnClose;
+            }
+            bundle.AppearanceSystem = sys;
         }
 
         return bundle;
@@ -129,7 +313,16 @@ public static class ConfigTransferService
         ConfigModules selectedModules,
         string appVersion)
     {
-        ConfigTransferBundle bundle = BuildExportBundle(settings, selectedModules, appVersion);
+        ExportToFile(filePath, settings, CreateFullSelection(settings, selectedModules), appVersion);
+    }
+
+    public static void ExportToFile(
+        string filePath,
+        AppSettings settings,
+        ConfigTransferSelection selection,
+        string appVersion)
+    {
+        ConfigTransferBundle bundle = BuildExportBundle(settings, selection, appVersion);
         string json = JsonSerializer.Serialize(bundle, JsonOptions);
         File.WriteAllText(filePath, json, new UTF8Encoding(false));
     }
@@ -204,103 +397,135 @@ public static class ConfigTransferService
     {
         if (target == null) throw new ArgumentNullException(nameof(target));
         if (bundle == null) throw new ArgumentNullException(nameof(bundle));
+        return ApplyImport(target, bundle, CreateFullSelection(bundle, selectedModules), strategy);
+    }
+
+    public static ConfigImportSummary ApplyImport(
+        AppSettings target,
+        ConfigTransferBundle bundle,
+        ConfigTransferSelection selection,
+        ListConflictStrategy strategy)
+    {
+        if (target == null) throw new ArgumentNullException(nameof(target));
+        if (bundle == null) throw new ArgumentNullException(nameof(bundle));
+        if (selection == null) throw new ArgumentNullException(nameof(selection));
 
         var summary = new ConfigImportSummary
         {
             Strategy = strategy
         };
 
-        if (selectedModules.HasFlag(ConfigModules.FocusQueue) && bundle.FocusQueue != null)
+        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.AutoAccept || selection.PostGameAndPlayAgain))
         {
-            target.FocusGuardEnabled = bundle.FocusQueue.FocusGuardEnabled;
-            target.AutoAcceptEnabled = bundle.FocusQueue.AutoAcceptEnabled;
-            target.AutoAcceptDelaySeconds = Math.Round(
-                Math.Clamp(bundle.FocusQueue.AutoAcceptDelaySeconds, 0.0, 5.0) * 2.0,
-                MidpointRounding.AwayFromZero) / 2.0;
-            target.PostGameExemptionEnabled = bundle.FocusQueue.PostGameExemptionEnabled;
-            target.PostGameExemptionDurationSeconds = Math.Clamp(
-                bundle.FocusQueue.PostGameExemptionDurationSeconds, 5, 120);
-            if (bundle.FocusQueue.AutoPlayAgainEnabled.HasValue)
+            if (selection.FocusGuard && bundle.FocusQueue.FocusGuardEnabled.HasValue)
             {
-                target.AutoPlayAgainEnabled = bundle.FocusQueue.AutoPlayAgainEnabled.Value;
+                target.FocusGuardEnabled = bundle.FocusQueue.FocusGuardEnabled.Value;
             }
-            if (bundle.FocusQueue.AutoRequeueEnabled.HasValue)
+            if (selection.AutoAccept)
             {
-                target.AutoRequeueEnabled = bundle.FocusQueue.AutoRequeueEnabled.Value;
+                if (bundle.FocusQueue.AutoAcceptEnabled.HasValue)
+                    target.AutoAcceptEnabled = bundle.FocusQueue.AutoAcceptEnabled.Value;
+                if (bundle.FocusQueue.AutoAcceptDelaySeconds.HasValue)
+                {
+                    target.AutoAcceptDelaySeconds = Math.Round(
+                        Math.Clamp(bundle.FocusQueue.AutoAcceptDelaySeconds.Value, 0.0, 5.0) * 2.0,
+                        MidpointRounding.AwayFromZero) / 2.0;
+                }
+            }
+            if (selection.PostGameAndPlayAgain)
+            {
+                if (bundle.FocusQueue.PostGameExemptionEnabled.HasValue)
+                    target.PostGameExemptionEnabled = bundle.FocusQueue.PostGameExemptionEnabled.Value;
+                if (bundle.FocusQueue.PostGameExemptionDurationSeconds.HasValue)
+                    target.PostGameExemptionDurationSeconds = Math.Clamp(bundle.FocusQueue.PostGameExemptionDurationSeconds.Value, 5, 120);
+                if (bundle.FocusQueue.AutoPlayAgainEnabled.HasValue)
+                    target.AutoPlayAgainEnabled = bundle.FocusQueue.AutoPlayAgainEnabled.Value;
+                if (bundle.FocusQueue.AutoRequeueEnabled.HasValue)
+                    target.AutoRequeueEnabled = bundle.FocusQueue.AutoRequeueEnabled.Value;
             }
 
             summary.AppliedModules |= ConfigModules.FocusQueue;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
+        if (bundle.AramWishlist != null && (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0 || selection.AutoHoverAndLock))
         {
-            target.AramBenchSniperEnabled = bundle.AramWishlist.AramBenchSniperEnabled;
-
-            List<int> incoming = (bundle.AramWishlist.AramWishlistChampionIds ?? new List<int>())
-                .Where(id => id > 0)
-                .Distinct()
-                .ToList();
-
-            if (strategy == ListConflictStrategy.Overwrite)
+            if (selection.AramBenchEnabledFlag && bundle.AramWishlist.AramBenchSniperEnabled.HasValue)
             {
-                target.AramWishlistChampionIds = incoming;
-                summary.AramAddedOrTotalCount = incoming.Count;
-            }
-            else
-            {
-                target.AramWishlistChampionIds ??= new List<int>();
-                var existing = new HashSet<int>(target.AramWishlistChampionIds);
-                int added = 0;
-                int skipped = 0;
-
-                foreach (int id in incoming)
-                {
-                    if (existing.Add(id))
-                    {
-                        target.AramWishlistChampionIds.Add(id);
-                        added++;
-                    }
-                    else
-                    {
-                        skipped++;
-                    }
-                }
-
-                summary.AramAddedOrTotalCount = added;
-                summary.AramSkippedCount = skipped;
+                target.AramBenchSniperEnabled = bundle.AramWishlist.AramBenchSniperEnabled.Value;
             }
 
-            if (bundle.AramWishlist.AutoHoverEnabled.HasValue)
-                target.AutoHoverEnabled = bundle.AramWishlist.AutoHoverEnabled.Value;
-            if (bundle.AramWishlist.AutoHoverMode.HasValue && Enum.IsDefined(typeof(SpellRuleMode), bundle.AramWishlist.AutoHoverMode.Value))
-                target.AutoHoverMode = bundle.AramWishlist.AutoHoverMode.Value;
-            if (bundle.AramWishlist.AutoLockInEnabled.HasValue)
-                target.AutoLockInEnabled = bundle.AramWishlist.AutoLockInEnabled.Value;
-            if (bundle.AramWishlist.AutoLockInRemainingSeconds.HasValue)
-                target.AutoLockInRemainingSeconds = Math.Clamp(bundle.AramWishlist.AutoLockInRemainingSeconds.Value, 1, 15);
-
-            if (bundle.AramWishlist.AutoHoverChampionIds != null)
+            if (selection.SelectedAramChampionIds.Count > 0 && bundle.AramWishlist.AramWishlistChampionIds != null)
             {
-                List<int> incomingHover = bundle.AramWishlist.AutoHoverChampionIds
-                    .Where(id => id > 0)
+                var selectedSet = new HashSet<int>(selection.SelectedAramChampionIds.Where(id => id > 0));
+                List<int> incoming = bundle.AramWishlist.AramWishlistChampionIds
+                    .Where(id => id > 0 && selectedSet.Contains(id))
                     .Distinct()
-                    .Take(3)
                     .ToList();
 
                 if (strategy == ListConflictStrategy.Overwrite)
                 {
-                    target.AutoHoverChampionIds = incomingHover;
+                    target.AramWishlistChampionIds = incoming;
+                    summary.AramAddedOrTotalCount = incoming.Count;
                 }
                 else
                 {
-                    target.AutoHoverChampionIds ??= new List<int>();
-                    var existingHover = new HashSet<int>(target.AutoHoverChampionIds);
-                    foreach (int id in incomingHover)
+                    target.AramWishlistChampionIds ??= new List<int>();
+                    var existing = new HashSet<int>(target.AramWishlistChampionIds);
+                    int added = 0;
+                    int skipped = 0;
+
+                    foreach (int id in incoming)
                     {
-                        if (target.AutoHoverChampionIds.Count >= 3) break;
-                        if (existingHover.Add(id))
+                        if (existing.Add(id))
                         {
-                            target.AutoHoverChampionIds.Add(id);
+                            target.AramWishlistChampionIds.Add(id);
+                            added++;
+                        }
+                        else
+                        {
+                            skipped++;
+                        }
+                    }
+
+                    summary.AramAddedOrTotalCount = added;
+                    summary.AramSkippedCount = skipped;
+                }
+            }
+
+            if (selection.AutoHoverAndLock)
+            {
+                if (bundle.AramWishlist.AutoHoverEnabled.HasValue)
+                    target.AutoHoverEnabled = bundle.AramWishlist.AutoHoverEnabled.Value;
+                if (bundle.AramWishlist.AutoHoverMode.HasValue && Enum.IsDefined(typeof(SpellRuleMode), bundle.AramWishlist.AutoHoverMode.Value))
+                    target.AutoHoverMode = bundle.AramWishlist.AutoHoverMode.Value;
+                if (bundle.AramWishlist.AutoLockInEnabled.HasValue)
+                    target.AutoLockInEnabled = bundle.AramWishlist.AutoLockInEnabled.Value;
+                if (bundle.AramWishlist.AutoLockInRemainingSeconds.HasValue)
+                    target.AutoLockInRemainingSeconds = Math.Clamp(bundle.AramWishlist.AutoLockInRemainingSeconds.Value, 1, 15);
+
+                if (bundle.AramWishlist.AutoHoverChampionIds != null)
+                {
+                    List<int> incomingHover = bundle.AramWishlist.AutoHoverChampionIds
+                        .Where(id => id > 0)
+                        .Distinct()
+                        .Take(3)
+                        .ToList();
+
+                    if (strategy == ListConflictStrategy.Overwrite)
+                    {
+                        target.AutoHoverChampionIds = incomingHover;
+                    }
+                    else
+                    {
+                        target.AutoHoverChampionIds ??= new List<int>();
+                        var existingHover = new HashSet<int>(target.AutoHoverChampionIds);
+                        foreach (int id in incomingHover)
+                        {
+                            if (target.AutoHoverChampionIds.Count >= 3) break;
+                            if (existingHover.Add(id))
+                            {
+                                target.AutoHoverChampionIds.Add(id);
+                            }
                         }
                     }
                 }
@@ -309,100 +534,122 @@ public static class ConfigTransferService
             summary.AppliedModules |= ConfigModules.AramWishlist;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.SpellRules) && bundle.SpellRules != null)
+        if (bundle.SpellRules != null && (selection.AutoSummonerSpellsFlag || selection.SelectedSpellRules.Count > 0))
         {
-            target.AutoSummonerSpellsEnabled = bundle.SpellRules.AutoSummonerSpellsEnabled;
-
-            List<ChampionSpellRule> incoming = SanitizeSpellRules(bundle.SpellRules.ChampionSpellRules);
-
-            if (strategy == ListConflictStrategy.Overwrite)
+            if (selection.AutoSummonerSpellsFlag && bundle.SpellRules.AutoSummonerSpellsEnabled.HasValue)
             {
-                target.ChampionSpellRules = incoming;
-                summary.SpellAddedOrTotalCount = incoming.Count;
+                target.AutoSummonerSpellsEnabled = bundle.SpellRules.AutoSummonerSpellsEnabled.Value;
             }
-            else
+
+            if (selection.SelectedSpellRules.Count > 0 && bundle.SpellRules.ChampionSpellRules != null)
             {
-                target.ChampionSpellRules ??= new List<ChampionSpellRule>();
-                var existingKeys = new HashSet<(int ChampionId, SpellRuleMode Mode)>(
-                    target.ChampionSpellRules.Select(r => (r.ChampionId, r.Mode)));
-                int added = 0;
-                int skipped = 0;
+                List<ChampionSpellRule> incoming = SanitizeSpellRules(bundle.SpellRules.ChampionSpellRules)
+                    .Where(r => selection.SelectedSpellRules.Contains((r.ChampionId, r.Mode)))
+                    .ToList();
 
-                foreach (ChampionSpellRule rule in incoming)
+                if (strategy == ListConflictStrategy.Overwrite)
                 {
-                    if (existingKeys.Add((rule.ChampionId, rule.Mode)))
-                    {
-                        target.ChampionSpellRules.Add(rule);
-                        added++;
-                    }
-                    else
-                    {
-                        skipped++;
-                    }
+                    target.ChampionSpellRules = incoming;
+                    summary.SpellAddedOrTotalCount = incoming.Count;
                 }
+                else
+                {
+                    target.ChampionSpellRules ??= new List<ChampionSpellRule>();
+                    var existingKeys = new HashSet<(int ChampionId, SpellRuleMode Mode)>(
+                        target.ChampionSpellRules.Select(r => (r.ChampionId, r.Mode)));
+                    int added = 0;
+                    int skipped = 0;
 
-                summary.SpellAddedOrTotalCount = added;
-                summary.SpellSkippedCount = skipped;
+                    foreach (ChampionSpellRule rule in incoming)
+                    {
+                        if (existingKeys.Add((rule.ChampionId, rule.Mode)))
+                        {
+                            target.ChampionSpellRules.Add(rule);
+                            added++;
+                        }
+                        else
+                        {
+                            skipped++;
+                        }
+                    }
+
+                    summary.SpellAddedOrTotalCount = added;
+                    summary.SpellSkippedCount = skipped;
+                }
             }
 
             summary.AppliedModules |= ConfigModules.SpellRules;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.QuickChat) && bundle.QuickChat != null)
+        if (bundle.QuickChat != null &&
+            (selection.QuickChatMainFlag ||
+             selection.SelectedQuickChatRuleKeys.Count > 0 ||
+             selection.SelectedRandomQuotes.Count > 0 ||
+             selection.ZhuyinToggleSettings))
         {
-            target.QuickChatEnabled = bundle.QuickChat.QuickChatEnabled;
-
-            List<QuickChatRule> incoming = SanitizeQuickChatRules(bundle.QuickChat.QuickChatRules);
-
-            if (strategy == ListConflictStrategy.Overwrite)
+            if (selection.QuickChatMainFlag)
             {
-                target.QuickChatRules = incoming;
-                summary.QuickChatAddedOrTotalCount = incoming.Count;
-            }
-            else
-            {
-                target.QuickChatRules ??= new List<QuickChatRule>();
-                var existingKeys = new HashSet<string>(
-                    target.QuickChatRules.Select(r => r.KeyName),
-                    StringComparer.OrdinalIgnoreCase);
-                int added = 0;
-                int skipped = 0;
-
-                foreach (QuickChatRule rule in incoming)
+                if (bundle.QuickChat.QuickChatEnabled.HasValue)
+                    target.QuickChatEnabled = bundle.QuickChat.QuickChatEnabled.Value;
+                if (bundle.QuickChat.QuickChatRandomPoolEnabled.HasValue)
+                    target.QuickChatRandomPoolEnabled = bundle.QuickChat.QuickChatRandomPoolEnabled.Value;
+                if (!string.IsNullOrWhiteSpace(bundle.QuickChat.QuickChatRandomPoolKey))
                 {
-                    if (existingKeys.Add(rule.KeyName))
-                    {
-                        target.QuickChatRules.Add(rule);
-                        added++;
-                    }
-                    else
-                    {
-                        skipped++;
-                    }
+                    string? canonicalPoolKey = QuickChatService.SupportedKeys
+                        .FirstOrDefault(k => string.Equals(k, bundle.QuickChat.QuickChatRandomPoolKey.Trim(), StringComparison.OrdinalIgnoreCase));
+                    if (!string.IsNullOrEmpty(canonicalPoolKey))
+                        target.QuickChatRandomPoolKey = canonicalPoolKey;
                 }
-
-                summary.QuickChatAddedOrTotalCount = added;
-                summary.QuickChatSkippedCount = skipped;
+                if (bundle.QuickChat.QuickChatRandomPoolChannel.HasValue && Enum.IsDefined(typeof(QuickChatChannel), bundle.QuickChat.QuickChatRandomPoolChannel.Value))
+                    target.QuickChatRandomPoolChannel = bundle.QuickChat.QuickChatRandomPoolChannel.Value;
+                if (bundle.QuickChat.QuickChatRandomAvoidRepeat.HasValue)
+                    target.QuickChatRandomAvoidRepeat = bundle.QuickChat.QuickChatRandomAvoidRepeat.Value;
+                if (bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue)
+                    target.QuickChatAutoConvertSimplified = bundle.QuickChat.QuickChatAutoConvertSimplified.Value;
             }
 
-            if (bundle.QuickChat.QuickChatRandomPoolEnabled.HasValue)
-                target.QuickChatRandomPoolEnabled = bundle.QuickChat.QuickChatRandomPoolEnabled.Value;
-            if (!string.IsNullOrWhiteSpace(bundle.QuickChat.QuickChatRandomPoolKey))
+            if (selection.SelectedQuickChatRuleKeys.Count > 0 && bundle.QuickChat.QuickChatRules != null)
             {
-                string? canonicalPoolKey = QuickChatService.SupportedKeys
-                    .FirstOrDefault(k => string.Equals(k, bundle.QuickChat.QuickChatRandomPoolKey.Trim(), StringComparison.OrdinalIgnoreCase));
-                if (!string.IsNullOrEmpty(canonicalPoolKey))
-                    target.QuickChatRandomPoolKey = canonicalPoolKey;
-            }
-            if (bundle.QuickChat.QuickChatRandomPoolChannel.HasValue && Enum.IsDefined(typeof(QuickChatChannel), bundle.QuickChat.QuickChatRandomPoolChannel.Value))
-                target.QuickChatRandomPoolChannel = bundle.QuickChat.QuickChatRandomPoolChannel.Value;
-            if (bundle.QuickChat.QuickChatRandomAvoidRepeat.HasValue)
-                target.QuickChatRandomAvoidRepeat = bundle.QuickChat.QuickChatRandomAvoidRepeat.Value;
+                List<QuickChatRule> incoming = SanitizeQuickChatRules(bundle.QuickChat.QuickChatRules)
+                    .Where(r => selection.SelectedQuickChatRuleKeys.Contains(r.KeyName))
+                    .ToList();
 
-            if (bundle.QuickChat.QuickChatRandomQuotes != null)
+                if (strategy == ListConflictStrategy.Overwrite)
+                {
+                    target.QuickChatRules = incoming;
+                    summary.QuickChatAddedOrTotalCount = incoming.Count;
+                }
+                else
+                {
+                    target.QuickChatRules ??= new List<QuickChatRule>();
+                    var existingKeys = new HashSet<string>(
+                        target.QuickChatRules.Select(r => r.KeyName),
+                        StringComparer.OrdinalIgnoreCase);
+                    int added = 0;
+                    int skipped = 0;
+
+                    foreach (QuickChatRule rule in incoming)
+                    {
+                        if (existingKeys.Add(rule.KeyName))
+                        {
+                            target.QuickChatRules.Add(rule);
+                            added++;
+                        }
+                        else
+                        {
+                            skipped++;
+                        }
+                    }
+
+                    summary.QuickChatAddedOrTotalCount = added;
+                    summary.QuickChatSkippedCount = skipped;
+                }
+            }
+
+            if (selection.SelectedRandomQuotes.Count > 0 && bundle.QuickChat.QuickChatRandomQuotes != null)
             {
                 List<string> incomingQuotes = bundle.QuickChat.QuickChatRandomQuotes
-                    .Where(q => !string.IsNullOrWhiteSpace(q))
+                    .Where(q => !string.IsNullOrWhiteSpace(q) && selection.SelectedRandomQuotes.Contains(q.Trim()))
                     .Select(q => q.Trim())
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
@@ -425,31 +672,45 @@ public static class ConfigTransferService
                 }
             }
 
-            if (bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue)
-                target.QuickChatAutoConvertSimplified = bundle.QuickChat.QuickChatAutoConvertSimplified.Value;
-            if (bundle.QuickChat.ZhuyinToggleEnabled.HasValue)
-                target.ZhuyinToggleEnabled = bundle.QuickChat.ZhuyinToggleEnabled.Value;
-            if (!string.IsNullOrWhiteSpace(bundle.QuickChat.ZhuyinToggleHotkey))
-                target.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(bundle.QuickChat.ZhuyinToggleHotkey);
-            if (bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue)
-                target.ZhuyinToggleOnlyInLol = bundle.QuickChat.ZhuyinToggleOnlyInLol.Value;
+            if (selection.ZhuyinToggleSettings)
+            {
+                if (bundle.QuickChat.ZhuyinToggleEnabled.HasValue)
+                    target.ZhuyinToggleEnabled = bundle.QuickChat.ZhuyinToggleEnabled.Value;
+                if (!string.IsNullOrWhiteSpace(bundle.QuickChat.ZhuyinToggleHotkey))
+                    target.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(bundle.QuickChat.ZhuyinToggleHotkey);
+                if (bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue)
+                    target.ZhuyinToggleOnlyInLol = bundle.QuickChat.ZhuyinToggleOnlyInLol.Value;
+            }
 
             summary.AppliedModules |= ConfigModules.QuickChat;
         }
 
-        if (selectedModules.HasFlag(ConfigModules.AppearanceSystem) && bundle.AppearanceSystem != null)
+        if (bundle.AppearanceSystem != null && (selection.Theme || selection.Language || selection.SystemBehavior))
         {
-            string normalizedTheme = ThemeService.NormalizeTheme(bundle.AppearanceSystem.Theme);
-            string normalizedLang = LocalizationService.NormalizeLanguage(bundle.AppearanceSystem.Language);
-
-            summary.ThemeChanged = !string.Equals(target.Theme, normalizedTheme, StringComparison.OrdinalIgnoreCase);
-            summary.LanguageChanged = !string.Equals(target.Language, normalizedLang, StringComparison.OrdinalIgnoreCase);
-            summary.AutoLaunchWithLolImported = target.AutoLaunchWithLolEnabled != bundle.AppearanceSystem.AutoLaunchWithLolEnabled;
-
-            target.Theme = normalizedTheme;
-            target.Language = normalizedLang;
-            target.AutoLaunchWithLolEnabled = bundle.AppearanceSystem.AutoLaunchWithLolEnabled;
-            target.MinimizeToTrayOnClose = bundle.AppearanceSystem.MinimizeToTrayOnClose;
+            if (selection.Theme && !string.IsNullOrWhiteSpace(bundle.AppearanceSystem.Theme))
+            {
+                string normalizedTheme = ThemeService.NormalizeTheme(bundle.AppearanceSystem.Theme);
+                summary.ThemeChanged = !string.Equals(target.Theme, normalizedTheme, StringComparison.OrdinalIgnoreCase);
+                target.Theme = normalizedTheme;
+            }
+            if (selection.Language && !string.IsNullOrWhiteSpace(bundle.AppearanceSystem.Language))
+            {
+                string normalizedLang = LocalizationService.NormalizeLanguage(bundle.AppearanceSystem.Language);
+                summary.LanguageChanged = !string.Equals(target.Language, normalizedLang, StringComparison.OrdinalIgnoreCase);
+                target.Language = normalizedLang;
+            }
+            if (selection.SystemBehavior)
+            {
+                if (bundle.AppearanceSystem.AutoLaunchWithLolEnabled.HasValue)
+                {
+                    summary.AutoLaunchWithLolImported = target.AutoLaunchWithLolEnabled != bundle.AppearanceSystem.AutoLaunchWithLolEnabled.Value;
+                    target.AutoLaunchWithLolEnabled = bundle.AppearanceSystem.AutoLaunchWithLolEnabled.Value;
+                }
+                if (bundle.AppearanceSystem.MinimizeToTrayOnClose.HasValue)
+                {
+                    target.MinimizeToTrayOnClose = bundle.AppearanceSystem.MinimizeToTrayOnClose.Value;
+                }
+            }
             // StartWithWindowsEnabled is intentionally never modified on import.
 
             summary.AppliedModules |= ConfigModules.AppearanceSystem;

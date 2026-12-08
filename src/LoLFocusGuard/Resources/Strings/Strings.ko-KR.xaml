@@ -346,4 +346,11 @@
     <sys:String x:Key="Str_Cancel">취소</sys:String>
     <sys:String x:Key="Str_TransferSystemTitle">프로필 내보내기 / 가져오기</sys:String>
     <sys:String x:Key="Str_TransferSystemDesc">선택한 모듈을 JSON 프로필로 내보내거나 덮어쓰기/병합으로 가져옵니다.</sys:String>
+    <sys:String x:Key="Str_TransferExpandAll">모두 펼치기</sys:String>
+    <sys:String x:Key="Str_TransferCollapseAll">모두 접기</sys:String>
+    <sys:String x:Key="Str_TransferSelectedRatio">{0} / {1} 선택됨</sys:String>
+    <sys:String x:Key="Str_TransferSubFocusGuard">포커스 보호 설정</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoAccept">자동 수락 및 지연</sys:String>
+    <sys:String x:Key="Str_TransferSubPostGame">게임 종료 후 면제, 다시 하기 및 자동 큐</sys:String>
+    <sys:String x:Key="Str_TransferSubSystemBehavior">LoL 연동 자동 실행 및 트레이 동작</sys:String>
 </ResourceDictionary>
