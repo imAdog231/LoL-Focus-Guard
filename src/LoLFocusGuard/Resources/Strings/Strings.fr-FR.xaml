@@ -445,4 +445,7 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Choisir champion...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Signaler tous les ennemis de cette partie</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Partie unique (réinitialiser après le signalement)</sys:String>
+    <sys:String x:Key="Str_HotkeyHybridTooltip">Cliquer pour enregistrer (Échap annuler, Retour arrière réinitialiser) ou ▼ pour sélection rapide</sys:String>
+    <sys:String x:Key="Str_HotkeyResetTooltip">Réinitialiser le raccourci par défaut</sys:String>
+    <sys:String x:Key="Str_HotkeyQuickPickTooltip">Sélection rapide des touches</sys:String>
 </ResourceDictionary>

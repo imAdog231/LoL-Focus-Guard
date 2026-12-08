@@ -445,4 +445,7 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Elegir campeón...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Auto-reportar a todos los enemigos de esta partida</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Solo esta partida (limpiar automáticamente tras reportar)</sys:String>
+    <sys:String x:Key="Str_HotkeyHybridTooltip">Clic para grabar combinación (Esc cancelar, Backspace restablecer) o ▼ para selección rápida</sys:String>
+    <sys:String x:Key="Str_HotkeyResetTooltip">Restablecer atajo predeterminado</sys:String>
+    <sys:String x:Key="Str_HotkeyQuickPickTooltip">Selección rápida de teclas</sys:String>
 </ResourceDictionary>

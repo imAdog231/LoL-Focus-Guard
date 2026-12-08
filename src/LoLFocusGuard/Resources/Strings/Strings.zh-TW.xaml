@@ -445,4 +445,7 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">選擇舉報英雄...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">自動檢舉本場所有配對到的敵方玩家</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">單場生效（結算執行舉報後自動清空指定英雄與全敵方開關）</sys:String>
+    <sys:String x:Key="Str_HotkeyHybridTooltip">點擊輸入區錄製自訂組合鍵（Esc 取消、Backspace 重設），或點擊右側 ▼ 從常用清單快選</sys:String>
+    <sys:String x:Key="Str_HotkeyResetTooltip">重設為預設快捷鍵</sys:String>
+    <sys:String x:Key="Str_HotkeyQuickPickTooltip">從常用快捷鍵清單快速選取</sys:String>
 </ResourceDictionary>

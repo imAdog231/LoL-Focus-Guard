@@ -445,4 +445,7 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">选择举报英雄...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">自动举报本场所有匹配到的敌方玩家</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">单场生效（结算执行举报后自动清空指定英雄与全敌方开关）</sys:String>
+    <sys:String x:Key="Str_HotkeyHybridTooltip">点击输入区录制自定义组合键（Esc 取消、Backspace 重置），或点击右侧 ▼ 从常用列表快选</sys:String>
+    <sys:String x:Key="Str_HotkeyResetTooltip">重置为默认快捷键</sys:String>
+    <sys:String x:Key="Str_HotkeyQuickPickTooltip">从常用快捷键列表快速选取</sys:String>
 </ResourceDictionary>

@@ -445,4 +445,7 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Champion wählen...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Alle gegnerischen Spieler dieses Spiels melden</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Nur für dieses Spiel (danach automatisch zurücksetzen)</sys:String>
+    <sys:String x:Key="Str_HotkeyHybridTooltip">Klicken zum Aufnehmen (Esc Abbrechen, Backspace Zurücksetzen) oder ▼ für Schnellauswahl</sys:String>
+    <sys:String x:Key="Str_HotkeyResetTooltip">Auf Standard zurücksetzen</sys:String>
+    <sys:String x:Key="Str_HotkeyQuickPickTooltip">Schnellauswahl aus Standardtasten</sys:String>
 </ResourceDictionary>

@@ -1835,8 +1835,9 @@
                                         <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
                                             <TextBlock Text="{DynamicResource Str_HotkeyLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                             <controls:HotkeyRecorderBox x:Name="QuickChatHotkeyRecorder"
-                                                                        Width="155"
+                                                                        Width="180"
                                                                         Height="32"
+                                                                        DefaultHotkey="F9"
                                                                         RecordingStarted="OnHotkeyRecordingStarted"
                                                                         RecordingEnded="OnHotkeyRecordingEnded" />
                                         </StackPanel>
@@ -1977,8 +1978,9 @@
                                     <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
                                         <TextBlock Text="{DynamicResource Str_HotkeyLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                         <controls:HotkeyRecorderBox x:Name="RandomPoolHotkeyRecorder"
-                                                                    Width="155"
+                                                                    Width="180"
                                                                     Height="30"
+                                                                    DefaultHotkey="F8"
                                                                     RecordingStarted="OnHotkeyRecordingStarted"
                                                                     RecordingEnded="OnHotkeyRecordingEnded"
                                                                     HotkeyChanged="OnRandomPoolHotkeyChanged" />

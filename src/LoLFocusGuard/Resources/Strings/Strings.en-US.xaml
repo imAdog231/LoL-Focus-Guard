@@ -445,4 +445,7 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Pick Champion...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Auto-Report All Matched Enemy Players in Current Game</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Single-match only (auto-clear target champions &amp; all-enemy toggle after report)</sys:String>
+    <sys:String x:Key="Str_HotkeyHybridTooltip">Click to record custom combo (Esc to cancel, Backspace to reset), or click ▼ for quick-pick presets</sys:String>
+    <sys:String x:Key="Str_HotkeyResetTooltip">Reset to default hotkey</sys:String>
+    <sys:String x:Key="Str_HotkeyQuickPickTooltip">Quick-pick from preset keys</sys:String>
 </ResourceDictionary>

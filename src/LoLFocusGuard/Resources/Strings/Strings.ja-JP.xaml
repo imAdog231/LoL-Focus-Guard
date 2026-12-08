@@ -445,4 +445,7 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">チャンピオン選択...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">この試合の敵プレイヤー全員を自動通報する</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">1試合のみ有効（通報後に指定チャンピオンと全敵通報を自動クリア）</sys:String>
+    <sys:String x:Key="Str_HotkeyHybridTooltip">クリックでカスタムキー記録（Esc でキャンセル、Backspace でリセット）、右の ▼ から定番キーを選択可能</sys:String>
+    <sys:String x:Key="Str_HotkeyResetTooltip">デフォルトキーにリセット</sys:String>
+    <sys:String x:Key="Str_HotkeyQuickPickTooltip">定番キー一覧から選択</sys:String>
 </ResourceDictionary>

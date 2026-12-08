@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -10,10 +11,12 @@ namespace LoLFocusGuard.Controls;
 public partial class HotkeyRecorderBox : UserControl
 {
     private bool _isRecording;
+    private bool _suppressSelectionChanged;
     private string _savedKeyText = "F9";
     private HotkeyModifiers _savedModifiers = HotkeyModifiers.None;
     private uint _savedVirtualKey = 0x78;
 
+    public string DefaultHotkey { get; set; } = "F9";
     public string HotkeyText { get; private set; } = "F9";
     public HotkeyModifiers Modifiers { get; private set; } = HotkeyModifiers.None;
     public uint VirtualKey { get; private set; } = 0x78;
@@ -25,13 +28,21 @@ public partial class HotkeyRecorderBox : UserControl
     public HotkeyRecorderBox()
     {
         InitializeComponent();
-        ToolTip = LocalizationService.Get("Str_HotkeyClickToRecord");
+        QuickPickListBox.ItemsSource = QuickChatService.SupportedKeys;
+        ApplyLocalizedTooltips();
         UpdateDisplay();
         LocalizationService.LanguageChanged += () => Dispatcher.BeginInvoke(() =>
         {
-            ToolTip = LocalizationService.Get("Str_HotkeyClickToRecord");
+            ApplyLocalizedTooltips();
             UpdateDisplay();
         });
+    }
+
+    private void ApplyLocalizedTooltips()
+    {
+        ToolTip = LocalizationService.Get("Str_HotkeyHybridTooltip");
+        ResetButton.ToolTip = LocalizationService.Get("Str_HotkeyResetTooltip");
+        QuickPickButton.ToolTip = LocalizationService.Get("Str_HotkeyQuickPickTooltip");
     }
 
     public void SetHotkey(string? keyName, HotkeyModifiers modifiers = HotkeyModifiers.None, uint virtualKey = 0)
@@ -48,6 +59,12 @@ public partial class HotkeyRecorderBox : UserControl
             VirtualKey = parsedVk;
             HotkeyText = canonical;
         }
+        else if (HotkeyHelper.TryParse(DefaultHotkey, out HotkeyModifiers defMods, out uint defVk, out string defCanonical))
+        {
+            Modifiers = defMods;
+            VirtualKey = defVk;
+            HotkeyText = defCanonical;
+        }
         else
         {
             Modifiers = HotkeyModifiers.None;
@@ -61,15 +78,59 @@ public partial class HotkeyRecorderBox : UserControl
         UpdateDisplay();
     }
 
-    private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void OnRecorderAreaMouseDown(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
+        QuickPickPopup.IsOpen = false;
         Focus();
         Keyboard.Focus(this);
         if (!_isRecording)
         {
             BeginRecording();
         }
+    }
+
+    private void OnQuickPickToggleClick(object sender, RoutedEventArgs e)
+    {
+        if (_isRecording)
+        {
+            EndRecording(commit: false);
+        }
+
+        _suppressSelectionChanged = true;
+        QuickPickListBox.SelectedItem = QuickChatService.SupportedKeys.Contains(HotkeyText)
+            ? HotkeyText
+            : null;
+        _suppressSelectionChanged = false;
+
+        QuickPickPopup.IsOpen = !QuickPickPopup.IsOpen;
+    }
+
+    private void OnQuickPickSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressSelectionChanged) return;
+        if (QuickPickListBox.SelectedItem is not string chosen) return;
+
+        QuickPickPopup.IsOpen = false;
+        SetHotkey(chosen);
+        HotkeyChanged?.Invoke();
+    }
+
+    private void OnResetHotkeyClick(object sender, RoutedEventArgs e)
+    {
+        QuickPickPopup.IsOpen = false;
+        if (_isRecording)
+        {
+            if (HotkeyHelper.TryParse(DefaultHotkey, out HotkeyModifiers defMods, out uint defVk, out string defName))
+            {
+                EndRecording(commit: true, defMods, defVk, defName);
+                return;
+            }
+            EndRecording(commit: false);
+        }
+
+        SetHotkey(DefaultHotkey);
+        HotkeyChanged?.Invoke();
     }
 
     private void BeginRecording()
@@ -158,6 +219,19 @@ public partial class HotkeyRecorderBox : UserControl
         }
 
         HotkeyModifiers mods = GetCurrentModifiers();
+
+        if (key == Key.Back && mods == HotkeyModifiers.None)
+        {
+            if (HotkeyHelper.TryParse(DefaultHotkey, out HotkeyModifiers defMods, out uint defVk, out string defName))
+            {
+                EndRecording(commit: true, defMods, defVk, defName);
+            }
+            else
+            {
+                EndRecording(commit: false);
+            }
+            return;
+        }
 
         if (HotkeyHelper.IsModifierKey(key))
         {
