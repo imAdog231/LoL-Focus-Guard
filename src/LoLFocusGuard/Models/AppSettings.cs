@@ -35,4 +35,27 @@ public sealed class AppSettings
     // Persisted update channel ("stable" / "friend") & friend startup auto-update
     public string UpdateChannel { get; set; } = "stable";
     public bool AutoUpdateOnStartupForFriend { get; set; } = false;
+
+    // Auto Hover & Lock-in (all channels)
+    public bool AutoHoverEnabled { get; set; } = false;
+    public List<int> AutoHoverChampionIds { get; set; } = new();
+    public SpellRuleMode AutoHoverMode { get; set; } = SpellRuleMode.All;
+    public bool AutoLockInEnabled { get; set; } = false;
+    public int AutoLockInRemainingSeconds { get; set; } = 5;
+
+    // Post-game Play Again & Requeue (all channels)
+    public bool AutoPlayAgainEnabled { get; set; } = false;
+    public bool AutoRequeueEnabled { get; set; } = false;
+
+    // Quick Chat Random Quote Pool (friend channel FeatureFlag)
+    public bool QuickChatRandomPoolEnabled { get; set; } = false;
+    public string QuickChatRandomPoolKey { get; set; } = "F8";
+    public QuickChatChannel QuickChatRandomPoolChannel { get; set; } = QuickChatChannel.Team;
+    public bool QuickChatRandomAvoidRepeat { get; set; } = true;
+    public List<string> QuickChatRandomQuotes { get; set; } = new();
+
+    // Lobby Multi-Search OP.GG / U.GG (friend channel FeatureFlag)
+    public string MultiSearchProvider { get; set; } = "OPGG";
+    public string MultiSearchRegion { get; set; } = "auto";
+    public string MultiSearchHotkey { get; set; } = "None";
 }

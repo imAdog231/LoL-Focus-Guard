@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Management;
@@ -31,10 +32,16 @@ public sealed class LcuService : IDisposable
 
     private DateTime? _readyCheckDetectedUtc;
     private bool _readyCheckAccepted;
+    private bool _playAgainTriggeredForCurrentEnd;
+    private bool _requeueTriggeredAfterPlayAgain;
+    private DateTime _endOfGameEnteredUtc = DateTime.MinValue;
+    private DateTime _lobbyReturnedUtc = DateTime.MinValue;
     private bool _disposed;
 
     public bool AutoAcceptEnabled { get; set; }
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;
+    public bool AutoPlayAgainEnabled { get; set; }
+    public bool AutoRequeueEnabled { get; set; }
 
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
@@ -149,6 +156,10 @@ public sealed class LcuService : IDisposable
         }
         _readyCheckDetectedUtc = null;
         _readyCheckAccepted = false;
+        _playAgainTriggeredForCurrentEnd = false;
+        _requeueTriggeredAfterPlayAgain = false;
+        _endOfGameEnteredUtc = DateTime.MinValue;
+        _lobbyReturnedUtc = DateTime.MinValue;
 
         if (!string.IsNullOrEmpty(reason))
         {
@@ -205,6 +216,45 @@ public sealed class LcuService : IDisposable
             await _champSelectService.PollChampSelectAsync(client, ct);
         }
 
+        if (_currentPhase.Equals("InProgress", StringComparison.OrdinalIgnoreCase) ||
+            _currentPhase.Equals("GameStart", StringComparison.OrdinalIgnoreCase) ||
+            isChampSelect)
+        {
+            _playAgainTriggeredForCurrentEnd = false;
+            _requeueTriggeredAfterPlayAgain = false;
+            _endOfGameEnteredUtc = DateTime.MinValue;
+            _lobbyReturnedUtc = DateTime.MinValue;
+        }
+
+        if (_currentPhase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_endOfGameEnteredUtc == DateTime.MinValue)
+            {
+                _endOfGameEnteredUtc = DateTime.UtcNow;
+            }
+
+            if (AutoPlayAgainEnabled &&
+                !_playAgainTriggeredForCurrentEnd &&
+                (DateTime.UtcNow - _endOfGameEnteredUtc).TotalSeconds >= 2.0)
+            {
+                using HttpResponseMessage playAgainResp = await client.PostAsync("/lol-lobby/v2/play-again", null, ct);
+                if (playAgainResp.IsSuccessStatusCode)
+                {
+                    _playAgainTriggeredForCurrentEnd = true;
+                    _lobbyReturnedUtc = DateTime.UtcNow;
+                    EmitLog(LogCategory.Lcu, LocalizationService.Get("Log_AutoPlayAgain"));
+                }
+            }
+        }
+        else if (_currentPhase.Equals("Lobby", StringComparison.OrdinalIgnoreCase) &&
+                 AutoRequeueEnabled &&
+                 _playAgainTriggeredForCurrentEnd &&
+                 !_requeueTriggeredAfterPlayAgain &&
+                 (DateTime.UtcNow - _lobbyReturnedUtc).TotalSeconds >= 1.5)
+        {
+            await TryAutoRequeueInLobbyAsync(client, ct);
+        }
+
         if (!AutoAcceptEnabled)
         {
             _readyCheckDetectedUtc = null;
@@ -257,6 +307,150 @@ public sealed class LcuService : IDisposable
                 EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoAccepted", delay));
             }
         }
+    }
+
+    private async Task TryAutoRequeueInLobbyAsync(HttpClient client, CancellationToken ct)
+    {
+        try
+        {
+            using HttpResponseMessage lobbyResp = await client.GetAsync("/lol-lobby/v2/lobby", ct);
+            if (!lobbyResp.IsSuccessStatusCode) return;
+
+            string json = await lobbyResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            bool canStart = root.TryGetProperty("canStartActivity", out JsonElement csEl) && csEl.ValueKind == JsonValueKind.True;
+            bool isLeader = root.TryGetProperty("localMember", out JsonElement lmEl) &&
+                            lmEl.TryGetProperty("isLeader", out JsonElement ilEl) &&
+                            ilEl.ValueKind == JsonValueKind.True;
+
+            if (!canStart || !isLeader) return;
+
+            if (root.TryGetProperty("members", out JsonElement membersEl) && membersEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement m in membersEl.EnumerateArray())
+                {
+                    if (m.TryGetProperty("ready", out JsonElement rEl) && rEl.ValueKind == JsonValueKind.False)
+                        return;
+                }
+            }
+
+            using HttpResponseMessage searchResp = await client.PostAsync("/lol-lobby/v2/lobby/matchmaking/search", null, ct);
+            if (searchResp.IsSuccessStatusCode)
+            {
+                _requeueTriggeredAfterPlayAgain = true;
+                EmitLog(LogCategory.Lcu, LocalizationService.Get("Log_AutoRequeue"));
+            }
+        }
+        catch
+        {
+            // Ignore transient lobby requeue errors
+        }
+    }
+
+    public async Task<(bool Ok, string? Region, List<string> Summoners, string? ErrorKey)> FetchLobbyTeammatesAsync(CancellationToken ct = default)
+    {
+        HttpClient? client = _httpClient;
+        if (client == null)
+        {
+            return (false, null, new List<string>(), "Log_MultiSearchLcuNotConnected");
+        }
+
+        try
+        {
+            using HttpResponseMessage sessionResp = await client.GetAsync("/lol-champ-select/v1/session", ct);
+            if (!sessionResp.IsSuccessStatusCode)
+            {
+                return (false, null, new List<string>(), "Log_MultiSearchNotInChampSelect");
+            }
+
+            string sessionJson = await sessionResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(sessionJson);
+            if (!doc.RootElement.TryGetProperty("myTeam", out JsonElement teamEl) || teamEl.ValueKind != JsonValueKind.Array)
+            {
+                return (false, null, new List<string>(), "Log_MultiSearchNoPlayers");
+            }
+
+            var summoners = new List<string>();
+            foreach (JsonElement member in teamEl.EnumerateArray())
+            {
+                string? puuid = member.TryGetProperty("puuid", out JsonElement pEl) ? pEl.GetString() : null;
+                long summonerId = member.TryGetProperty("summonerId", out JsonElement sEl) && sEl.TryGetInt64(out long sid) ? sid : 0;
+
+                string? resolved = await ResolveSummonerDisplayAsync(client, puuid, summonerId, ct);
+                if (!string.IsNullOrWhiteSpace(resolved))
+                {
+                    summoners.Add(resolved);
+                }
+            }
+
+            if (summoners.Count == 0)
+            {
+                return (false, null, summoners, "Log_MultiSearchNoPlayers");
+            }
+
+            string? region = await FetchRegionAsync(client, ct);
+            return (true, region, summoners, null);
+        }
+        catch
+        {
+            return (false, null, new List<string>(), "Log_MultiSearchNotInChampSelect");
+        }
+    }
+
+    private static async Task<string?> ResolveSummonerDisplayAsync(HttpClient client, string? puuid, long summonerId, CancellationToken ct)
+    {
+        string? endpoint = !string.IsNullOrWhiteSpace(puuid)
+            ? $"/lol-summoner/v2/summoners/puuid/{Uri.EscapeDataString(puuid)}"
+            : (summonerId > 0 ? $"/lol-summoner/v1/summoners/{summonerId}" : null);
+
+        if (endpoint == null) return null;
+
+        try
+        {
+            using HttpResponseMessage resp = await client.GetAsync(endpoint, ct);
+            if (!resp.IsSuccessStatusCode) return null;
+
+            string json = await resp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            string gameName = root.TryGetProperty("gameName", out JsonElement gnEl) ? gnEl.GetString() ?? string.Empty : string.Empty;
+            string tagLine = root.TryGetProperty("tagLine", out JsonElement tlEl) ? tlEl.GetString() ?? string.Empty : string.Empty;
+            if (!string.IsNullOrWhiteSpace(gameName))
+            {
+                return string.IsNullOrWhiteSpace(tagLine) ? gameName.Trim() : $"{gameName.Trim()}#{tagLine.Trim()}";
+            }
+
+            string displayName = root.TryGetProperty("displayName", out JsonElement dnEl) ? dnEl.GetString() ?? string.Empty : string.Empty;
+            return string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static async Task<string?> FetchRegionAsync(HttpClient client, CancellationToken ct)
+    {
+        try
+        {
+            using HttpResponseMessage resp = await client.GetAsync("/riotclient/region-locale", ct);
+            if (!resp.IsSuccessStatusCode) return null;
+
+            string json = await resp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("webRegion", out JsonElement wrEl) && !string.IsNullOrWhiteSpace(wrEl.GetString()))
+                return wrEl.GetString();
+            if (doc.RootElement.TryGetProperty("region", out JsonElement rEl) && !string.IsNullOrWhiteSpace(rEl.GetString()))
+                return rEl.GetString();
+        }
+        catch
+        {
+            // Ignore region lookup failures
+        }
+        return null;
     }
 
     private static bool TryDiscoverCredentials(out int port, out string token)

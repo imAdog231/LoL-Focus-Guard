@@ -7,6 +7,8 @@ namespace LoLFocusGuard.Services;
 public static class FeatureFlagKeys
 {
     public const string FriendEarlyAccess = "friend.early-access";
+    public const string RandomQuotePool = "friend.random-quote-pool";
+    public const string LobbyMultiSearch = "friend.lobby-multi-search";
 }
 
 public static class FeatureFlags
@@ -15,7 +17,9 @@ public static class FeatureFlags
 
     private static readonly HashSet<string> FriendDefaults = new(StringComparer.OrdinalIgnoreCase)
     {
-        FeatureFlagKeys.FriendEarlyAccess
+        FeatureFlagKeys.FriendEarlyAccess,
+        FeatureFlagKeys.RandomQuotePool,
+        FeatureFlagKeys.LobbyMultiSearch
     };
 
     private static readonly object SyncLock = new();

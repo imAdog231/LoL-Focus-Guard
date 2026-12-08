@@ -541,6 +541,46 @@
                                                Foreground="{DynamicResource AccentTeal}"
                                                VerticalAlignment="Center" />
                                 </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_AutoPlayAgainTitle}" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AutoPlayAgainDesc}"
+                                                   FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AutoPlayAgainToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,10,0,10" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_AutoRequeueTitle}" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AutoRequeueDesc}"
+                                                   FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AutoRequeueToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -651,6 +691,128 @@
                                         <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramDownClick" />
                                         <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAramClick" />
                                     </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Auto Hover & Lock-in (All Channels) -->
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="16,14"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_AutoHoverTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AutoHoverDesc}"
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AutoHoverToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="{DynamicResource Str_AutoHoverModeLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <ComboBox x:Name="AutoHoverModeComboBox" Width="155" Height="30" SelectedIndex="0" SelectionChanged="OnAutoHoverModeChanged">
+                                        <ComboBoxItem Content="{DynamicResource Str_ModeAll}" Tag="All" />
+                                        <ComboBoxItem Content="{DynamicResource Str_ModeAramOnly}" Tag="AramOnly" />
+                                        <ComboBoxItem Content="{DynamicResource Str_ModeSR}" Tag="SummonersRiftOnly" />
+                                    </ComboBox>
+                                    <TextBlock Text="{DynamicResource Str_AutoHoverMaxHint}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                </StackPanel>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ListBox x:Name="AutoHoverListBox"
+                                             Grid.Column="0"
+                                             Height="104"
+                                             Background="{DynamicResource BgInput}"
+                                             BorderBrush="{DynamicResource BorderSubtle}"
+                                             BorderThickness="1"
+                                             Foreground="{DynamicResource TextPrimary}">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="8,4" />
+                                                <Setter Property="Margin" Value="2,1" />
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding RankText}" Width="32" FontFamily="Consolas" FontWeight="Bold" Foreground="#0AC8B9" VerticalAlignment="Center" />
+                                                    <Border Width="24" Height="24" CornerRadius="5" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" ClipToBounds="True" Margin="0,0,10,0">
+                                                        <Image Source="{Binding Icon}" Width="24" Height="24" Stretch="UniformToFill" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding ChampionName}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Top" MinWidth="128">
+                                        <Button x:Name="AddAutoHoverButton" Content="{DynamicResource Str_PickChampion}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" Click="OnPickAutoHoverChampionClick" />
+                                        <Button Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoHoverUpClick" />
+                                        <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoHoverDownClick" />
+                                        <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoHoverClick" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_AutoLockInTitle}" FontSize="13.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_AutoLockInDesc}"
+                                                   FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AutoLockInToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnSettingChanged"
+                                              Unchecked="OnSettingChanged" />
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="52" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoLockInSecLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <Slider x:Name="AutoLockInSlider"
+                                            Grid.Column="1"
+                                            Minimum="1"
+                                            Maximum="15"
+                                            Value="5"
+                                            TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center"
+                                            ValueChanged="OnAutoLockInSliderChanged" />
+                                    <TextBlock x:Name="AutoLockInValueText"
+                                               Grid.Column="2"
+                                               Text="5s"
+                                               TextAlignment="Right"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentTeal}"
+                                               VerticalAlignment="Center" />
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -842,6 +1004,63 @@
                                             VerticalAlignment="Top"
                                             Click="OnDeleteSpellRuleClick" />
                                 </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Friend-Only: Lobby Multi-Search (OP.GG / U.GG) -->
+                        <Border x:Name="FriendMultiSearchCard"
+                                Visibility="Collapsed"
+                                Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="16,14"
+                                Margin="0,12,0,0">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Str_MultiSearchTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                    <Border Margin="8,0,0,0"
+                                            Padding="7,1"
+                                            CornerRadius="4"
+                                            Background="{DynamicResource AccentSelectedBg}"
+                                            BorderBrush="{DynamicResource AccentTeal}"
+                                            BorderThickness="1"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{DynamicResource Str_FriendOnlyBadge}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentSelectedText}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{DynamicResource Str_MultiSearchDesc}"
+                                           FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,0,10" />
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,12,6">
+                                        <TextBlock Text="{DynamicResource Str_MultiSearchProviderLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <ComboBox x:Name="MultiSearchProviderComboBox" Width="105" Height="32" SelectedIndex="0" SelectionChanged="OnMultiSearchConfigChanged">
+                                            <ComboBoxItem Content="OP.GG" Tag="OPGG" />
+                                            <ComboBoxItem Content="U.GG" Tag="UGG" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,12,6">
+                                        <TextBlock Text="{DynamicResource Str_MultiSearchRegionLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <ComboBox x:Name="MultiSearchRegionComboBox" Width="115" Height="32" SelectedIndex="0" SelectionChanged="OnMultiSearchConfigChanged">
+                                            <ComboBoxItem Content="{DynamicResource Str_MultiSearchRegionAuto}" Tag="auto" />
+                                            <ComboBoxItem Content="TW" Tag="tw" />
+                                            <ComboBoxItem Content="KR" Tag="kr" />
+                                            <ComboBoxItem Content="JP" Tag="jp" />
+                                            <ComboBoxItem Content="NA" Tag="na" />
+                                            <ComboBoxItem Content="EUW" Tag="euw" />
+                                            <ComboBoxItem Content="EUNE" Tag="eune" />
+                                            <ComboBoxItem Content="OCE" Tag="oce" />
+                                            <ComboBoxItem Content="VN" Tag="vn" />
+                                            <ComboBoxItem Content="SG" Tag="sg" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,12,6">
+                                        <TextBlock Text="{DynamicResource Str_MultiSearchHotkeyLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <ComboBox x:Name="MultiSearchHotkeyComboBox" Width="105" Height="32" SelectedIndex="0" SelectionChanged="OnMultiSearchConfigChanged" />
+                                    </StackPanel>
+                                    <Button Content="{DynamicResource Str_MultiSearchNowBtn}"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Height="32"
+                                            Margin="0,0,0,6"
+                                            Click="OnMultiSearchNowClick" />
+                                </WrapPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -1037,6 +1256,107 @@
                                             MinWidth="128"
                                             VerticalAlignment="Top"
                                             Click="OnDeleteQuickChatRuleClick" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Friend-Only: Quick Chat Random Quote Pool -->
+                        <Border x:Name="FriendRandomQuotePoolCard"
+                                Visibility="Collapsed"
+                                Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="16,14"
+                                Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource Str_RandomPoolTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                            <Border Margin="8,0,0,0"
+                                                    Padding="7,1"
+                                                    CornerRadius="4"
+                                                    Background="{DynamicResource AccentSelectedBg}"
+                                                    BorderBrush="{DynamicResource AccentTeal}"
+                                                    BorderThickness="1"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Str_FriendOnlyBadge}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentSelectedText}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{DynamicResource Str_RandomPoolDesc}"
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,3,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="RandomPoolToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnRandomPoolConfigChanged"
+                                              Unchecked="OnRandomPoolConfigChanged" />
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
+                                        <TextBlock Text="{DynamicResource Str_HotkeyLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <ComboBox x:Name="RandomPoolKeyComboBox" Width="105" Height="30" SelectionChanged="OnRandomPoolConfigChanged" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
+                                        <TextBlock Text="{DynamicResource Str_ChannelLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <ComboBox x:Name="RandomPoolChannelComboBox" Width="140" Height="30" SelectedIndex="0" SelectionChanged="OnRandomPoolConfigChanged">
+                                            <ComboBoxItem Content="{DynamicResource Str_ChannelTeam}" Tag="Team" />
+                                            <ComboBoxItem Content="{DynamicResource Str_ChannelAll}" Tag="All" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <CheckBox x:Name="RandomPoolAvoidRepeatCheck"
+                                              Content="{DynamicResource Str_RandomPoolAvoidRepeat}"
+                                              Foreground="{DynamicResource TextPrimary}"
+                                              FontSize="12"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,0,4"
+                                              Checked="OnRandomPoolConfigChanged"
+                                              Unchecked="OnRandomPoolConfigChanged" />
+                                </WrapPanel>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="RandomQuoteInputBox"
+                                             Grid.Column="0"
+                                             Height="34"
+                                             Style="{StaticResource DarkTextBoxStyle}"
+                                             ToolTip="{DynamicResource Str_RandomPoolPlaceholder}" />
+                                    <Button Grid.Column="2"
+                                            Content="{DynamicResource Str_RandomPoolAddBtn}"
+                                            Height="34"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Click="OnAddRandomQuoteClick" />
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ListBox x:Name="RandomQuotesListBox"
+                                             Grid.Column="0"
+                                             Height="120"
+                                             Background="{DynamicResource BgInput}"
+                                             BorderBrush="{DynamicResource BorderSubtle}"
+                                             BorderThickness="1"
+                                             Foreground="{DynamicResource TextPrimary}" />
+                                    <Button Grid.Column="2"
+                                            Content="{DynamicResource Str_DeleteRule}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            MinWidth="128"
+                                            VerticalAlignment="Top"
+                                            Click="OnDeleteRandomQuoteClick" />
                                 </Grid>
                             </StackPanel>
                         </Border>

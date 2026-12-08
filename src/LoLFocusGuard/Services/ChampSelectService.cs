@@ -19,6 +19,11 @@ public sealed class ChampSelectService
     private List<int> _aramWishlist = new();
     private bool _autoSpellsEnabled;
     private List<ChampionSpellRule> _spellRules = new();
+    private bool _autoHoverEnabled;
+    private List<int> _autoHoverChampionIds = new();
+    private SpellRuleMode _autoHoverMode = SpellRuleMode.All;
+    private bool _autoLockInEnabled;
+    private int _autoLockInRemainingSeconds = 5;
 
     private string? _sessionGameMode;
     private DateTime _lastSwapAttemptUtc = DateTime.MinValue;
@@ -27,6 +32,10 @@ public sealed class ChampSelectService
     private DateTime _lastSpellPatchUtc = DateTime.MinValue;
     private int _lastPatchedChampId;
     private int _spellPatchRetryCount;
+
+    private int _autoHoveredActionId = -1;
+    private int _autoLockedActionId = -1;
+    private DateTime _lastHoverPatchUtc = DateTime.MinValue;
 
     public event Action<LogEntry>? LogEmitted;
 
@@ -52,6 +61,15 @@ public sealed class ChampSelectService
                     Mode = r.Mode
                 })
                 .ToList();
+            _autoHoverEnabled = settings.AutoHoverEnabled;
+            _autoHoverChampionIds = settings.AutoHoverChampionIds
+                .Where(id => id > 0)
+                .Distinct()
+                .Take(3)
+                .ToList();
+            _autoHoverMode = settings.AutoHoverMode;
+            _autoLockInEnabled = settings.AutoLockInEnabled;
+            _autoLockInRemainingSeconds = Math.Clamp(settings.AutoLockInRemainingSeconds, 1, 15);
         }
     }
 
@@ -63,6 +81,9 @@ public sealed class ChampSelectService
         _lastSpellPatchUtc = DateTime.MinValue;
         _lastPatchedChampId = 0;
         _spellPatchRetryCount = 0;
+        _autoHoveredActionId = -1;
+        _autoLockedActionId = -1;
+        _lastHoverPatchUtc = DateTime.MinValue;
     }
 
     public async Task PollChampSelectAsync(HttpClient client, CancellationToken ct)
@@ -71,6 +92,11 @@ public sealed class ChampSelectService
         List<int> wishlist;
         bool spellsEnabled;
         List<ChampionSpellRule> rules;
+        bool autoHoverEnabled;
+        List<int> hoverChamps;
+        SpellRuleMode hoverMode;
+        bool autoLockEnabled;
+        int lockRemainingSec;
 
         lock (_settingsLock)
         {
@@ -78,9 +104,14 @@ public sealed class ChampSelectService
             wishlist = _aramWishlist;
             spellsEnabled = _autoSpellsEnabled;
             rules = _spellRules;
+            autoHoverEnabled = _autoHoverEnabled;
+            hoverChamps = _autoHoverChampionIds;
+            hoverMode = _autoHoverMode;
+            autoLockEnabled = _autoLockInEnabled;
+            lockRemainingSec = _autoLockInRemainingSeconds;
         }
 
-        if (!aramEnabled && !spellsEnabled) return;
+        if (!aramEnabled && !spellsEnabled && !(autoHoverEnabled && hoverChamps.Count > 0)) return;
 
         if (_sessionGameMode == null)
         {
@@ -129,6 +160,180 @@ public sealed class ChampSelectService
         if (spellsEnabled && myChampId > 0 && rules.Count > 0)
         {
             await TryApplySummonerSpellsAsync(client, myChampId, mySpell1, mySpell2, rules, ct);
+        }
+
+        // 3. Auto Hover & Lock-in
+        if (autoHoverEnabled && hoverChamps.Count > 0)
+        {
+            await TryAutoHoverAndLockInAsync(
+                client,
+                root,
+                localCellId,
+                hoverChamps,
+                hoverMode,
+                autoLockEnabled,
+                lockRemainingSec,
+                ct);
+        }
+    }
+
+    private async Task TryAutoHoverAndLockInAsync(
+        HttpClient client,
+        JsonElement root,
+        int localCellId,
+        List<int> hoverChamps,
+        SpellRuleMode hoverMode,
+        bool autoLockEnabled,
+        int lockRemainingSec,
+        CancellationToken ct)
+    {
+        if (!DoesModeMatch(_sessionGameMode ?? string.Empty, hoverMode))
+            return;
+
+        if (!root.TryGetProperty("actions", out JsonElement actionsEl) || actionsEl.ValueKind != JsonValueKind.Array)
+            return;
+
+        var unavailable = new HashSet<int>();
+        if (root.TryGetProperty("bans", out JsonElement bansEl) && bansEl.ValueKind == JsonValueKind.Object)
+        {
+            CollectIntArray(bansEl, "myTeamBans", unavailable);
+            CollectIntArray(bansEl, "theirTeamBans", unavailable);
+        }
+
+        CollectTeamPickedChampions(root, "myTeam", localCellId, unavailable);
+        CollectTeamPickedChampions(root, "theirTeam", -1, unavailable);
+
+        int activePickActionId = -1;
+        int currentActionChampId = 0;
+
+        foreach (JsonElement group in actionsEl.EnumerateArray())
+        {
+            if (group.ValueKind != JsonValueKind.Array) continue;
+            foreach (JsonElement action in group.EnumerateArray())
+            {
+                string type = action.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                int actorCellId = action.TryGetProperty("actorCellId", out JsonElement acEl) && acEl.TryGetInt32(out int ac) ? ac : -1;
+                int champId = action.TryGetProperty("championId", out JsonElement chEl) && chEl.TryGetInt32(out int ch) ? ch : 0;
+                bool completed = action.TryGetProperty("completed", out JsonElement coEl) && coEl.ValueKind == JsonValueKind.True;
+                bool inProgress = action.TryGetProperty("isInProgress", out JsonElement ipEl) && ipEl.ValueKind == JsonValueKind.True;
+
+                if (type.Equals("ban", StringComparison.OrdinalIgnoreCase) && completed && champId > 0)
+                {
+                    unavailable.Add(champId);
+                }
+                else if (type.Equals("pick", StringComparison.OrdinalIgnoreCase) && actorCellId != localCellId && champId > 0)
+                {
+                    unavailable.Add(champId);
+                }
+
+                if (type.Equals("pick", StringComparison.OrdinalIgnoreCase) &&
+                    actorCellId == localCellId &&
+                    !completed &&
+                    inProgress &&
+                    action.TryGetProperty("id", out JsonElement idEl) &&
+                    idEl.TryGetInt32(out int actionId))
+                {
+                    activePickActionId = actionId;
+                    currentActionChampId = champId;
+                }
+            }
+        }
+
+        if (activePickActionId < 0) return;
+
+        int effectiveChampId = currentActionChampId;
+        bool needHover = (_autoHoveredActionId != activePickActionId && currentActionChampId == 0) ||
+                         (currentActionChampId > 0 && unavailable.Contains(currentActionChampId));
+
+        if (needHover && (DateTime.UtcNow - _lastHoverPatchUtc).TotalMilliseconds >= 1200)
+        {
+            int targetChampId = hoverChamps.FirstOrDefault(id => !unavailable.Contains(id));
+            if (targetChampId > 0 && targetChampId != currentActionChampId)
+            {
+                _lastHoverPatchUtc = DateTime.UtcNow;
+                string hoverPayload = JsonSerializer.Serialize(new { championId = targetChampId, completed = false });
+                using StringContent hoverContent = new(hoverPayload, Encoding.UTF8, "application/json");
+                using HttpResponseMessage hoverResp = await client.PatchAsync(
+                    $"/lol-champ-select/v1/session/actions/{activePickActionId}",
+                    hoverContent,
+                    ct);
+
+                if (hoverResp.IsSuccessStatusCode)
+                {
+                    _autoHoveredActionId = activePickActionId;
+                    effectiveChampId = targetChampId;
+                    LogEmitted?.Invoke(new LogEntry(
+                        LogCategory.Lcu,
+                        LocalizationService.Format("Log_AutoHoverApplied", _gameData.GetChampionName(targetChampId))));
+                }
+            }
+        }
+
+        if (!autoLockEnabled || _autoLockedActionId == activePickActionId || effectiveChampId <= 0)
+            return;
+
+        if (!root.TryGetProperty("timer", out JsonElement timerEl) ||
+            !timerEl.TryGetProperty("adjustedTimeLeftInPhase", out JsonElement msEl) ||
+            !msEl.TryGetInt64(out long msLeft))
+        {
+            return;
+        }
+
+        double secLeft = msLeft / 1000.0;
+        if (secLeft > 0.0 && secLeft <= lockRemainingSec)
+        {
+            string lockPayload = JsonSerializer.Serialize(new { championId = effectiveChampId, completed = true });
+            using StringContent lockContent = new(lockPayload, Encoding.UTF8, "application/json");
+            using HttpResponseMessage lockResp = await client.PatchAsync(
+                $"/lol-champ-select/v1/session/actions/{activePickActionId}",
+                lockContent,
+                ct);
+
+            if (lockResp.IsSuccessStatusCode)
+            {
+                _autoLockedActionId = activePickActionId;
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Lcu,
+                    LocalizationService.Format("Log_AutoLockApplied", _gameData.GetChampionName(effectiveChampId), Math.Max(1, (int)Math.Ceiling(secLeft)))));
+            }
+        }
+    }
+
+    private static bool DoesModeMatch(string gameMode, SpellRuleMode ruleMode)
+    {
+        return ruleMode switch
+        {
+            SpellRuleMode.AramOnly => gameMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase),
+            SpellRuleMode.SummonersRiftOnly => gameMode.Equals("CLASSIC", StringComparison.OrdinalIgnoreCase),
+            _ => true
+        };
+    }
+
+    private static void CollectIntArray(JsonElement parent, string propName, HashSet<int> target)
+    {
+        if (!parent.TryGetProperty(propName, out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return;
+        foreach (JsonElement item in arr.EnumerateArray())
+        {
+            if (item.TryGetInt32(out int val) && val > 0)
+                target.Add(val);
+        }
+    }
+
+    private static void CollectTeamPickedChampions(JsonElement root, string teamProp, int excludeCellId, HashSet<int> target)
+    {
+        if (!root.TryGetProperty(teamProp, out JsonElement teamEl) || teamEl.ValueKind != JsonValueKind.Array)
+            return;
+
+        foreach (JsonElement member in teamEl.EnumerateArray())
+        {
+            int cellId = member.TryGetProperty("cellId", out JsonElement cEl) && cEl.TryGetInt32(out int cVal) ? cVal : -1;
+            if (cellId == excludeCellId) continue;
+
+            if (member.TryGetProperty("championId", out JsonElement chEl) && chEl.TryGetInt32(out int chVal) && chVal > 0)
+            {
+                target.Add(chVal);
+            }
         }
     }
 

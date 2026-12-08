@@ -4,7 +4,7 @@
     [string]$Configuration = "Release",
     [string]$DotnetPath = "",
     [string]$VersionSuffix = "",
-    [string[]]$EnabledFeatures = @("friend.early-access"),
+    [string[]]$EnabledFeatures = @("friend.early-access", "friend.random-quote-pool", "friend.lobby-multi-search"),
     [string]$ManifestUrl = "https://raw.githubusercontent.com/imAdog231/LoL-Focus-Guard/main/channels/friend.json",
     [switch]$UpdateManifest,
     [switch]$InstallLocal

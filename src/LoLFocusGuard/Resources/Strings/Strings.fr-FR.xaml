@@ -272,4 +272,40 @@
     <sys:String x:Key="Str_ChannelSwitchStableBtn">Revenir à Stable</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedFriend">Canal de test friend débloqué et activé.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">Retour au canal stable effectué.</sys:String>
+
+    <sys:String x:Key="Str_AutoPlayAgainTitle">Rejouer automatiquement après la partie</sys:String>
+    <sys:String x:Key="Str_AutoPlayAgainDesc">Appelle LCU Play Again en fin de partie pour revenir automatiquement au salon.</sys:String>
+    <sys:String x:Key="Str_AutoRequeueTitle">Relancer la file automatiquement</sys:String>
+    <sys:String x:Key="Str_AutoRequeueDesc">Désactivé par défaut ; lance la file uniquement si vous êtes chef de groupe et tous prêts.</sys:String>
+    <sys:String x:Key="Log_AutoPlayAgain">Retour au salon via Rejouer automatique.</sys:String>
+    <sys:String x:Key="Log_AutoRequeue">File d'attente suivante lancée automatiquement.</sys:String>
+
+    <sys:String x:Key="Str_AutoHoverTitle">Pré-sélection &amp; Verrouillage Auto</sys:String>
+    <sys:String x:Key="Str_AutoHoverDesc">Pré-sélectionne automatiquement votre champion disponible (1–3) à votre tour et verrouille en option.</sys:String>
+    <sys:String x:Key="Str_AutoHoverModeLabel">Mode</sys:String>
+    <sys:String x:Key="Str_AutoHoverMaxHint">(3 champions max)</sys:String>
+    <sys:String x:Key="Str_AutoLockInTitle">Verrouillage auto avant la fin du chrono</sys:String>
+    <sys:String x:Key="Str_AutoLockInDesc">Verrouille le champion pré-sélectionné lorsque le temps restant atteint le seuil.</sys:String>
+    <sys:String x:Key="Str_AutoLockInSecLabel">Seuil de secondes restantes (1 – 15 s)</sys:String>
+    <sys:String x:Key="Log_AutoHoverApplied">Champion pré-sélectionné : [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoLockApplied">[{0}] verrouillé à {1}s restantes.</sys:String>
+
+    <sys:String x:Key="Str_FriendOnlyBadge">Friend Uniquement</sys:String>
+    <sys:String x:Key="Str_RandomPoolTitle">Réserve de Phrases Aléatoires</sys:String>
+    <sys:String x:Key="Str_RandomPoolDesc">Appuyez sur le raccourci en jeu pour envoyer une phrase aléatoire (nécessite Chat Rapide actif).</sys:String>
+    <sys:String x:Key="Str_RandomPoolAvoidRepeat">Éviter de répéter deux fois de suite la même phrase</sys:String>
+    <sys:String x:Key="Str_RandomPoolAddBtn">Ajouter</sys:String>
+    <sys:String x:Key="Str_RandomPoolPlaceholder">Saisissez une phrase pour le tirage aléatoire...</sys:String>
+
+    <sys:String x:Key="Str_MultiSearchTitle">Multi-Recherche de Salon (OP.GG / U.GG)</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">Lit les Riot IDs de vos alliés via LCU en sélection et ouvre la recherche dans votre navigateur.</sys:String>
+    <sys:String x:Key="Str_MultiSearchProviderLabel">Site</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionLabel">Région</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionAuto">Auto</sys:String>
+    <sys:String x:Key="Str_MultiSearchHotkeyLabel">Raccourci</sys:String>
+    <sys:String x:Key="Str_MultiSearchNowBtn">Rechercher l'équipe</sys:String>
+    <sys:String x:Key="Log_MultiSearchOpened">Multi-recherche {0} ouverte pour {1} coéquipiers.</sys:String>
+    <sys:String x:Key="Log_MultiSearchLcuNotConnected">Échec : LCU non connecté.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNotInChampSelect">Échec : Pas en sélection des champions.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNoPlayers">Échec : Aucun joueur trouvé.</sys:String>
 </ResourceDictionary>

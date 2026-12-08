@@ -272,4 +272,40 @@
     <sys:String x:Key="Str_ChannelSwitchStableBtn">Switch to Stable</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedFriend">Unlocked and switched to the friend test channel.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">Switched back to the stable release channel.</sys:String>
+
+    <sys:String x:Key="Str_AutoPlayAgainTitle">Auto Play Again after post-game</sys:String>
+    <sys:String x:Key="Str_AutoPlayAgainDesc">Automatically calls LCU Play Again when post-game finishes to return to the lobby.</sys:String>
+    <sys:String x:Key="Str_AutoRequeueTitle">Auto-Start Queue in lobby</sys:String>
+    <sys:String x:Key="Str_AutoRequeueDesc">Default OFF; automatically starts matchmaking search only when you are party leader and all members are ready.</sys:String>
+    <sys:String x:Key="Log_AutoPlayAgain">Triggered Auto Play Again and returned to lobby.</sys:String>
+    <sys:String x:Key="Log_AutoRequeue">Automatically started next matchmaking queue.</sys:String>
+
+    <sys:String x:Key="Str_AutoHoverTitle">Auto Hover &amp; Lock-in</sys:String>
+    <sys:String x:Key="Str_AutoHoverDesc">Automatically hovers your top available priority champion (1–3) on your pick turn, with optional countdown lock-in.</sys:String>
+    <sys:String x:Key="Str_AutoHoverModeLabel">Target Mode</sys:String>
+    <sys:String x:Key="Str_AutoHoverMaxHint">(Up to 3 priority champions)</sys:String>
+    <sys:String x:Key="Str_AutoLockInTitle">Auto Lock-in before timer expires</sys:String>
+    <sys:String x:Key="Str_AutoLockInDesc">Locks in your currently hovered champion when your pick timer drops to or below the threshold.</sys:String>
+    <sys:String x:Key="Str_AutoLockInSecLabel">Remaining seconds threshold (1 – 15 s)</sys:String>
+    <sys:String x:Key="Log_AutoHoverApplied">Auto-hovered champion: [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoLockApplied">Auto-locked [{0}] with {1}s remaining.</sys:String>
+
+    <sys:String x:Key="Str_FriendOnlyBadge">Friend Only</sys:String>
+    <sys:String x:Key="Str_RandomPoolTitle">Quick Chat Random Quote Pool</sys:String>
+    <sys:String x:Key="Str_RandomPoolDesc">Press the hotkey in-game to send a random line from the pool below (requires Quick Chat enabled).</sys:String>
+    <sys:String x:Key="Str_RandomPoolAvoidRepeat">Avoid repeating the same quote twice in a row</sys:String>
+    <sys:String x:Key="Str_RandomPoolAddBtn">Add Quote</sys:String>
+    <sys:String x:Key="Str_RandomPoolPlaceholder">Enter a message to add to the random quote pool...</sys:String>
+
+    <sys:String x:Key="Str_MultiSearchTitle">Lobby Multi-Search (OP.GG / U.GG)</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">Reads your champ-select teammates' Riot IDs via LCU and opens a browser multi-search lookup.</sys:String>
+    <sys:String x:Key="Str_MultiSearchProviderLabel">Provider</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionLabel">Region</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionAuto">Auto Detect</sys:String>
+    <sys:String x:Key="Str_MultiSearchHotkeyLabel">Hotkey</sys:String>
+    <sys:String x:Key="Str_MultiSearchNowBtn">Search Team</sys:String>
+    <sys:String x:Key="Log_MultiSearchOpened">Opened {0} multi-search for {1} teammates.</sys:String>
+    <sys:String x:Key="Log_MultiSearchLcuNotConnected">Multi-Search failed: LCU is not connected.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNotInChampSelect">Multi-Search failed: Not currently in Champ Select.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNoPlayers">Multi-Search failed: No teammate IDs found.</sys:String>
 </ResourceDictionary>

@@ -272,4 +272,40 @@
     <sys:String x:Key="Str_ChannelSwitchStableBtn">Zu Stable wechseln</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedFriend">Friend-Testkanal freigeschaltet und aktiviert.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">Zurück zum Stable-Kanal gewechselt.</sys:String>
+
+    <sys:String x:Key="Str_AutoPlayAgainTitle">Auto-Play-Again nach Spielende</sys:String>
+    <sys:String x:Key="Str_AutoPlayAgainDesc">Kehrt nach der Spielauswertung automatisch über LCU in die Lobby zurück.</sys:String>
+    <sys:String x:Key="Str_AutoRequeueTitle">Warteschlange in Lobby automatisch starten</sys:String>
+    <sys:String x:Key="Str_AutoRequeueDesc">Standard AUS; startet nur, wenn du Gruppenleiter bist und alle bereit sind.</sys:String>
+    <sys:String x:Key="Log_AutoPlayAgain">Auto-Play-Again ausgelöst und zur Lobby zurückgekehrt.</sys:String>
+    <sys:String x:Key="Log_AutoRequeue">Nächste Warteschlange automatisch gestartet.</sys:String>
+
+    <sys:String x:Key="Str_AutoHoverTitle">Auto-Hover &amp; Lock-in</sys:String>
+    <sys:String x:Key="Str_AutoHoverDesc">Wählt in deinem Pick-Zug automatisch den besten verfügbaren Prioritäts-Champion (1–3) vor und loggt optional ein.</sys:String>
+    <sys:String x:Key="Str_AutoHoverModeLabel">Modus</sys:String>
+    <sys:String x:Key="Str_AutoHoverMaxHint">(Maximal 3 Prioritäts-Champions)</sys:String>
+    <sys:String x:Key="Str_AutoLockInTitle">Automatisch einloggen (Lock In)</sys:String>
+    <sys:String x:Key="Str_AutoLockInDesc">Loggt den vorgewählten Champion ein, sobald die Restzeit unter den Schwellenwert fällt.</sys:String>
+    <sys:String x:Key="Str_AutoLockInSecLabel">Restzeit-Schwelle (1 – 15 s)</sys:String>
+    <sys:String x:Key="Log_AutoHoverApplied">Champion vorgewählt: [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoLockApplied">[{0}] mit {1}s Restzeit eingeloggt.</sys:String>
+
+    <sys:String x:Key="Str_FriendOnlyBadge">Nur Friend</sys:String>
+    <sys:String x:Key="Str_RandomPoolTitle">Quick-Chat Zufallsspruch-Pool</sys:String>
+    <sys:String x:Key="Str_RandomPoolDesc">Sendet per Hotkey im Spiel einen zufälligen Spruch aus der Liste (erfordert aktiven Quick-Chat).</sys:String>
+    <sys:String x:Key="Str_RandomPoolAvoidRepeat">Wiederholung desselben Spruchs direkt nacheinander vermeiden</sys:String>
+    <sys:String x:Key="Str_RandomPoolAddBtn">Hinzufügen</sys:String>
+    <sys:String x:Key="Str_RandomPoolPlaceholder">Text für den Zufallspool eingeben...</sys:String>
+
+    <sys:String x:Key="Str_MultiSearchTitle">Lobby Multi-Search (OP.GG / U.GG)</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">Liest Riot IDs deines Teams im Champion-Select per LCU aus und öffnet die Suche im Browser.</sys:String>
+    <sys:String x:Key="Str_MultiSearchProviderLabel">Anbieter</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionLabel">Region</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionAuto">Auto</sys:String>
+    <sys:String x:Key="Str_MultiSearchHotkeyLabel">Hotkey</sys:String>
+    <sys:String x:Key="Str_MultiSearchNowBtn">Team suchen</sys:String>
+    <sys:String x:Key="Log_MultiSearchOpened">{0} Multi-Search für {1} Mitspieler geöffnet.</sys:String>
+    <sys:String x:Key="Log_MultiSearchLcuNotConnected">Multi-Search fehlgeschlagen: LCU nicht verbunden.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNotInChampSelect">Multi-Search fehlgeschlagen: Nicht im Champion-Select.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNoPlayers">Multi-Search fehlgeschlagen: Keine Team-IDs gefunden.</sys:String>
 </ResourceDictionary>

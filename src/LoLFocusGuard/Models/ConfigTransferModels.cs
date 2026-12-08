@@ -40,12 +40,19 @@ public sealed class FocusQueueSection
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;
     public bool PostGameExemptionEnabled { get; set; } = true;
     public int PostGameExemptionDurationSeconds { get; set; } = 8;
+    public bool? AutoPlayAgainEnabled { get; set; }
+    public bool? AutoRequeueEnabled { get; set; }
 }
 
 public sealed class AramWishlistSection
 {
     public bool AramBenchSniperEnabled { get; set; }
     public List<int> AramWishlistChampionIds { get; set; } = new();
+    public bool? AutoHoverEnabled { get; set; }
+    public List<int>? AutoHoverChampionIds { get; set; }
+    public SpellRuleMode? AutoHoverMode { get; set; }
+    public bool? AutoLockInEnabled { get; set; }
+    public int? AutoLockInRemainingSeconds { get; set; }
 }
 
 public sealed class SpellRulesSection
@@ -58,6 +65,11 @@ public sealed class QuickChatSection
 {
     public bool QuickChatEnabled { get; set; }
     public List<QuickChatRule> QuickChatRules { get; set; } = new();
+    public bool? QuickChatRandomPoolEnabled { get; set; }
+    public string? QuickChatRandomPoolKey { get; set; }
+    public QuickChatChannel? QuickChatRandomPoolChannel { get; set; }
+    public bool? QuickChatRandomAvoidRepeat { get; set; }
+    public List<string>? QuickChatRandomQuotes { get; set; }
 }
 
 public sealed class AppearanceSystemSection

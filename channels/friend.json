@@ -8,6 +8,8 @@
   "sha256": "",
   "releaseNotes": "Friend test channel baseline.",
   "enabledFeatures": [
-    "friend.early-access"
+    "friend.early-access",
+    "friend.random-quote-pool",
+    "friend.lobby-multi-search"
   ]
 }

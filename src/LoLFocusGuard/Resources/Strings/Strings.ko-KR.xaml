@@ -272,4 +272,40 @@
     <sys:String x:Key="Str_ChannelSwitchStableBtn">정식 버전으로 전환</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedFriend">friend 테스트 채널을 잠금 해제하고 전환했습니다.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">정식(stable) 채널로 다시 전환했습니다.</sys:String>
+
+    <sys:String x:Key="Str_AutoPlayAgainTitle">경기 종료 후 자동 '다시 하기'</sys:String>
+    <sys:String x:Key="Str_AutoPlayAgainDesc">결과 화면 종료 후 LCU를 통해 자동으로 로비로 복귀합니다 (Play Again).</sys:String>
+    <sys:String x:Key="Str_AutoRequeueTitle">로비 복귀 후 자동 대전 찾기</sys:String>
+    <sys:String x:Key="Str_AutoRequeueDesc">기본 꺼짐; 파티장이고 모든 팀원이 준비된 경우에만 자동으로 큐를 시작합니다.</sys:String>
+    <sys:String x:Key="Log_AutoPlayAgain">자동 '다시 하기'를 실행하여 로비로 돌아갔습니다.</sys:String>
+    <sys:String x:Key="Log_AutoRequeue">다음 매치 큐를 자동으로 시작했습니다.</sys:String>
+
+    <sys:String x:Key="Str_AutoHoverTitle">자동 호버 및 픽 확정 (Auto Hover &amp; Lock-in)</sys:String>
+    <sys:String x:Key="Str_AutoHoverDesc">내 픽 차례가 되면 우선순위 목록(최대 3명) 중 가능한 챔피언을 자동 호버하고 선택적으로 자동 확정합니다.</sys:String>
+    <sys:String x:Key="Str_AutoHoverModeLabel">적용 모드</sys:String>
+    <sys:String x:Key="Str_AutoHoverMaxHint">(최대 3명의 우선순위 챔피언)</sys:String>
+    <sys:String x:Key="Str_AutoLockInTitle">시간 종료 전 자동 픽 확정 (Lock In)</sys:String>
+    <sys:String x:Key="Str_AutoLockInDesc">내 픽 차례에서 남은 시간이 설정값 이하로 떨어지면 현재 호버 중인 챔피언을 확정합니다.</sys:String>
+    <sys:String x:Key="Str_AutoLockInSecLabel">남은 시간 기준 (1 ~ 15초)</sys:String>
+    <sys:String x:Key="Log_AutoHoverApplied">자동 호버 적용: [{0}].</sys:String>
+    <sys:String x:Key="Log_AutoLockApplied">{1}초 남기고 자동 확정: [{0}].</sys:String>
+
+    <sys:String x:Key="Str_FriendOnlyBadge">Friend 전용</sys:String>
+    <sys:String x:Key="Str_RandomPoolTitle">빠른 채팅 랜덤 문구 풀 (Random Quote Pool)</sys:String>
+    <sys:String x:Key="Str_RandomPoolDesc">게임 중 단축키를 누르면 아래 목록에서 무작위 문구 하나를 전송합니다 (빠른 채팅 활성화 필요).</sys:String>
+    <sys:String x:Key="Str_RandomPoolAvoidRepeat">연속으로 같은 문구 중복 방지</sys:String>
+    <sys:String x:Key="Str_RandomPoolAddBtn">문구 추가</sys:String>
+    <sys:String x:Key="Str_RandomPoolPlaceholder">랜덤 풀에 추가할 문구를 입력하세요...</sys:String>
+
+    <sys:String x:Key="Str_MultiSearchTitle">픽창 멀티서치 (OP.GG / U.GG)</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">챔피언 선택 중 LCU로 아군 Riot ID를 읽어 브라우저에서 팀 전적을 한 번에 조회합니다.</sys:String>
+    <sys:String x:Key="Str_MultiSearchProviderLabel">사이트</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionLabel">서버</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionAuto">자동 감지</sys:String>
+    <sys:String x:Key="Str_MultiSearchHotkeyLabel">단축키</sys:String>
+    <sys:String x:Key="Str_MultiSearchNowBtn">아군 전적 검색</sys:String>
+    <sys:String x:Key="Log_MultiSearchOpened">{0}에서 아군 {1}명의 멀티서치를 열었습니다.</sys:String>
+    <sys:String x:Key="Log_MultiSearchLcuNotConnected">멀티서치 실패: LCU에 연결되지 않았습니다.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNotInChampSelect">멀티서치 실패: 현재 챔피언 선택 중이 아닙니다.</sys:String>
+    <sys:String x:Key="Log_MultiSearchNoPlayers">멀티서치 실패: 아군 ID를 찾을 수 없습니다.</sys:String>
 </ResourceDictionary>

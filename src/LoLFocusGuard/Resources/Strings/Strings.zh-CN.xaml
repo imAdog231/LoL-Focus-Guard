@@ -272,4 +272,40 @@
     <sys:String x:Key="Str_ChannelSwitchStableBtn">切回正式版</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedFriend">已解锁并切换至朋友测试通道（friend）。</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">已切回正式版通道（stable）。</sys:String>
+
+    <sys:String x:Key="Str_AutoPlayAgainTitle">结算完成后自动点击“再来一局”</sys:String>
+    <sys:String x:Key="Str_AutoPlayAgainDesc">检测到对局结算结束后自动调用 LCU 返回对局房间（Play Again）。</sys:String>
+    <sys:String x:Key="Str_AutoRequeueTitle">回到房间后自动开始寻找对局</sys:String>
+    <sys:String x:Key="Str_AutoRequeueDesc">默认关闭；仅在身为组队房主且成员均就绪时自动重新排队。</sys:String>
+    <sys:String x:Key="Log_AutoPlayAgain">已自动触发“再来一局”并返回对局房间。</sys:String>
+    <sys:String x:Key="Log_AutoRequeue">已自动开始下一场匹配队列。</sys:String>
+
+    <sys:String x:Key="Str_AutoHoverTitle">自动亮人（预选）与锁定（Auto Hover &amp; Lock-in）</sys:String>
+    <sys:String x:Key="Str_AutoHoverDesc">进入选人且轮到自己 Pick 时，按顺位自动预选未被 Ban/Pick 的英雄，可选倒计时自动锁定。</sys:String>
+    <sys:String x:Key="Str_AutoHoverModeLabel">适用模式</sys:String>
+    <sys:String x:Key="Str_AutoHoverMaxHint">（最多设置 3 顺位英雄）</sys:String>
+    <sys:String x:Key="Str_AutoLockInTitle">倒计时结束前自动锁定（Lock In）</sys:String>
+    <sys:String x:Key="Str_AutoLockInDesc">保留缓冲时间，仅在轮到自己选人且剩余秒数低于阈值时自动锁定当前预选英雄。</sys:String>
+    <sys:String x:Key="Str_AutoLockInSecLabel">剩余秒数阈值（1 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Log_AutoHoverApplied">已自动预选：[{0}]。</sys:String>
+    <sys:String x:Key="Log_AutoLockApplied">已于倒计时 {1} 秒自动锁定：[{0}]。</sys:String>
+
+    <sys:String x:Key="Str_FriendOnlyBadge">Friend 限定</sys:String>
+    <sys:String x:Key="Str_RandomPoolTitle">快捷喊话随机语录池（Random Quote Pool）</sys:String>
+    <sys:String x:Key="Str_RandomPoolDesc">按下指定热键时从下方语录列表随机挑选一条发送（需开启快捷喊话总开关）。</sys:String>
+    <sys:String x:Key="Str_RandomPoolAvoidRepeat">避免连续两次重复同一句</sys:String>
+    <sys:String x:Key="Str_RandomPoolAddBtn">添加语录</sys:String>
+    <sys:String x:Key="Str_RandomPoolPlaceholder">输入要加入随机语录池的句子...</sys:String>
+
+    <sys:String x:Key="Str_MultiSearchTitle">选人阶段一键多人战绩速查（OP.GG / U.GG）</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">在选人界面通过 LCU 读取我方队友 Riot ID，打开浏览器一次查询全员战绩（纯外部网页查询）。</sys:String>
+    <sys:String x:Key="Str_MultiSearchProviderLabel">查询网站</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionLabel">服务器</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionAuto">自动检测</sys:String>
+    <sys:String x:Key="Str_MultiSearchHotkeyLabel">快捷键</sys:String>
+    <sys:String x:Key="Str_MultiSearchNowBtn">查询我方战绩</sys:String>
+    <sys:String x:Key="Log_MultiSearchOpened">已打开 {0} 查询 {1} 位队友战绩。</sys:String>
+    <sys:String x:Key="Log_MultiSearchLcuNotConnected">无法查询战绩：LCU 尚未连接。</sys:String>
+    <sys:String x:Key="Log_MultiSearchNotInChampSelect">无法查询战绩：当前未处于选人阶段。</sys:String>
+    <sys:String x:Key="Log_MultiSearchNoPlayers">无法查询战绩：找不到队友资料。</sys:String>
 </ResourceDictionary>

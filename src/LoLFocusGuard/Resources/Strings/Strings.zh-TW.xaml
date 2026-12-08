@@ -272,4 +272,40 @@
     <sys:String x:Key="Str_ChannelSwitchStableBtn">切回正式版</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedFriend">已解鎖並切換至朋友測試通道（friend）。</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">已切回正式版通道（stable）。</sys:String>
+
+    <sys:String x:Key="Str_AutoPlayAgainTitle">結算完成後自動點擊「再來一局」</sys:String>
+    <sys:String x:Key="Str_AutoPlayAgainDesc">偵測到對戰結算結束後自動呼叫 LCU 回到對戰房間（Play Again）。</sys:String>
+    <sys:String x:Key="Str_AutoRequeueTitle">回到房間後自動開始尋找對戰</sys:String>
+    <sys:String x:Key="Str_AutoRequeueDesc">預設關閉；僅在身為組隊房主且成員皆就緒時自動重新列隊。</sys:String>
+    <sys:String x:Key="Log_AutoPlayAgain">已自動觸發「再來一局」並返回對戰房間。</sys:String>
+    <sys:String x:Key="Log_AutoRequeue">已自動開始下一場配對列隊。</sys:String>
+
+    <sys:String x:Key="Str_AutoHoverTitle">自動亮角與鎖定（Auto Hover &amp; Lock-in）</sys:String>
+    <sys:String x:Key="Str_AutoHoverDesc">進入選角且輪到自己 Pick 時，依順位自動亮出未被 Ban/Pick 的英雄，並可選配倒數自動鎖定。</sys:String>
+    <sys:String x:Key="Str_AutoHoverModeLabel">套用模式</sys:String>
+    <sys:String x:Key="Str_AutoHoverMaxHint">（最多設定 3 順位英雄）</sys:String>
+    <sys:String x:Key="Str_AutoLockInTitle">倒數結束前自動鎖定（Lock In）</sys:String>
+    <sys:String x:Key="Str_AutoLockInDesc">保留緩衝時間，僅在輪到自己選角且剩餘秒數低於門檻時自動鎖定目前亮出英雄。</sys:String>
+    <sys:String x:Key="Str_AutoLockInSecLabel">剩餘秒數門檻（1 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Log_AutoHoverApplied">已自動亮角：[{0}]。</sys:String>
+    <sys:String x:Key="Log_AutoLockApplied">已於倒數 {1} 秒自動鎖定：[{0}]。</sys:String>
+
+    <sys:String x:Key="Str_FriendOnlyBadge">Friend 限定</sys:String>
+    <sys:String x:Key="Str_RandomPoolTitle">一鍵摳字隨機語錄池（Random Quote Pool）</sys:String>
+    <sys:String x:Key="Str_RandomPoolDesc">按下指定熱鍵時從下方語錄清單隨機挑選一句發送（需開啟一鍵摳字主開關）。</sys:String>
+    <sys:String x:Key="Str_RandomPoolAvoidRepeat">避免連續兩次重複同一句</sys:String>
+    <sys:String x:Key="Str_RandomPoolAddBtn">加入語錄</sys:String>
+    <sys:String x:Key="Str_RandomPoolPlaceholder">輸入要加入隨機語錄池的句子...</sys:String>
+
+    <sys:String x:Key="Str_MultiSearchTitle">選角大廳一鍵多人戰績速查（OP.GG / U.GG）</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">於選角階段透過 LCU 讀取我方隊友 Riot ID，開啟瀏覽器一次查詢全員戰績（純外部網頁查詢）。</sys:String>
+    <sys:String x:Key="Str_MultiSearchProviderLabel">查詢網站</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionLabel">伺服器</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionAuto">自動偵測</sys:String>
+    <sys:String x:Key="Str_MultiSearchHotkeyLabel">快捷鍵</sys:String>
+    <sys:String x:Key="Str_MultiSearchNowBtn">查詢我方戰績</sys:String>
+    <sys:String x:Key="Log_MultiSearchOpened">已開啟 {0} 查詢 {1} 位隊友戰績。</sys:String>
+    <sys:String x:Key="Log_MultiSearchLcuNotConnected">無法查詢戰績：LCU 尚未連線。</sys:String>
+    <sys:String x:Key="Log_MultiSearchNotInChampSelect">無法查詢戰績：目前未處於選角大廳。</sys:String>
+    <sys:String x:Key="Log_MultiSearchNoPlayers">無法查詢戰績：找不到隊友資料。</sys:String>
 </ResourceDictionary>

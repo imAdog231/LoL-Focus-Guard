@@ -272,4 +272,40 @@
     <sys:String x:Key="Str_ChannelSwitchStableBtn">通常版に戻す</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedFriend">friend テストチャンネルを解除して切り替えました。</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">通常版（stable）チャンネルに戻しました。</sys:String>
+
+    <sys:String x:Key="Str_AutoPlayAgainTitle">試合終了後に自動で「もう一度プレイ」</sys:String>
+    <sys:String x:Key="Str_AutoPlayAgainDesc">リザルト画面終了後に LCU 経由で自動的にロビーへ戻ります（Play Again）。</sys:String>
+    <sys:String x:Key="Str_AutoRequeueTitle">ロビー復帰後に自動で対戦検索を開始</sys:String>
+    <sys:String x:Key="Str_AutoRequeueDesc">デフォルト無効。自分がホストかつ全員準備完了時のみ自動でキューを再開します。</sys:String>
+    <sys:String x:Key="Log_AutoPlayAgain">自動で「もう一度プレイ」を実行しロビーへ戻りました。</sys:String>
+    <sys:String x:Key="Log_AutoRequeue">次の対戦検索を自動で開始しました。</sys:String>
+
+    <sys:String x:Key="Str_AutoHoverTitle">自動ホバー＆ロックイン（Auto Hover &amp; Lock-in）</sys:String>
+    <sys:String x:Key="Str_AutoHoverDesc">ピック順が回ってきた際、優先リスト（最大 3 体）から使用可能なチャンピオンを自動ホバーし、任意で自動ロックします。</sys:String>
+    <sys:String x:Key="Str_AutoHoverModeLabel">対象モード</sys:String>
+    <sys:String x:Key="Str_AutoHoverMaxHint">（優先チャンピオン最大 3 体）</sys:String>
+    <sys:String x:Key="Str_AutoLockInTitle">タイマー終了前に自動ロックイン</sys:String>
+    <sys:String x:Key="Str_AutoLockInDesc">自分のピックターンで残り秒数がしきい値以下になった場合のみ、現在のホバー対象を確定します。</sys:String>
+    <sys:String x:Key="Str_AutoLockInSecLabel">残り秒数しきい値（1 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Log_AutoHoverApplied">自動ホバー実行：[{0}]。</sys:String>
+    <sys:String x:Key="Log_AutoLockApplied">残り {1} 秒で自動ロックイン：[{0}]。</sys:String>
+
+    <sys:String x:Key="Str_FriendOnlyBadge">Friend 限定</sys:String>
+    <sys:String x:Key="Str_RandomPoolTitle">クイックチャット・ランダム定型文プール</sys:String>
+    <sys:String x:Key="Str_RandomPoolDesc">試合中にホットキーを押すと下のリストからランダムに 1 つ送信します（クイックチャット有効時）。</sys:String>
+    <sys:String x:Key="Str_RandomPoolAvoidRepeat">2 回連続で同じ文を送信しない</sys:String>
+    <sys:String x:Key="Str_RandomPoolAddBtn">リストに追加</sys:String>
+    <sys:String x:Key="Str_RandomPoolPlaceholder">ランダム送信リストに追加するテキストを入力...</sys:String>
+
+    <sys:String x:Key="Str_MultiSearchTitle">ピック画面マルチサーチ（OP.GG / U.GG）</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">ピック中に LCU から味方の Riot ID を取得し、ブラウザで戦績を一括検索します。</sys:String>
+    <sys:String x:Key="Str_MultiSearchProviderLabel">検索サイト</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionLabel">サーバー</sys:String>
+    <sys:String x:Key="Str_MultiSearchRegionAuto">自動検出</sys:String>
+    <sys:String x:Key="Str_MultiSearchHotkeyLabel">ホットキー</sys:String>
+    <sys:String x:Key="Str_MultiSearchNowBtn">味方の戦績を検索</sys:String>
+    <sys:String x:Key="Log_MultiSearchOpened">{0} で味方 {1} 名の戦績検索を開きました。</sys:String>
+    <sys:String x:Key="Log_MultiSearchLcuNotConnected">戦績検索失敗：LCU に接続されていません。</sys:String>
+    <sys:String x:Key="Log_MultiSearchNotInChampSelect">戦績検索失敗：チャンピオン選択中ではありません。</sys:String>
+    <sys:String x:Key="Log_MultiSearchNoPlayers">戦績検索失敗：味方の ID が取得できませんでした。</sys:String>
 </ResourceDictionary>

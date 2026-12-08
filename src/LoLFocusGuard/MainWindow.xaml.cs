@@ -144,9 +144,34 @@ public partial class MainWindow : Window
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
+        AutoPlayAgainToggle.IsChecked = _settings.AutoPlayAgainEnabled;
+        AutoRequeueToggle.IsChecked = _settings.AutoRequeueEnabled;
+        AutoHoverToggle.IsChecked = _settings.AutoHoverEnabled;
+        SelectComboBoxByTag(AutoHoverModeComboBox, _settings.AutoHoverMode.ToString());
+        AutoLockInToggle.IsChecked = _settings.AutoLockInEnabled;
+        _settings.AutoLockInRemainingSeconds = Math.Clamp(_settings.AutoLockInRemainingSeconds, 1, 15);
+        AutoLockInSlider.Value = _settings.AutoLockInRemainingSeconds;
+        AutoLockInValueText.Text = $"{_settings.AutoLockInRemainingSeconds}s";
 
         QuickChatKeyComboBox.ItemsSource = QuickChatService.SupportedKeys;
         QuickChatKeyComboBox.SelectedItem = "F9";
+
+        RandomPoolKeyComboBox.ItemsSource = QuickChatService.SupportedKeys;
+        RandomPoolKeyComboBox.SelectedItem = QuickChatService.SupportedKeys.Contains(_settings.QuickChatRandomPoolKey)
+            ? _settings.QuickChatRandomPoolKey
+            : "F8";
+        RandomPoolToggle.IsChecked = _settings.QuickChatRandomPoolEnabled;
+        RandomPoolChannelComboBox.SelectedIndex = _settings.QuickChatRandomPoolChannel == QuickChatChannel.All ? 1 : 0;
+        RandomPoolAvoidRepeatCheck.IsChecked = _settings.QuickChatRandomAvoidRepeat;
+
+        var multiSearchKeys = new List<string> { "None" };
+        multiSearchKeys.AddRange(QuickChatService.SupportedKeys);
+        MultiSearchHotkeyComboBox.ItemsSource = multiSearchKeys;
+        MultiSearchHotkeyComboBox.SelectedItem = multiSearchKeys.Contains(_settings.MultiSearchHotkey)
+            ? _settings.MultiSearchHotkey
+            : "None";
+        SelectComboBoxByTag(MultiSearchProviderComboBox, _settings.MultiSearchProvider);
+        SelectComboBoxByTag(MultiSearchRegionComboBox, _settings.MultiSearchRegion);
 
         _gameDataService = new GameDataService();
         _gameDataService.LogEmitted += OnLogReceived;
@@ -160,7 +185,9 @@ public partial class MainWindow : Window
         _lcuService = new LcuService(_gameDataService, _champSelectService)
         {
             AutoAcceptEnabled = _settings.AutoAcceptEnabled,
-            AutoAcceptDelaySeconds = _settings.AutoAcceptDelaySeconds
+            AutoAcceptDelaySeconds = _settings.AutoAcceptDelaySeconds,
+            AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled,
+            AutoRequeueEnabled = _settings.AutoRequeueEnabled
         };
         _lcuService.LogEmitted += OnLogReceived;
         _lcuService.ConnectionStateChanged += OnLcuConnectionChanged;
@@ -180,10 +207,12 @@ public partial class MainWindow : Window
             ThemeService.ApplyWindowChrome(this);
             _quickChatService.AttachToWindow(this);
             _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+            ApplyFriendHotkeyServices();
         };
 
         _updateCheckService = new UpdateCheckService();
         _updateCheckService.LogEmitted += OnLogReceived;
+        FeatureFlags.FlagsChanged += () => Dispatcher.BeginInvoke(RefreshChannelUi);
         RefreshChannelUi();
 
         _focusGuard = new FocusGuardService(Dispatcher)
@@ -218,6 +247,7 @@ public partial class MainWindow : Window
 
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
+        RefreshRandomQuotesUi();
         RefreshSidebarSummary();
         RefreshConnectionStatusTexts();
 
@@ -329,6 +359,7 @@ public partial class MainWindow : Window
         UpdatePostGameCountdownUi();
         RefreshUpdateBannerText();
         UpdateRepeatStatusUi(_quickChatService.IsRepeating, _quickChatService.ActiveRepeatRule);
+        RefreshChannelUi();
         _trayService.RefreshLocalization();
     }
 
@@ -450,6 +481,7 @@ public partial class MainWindow : Window
 
         UpdateSelectedSpellChampionPreview();
         RefreshAramWishlistUi();
+        RefreshAutoHoverUi();
         RefreshSpellRulesUi();
     }
 
@@ -480,6 +512,101 @@ public partial class MainWindow : Window
             .ToList();
 
         AramWishlistBox.ItemsSource = items;
+    }
+
+    private void RefreshAutoHoverUi()
+    {
+        List<WishlistItemView> items = _settings.AutoHoverChampionIds
+            .Take(3)
+            .Select((id, idx) => new WishlistItemView
+            {
+                ChampionId = id,
+                RankText = $"#{idx + 1}",
+                ChampionName = _gameDataService.GetChampionName(id),
+                Icon = _gameDataService.GetChampionIcon(id)
+            })
+            .ToList();
+
+        AutoHoverListBox.ItemsSource = items;
+        if (AddAutoHoverButton != null)
+        {
+            bool canAdd = _settings.AutoHoverChampionIds.Count < 3;
+            AddAutoHoverButton.IsEnabled = canAdd;
+            AddAutoHoverButton.Opacity = canAdd ? 1.0 : 0.45;
+        }
+    }
+
+    private void OnPickAutoHoverChampionClick(object sender, RoutedEventArgs e)
+    {
+        if (_settings.AutoHoverChampionIds.Count >= 3) return;
+
+        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
+        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        {
+            if (!_settings.AutoHoverChampionIds.Contains(picker.SelectedChampion.Id))
+            {
+                _settings.AutoHoverChampionIds.Add(picker.SelectedChampion.Id);
+                SaveAndSyncAutomationSettings();
+                RefreshAutoHoverUi();
+            }
+        }
+    }
+
+    private void OnMoveAutoHoverUpClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AutoHoverListBox.SelectedIndex;
+        if (idx <= 0 || idx >= _settings.AutoHoverChampionIds.Count) return;
+
+        (_settings.AutoHoverChampionIds[idx - 1], _settings.AutoHoverChampionIds[idx]) =
+            (_settings.AutoHoverChampionIds[idx], _settings.AutoHoverChampionIds[idx - 1]);
+
+        SaveAndSyncAutomationSettings();
+        RefreshAutoHoverUi();
+        AutoHoverListBox.SelectedIndex = idx - 1;
+    }
+
+    private void OnMoveAutoHoverDownClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AutoHoverListBox.SelectedIndex;
+        if (idx < 0 || idx >= _settings.AutoHoverChampionIds.Count - 1) return;
+
+        (_settings.AutoHoverChampionIds[idx + 1], _settings.AutoHoverChampionIds[idx]) =
+            (_settings.AutoHoverChampionIds[idx], _settings.AutoHoverChampionIds[idx + 1]);
+
+        SaveAndSyncAutomationSettings();
+        RefreshAutoHoverUi();
+        AutoHoverListBox.SelectedIndex = idx + 1;
+    }
+
+    private void OnRemoveAutoHoverClick(object sender, RoutedEventArgs e)
+    {
+        int idx = AutoHoverListBox.SelectedIndex;
+        if (idx < 0 || idx >= _settings.AutoHoverChampionIds.Count) return;
+
+        _settings.AutoHoverChampionIds.RemoveAt(idx);
+        SaveAndSyncAutomationSettings();
+        RefreshAutoHoverUi();
+    }
+
+    private void OnAutoHoverModeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || AutoHoverModeComboBox == null) return;
+        string modeTag = (AutoHoverModeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
+        _settings.AutoHoverMode = Enum.TryParse<SpellRuleMode>(modeTag, out SpellRuleMode parsed)
+            ? parsed
+            : SpellRuleMode.All;
+        SaveAndSyncAutomationSettings();
+    }
+
+    private void OnAutoLockInSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (AutoLockInValueText == null) return;
+        int sec = Math.Clamp((int)Math.Round(e.NewValue), 1, 15);
+        AutoLockInValueText.Text = $"{sec}s";
+
+        if (_isInitializing) return;
+        _settings.AutoLockInRemainingSeconds = sec;
+        SaveAndSyncAutomationSettings();
     }
 
     private void RefreshSpellRulesUi()
@@ -821,14 +948,21 @@ public partial class MainWindow : Window
         _settings.FocusGuardEnabled = FocusGuardToggle.IsChecked ?? true;
         _settings.AutoAcceptEnabled = AutoAcceptToggle.IsChecked ?? false;
         _settings.PostGameExemptionEnabled = PostGameToggle.IsChecked ?? true;
+        _settings.AutoPlayAgainEnabled = AutoPlayAgainToggle.IsChecked ?? false;
+        _settings.AutoRequeueEnabled = AutoRequeueToggle.IsChecked ?? false;
         _settings.MinimizeToTrayOnClose = MinimizeToTrayToggle.IsChecked ?? true;
         _settings.AramBenchSniperEnabled = AramSniperToggle.IsChecked ?? false;
+        _settings.AutoHoverEnabled = AutoHoverToggle.IsChecked ?? false;
+        _settings.AutoLockInEnabled = AutoLockInToggle.IsChecked ?? false;
         _settings.AutoSummonerSpellsEnabled = AutoSpellsToggle.IsChecked ?? false;
         _settings.QuickChatEnabled = QuickChatToggle.IsChecked ?? false;
 
         _focusGuard.IsEnabled = _settings.FocusGuardEnabled;
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
+        _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
+        _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        ApplyFriendHotkeyServices();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
 
         RefreshSidebarSummary();
@@ -961,6 +1095,120 @@ public partial class MainWindow : Window
         ChannelUnlockInputPanel.Visibility = isFriend ? Visibility.Collapsed : Visibility.Visible;
         ChannelFriendActivePanel.Visibility = isFriend ? Visibility.Visible : Visibility.Collapsed;
         AutoUpdateButton.Visibility = isFriend ? Visibility.Visible : Visibility.Collapsed;
+
+        bool randomPoolUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool);
+        bool multiSearchUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.LobbyMultiSearch);
+        FriendRandomQuotePoolCard.Visibility = randomPoolUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        FriendMultiSearchCard.Visibility = multiSearchUnlocked ? Visibility.Visible : Visibility.Collapsed;
+
+        ApplyFriendHotkeyServices();
+    }
+
+    private void ApplyFriendHotkeyServices()
+    {
+        if (_quickChatService == null) return;
+
+        _quickChatService.ApplyRandomQuotePoolConfiguration(
+            _settings.QuickChatEnabled,
+            FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool),
+            _settings.QuickChatRandomPoolEnabled,
+            _settings.QuickChatRandomPoolKey,
+            _settings.QuickChatRandomPoolChannel,
+            _settings.QuickChatRandomAvoidRepeat,
+            _settings.QuickChatRandomQuotes);
+
+        _quickChatService.ApplyMultiSearchHotkey(
+            FeatureFlags.IsEnabled(FeatureFlagKeys.LobbyMultiSearch),
+            _settings.MultiSearchHotkey,
+            () => _ = ExecuteLobbyMultiSearchAsync());
+    }
+
+    private void RefreshRandomQuotesUi()
+    {
+        if (RandomQuotesListBox == null) return;
+        RandomQuotesListBox.ItemsSource = _settings.QuickChatRandomQuotes.ToList();
+    }
+
+    private void OnRandomPoolConfigChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        _settings.QuickChatRandomPoolEnabled = RandomPoolToggle.IsChecked ?? false;
+        _settings.QuickChatRandomPoolKey = RandomPoolKeyComboBox.SelectedItem as string ?? "F8";
+        string chTag = (RandomPoolChannelComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Team";
+        _settings.QuickChatRandomPoolChannel = string.Equals(chTag, "All", StringComparison.OrdinalIgnoreCase)
+            ? QuickChatChannel.All
+            : QuickChatChannel.Team;
+        _settings.QuickChatRandomAvoidRepeat = RandomPoolAvoidRepeatCheck.IsChecked ?? true;
+
+        _settingsService.Save(_settings);
+        ApplyFriendHotkeyServices();
+    }
+
+    private void OnAddRandomQuoteClick(object sender, RoutedEventArgs e)
+    {
+        string text = (RandomQuoteInputBox.Text ?? string.Empty).Trim();
+        if (string.IsNullOrEmpty(text)) return;
+
+        if (!_settings.QuickChatRandomQuotes.Any(q => string.Equals(q, text, StringComparison.OrdinalIgnoreCase)))
+        {
+            _settings.QuickChatRandomQuotes.Add(text);
+            _settingsService.Save(_settings);
+            RefreshRandomQuotesUi();
+            ApplyFriendHotkeyServices();
+        }
+        RandomQuoteInputBox.Text = string.Empty;
+    }
+
+    private void OnDeleteRandomQuoteClick(object sender, RoutedEventArgs e)
+    {
+        if (RandomQuotesListBox.SelectedItem is not string selected) return;
+        _settings.QuickChatRandomQuotes.Remove(selected);
+        _settingsService.Save(_settings);
+        RefreshRandomQuotesUi();
+        ApplyFriendHotkeyServices();
+    }
+
+    private void OnMultiSearchConfigChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        _settings.MultiSearchProvider = (MultiSearchProviderComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "OPGG";
+        _settings.MultiSearchRegion = (MultiSearchRegionComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "auto";
+        _settings.MultiSearchHotkey = MultiSearchHotkeyComboBox.SelectedItem as string ?? "None";
+
+        _settingsService.Save(_settings);
+        ApplyFriendHotkeyServices();
+    }
+
+    private void OnMultiSearchNowClick(object sender, RoutedEventArgs e)
+    {
+        _ = ExecuteLobbyMultiSearchAsync();
+    }
+
+    private async Task ExecuteLobbyMultiSearchAsync()
+    {
+        if (!FeatureFlags.IsEnabled(FeatureFlagKeys.LobbyMultiSearch))
+            return;
+
+        (bool ok, string? lcuRegion, List<string> summoners, string? errKey) =
+            await _lcuService.FetchLobbyTeammatesAsync();
+
+        if (!ok || summoners.Count == 0)
+        {
+            AppendLog(new LogEntry(LogCategory.Warn, LocalizationService.Get(errKey ?? "Log_MultiSearchNoPlayers")));
+            return;
+        }
+
+        string region = string.Equals(_settings.MultiSearchRegion, "auto", StringComparison.OrdinalIgnoreCase)
+            ? (lcuRegion ?? "TW2")
+            : _settings.MultiSearchRegion;
+
+        string url = MultiSearchService.BuildUrl(_settings.MultiSearchProvider, region, summoners);
+        UpdateCheckService.OpenUrlInBrowser(url);
+        AppendLog(new LogEntry(
+            LogCategory.Lcu,
+            LocalizationService.Format("Log_MultiSearchOpened", _settings.MultiSearchProvider, summoners.Count)));
     }
 
     private void OnVersionLabelMouseDown(object sender, MouseButtonEventArgs e)
@@ -1277,9 +1525,23 @@ public partial class MainWindow : Window
         PostGameToggle.IsChecked = _settings.PostGameExemptionEnabled;
         PostGameDurationSlider.Value = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
         PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
+        AutoPlayAgainToggle.IsChecked = _settings.AutoPlayAgainEnabled;
+        AutoRequeueToggle.IsChecked = _settings.AutoRequeueEnabled;
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
+        AutoHoverToggle.IsChecked = _settings.AutoHoverEnabled;
+        SelectComboBoxByTag(AutoHoverModeComboBox, _settings.AutoHoverMode.ToString());
+        AutoLockInToggle.IsChecked = _settings.AutoLockInEnabled;
+        _settings.AutoLockInRemainingSeconds = Math.Clamp(_settings.AutoLockInRemainingSeconds, 1, 15);
+        AutoLockInSlider.Value = _settings.AutoLockInRemainingSeconds;
+        AutoLockInValueText.Text = $"{_settings.AutoLockInRemainingSeconds}s";
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
+        RandomPoolToggle.IsChecked = _settings.QuickChatRandomPoolEnabled;
+        RandomPoolKeyComboBox.SelectedItem = QuickChatService.SupportedKeys.Contains(_settings.QuickChatRandomPoolKey)
+            ? _settings.QuickChatRandomPoolKey
+            : "F8";
+        RandomPoolChannelComboBox.SelectedIndex = _settings.QuickChatRandomPoolChannel == QuickChatChannel.All ? 1 : 0;
+        RandomPoolAvoidRepeatCheck.IsChecked = _settings.QuickChatRandomAvoidRepeat;
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
         _isInitializing = false;
@@ -1287,8 +1549,11 @@ public partial class MainWindow : Window
         _focusGuard.IsEnabled = _settings.FocusGuardEnabled;
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
         _lcuService.AutoAcceptDelaySeconds = _settings.AutoAcceptDelaySeconds;
+        _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
+        _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
         _champSelectService.UpdateSettings(_settings);
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        ApplyFriendHotkeyServices();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
         _trayService.RefreshLocalization();
 
@@ -1296,8 +1561,10 @@ public partial class MainWindow : Window
         RefreshConnectionStatusTexts();
         RefreshSidebarSummary();
         RefreshAramWishlistUi();
+        RefreshAutoHoverUi();
         RefreshSpellRulesUi();
         RefreshQuickChatRulesUi();
+        RefreshRandomQuotesUi();
         UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
         RefreshUpdateBannerText();
