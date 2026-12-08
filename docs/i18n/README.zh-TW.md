@@ -82,6 +82,7 @@
 - **8 套內建主題**：`黑（Dark）`、`灰（Gray）`、`白（Light）`、`玻璃（Glass）`、`暗影島（Shadow）`、`海克斯（Hextech）`、`德瑪西亞（Demacia）`、`愛歐尼亞（Ionia）`。
 - **雙啟動模式**：可在「系統設定」自由開啟 **隨 Windows 開機自動啟動**（`--minimized`）或 **隨 LOL 客戶端自動啟動**（`--watch-lol` 背景監聽）。
 - **設定保存**：所有偏好自動保存於 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
+- **三層漸進通道**：支援 `dev` → `beta` → `stable` 三層通道架構與 `--channel <stable|beta|dev>` 啟動參數覆蓋，測試通道各自隔離於 `settings.beta.json` / `settings.dev.json`。
 
 </details>
 

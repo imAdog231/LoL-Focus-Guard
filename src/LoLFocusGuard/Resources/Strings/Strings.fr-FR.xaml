@@ -262,15 +262,17 @@
     <sys:String x:Key="Log_ProfileImportFailed">Échec du chargement du profil : {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">Débloquer le Canal de Test</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">Saisissez un code d'invitation pour passer au canal friend (fonctions anticipées et mise à jour auto ; ou cliquez 5 fois sur la version).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Saisissez un code d'invitation pour passer au canal Beta ou Dev (fonctions anticipées et mise à jour auto ; ou cliquez 5 fois sur la version).</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">Débloquer</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Code invalide. Veuillez vérifier et réessayer.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveTitle">Canal de Test Friend Actif</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveDesc">Réception des mises à jour du canal friend avec les Feature Flags anticipées. Retour à la version stable possible à tout moment.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">Mise à jour auto au démarrage (Canal Friend)</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">Télécharge, vérifie le SHA-256 et applique automatiquement les mises à jour .zip friend au démarrage.</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveTitle">Canal de Test Beta Actif</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveDesc">Réception des mises à jour du canal beta avec les Feature Flags Beta. Retour à la version stable possible à tout moment.</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveTitle">Canal de Test Dev Actif</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveDesc">Réception des mises à jour du canal dev avec les Feature Flags Beta et Dev. Retour à la version stable possible à tout moment.</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateTitle">Mise à jour auto au démarrage (Canal de Test)</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateDesc">Télécharge, vérifie le SHA-256 et applique automatiquement les mises à jour .zip de test au démarrage.</sys:String>
     <sys:String x:Key="Str_ChannelSwitchStableBtn">Revenir à Stable</sys:String>
-    <sys:String x:Key="Log_ChannelSwitchedFriend">Canal de test friend débloqué et activé.</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedPreRelease">Canal de test [{0}] débloqué et activé.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">Retour au canal stable effectué.</sys:String>
 
     <sys:String x:Key="Str_AutoPlayAgainTitle">Rejouer automatiquement après la partie</sys:String>
@@ -290,7 +292,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">Champion pré-sélectionné : [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">[{0}] verrouillé à {1}s restantes.</sys:String>
 
-    <sys:String x:Key="Str_FriendOnlyBadge">Friend Uniquement</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">Réserve de Phrases Aléatoires</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">Appuyez sur le raccourci en jeu pour envoyer une phrase aléatoire (nécessite Chat Rapide actif).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">Éviter de répéter deux fois de suite la même phrase</sys:String>

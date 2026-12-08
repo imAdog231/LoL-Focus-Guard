@@ -262,15 +262,17 @@
     <sys:String x:Key="Log_ProfileImportFailed">프로필 불러오기 실패: {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">테스트 채널 잠금 해제</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">초대 코드를 입력해 friend 테스트 채널로 전환하세요 (선행 기능 및 원클릭 자동 업데이트 지원 / 왼쪽 아래 버전을 5번 클릭해도 이동).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">초대 코드를 입력해 Beta 또는 Dev 테스트 채널로 전환하세요 (선행 기능 및 원클릭 자동 업데이트 지원 / 버전 5회 클릭으로도 이동).</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">잠금 해제</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">유효하지 않은 코드입니다. 다시 확인해 주세요.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveTitle">friend 테스트 채널 활성화됨</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveDesc">현재 friend 채널에서 테스트 업데이트와 선행 기능(Feature Flags)을 사용 중입니다. 언제든 정식 버전으로 돌아갈 수 있습니다.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">시작 시 자동 업데이트 (friend 채널)</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">실행 시 새 버전이 감지되면 .zip을 다운로드하고 SHA-256 검증 후 자동으로 업데이트 및 재시작합니다.</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta 테스트 채널 활성화됨</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveDesc">현재 beta 채널에서 테스트 업데이트와 Beta 선행 기능을 사용 중입니다. 언제든 정식 버전으로 돌아갈 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveTitle">Dev 개발 채널 활성화됨</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveDesc">현재 dev 채널에서 테스트 업데이트와 Beta 및 Dev 선행 기능을 모두 사용 중입니다. 언제든 정식 버전으로 돌아갈 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateTitle">시작 시 자동 업데이트 (테스트 채널)</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateDesc">실행 시 새 버전이 감지되면 .zip을 다운로드하고 SHA-256 검증 후 자동으로 업데이트 및 재시작합니다.</sys:String>
     <sys:String x:Key="Str_ChannelSwitchStableBtn">정식 버전으로 전환</sys:String>
-    <sys:String x:Key="Log_ChannelSwitchedFriend">friend 테스트 채널을 잠금 해제하고 전환했습니다.</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedPreRelease">[{0}] 테스트 채널을 잠금 해제하고 전환했습니다.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">정식(stable) 채널로 다시 전환했습니다.</sys:String>
 
     <sys:String x:Key="Str_AutoPlayAgainTitle">경기 종료 후 자동 '다시 하기'</sys:String>
@@ -290,7 +292,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">자동 호버 적용: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">{1}초 남기고 자동 확정: [{0}].</sys:String>
 
-    <sys:String x:Key="Str_FriendOnlyBadge">Friend 전용</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">빠른 채팅 랜덤 문구 풀 (Random Quote Pool)</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">게임 중 단축키를 누르면 아래 목록에서 무작위 문구 하나를 전송합니다 (빠른 채팅 활성화 필요).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">연속으로 같은 문구 중복 방지</sys:String>

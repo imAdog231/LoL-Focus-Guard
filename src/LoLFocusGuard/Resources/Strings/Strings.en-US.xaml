@@ -262,15 +262,17 @@
     <sys:String x:Key="Log_ProfileImportFailed">Failed to load profile: {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">Test Channel Unlock</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">Enter an invite code to switch to the friend test channel (early features &amp; one-click auto-updates; or click the bottom-left version label 5 times).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Enter an invite code to switch to the Beta or Dev test channel (early features &amp; one-click auto-updates; or click the bottom-left version label 5 times).</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">Unlock</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Invalid invite code. Please check and try again.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveTitle">Friend Test Channel Active</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveDesc">Receiving updates from the friend channel with early-access Feature Flags enabled. You can switch back anytime.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">Auto-Update on Startup (Friend Channel)</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">Automatically download, SHA-256 verify, and apply friend channel .zip updates on startup.</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta Test Channel Active</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveDesc">Receiving updates from the beta channel with Beta Feature Flags enabled. You can switch back anytime.</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveTitle">Dev Test Channel Active</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveDesc">Receiving updates from the dev channel with both Beta and Dev Feature Flags enabled. You can switch back anytime.</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateTitle">Auto-Update on Startup (Test Channel)</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateDesc">Automatically download, SHA-256 verify, and apply test channel .zip updates on startup.</sys:String>
     <sys:String x:Key="Str_ChannelSwitchStableBtn">Switch to Stable</sys:String>
-    <sys:String x:Key="Log_ChannelSwitchedFriend">Unlocked and switched to the friend test channel.</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedPreRelease">Unlocked and switched to the [{0}] test channel.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">Switched back to the stable release channel.</sys:String>
 
     <sys:String x:Key="Str_AutoPlayAgainTitle">Auto Play Again after post-game</sys:String>
@@ -290,7 +292,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">Auto-hovered champion: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">Auto-locked [{0}] with {1}s remaining.</sys:String>
 
-    <sys:String x:Key="Str_FriendOnlyBadge">Friend Only</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">Quick Chat Random Quote Pool</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">Press the hotkey in-game to send a random line from the pool below (requires Quick Chat enabled).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">Avoid repeating the same quote twice in a row</sys:String>

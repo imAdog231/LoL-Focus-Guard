@@ -140,7 +140,7 @@ public partial class MainWindow : Window
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         StartWithWindowsToggle.IsChecked = _settings.StartWithWindowsEnabled;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
-        FriendAutoUpdateToggle.IsChecked = _settings.AutoUpdateOnStartupForFriend;
+        FriendAutoUpdateToggle.IsChecked = _settings.AutoUpdateOnStartupForPreRelease;
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
@@ -1019,7 +1019,7 @@ public partial class MainWindow : Window
             RefreshUpdateBannerText();
             UpdateBanner.Visibility = Visibility.Visible;
 
-            bool autoStart = AppChannelService.IsFriendChannel && _settings.AutoUpdateOnStartupForFriend;
+            bool autoStart = AppChannelService.IsPreReleaseChannel && _settings.AutoUpdateOnStartupForPreRelease;
             UpdatePromptDialog dialog = new(_updateCheckService, result, AppendLog, autoStart) { Owner = this };
             dialog.ShowDialog();
             if (dialog.ShouldExitApp)
@@ -1075,9 +1075,9 @@ public partial class MainWindow : Window
     private void RefreshChannelUi()
     {
         VersionLabel.Text = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
-        bool isFriend = AppChannelService.IsFriendChannel;
+        bool isPreRelease = AppChannelService.IsPreReleaseChannel;
 
-        if (isFriend)
+        if (isPreRelease)
         {
             Grid.SetColumnSpan(VersionLabel, 2);
             Grid.SetRow(SidebarActionButtonsPanel, 1);
@@ -1092,9 +1092,20 @@ public partial class MainWindow : Window
             SidebarActionButtonsPanel.Margin = new Thickness(0);
         }
 
-        ChannelUnlockInputPanel.Visibility = isFriend ? Visibility.Collapsed : Visibility.Visible;
-        ChannelFriendActivePanel.Visibility = isFriend ? Visibility.Visible : Visibility.Collapsed;
-        AutoUpdateButton.Visibility = isFriend ? Visibility.Visible : Visibility.Collapsed;
+        ChannelUnlockInputPanel.Visibility = isPreRelease ? Visibility.Collapsed : Visibility.Visible;
+        ChannelFriendActivePanel.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
+        AutoUpdateButton.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
+
+        if (AppChannelService.IsDevChannel)
+        {
+            ChannelActiveTitleText.Text = LocalizationService.Get("Str_ChannelDevActiveTitle");
+            ChannelActiveDescText.Text = LocalizationService.Get("Str_ChannelDevActiveDesc");
+        }
+        else
+        {
+            ChannelActiveTitleText.Text = LocalizationService.Get("Str_ChannelBetaActiveTitle");
+            ChannelActiveDescText.Text = LocalizationService.Get("Str_ChannelBetaActiveDesc");
+        }
 
         bool randomPoolUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool);
         bool multiSearchUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.LobbyMultiSearch);
@@ -1228,7 +1239,7 @@ public partial class MainWindow : Window
             NavSystemTab.IsChecked = true;
             ChannelUnlockStatusText.Visibility = Visibility.Collapsed;
             SystemTabPanel.ScrollToBottom();
-            if (!AppChannelService.IsFriendChannel)
+            if (!AppChannelService.IsPreReleaseChannel)
             {
                 Dispatcher.BeginInvoke(() => ChannelUnlockBox.Focus());
             }
@@ -1245,16 +1256,18 @@ public partial class MainWindow : Window
 
     private void OnChannelUnlockClick(object sender, RoutedEventArgs e)
     {
-        if (AppChannelService.TryUnlockFriendChannel(ChannelUnlockBox.Text))
+        if (AppChannelService.TryUnlockChannel(ChannelUnlockBox.Text, out AppChannel unlocked))
         {
             ChannelUnlockBox.Text = string.Empty;
             ChannelUnlockStatusText.Visibility = Visibility.Collapsed;
 
-            _settings.UpdateChannel = "friend";
+            _settings.UpdateChannel = AppChannelService.ChannelName;
             _settingsService.Save(_settings);
 
             RefreshChannelUi();
-            AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Get("Log_ChannelSwitchedFriend")));
+            AppendLog(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_ChannelSwitchedPreRelease", AppChannelService.ChannelName)));
             _ = CheckForUpdatesOnStartupAsync(delayMs: 300);
         }
         else
@@ -1283,7 +1296,7 @@ public partial class MainWindow : Window
     private void OnFriendAutoUpdateChanged(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
-        _settings.AutoUpdateOnStartupForFriend = FriendAutoUpdateToggle.IsChecked ?? false;
+        _settings.AutoUpdateOnStartupForPreRelease = FriendAutoUpdateToggle.IsChecked ?? false;
         _settingsService.Save(_settings);
     }
 

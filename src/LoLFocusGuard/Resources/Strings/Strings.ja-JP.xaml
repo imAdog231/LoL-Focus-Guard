@@ -262,15 +262,17 @@
     <sys:String x:Key="Log_ProfileImportFailed">プロファイルの読み込みに失敗：{0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">テストチャンネル解除</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">招待コードを入力して friend テストチャンネルへ切り替えます（先行機能・ワンクリック自動更新対応／左下のバージョン表示を 5 回クリックでも移動可）。</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">招待コードを入力して Beta または Dev テストチャンネルへ切り替えます（先行機能・ワンクリック自動更新対応／バージョン表示 5 回クリックでも移動可）。</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">解除して切替</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">招待コードが無効です。確認してやり直してください。</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveTitle">friend テストチャンネル有効</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveDesc">現在 friend チャンネルからテスト更新を受信し、先行機能（Feature Flags）が有効です。いつでも通常版に戻せます。</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">起動時に自動更新（friend チャンネル）</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">起動時に新版を検出すると、.zip をダウンロードして SHA-256 検証後に自動更新・再起動します。</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta テストチャンネル有効</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveDesc">現在 beta チャンネルからテスト更新を受信し、Beta 先行機能が有効です。いつでも通常版に戻せます。</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveTitle">Dev 開発テストチャンネル有効</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveDesc">現在 dev チャンネルから更新を受信し、Beta と Dev の先行機能がすべて有効です。いつでも通常版に戻せます。</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateTitle">起動時に自動更新（テストチャンネル）</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateDesc">起動時に新版を検出すると、.zip をダウンロードして SHA-256 検証後に自動更新・再起動します。</sys:String>
     <sys:String x:Key="Str_ChannelSwitchStableBtn">通常版に戻す</sys:String>
-    <sys:String x:Key="Log_ChannelSwitchedFriend">friend テストチャンネルを解除して切り替えました。</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedPreRelease">[{0}] テストチャンネルを解除して切り替えました。</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">通常版（stable）チャンネルに戻しました。</sys:String>
 
     <sys:String x:Key="Str_AutoPlayAgainTitle">試合終了後に自動で「もう一度プレイ」</sys:String>
@@ -290,7 +292,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">自動ホバー実行：[{0}]。</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">残り {1} 秒で自動ロックイン：[{0}]。</sys:String>
 
-    <sys:String x:Key="Str_FriendOnlyBadge">Friend 限定</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">クイックチャット・ランダム定型文プール</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">試合中にホットキーを押すと下のリストからランダムに 1 つ送信します（クイックチャット有効時）。</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">2 回連続で同じ文を送信しない</sys:String>

@@ -6,20 +6,20 @@ namespace LoLFocusGuard.Services;
 
 public static class FeatureFlagKeys
 {
-    public const string FriendEarlyAccess = "friend.early-access";
-    public const string RandomQuotePool = "friend.random-quote-pool";
-    public const string LobbyMultiSearch = "friend.lobby-multi-search";
+    public const string BetaEarlyAccess = "beta.early-access";
+    public const string RandomQuotePool = "beta.random-quote-pool";
+    public const string LobbyMultiSearch = "beta.lobby-multi-search";
+    public const string DevSandbox = "dev.sandbox";
 }
 
 public static class FeatureFlags
 {
-    private static readonly HashSet<string> StableDefaults = new(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly HashSet<string> FriendDefaults = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, AppChannel> FlagMinimumChannel = new(StringComparer.OrdinalIgnoreCase)
     {
-        FeatureFlagKeys.FriendEarlyAccess,
-        FeatureFlagKeys.RandomQuotePool,
-        FeatureFlagKeys.LobbyMultiSearch
+        [FeatureFlagKeys.BetaEarlyAccess] = AppChannel.Beta,
+        [FeatureFlagKeys.RandomQuotePool] = AppChannel.Beta,
+        [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Beta,
+        [FeatureFlagKeys.DevSandbox] = AppChannel.Dev
     };
 
     private static readonly object SyncLock = new();
@@ -27,20 +27,30 @@ public static class FeatureFlags
 
     public static event Action? FlagsChanged;
 
+    private static string NormalizeKey(string rawKey)
+    {
+        string trimmed = rawKey.Trim();
+        if (trimmed.StartsWith("friend.", StringComparison.OrdinalIgnoreCase))
+        {
+            return "beta." + trimmed["friend.".Length..];
+        }
+        return trimmed;
+    }
+
     public static bool IsEnabled(string featureKey)
     {
         if (string.IsNullOrWhiteSpace(featureKey))
             return false;
 
-        string key = featureKey.Trim();
+        string key = NormalizeKey(featureKey);
 
-        if (StableDefaults.Contains(key))
+        if (FlagMinimumChannel.TryGetValue(key, out AppChannel minChannel) &&
+            AppChannelService.CurrentChannel >= minChannel)
+        {
             return true;
+        }
 
-        if (AppChannelService.IsFriendChannel && FriendDefaults.Contains(key))
-            return true;
-
-        if (AppChannelService.LocalEnabledFeatures.Any(f => string.Equals(f, key, StringComparison.OrdinalIgnoreCase)))
+        if (AppChannelService.LocalEnabledFeatures.Any(f => string.Equals(NormalizeKey(f), key, StringComparison.OrdinalIgnoreCase)))
             return true;
 
         lock (SyncLock)
@@ -58,7 +68,7 @@ public static class FeatureFlags
             {
                 if (!string.IsNullOrWhiteSpace(raw))
                 {
-                    next.Add(raw.Trim());
+                    next.Add(NormalizeKey(raw));
                 }
             }
         }
@@ -81,16 +91,19 @@ public static class FeatureFlags
 
     public static IReadOnlyList<string> GetActiveFlags()
     {
-        var combined = new HashSet<string>(StableDefaults, StringComparer.OrdinalIgnoreCase);
+        var combined = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        AppChannel current = AppChannelService.CurrentChannel;
 
-        if (AppChannelService.IsFriendChannel)
+        foreach ((string key, AppChannel minChannel) in FlagMinimumChannel)
         {
-            foreach (string flag in FriendDefaults)
-                combined.Add(flag);
+            if (current >= minChannel)
+            {
+                combined.Add(key);
+            }
         }
 
         foreach (string flag in AppChannelService.LocalEnabledFeatures)
-            combined.Add(flag);
+            combined.Add(NormalizeKey(flag));
 
         lock (SyncLock)
         {

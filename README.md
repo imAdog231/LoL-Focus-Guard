@@ -82,6 +82,7 @@ Block focus stealing, preserve your window layers, and automate queue checks —
 - **Themes**: `Dark`, `Gray`, `Light`, `Glass` (Windows 11/10 Acrylic frosted glass), `Shadow` (Shadow Isles), `Hextech`, `Demacia`, and `Ionia`.
 - **Startup Modes**: Choose between **Start with Windows** (`--minimized`) and **Auto-launch with LoL Client** (`--watch-lol`, wakes automatically when `LeagueClientUx.exe` starts).
 - **Persistence**: All preferences are stored locally in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+- **Release Channels**: Supports 3-tier progressive channels (`stable`, `beta`, `dev`) with `--channel <stable|beta|dev>` CLI override and isolated `settings.beta.json` / `settings.dev.json`.
 
 </details>
 

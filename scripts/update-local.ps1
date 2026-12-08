@@ -1,5 +1,5 @@
 param(
-    [string]$TargetDir = "$env:ProgramFiles\LoL Focus Guard",
+    [string]$TargetDir = "",
     [ValidateSet("Admin", "Standard")]
     [string]$Edition = "Admin",
     [string]$Configuration = "Release",
@@ -9,6 +9,14 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($TargetDir)) {
+    if ($Edition -eq "Admin") {
+        $TargetDir = "$env:ProgramFiles\LoL Focus Guard"
+    } else {
+        $TargetDir = Join-Path $env:LOCALAPPDATA "LoL-Focus-Guard-Standard"
+    }
+}
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RootDir = Split-Path -Parent $ScriptDir

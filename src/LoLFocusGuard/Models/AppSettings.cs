@@ -32,9 +32,9 @@ public sealed class AppSettings
     // Cached remote channel feature flags
     public List<string> CachedRemoteEnabledFeatures { get; set; } = new();
 
-    // Persisted update channel ("stable" / "friend") & friend startup auto-update
+    // Persisted update channel ("stable" / "beta" / "dev") & pre-release startup auto-update
     public string UpdateChannel { get; set; } = "stable";
-    public bool AutoUpdateOnStartupForFriend { get; set; } = false;
+    public bool AutoUpdateOnStartupForPreRelease { get; set; } = false;
 
     // Auto Hover & Lock-in (all channels)
     public bool AutoHoverEnabled { get; set; } = false;

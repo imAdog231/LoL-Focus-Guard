@@ -1,7 +1,7 @@
 param(
     [string]$DotnetPath = "dotnet",
     [string]$Configuration = "Release",
-    [ValidateSet("stable", "friend")]
+    [ValidateSet("stable", "beta", "dev")]
     [string]$Channel = "stable",
     [switch]$SelfContained = $true
 )

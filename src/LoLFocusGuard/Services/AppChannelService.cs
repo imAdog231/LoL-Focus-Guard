@@ -11,13 +11,15 @@ namespace LoLFocusGuard.Services;
 
 public enum AppChannel
 {
-    Stable,
-    Friend
+    Stable = 0,
+    Beta = 1,
+    Dev = 2
 }
 
 public static class AppChannelService
 {
-    private const string FriendUnlockSha256Hex = "4db03a277cfb9ef4c68b4c9780470eee479abacb5fd01b8a2c2b3cb955998e87";
+    private const string BetaUnlockSha256Hex = "4db03a277cfb9ef4c68b4c9780470eee479abacb5fd01b8a2c2b3cb955998e87";
+    private const string DevUnlockSha256Hex = "e245429528b53c96f869511c9dc4a44df58bbfafcc413afa40251861bdab99ea";
 
     private sealed class ChannelConfigFile
     {
@@ -29,7 +31,8 @@ public static class AppChannelService
     private static readonly object SyncLock = new();
     private static bool _initialized;
     private static AppChannel _currentChannel = AppChannel.Stable;
-    private static bool _hasDedicatedFriendPackage;
+    private static AppChannel? _cliChannelOverride;
+    private static bool _hasDedicatedChannelPackage;
     private static string? _manifestUrlOverride;
     private static IReadOnlyList<string> _localEnabledFeatures = Array.Empty<string>();
 
@@ -44,16 +47,32 @@ public static class AppChannelService
         }
     }
 
-    public static string ChannelName => CurrentChannel == AppChannel.Friend ? "friend" : "stable";
+    public static string ChannelName => CurrentChannel switch
+    {
+        AppChannel.Dev => "dev",
+        AppChannel.Beta => "beta",
+        _ => "stable"
+    };
 
-    public static bool IsFriendChannel => CurrentChannel == AppChannel.Friend;
+    public static bool IsPreReleaseChannel => CurrentChannel != AppChannel.Stable;
+    public static bool IsBetaChannel => CurrentChannel == AppChannel.Beta;
+    public static bool IsDevChannel => CurrentChannel == AppChannel.Dev;
 
-    public static bool HasDedicatedFriendPackage
+    public static bool HasCliOverride
     {
         get
         {
             EnsureInitialized();
-            return _hasDedicatedFriendPackage;
+            return _cliChannelOverride.HasValue;
+        }
+    }
+
+    public static bool HasDedicatedChannelPackage
+    {
+        get
+        {
+            EnsureInitialized();
+            return _hasDedicatedChannelPackage;
         }
     }
 
@@ -78,45 +97,115 @@ public static class AppChannelService
     public static string GetDisplayVersion(string baseVersion)
     {
         string clean = (baseVersion ?? "1.0.0").Trim().TrimStart('v', 'V');
-        return IsFriendChannel ? $"v{clean}-friend" : $"v{clean}";
+        return CurrentChannel switch
+        {
+            AppChannel.Dev => $"v{clean}-dev",
+            AppChannel.Beta => $"v{clean}-beta",
+            _ => $"v{clean}"
+        };
     }
 
-    public static string GetSettingsFileName() =>
-        HasDedicatedFriendPackage ? "settings.friend.json" : "settings.json";
+    public static string GetSettingsFileName()
+    {
+        if (HasDedicatedChannelPackage || HasCliOverride)
+        {
+            return CurrentChannel switch
+            {
+                AppChannel.Dev => "settings.dev.json",
+                AppChannel.Beta => "settings.beta.json",
+                _ => "settings.json"
+            };
+        }
 
-    public static string GetDefaultFriendInstallDir() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LoL-Focus-Guard-Friend");
+        return "settings.json";
+    }
+
+    public static string GetDefaultChannelInstallDir(AppChannel channel)
+    {
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return channel switch
+        {
+            AppChannel.Dev => Path.Combine(localAppData, "LoL-Focus-Guard-Dev"),
+            AppChannel.Beta => Path.Combine(localAppData, "LoL-Focus-Guard-Beta"),
+            _ => Path.Combine(localAppData, "LoL-Focus-Guard-Standard")
+        };
+    }
+
+    public static void ApplyCommandLineOverride(string[]? args)
+    {
+        AppChannel? cli = null;
+        if (args != null)
+        {
+            for (int i = 0; i < args.Length; i++)
+            {
+                string arg = args[i] ?? string.Empty;
+                if (arg.Equals("--channel", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    if (TryParseChannel(args[i + 1], out AppChannel parsed))
+                    {
+                        cli = parsed;
+                    }
+                    break;
+                }
+                if (arg.StartsWith("--channel=", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (TryParseChannel(arg["--channel=".Length..], out AppChannel parsed))
+                    {
+                        cli = parsed;
+                    }
+                    break;
+                }
+            }
+        }
+
+        lock (SyncLock)
+        {
+            _cliChannelOverride = cli;
+            if (cli.HasValue)
+            {
+                EnsureInitialized();
+                _currentChannel = cli.Value;
+            }
+        }
+    }
 
     public static void ApplyPersistedChannel(string? persistedChannel)
     {
         EnsureInitialized();
-        if (_hasDedicatedFriendPackage || string.IsNullOrWhiteSpace(persistedChannel))
+        if (_cliChannelOverride.HasValue || _hasDedicatedChannelPackage || string.IsNullOrWhiteSpace(persistedChannel))
             return;
 
-        SetChannel(ParseChannel(persistedChannel));
+        if (TryParseChannel(persistedChannel, out AppChannel parsed))
+        {
+            SetChannel(parsed);
+        }
     }
 
-    public static bool VerifyFriendUnlockCode(string? rawInput)
+    public static bool TryUnlockChannel(string? rawInput, out AppChannel unlockedChannel)
     {
+        unlockedChannel = AppChannel.Stable;
         string normalized = (rawInput ?? string.Empty).Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(normalized))
             return false;
 
         byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(normalized));
-        string actualHex = Convert.ToHexString(hashBytes).ToLowerInvariant();
+        byte[] actualHexBytes = Encoding.UTF8.GetBytes(Convert.ToHexString(hashBytes).ToLowerInvariant());
 
-        return CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(actualHex),
-            Encoding.UTF8.GetBytes(FriendUnlockSha256Hex));
-    }
+        if (CryptographicOperations.FixedTimeEquals(actualHexBytes, Encoding.UTF8.GetBytes(DevUnlockSha256Hex)))
+        {
+            unlockedChannel = AppChannel.Dev;
+            SetChannel(AppChannel.Dev);
+            return true;
+        }
 
-    public static bool TryUnlockFriendChannel(string? rawInput)
-    {
-        if (!VerifyFriendUnlockCode(rawInput))
-            return false;
+        if (CryptographicOperations.FixedTimeEquals(actualHexBytes, Encoding.UTF8.GetBytes(BetaUnlockSha256Hex)))
+        {
+            unlockedChannel = AppChannel.Beta;
+            SetChannel(AppChannel.Beta);
+            return true;
+        }
 
-        SetChannel(AppChannel.Friend);
-        return true;
+        return false;
     }
 
     public static void SetChannel(AppChannel channel)
@@ -136,16 +225,21 @@ public static class AppChannelService
         }
     }
 
-    public static void Reload(string? baseDirectoryOverride = null)
+    public static void Reload(string? baseDirectoryOverride = null, bool clearCliOverride = false)
     {
         lock (SyncLock)
         {
+            if (clearCliOverride)
+            {
+                _cliChannelOverride = null;
+            }
+
             string baseDir = string.IsNullOrWhiteSpace(baseDirectoryOverride)
                 ? AppContext.BaseDirectory
                 : baseDirectoryOverride;
 
             AppChannel resolved = ReadAssemblyChannel();
-            bool dedicated = resolved == AppChannel.Friend;
+            bool dedicated = resolved != AppChannel.Stable;
             string? manifestOverride = null;
             IReadOnlyList<string> localFeatures = Array.Empty<string>();
 
@@ -161,10 +255,11 @@ public static class AppChannelService
 
                     if (cfg != null)
                     {
-                        if (!string.IsNullOrWhiteSpace(cfg.Channel))
+                        if (!string.IsNullOrWhiteSpace(cfg.Channel) &&
+                            TryParseChannel(cfg.Channel, out AppChannel fileChannel))
                         {
-                            resolved = ParseChannel(cfg.Channel);
-                            if (resolved == AppChannel.Friend)
+                            resolved = fileChannel;
+                            if (resolved != AppChannel.Stable)
                             {
                                 dedicated = true;
                             }
@@ -191,8 +286,8 @@ public static class AppChannelService
                 // Ignore malformed channel.json and fall back to build-time channel
             }
 
-            _currentChannel = resolved;
-            _hasDedicatedFriendPackage = dedicated;
+            _currentChannel = _cliChannelOverride ?? resolved;
+            _hasDedicatedChannelPackage = dedicated;
             _manifestUrlOverride = manifestOverride;
             _localEnabledFeatures = localFeatures;
             _initialized = true;
@@ -212,9 +307,10 @@ public static class AppChannelService
             Assembly asm = typeof(AppChannelService).Assembly;
             foreach (AssemblyMetadataAttribute attr in asm.GetCustomAttributes<AssemblyMetadataAttribute>())
             {
-                if (string.Equals(attr.Key, "AppChannel", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(attr.Key, "AppChannel", StringComparison.OrdinalIgnoreCase) &&
+                    TryParseChannel(attr.Value, out AppChannel ch))
                 {
-                    return ParseChannel(attr.Value);
+                    return ch;
                 }
             }
         }
@@ -226,10 +322,24 @@ public static class AppChannelService
         return AppChannel.Stable;
     }
 
-    private static AppChannel ParseChannel(string? raw)
+    private static bool TryParseChannel(string? raw, out AppChannel channel)
     {
-        return string.Equals(raw?.Trim(), "friend", StringComparison.OrdinalIgnoreCase)
-            ? AppChannel.Friend
-            : AppChannel.Stable;
+        string clean = (raw ?? string.Empty).Trim().ToLowerInvariant();
+        switch (clean)
+        {
+            case "dev":
+                channel = AppChannel.Dev;
+                return true;
+            case "beta":
+            case "friend":
+                channel = AppChannel.Beta;
+                return true;
+            case "stable":
+                channel = AppChannel.Stable;
+                return true;
+            default:
+                channel = AppChannel.Stable;
+                return false;
+        }
     }
 }

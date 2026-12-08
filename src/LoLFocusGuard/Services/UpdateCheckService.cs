@@ -51,10 +51,10 @@ public sealed class UpdateCheckService
 {
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases/latest";
     private const string ReleasesListApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases?per_page=15";
-    private const string DefaultFriendManifestUrl = "https://raw.githubusercontent.com/imAdog231/LoL-Focus-Guard/main/channels/friend.json";
+    private const string ChannelManifestBaseUrl = "https://raw.githubusercontent.com/imAdog231/LoL-Focus-Guard/main/channels";
     private const string UpdaterExeName = "LoLFocusGuard.Updater.exe";
 
-    private sealed class FriendManifestDto
+    private sealed class ChannelManifestDto
     {
         public string? Channel { get; set; }
         public string? Version { get; set; }
@@ -79,9 +79,9 @@ public sealed class UpdateCheckService
     {
         string currentStr = GetCurrentVersionString();
 
-        if (AppChannelService.IsFriendChannel)
+        if (AppChannelService.IsPreReleaseChannel)
         {
-            return await CheckFriendUpdateAsync(currentStr, ct);
+            return await CheckPreReleaseUpdateAsync(currentStr, AppChannelService.ChannelName, ct);
         }
 
         return await CheckStableUpdateAsync(currentStr, ct);
@@ -110,7 +110,10 @@ public sealed class UpdateCheckService
                 ? tagEl.GetString() ?? string.Empty
                 : string.Empty;
 
-            if (isPrerelease || rawTag.Contains("-friend", StringComparison.OrdinalIgnoreCase))
+            if (isPrerelease ||
+                rawTag.Contains("-beta", StringComparison.OrdinalIgnoreCase) ||
+                rawTag.Contains("-dev", StringComparison.OrdinalIgnoreCase) ||
+                rawTag.Contains("-friend", StringComparison.OrdinalIgnoreCase))
             {
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Info,
@@ -192,27 +195,29 @@ public sealed class UpdateCheckService
         }
     }
 
-    private async Task<UpdateCheckResult> CheckFriendUpdateAsync(string currentStr, CancellationToken ct)
+    private async Task<UpdateCheckResult> CheckPreReleaseUpdateAsync(string currentStr, string channelName, CancellationToken ct)
     {
-        string displayCurrent = $"{currentStr}-friend";
+        string displayCurrent = $"{currentStr}-{channelName}";
+        string channelTagMarker = $"-{channelName}";
+        string channelAssetLabel = string.Equals(channelName, "dev", StringComparison.OrdinalIgnoreCase) ? "Dev" : "Beta";
         IReadOnlyList<string> manifestFeatures = Array.Empty<string>();
 
         try
         {
             string manifestUrl = string.IsNullOrWhiteSpace(AppChannelService.ManifestUrlOverride)
-                ? DefaultFriendManifestUrl
+                ? $"{ChannelManifestBaseUrl}/{channelName}.json"
                 : AppChannelService.ManifestUrlOverride!;
 
             using HttpClient client = CreateGitHubClient(TimeSpan.FromSeconds(6));
 
-            // 1. Try channels/friend.json manifest first
+            // 1. Try channels/<channel>.json manifest first
             try
             {
                 using HttpResponseMessage manifestResp = await client.GetAsync(manifestUrl, ct);
                 if (manifestResp.IsSuccessStatusCode)
                 {
                     string manifestJson = await manifestResp.Content.ReadAsStringAsync(ct);
-                    FriendManifestDto? manifest = JsonSerializer.Deserialize<FriendManifestDto>(
+                    ChannelManifestDto? manifest = JsonSerializer.Deserialize<ChannelManifestDto>(
                         manifestJson,
                         new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
@@ -233,7 +238,7 @@ public sealed class UpdateCheckService
                             {
                                 Success = true,
                                 UpdateAvailable = isNewer,
-                                Channel = "friend",
+                                Channel = channelName,
                                 PackageType = UpdatePackageType.Zip,
                                 CurrentVersion = displayCurrent,
                                 LatestVersion = candidateVer,
@@ -257,7 +262,7 @@ public sealed class UpdateCheckService
                 // Fall back to GitHub prerelease API if manifest is unreachable or incomplete
             }
 
-            // 2. Fallback: GitHub Releases prerelease with "-friend" in tag_name
+            // 2. Fallback: GitHub Releases prerelease with "-<channel>" in tag_name
             using HttpResponseMessage relResp = await client.GetAsync(ReleasesListApiUrl, ct);
             if (!relResp.IsSuccessStatusCode)
             {
@@ -270,7 +275,7 @@ public sealed class UpdateCheckService
                     {
                         Success = true,
                         UpdateAvailable = false,
-                        Channel = "friend",
+                        Channel = channelName,
                         PackageType = UpdatePackageType.Zip,
                         CurrentVersion = displayCurrent,
                         LatestVersion = displayCurrent,
@@ -281,7 +286,7 @@ public sealed class UpdateCheckService
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Info,
                     LocalizationService.Format("Log_UpdateCheckError", $"HTTP {(int)relResp.StatusCode}")));
-                return new UpdateCheckResult { Success = false, Channel = "friend", CurrentVersion = displayCurrent };
+                return new UpdateCheckResult { Success = false, Channel = channelName, CurrentVersion = displayCurrent };
             }
 
             string relJson = await relResp.Content.ReadAsStringAsync(ct);
@@ -296,7 +301,7 @@ public sealed class UpdateCheckService
                         ? tEl.GetString() ?? string.Empty
                         : string.Empty;
 
-                    if (draft || !prerelease || !rawTag.Contains("-friend", StringComparison.OrdinalIgnoreCase))
+                    if (draft || !prerelease || !rawTag.Contains(channelTagMarker, StringComparison.OrdinalIgnoreCase))
                         continue;
 
                     string latestStr = rawTag.Trim().TrimStart('v', 'V');
@@ -308,7 +313,7 @@ public sealed class UpdateCheckService
                         ? (bodyEl.GetString() ?? string.Empty).Trim()
                         : string.Empty;
 
-                    (string? zipUrl, string? zipName, string? checksumsUrl) = FindFriendReleaseAssets(rel);
+                    (string? zipUrl, string? zipName, string? checksumsUrl) = FindChannelReleaseAssets(rel, channelAssetLabel);
                     if (string.IsNullOrWhiteSpace(zipUrl))
                         continue;
 
@@ -323,7 +328,7 @@ public sealed class UpdateCheckService
                     {
                         Success = true,
                         UpdateAvailable = isNewer,
-                        Channel = "friend",
+                        Channel = channelName,
                         PackageType = UpdatePackageType.Zip,
                         CurrentVersion = displayCurrent,
                         LatestVersion = latestStr,
@@ -344,7 +349,7 @@ public sealed class UpdateCheckService
             {
                 Success = true,
                 UpdateAvailable = false,
-                Channel = "friend",
+                Channel = channelName,
                 PackageType = UpdatePackageType.Zip,
                 CurrentVersion = displayCurrent,
                 LatestVersion = displayCurrent,
@@ -356,7 +361,7 @@ public sealed class UpdateCheckService
             LogEmitted?.Invoke(new LogEntry(
                 LogCategory.Info,
                 LocalizationService.Format("Log_UpdateCheckError", ex.Message)));
-            return new UpdateCheckResult { Success = false, Channel = "friend", CurrentVersion = displayCurrent };
+            return new UpdateCheckResult { Success = false, Channel = channelName, CurrentVersion = displayCurrent };
         }
     }
 
@@ -384,7 +389,7 @@ public sealed class UpdateCheckService
         return client;
     }
 
-    private static (string? zipUrl, string? zipName, string? checksumsUrl) FindFriendReleaseAssets(JsonElement rel)
+    private static (string? zipUrl, string? zipName, string? checksumsUrl) FindChannelReleaseAssets(JsonElement rel, string channelAssetLabel)
     {
         string? fallbackZipUrl = null;
         string? fallbackZipName = null;
@@ -414,7 +419,7 @@ public sealed class UpdateCheckService
                     fallbackZipName = name;
                 }
 
-                if (name.Contains("Friend", StringComparison.OrdinalIgnoreCase))
+                if (name.Contains(channelAssetLabel, StringComparison.OrdinalIgnoreCase))
                 {
                     preferredZipUrl = dl;
                     preferredZipName = name;
@@ -501,7 +506,7 @@ public sealed class UpdateCheckService
 
         if (split.Length > 1)
         {
-            Match m = Regex.Match(split[1], @"friend\.(\d+)", RegexOptions.IgnoreCase);
+            Match m = Regex.Match(split[1], @"(?:beta|dev|friend)\.(\d+)", RegexOptions.IgnoreCase);
             if (m.Success && int.TryParse(m.Groups[1].Value, out int buildNum))
             {
                 friendBuild = buildNum;
@@ -536,7 +541,7 @@ public sealed class UpdateCheckService
 
         string safeVer = SanitizeFileToken(update.LatestVersion);
         string targetFileName = update.PackageType == UpdatePackageType.Zip
-            ? $"LoL-Focus-Guard-Friend-{safeVer}.zip"
+            ? $"LoL-Focus-Guard-Channel-{safeVer}.zip"
             : $"LoL-Focus-Guard-Setup-{safeVer}.exe";
         string destPath = Path.Combine(tempDir, targetFileName);
         string checksumPath = Path.Combine(tempDir, $"SHA256SUMS-{safeVer}.txt");
@@ -778,13 +783,13 @@ public sealed class UpdateCheckService
 
             if (IsProtectedSystemDirectory(targetDir))
             {
-                error = $"Refused to update protected system directory: {targetDir}. Please install friend edition in {AppChannelService.GetDefaultFriendInstallDir()}";
+                error = $"Refused to update protected system directory: {targetDir}. Please install {AppChannelService.ChannelName} edition in {AppChannelService.GetDefaultChannelInstallDir(AppChannelService.CurrentChannel)}";
                 return false;
             }
 
             if (!HasDirectoryWriteAccess(targetDir))
             {
-                error = $"Directory is not writable without UAC: {targetDir}. Please move friend edition to {AppChannelService.GetDefaultFriendInstallDir()}";
+                error = $"Directory is not writable without UAC: {targetDir}. Please move {AppChannelService.ChannelName} edition to {AppChannelService.GetDefaultChannelInstallDir(AppChannelService.CurrentChannel)}";
                 return false;
             }
 

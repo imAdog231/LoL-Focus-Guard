@@ -262,15 +262,17 @@
     <sys:String x:Key="Log_ProfileImportFailed">Profil konnte nicht geladen werden: {0}</sys:String>
 
     <sys:String x:Key="Str_ChannelUnlockTitle">Testkanal freischalten</sys:String>
-    <sys:String x:Key="Str_ChannelUnlockDesc">Gib einen Einladungscode ein, um zum Friend-Testkanal zu wechseln (Vorabfunktionen &amp; Ein-Klick-Updates; oder 5× auf die Version unten links klicken).</sys:String>
+    <sys:String x:Key="Str_ChannelUnlockDesc">Gib einen Einladungscode ein, um zum Beta- oder Dev-Testkanal zu wechseln (Vorabfunktionen &amp; Ein-Klick-Updates; oder 5× auf die Version klicken).</sys:String>
     <sys:String x:Key="Str_ChannelUnlockBtn">Freischalten</sys:String>
     <sys:String x:Key="Str_ChannelUnlockInvalid">Ungültiger Code. Bitte prüfen und erneut versuchen.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveTitle">Friend-Testkanal aktiv</sys:String>
-    <sys:String x:Key="Str_ChannelFriendActiveDesc">Erhält Test-Updates und Vorab-Feature-Flags vom Friend-Kanal. Du kannst jederzeit zu Stable zurückkehren.</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateTitle">Auto-Update beim Start (Friend-Kanal)</sys:String>
-    <sys:String x:Key="Str_ChannelFriendAutoUpdateDesc">Lädt Friend-.zip-Updates beim Start automatisch herunter, prüft SHA-256 und startet neu.</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveTitle">Beta-Testkanal aktiv</sys:String>
+    <sys:String x:Key="Str_ChannelBetaActiveDesc">Erhält Test-Updates und Beta-Feature-Flags vom Beta-Kanal. Du kannst jederzeit zu Stable zurückkehren.</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveTitle">Dev-Testkanal aktiv</sys:String>
+    <sys:String x:Key="Str_ChannelDevActiveDesc">Erhält Updates vom Dev-Kanal mit allen Beta- und Dev-Feature-Flags aktiv. Du kannst jederzeit zu Stable zurückkehren.</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateTitle">Auto-Update beim Start (Testkanal)</sys:String>
+    <sys:String x:Key="Str_ChannelPreReleaseAutoUpdateDesc">Lädt Testkanal-.zip-Updates beim Start automatisch herunter, prüft SHA-256 und startet neu.</sys:String>
     <sys:String x:Key="Str_ChannelSwitchStableBtn">Zu Stable wechseln</sys:String>
-    <sys:String x:Key="Log_ChannelSwitchedFriend">Friend-Testkanal freigeschaltet und aktiviert.</sys:String>
+    <sys:String x:Key="Log_ChannelSwitchedPreRelease">Testkanal [{0}] freigeschaltet und aktiviert.</sys:String>
     <sys:String x:Key="Log_ChannelSwitchedStable">Zurück zum Stable-Kanal gewechselt.</sys:String>
 
     <sys:String x:Key="Str_AutoPlayAgainTitle">Auto-Play-Again nach Spielende</sys:String>
@@ -290,7 +292,7 @@
     <sys:String x:Key="Log_AutoHoverApplied">Champion vorgewählt: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoLockApplied">[{0}] mit {1}s Restzeit eingeloggt.</sys:String>
 
-    <sys:String x:Key="Str_FriendOnlyBadge">Nur Friend</sys:String>
+    <sys:String x:Key="Str_BetaBadge">Beta / Dev</sys:String>
     <sys:String x:Key="Str_RandomPoolTitle">Quick-Chat Zufallsspruch-Pool</sys:String>
     <sys:String x:Key="Str_RandomPoolDesc">Sendet per Hotkey im Spiel einen zufälligen Spruch aus der Liste (erfordert aktiven Quick-Chat).</sys:String>
     <sys:String x:Key="Str_RandomPoolAvoidRepeat">Wiederholung desselben Spruchs direkt nacheinander vermeiden</sys:String>

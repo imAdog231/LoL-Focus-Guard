@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using LoLFocusGuard.Services;
 
 namespace LoLFocusGuard;
 
@@ -41,6 +42,8 @@ public partial class App : Application
             Shutdown();
             return;
         }
+
+        AppChannelService.ApplyCommandLineOverride(e.Args);
 
         _wakeEvent = new EventWaitHandle(false, EventResetMode.AutoReset, WakeEventName);
         _shutdownCts = new CancellationTokenSource();

@@ -39,7 +39,7 @@ public partial class UpdatePromptDialog : Window
             ? LocalizationService.Get("Str_UpdateNotesEmpty")
             : update.ReleaseNotes;
 
-        bool supportsAutoUpdate = update.PackageType == UpdatePackageType.Zip && AppChannelService.IsFriendChannel;
+        bool supportsAutoUpdate = update.PackageType == UpdatePackageType.Zip && AppChannelService.IsPreReleaseChannel;
         if (!supportsAutoUpdate)
         {
             UpdateNowButton.Visibility = Visibility.Collapsed;
