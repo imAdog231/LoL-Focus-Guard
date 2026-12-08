@@ -379,4 +379,14 @@
     <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Sélection des champions : autoriser le pop-up</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">Autre arrière-plan : bloquer les pop-ups</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">Règles de pop-up par phase (Faille / ARAM)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">Transfert automatique du chef de salon</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerTitle">Transférer le chef de salon</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerDesc">Transfère automatiquement le rôle de chef à un autre membre et met en pause la file auto locale.</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetLabel">Cible prioritaire (optionnel)</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetHint">Entrez Riot ID (Nom#TAG) ou pseudo ; laisser vide pour le premier autre membre.</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallback">Si introuvable, transférer au premier autre membre</sys:String>
+    <sys:String x:Key="Str_AutoTransferAfterGame">Déclencher uniquement après retour de partie</sys:String>
+    <sys:String x:Key="Str_AutoTransferDelayLabel">Délai avant transfert (0 – 15 s)</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerSuccess">Chef de salon transféré à [{0}] et file auto locale en pause.</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerFailed">Échec du transfert de chef (HTTP {0}).</sys:String>
 </ResourceDictionary>

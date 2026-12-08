@@ -64,6 +64,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 - **`dev`（開發版，包含全部 `stable` + `beta` 功能）**：
   - `dev.sandbox`：Dev 通道實驗沙盒。
   - `dev.channel-matrix`：「系統設定」內的各版本通道功能對照面板（僅 `dev` 通道可見，直接連動 `FeatureFlags.GetFeatureMatrix()`）。
+  - `dev.auto-transfer-owner`：自動轉交房主（僅 `dev` 通道可見與啟用；轉交後暫停本機自動列隊）。
 
 ### 通道解鎖與介面佈局規範
 - **純隱藏密語觸發**：`stable` 正式版模式下，「系統設定」頁面**不得**顯示任何測試通道或解鎖輸入框；僅能透過連點左下角版本號標籤（`VersionLabel`）5 下開啟 `ChannelUnlockDialog`（SHA-256 雜湊比對）解鎖 `beta` 或 `dev`。進入 `beta` / `dev` 後才於「系統設定」顯示通道狀態與「切回正式版」按鈕。

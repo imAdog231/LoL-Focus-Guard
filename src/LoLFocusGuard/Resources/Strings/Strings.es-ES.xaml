@@ -379,4 +379,14 @@
     <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Selección de campeones: permitir emerger</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">Otro fondo: bloquear ventanas forzadas</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">Reglas de ventanas por fase (Grieta / ARAM)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">Transferir liderazgo automáticamente</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerTitle">Transferir liderazgo de sala</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerDesc">Transfiere el liderazgo a otro miembro automáticamente y pausa la cola automática local.</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetLabel">Objetivo prioritario (opcional)</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetHint">Ingresa Riot ID (Nombre#TAG) o nombre; déjalo vacío para elegir al primer miembro.</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallback">Si no se encuentra, transferir al primer miembro disponible</sys:String>
+    <sys:String x:Key="Str_AutoTransferAfterGame">Solo activar al volver de una partida</sys:String>
+    <sys:String x:Key="Str_AutoTransferDelayLabel">Retraso antes de transferir (0 – 15 s)</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerSuccess">Liderazgo transferido a [{0}] y cola automática pausada.</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerFailed">Error al transferir liderazgo (HTTP {0}).</sys:String>
 </ResourceDictionary>

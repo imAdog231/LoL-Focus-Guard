@@ -76,4 +76,11 @@ public sealed class AppSettings
     public string ZhuyinToggleHotkey { get; set; } = "Ctrl+Alt+T";
     public bool ZhuyinToggleOnlyInLol { get; set; } = true;
     public bool QuickChatAutoConvertSimplified { get; set; } = false;
+
+    // Dev-only: Auto Transfer Lobby Ownership
+    public bool AutoTransferOwnerEnabled { get; set; } = false;
+    public string AutoTransferOwnerTargetName { get; set; } = string.Empty;
+    public bool AutoTransferOwnerFallbackFirst { get; set; } = true;
+    public bool AutoTransferOwnerOnlyAfterGame { get; set; } = false;
+    public int AutoTransferOwnerDelaySeconds { get; set; } = 3;
 }

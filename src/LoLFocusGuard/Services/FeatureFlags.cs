@@ -13,6 +13,7 @@ public static class FeatureFlagKeys
     public const string QuickChatAutoSimplified = "beta.quickchat-auto-simplified";
     public const string DevSandbox = "dev.sandbox";
     public const string ChannelFeatureMatrix = "dev.channel-matrix";
+    public const string AutoTransferLobbyOwner = "dev.auto-transfer-owner";
 }
 
 public sealed record FeatureMatrixEntry(
@@ -31,7 +32,8 @@ public static class FeatureFlags
         [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Beta,
         [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Beta,
         [FeatureFlagKeys.DevSandbox] = AppChannel.Dev,
-        [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Dev
+        [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Dev,
+        [FeatureFlagKeys.AutoTransferLobbyOwner] = AppChannel.Dev
     };
 
     private static readonly Dictionary<string, (string NameKey, string? ConditionKey)> FlagDisplayMetadata =
@@ -43,7 +45,8 @@ public static class FeatureFlags
             [FeatureFlagKeys.ZhuyinTradSimpToggle] = ("Str_MatrixFeatZhuyinToggle", "Str_MatrixCondChineseUi"),
             [FeatureFlagKeys.QuickChatAutoSimplified] = ("Str_MatrixFeatAutoSimp", "Str_MatrixCondChineseUi"),
             [FeatureFlagKeys.DevSandbox] = ("Str_MatrixFeatDevSandbox", null),
-            [FeatureFlagKeys.ChannelFeatureMatrix] = ("Str_MatrixFeatChannelMatrix", null)
+            [FeatureFlagKeys.ChannelFeatureMatrix] = ("Str_MatrixFeatChannelMatrix", null),
+            [FeatureFlagKeys.AutoTransferLobbyOwner] = ("Str_MatrixFeatAutoTransferOwner", null)
         };
 
     private static readonly object SyncLock = new();

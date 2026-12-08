@@ -379,4 +379,14 @@
     <sys:String x:Key="Str_PopupPhaseChampSelectAllow">チャンピオン選択：前面表示を許可</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">その他のバックグラウンド：強制割り込みをブロック</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">SR / ARAM フェーズ別ポップアップ設定</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">ホスト権限の自動譲渡</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerTitle">ホスト権限の自動譲渡</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerDesc">ロビーのリーダーで他のメンバーがいる場合に自動でホストを譲渡し、自動キューを一時停止します。</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetLabel">優先ターゲット（任意）</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetHint">Riot ID（名前#タグ）またはサモナー名を入力（空欄で最初の他メンバーへ）。</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallback">対象が見つからない場合は最初の他メンバーに譲渡する</sys:String>
+    <sys:String x:Key="Str_AutoTransferAfterGame">試合終了後にロビーへ戻った時のみ発動</sys:String>
+    <sys:String x:Key="Str_AutoTransferDelayLabel">譲渡までの遅延時間（0 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerSuccess">ホスト権限を [{0}] に譲渡し、自動キューを一時停止しました。</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerFailed">ホスト権限の譲渡に失敗しました（HTTP {0}）。</sys:String>
 </ResourceDictionary>

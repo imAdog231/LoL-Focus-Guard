@@ -14,7 +14,8 @@
     "beta.zhuyin-toggle",
     "beta.quickchat-auto-simplified",
     "dev.sandbox",
-    "dev.channel-matrix"
+    "dev.channel-matrix",
+    "dev.auto-transfer-owner"
   ],
   "channelHighlights": [
     "Channel Feature Matrix panel in System Settings (Dev only)",

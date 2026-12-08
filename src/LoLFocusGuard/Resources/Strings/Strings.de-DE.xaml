@@ -379,4 +379,14 @@
     <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Champion-Auswahl: Popup erlauben</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">Sonstiger Hintergrund: Popups blockieren</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">SR / ARAM Popup-Regeln nach Phase</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">Lobby-Leitung automatisch übertragen</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerTitle">Lobby-Leitung automatisch übertragen</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerDesc">Überträgt die Leitung automatisch an ein anderes Mitglied und pausiert die lokale Auto-Queue.</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetLabel">Bevorzugtes Ziel (optional)</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetHint">Riot ID (Name#TAG) oder Beschwörername; leer lassen für das erste andere Mitglied.</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallback">Falls nicht gefunden, an das erste andere Mitglied übertragen</sys:String>
+    <sys:String x:Key="Str_AutoTransferAfterGame">Nur nach Spielende bei Rückkehr in die Lobby auslösen</sys:String>
+    <sys:String x:Key="Str_AutoTransferDelayLabel">Verzögerung vor Übertragung (0 – 15 s)</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerSuccess">Lobby-Leitung an [{0}] übertragen und Auto-Queue pausiert.</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerFailed">Übertragung der Lobby-Leitung fehlgeschlagen (HTTP {0}).</sys:String>
 </ResourceDictionary>

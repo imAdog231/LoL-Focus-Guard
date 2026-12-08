@@ -20,6 +20,7 @@ public partial class ProfileTransferDialog : Window
         FocusPopupPolicies,
         AutoAccept,
         PostGameAndPlayAgain,
+        FocusAutoTransferOwner,
         AramBenchToggle,
         AramChampion,
         AutoBanToggle,
@@ -380,6 +381,15 @@ public partial class ProfileTransferDialog : Window
             Title = LocalizationService.Get("Str_TransferSubPostGame"),
             Subtitle = _currentSettings.PostGameExemptionEnabled ? $"{_currentSettings.PostGameExemptionDurationSeconds}s" : "OFF"
         }, fqChecked);
+        if (FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner))
+        {
+            gFocus.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.FocusAutoTransferOwner,
+                Title = LocalizationService.Get("Str_AutoTransferOwnerTitle"),
+                Subtitle = _currentSettings.AutoTransferOwnerEnabled ? $"{_currentSettings.AutoTransferOwnerDelaySeconds}s" : "OFF"
+            }, fqChecked);
+        }
         gFocus.InitializeState();
         _groups.Add(gFocus);
 
@@ -571,6 +581,8 @@ public partial class ProfileTransferDialog : Window
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoAccept, Title = LocalizationService.Get("Str_TransferSubAutoAccept"), Subtitle = fq.AutoAcceptEnabled == true ? $"{fq.AutoAcceptDelaySeconds ?? 1.0:0.0}s" : "OFF" }, true);
             if (fq.PostGameExemptionEnabled.HasValue || fq.AutoPlayAgainEnabled.HasValue || fq.AutoRequeueEnabled.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.PostGameAndPlayAgain, Title = LocalizationService.Get("Str_TransferSubPostGame") }, true);
+            if (fq.AutoTransferOwnerEnabled.HasValue || fq.AutoTransferOwnerTargetName != null || fq.AutoTransferOwnerDelaySeconds.HasValue)
+                gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusAutoTransferOwner, Title = LocalizationService.Get("Str_AutoTransferOwnerTitle") }, true);
         }
         gFocus.InitializeState();
         _groups.Add(gFocus);
@@ -753,6 +765,9 @@ public partial class ProfileTransferDialog : Window
                         break;
                     case TransferNodeKind.PostGameAndPlayAgain:
                         sel.PostGameAndPlayAgain = true;
+                        break;
+                    case TransferNodeKind.FocusAutoTransferOwner:
+                        sel.FocusAutoTransferOwner = true;
                         break;
                     case TransferNodeKind.AramBenchToggle:
                         sel.AramBenchEnabledFlag = true;

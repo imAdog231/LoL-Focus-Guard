@@ -179,6 +179,14 @@ public partial class MainWindow : Window
         AutoBanSlider.Value = _settings.AutoBanConfirmRemainingSeconds;
         AutoBanValueText.Text = $"{_settings.AutoBanConfirmRemainingSeconds}s";
 
+        AutoTransferOwnerToggle.IsChecked = _settings.AutoTransferOwnerEnabled;
+        AutoTransferTargetBox.Text = _settings.AutoTransferOwnerTargetName ?? string.Empty;
+        AutoTransferFallbackCheck.IsChecked = _settings.AutoTransferOwnerFallbackFirst;
+        AutoTransferAfterGameCheck.IsChecked = _settings.AutoTransferOwnerOnlyAfterGame;
+        _settings.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
+        AutoTransferDelaySlider.Value = _settings.AutoTransferOwnerDelaySeconds;
+        AutoTransferDelayText.Text = $"{_settings.AutoTransferOwnerDelaySeconds}s";
+
         QuickChatKeyComboBox.ItemsSource = QuickChatService.SupportedKeys;
         QuickChatKeyComboBox.SelectedItem = "F9";
 
@@ -1306,10 +1314,50 @@ public partial class MainWindow : Window
         DevZhuyinToggleCard.Visibility = zhuyinUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevAutoSimplifiedPanel.Visibility = autoSimpUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevChannelMatrixCard.Visibility = AppChannelService.IsDevChannel ? Visibility.Visible : Visibility.Collapsed;
+        DevAutoTransferOwnerCard.Visibility = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         RefreshZhuyinStateUi();
         RefreshChannelMatrixUi();
+        SyncLcuAutoTransferSettings();
 
         ApplyFriendHotkeyServices();
+    }
+
+    private void SyncLcuAutoTransferSettings()
+    {
+        if (_lcuService == null) return;
+        bool unlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner);
+        _lcuService.AutoTransferOwnerEnabled = unlocked && _settings.AutoTransferOwnerEnabled;
+        _lcuService.AutoTransferOwnerTargetName = _settings.AutoTransferOwnerTargetName ?? string.Empty;
+        _lcuService.AutoTransferOwnerFallbackFirst = _settings.AutoTransferOwnerFallbackFirst;
+        _lcuService.AutoTransferOwnerOnlyAfterGame = _settings.AutoTransferOwnerOnlyAfterGame;
+        _lcuService.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
+    }
+
+    private void OnAutoTransferConfigChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        _settings.AutoTransferOwnerEnabled = AutoTransferOwnerToggle.IsChecked ?? false;
+        _settings.AutoTransferOwnerTargetName = AutoTransferTargetBox.Text?.Trim() ?? string.Empty;
+        _settings.AutoTransferOwnerFallbackFirst = AutoTransferFallbackCheck.IsChecked ?? true;
+        _settings.AutoTransferOwnerOnlyAfterGame = AutoTransferAfterGameCheck.IsChecked ?? false;
+
+        _settingsService.Save(_settings);
+        SyncLcuAutoTransferSettings();
+    }
+
+    private void OnAutoTransferDelayChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (AutoTransferDelayText == null) return;
+        int sec = Math.Clamp((int)Math.Round(e.NewValue), 0, 15);
+        AutoTransferDelayText.Text = $"{sec}s";
+
+        if (_isInitializing) return;
+        _settings.AutoTransferOwnerDelaySeconds = sec;
+        _settingsService.Save(_settings);
+        SyncLcuAutoTransferSettings();
     }
 
     private void RefreshChannelMatrixUi()
@@ -1811,6 +1859,13 @@ public partial class MainWindow : Window
         PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
         AutoPlayAgainToggle.IsChecked = _settings.AutoPlayAgainEnabled;
         AutoRequeueToggle.IsChecked = _settings.AutoRequeueEnabled;
+        AutoTransferOwnerToggle.IsChecked = _settings.AutoTransferOwnerEnabled;
+        AutoTransferTargetBox.Text = _settings.AutoTransferOwnerTargetName ?? string.Empty;
+        AutoTransferFallbackCheck.IsChecked = _settings.AutoTransferOwnerFallbackFirst;
+        AutoTransferAfterGameCheck.IsChecked = _settings.AutoTransferOwnerOnlyAfterGame;
+        _settings.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
+        AutoTransferDelaySlider.Value = _settings.AutoTransferOwnerDelaySeconds;
+        AutoTransferDelayText.Text = $"{_settings.AutoTransferOwnerDelaySeconds}s";
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoHoverToggle.IsChecked = _settings.AutoHoverEnabled;
         SelectComboBoxByTag(AutoHoverModeComboBox, _settings.AutoHoverMode.ToString());
@@ -1844,6 +1899,7 @@ public partial class MainWindow : Window
         _lcuService.AutoAcceptDelaySeconds = _settings.AutoAcceptDelaySeconds;
         _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
         _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
+        SyncLcuAutoTransferSettings();
         _champSelectService.UpdateSettings(_settings);
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         RefreshChannelUi();

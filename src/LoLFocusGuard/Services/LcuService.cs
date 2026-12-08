@@ -38,12 +38,20 @@ public sealed class LcuService : IDisposable
     private bool _requeueTriggeredAfterPlayAgain;
     private DateTime _endOfGameEnteredUtc = DateTime.MinValue;
     private DateTime _lobbyReturnedUtc = DateTime.MinValue;
+    private DateTime _lobbyLeaderSeenUtc = DateTime.MinValue;
+    private bool _ownershipTransferredThisLobby;
+    private bool _returnedFromGameForTransfer;
     private bool _disposed;
 
     public bool AutoAcceptEnabled { get; set; }
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;
     public bool AutoPlayAgainEnabled { get; set; }
     public bool AutoRequeueEnabled { get; set; }
+    public bool AutoTransferOwnerEnabled { get; set; }
+    public string AutoTransferOwnerTargetName { get; set; } = string.Empty;
+    public bool AutoTransferOwnerFallbackFirst { get; set; } = true;
+    public bool AutoTransferOwnerOnlyAfterGame { get; set; }
+    public int AutoTransferOwnerDelaySeconds { get; set; } = 3;
 
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
@@ -165,6 +173,9 @@ public sealed class LcuService : IDisposable
         _requeueTriggeredAfterPlayAgain = false;
         _endOfGameEnteredUtc = DateTime.MinValue;
         _lobbyReturnedUtc = DateTime.MinValue;
+        _lobbyLeaderSeenUtc = DateTime.MinValue;
+        _ownershipTransferredThisLobby = false;
+        _returnedFromGameForTransfer = false;
 
         if (!string.IsNullOrEmpty(reason))
         {
@@ -266,10 +277,21 @@ public sealed class LcuService : IDisposable
             _requeueTriggeredAfterPlayAgain = false;
             _endOfGameEnteredUtc = DateTime.MinValue;
             _lobbyReturnedUtc = DateTime.MinValue;
+            if (_currentPhase.Equals("InProgress", StringComparison.OrdinalIgnoreCase))
+            {
+                _returnedFromGameForTransfer = true;
+            }
+        }
+
+        if (!_currentPhase.Equals("Lobby", StringComparison.OrdinalIgnoreCase))
+        {
+            _lobbyLeaderSeenUtc = DateTime.MinValue;
+            _ownershipTransferredThisLobby = false;
         }
 
         if (_currentPhase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase))
         {
+            _returnedFromGameForTransfer = true;
             if (_endOfGameEnteredUtc == DateTime.MinValue)
             {
                 _endOfGameEnteredUtc = DateTime.UtcNow;
@@ -288,13 +310,21 @@ public sealed class LcuService : IDisposable
                 }
             }
         }
-        else if (_currentPhase.Equals("Lobby", StringComparison.OrdinalIgnoreCase) &&
-                 AutoRequeueEnabled &&
-                 _playAgainTriggeredForCurrentEnd &&
-                 !_requeueTriggeredAfterPlayAgain &&
-                 (DateTime.UtcNow - _lobbyReturnedUtc).TotalSeconds >= 1.5)
+        else if (_currentPhase.Equals("Lobby", StringComparison.OrdinalIgnoreCase))
         {
-            await TryAutoRequeueInLobbyAsync(client, ct);
+            if (AutoTransferOwnerEnabled && !_ownershipTransferredThisLobby)
+            {
+                await TryAutoTransferOwnershipAsync(client, ct);
+            }
+
+            if (AutoRequeueEnabled &&
+                !_ownershipTransferredThisLobby &&
+                _playAgainTriggeredForCurrentEnd &&
+                !_requeueTriggeredAfterPlayAgain &&
+                (DateTime.UtcNow - _lobbyReturnedUtc).TotalSeconds >= 1.5)
+            {
+                await TryAutoRequeueInLobbyAsync(client, ct);
+            }
         }
 
         if (!AutoAcceptEnabled)
@@ -348,6 +378,121 @@ public sealed class LcuService : IDisposable
                 _readyCheckAccepted = true;
                 EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoAccepted", delay));
             }
+        }
+    }
+
+    private async Task TryAutoTransferOwnershipAsync(HttpClient client, CancellationToken ct)
+    {
+        try
+        {
+            if (AutoTransferOwnerOnlyAfterGame && !_returnedFromGameForTransfer)
+                return;
+
+            using HttpResponseMessage lobbyResp = await client.GetAsync("/lol-lobby/v2/lobby", ct);
+            if (!lobbyResp.IsSuccessStatusCode) return;
+
+            string json = await lobbyResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            if (!root.TryGetProperty("localMember", out JsonElement lmEl))
+                return;
+
+            bool isLeader = lmEl.TryGetProperty("isLeader", out JsonElement ilEl) && ilEl.ValueKind == JsonValueKind.True;
+            if (!isLeader)
+            {
+                _lobbyLeaderSeenUtc = DateTime.MinValue;
+                return;
+            }
+
+            long localSummonerId = lmEl.TryGetProperty("summonerId", out JsonElement lsidEl) && lsidEl.TryGetInt64(out long lsid)
+                ? lsid
+                : 0;
+
+            var otherMembers = new List<(long SummonerId, string DisplayName, string GameName, string TagLine, string SummonerName)>();
+            if (root.TryGetProperty("members", out JsonElement membersEl) && membersEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement m in membersEl.EnumerateArray())
+                {
+                    long sid = m.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sv) ? sv : 0;
+                    if (sid <= 0 || sid == localSummonerId) continue;
+
+                    string gName = m.TryGetProperty("gameName", out JsonElement gnEl) ? gnEl.GetString() ?? string.Empty : string.Empty;
+                    string tLine = m.TryGetProperty("tagLine", out JsonElement tlEl) ? tlEl.GetString() ?? string.Empty : string.Empty;
+                    string sName = m.TryGetProperty("summonerName", out JsonElement snEl) ? snEl.GetString() ?? string.Empty : string.Empty;
+                    string display = !string.IsNullOrWhiteSpace(gName)
+                        ? (!string.IsNullOrWhiteSpace(tLine) ? $"{gName}#{tLine}" : gName)
+                        : (!string.IsNullOrWhiteSpace(sName) ? sName : $"#{sid}");
+
+                    otherMembers.Add((sid, display, gName, tLine, sName));
+                }
+            }
+
+            if (otherMembers.Count == 0)
+            {
+                _lobbyLeaderSeenUtc = DateTime.MinValue;
+                return;
+            }
+
+            if (_lobbyLeaderSeenUtc == DateTime.MinValue)
+            {
+                _lobbyLeaderSeenUtc = DateTime.UtcNow;
+            }
+
+            int delaySec = Math.Clamp(AutoTransferOwnerDelaySeconds, 0, 15);
+            if ((DateTime.UtcNow - _lobbyLeaderSeenUtc).TotalSeconds < delaySec)
+                return;
+
+            (long SummonerId, string DisplayName, string GameName, string TagLine, string SummonerName) chosen = default;
+            bool found = false;
+
+            string targetQuery = (AutoTransferOwnerTargetName ?? string.Empty).Trim();
+            if (!string.IsNullOrEmpty(targetQuery))
+            {
+                foreach (var member in otherMembers)
+                {
+                    if (member.DisplayName.Equals(targetQuery, StringComparison.OrdinalIgnoreCase) ||
+                        member.GameName.Equals(targetQuery, StringComparison.OrdinalIgnoreCase) ||
+                        member.SummonerName.Equals(targetQuery, StringComparison.OrdinalIgnoreCase))
+                    {
+                        chosen = member;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!found && (string.IsNullOrEmpty(targetQuery) || AutoTransferOwnerFallbackFirst))
+            {
+                chosen = otherMembers[0];
+                found = true;
+            }
+
+            if (!found || chosen.SummonerId <= 0)
+                return;
+
+            using HttpResponseMessage promoteResp = await client.PostAsync(
+                $"/lol-lobby/v2/lobby/members/{chosen.SummonerId}/promote",
+                null,
+                ct);
+
+            _ownershipTransferredThisLobby = true;
+            _returnedFromGameForTransfer = false;
+
+            if (promoteResp.IsSuccessStatusCode)
+            {
+                // Pause local auto-requeue so we don't conflict with the new lobby leader
+                _requeueTriggeredAfterPlayAgain = true;
+                EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoTransferOwnerSuccess", chosen.DisplayName));
+            }
+            else
+            {
+                EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoTransferOwnerFailed", (int)promoteResp.StatusCode));
+            }
+        }
+        catch
+        {
+            // Ignore transient lobby ownership transfer errors
         }
     }
 

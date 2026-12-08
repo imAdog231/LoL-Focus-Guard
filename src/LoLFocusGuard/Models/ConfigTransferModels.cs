@@ -29,6 +29,7 @@ public sealed class ConfigTransferSelection
     public bool FocusPopupPolicies { get; set; }
     public bool AutoAccept { get; set; }
     public bool PostGameAndPlayAgain { get; set; }
+    public bool FocusAutoTransferOwner { get; set; }
 
     // 2. ARAM Selection
     public bool AramBenchEnabledFlag { get; set; }
@@ -58,7 +59,7 @@ public sealed class ConfigTransferSelection
     public ConfigModules ToModulesMask()
     {
         ConfigModules mask = ConfigModules.None;
-        if (FocusGuard || FocusPopupPolicies || AutoAccept || PostGameAndPlayAgain)
+        if (FocusGuard || FocusPopupPolicies || AutoAccept || PostGameAndPlayAgain || FocusAutoTransferOwner)
             mask |= ConfigModules.FocusQueue;
         if (AramBenchEnabledFlag || SelectedAramChampionIds.Count > 0)
             mask |= ConfigModules.AramWishlist;
@@ -102,6 +103,11 @@ public sealed class FocusQueueSection
     public int? PostGameExemptionDurationSeconds { get; set; }
     public bool? AutoPlayAgainEnabled { get; set; }
     public bool? AutoRequeueEnabled { get; set; }
+    public bool? AutoTransferOwnerEnabled { get; set; }
+    public string? AutoTransferOwnerTargetName { get; set; }
+    public bool? AutoTransferOwnerFallbackFirst { get; set; }
+    public bool? AutoTransferOwnerOnlyAfterGame { get; set; }
+    public int? AutoTransferOwnerDelaySeconds { get; set; }
 }
 
 public sealed class AramWishlistSection

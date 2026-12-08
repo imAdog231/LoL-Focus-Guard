@@ -34,6 +34,7 @@ public static class ConfigTransferService
             sel.FocusPopupPolicies = true;
             sel.AutoAccept = true;
             sel.PostGameAndPlayAgain = true;
+            sel.FocusAutoTransferOwner = true;
         }
         if (modules.HasFlag(ConfigModules.AramWishlist))
         {
@@ -116,6 +117,11 @@ public static class ConfigTransferService
                                        bundle.FocusQueue.PostGameExemptionDurationSeconds.HasValue ||
                                        bundle.FocusQueue.AutoPlayAgainEnabled.HasValue ||
                                        bundle.FocusQueue.AutoRequeueEnabled.HasValue;
+            sel.FocusAutoTransferOwner = bundle.FocusQueue.AutoTransferOwnerEnabled.HasValue ||
+                                         bundle.FocusQueue.AutoTransferOwnerTargetName != null ||
+                                         bundle.FocusQueue.AutoTransferOwnerFallbackFirst.HasValue ||
+                                         bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.HasValue ||
+                                         bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue;
         }
         if (modules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
         {
@@ -215,7 +221,7 @@ public static class ConfigTransferService
             ExportedAtUtc = DateTime.UtcNow
         };
 
-        if (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain)
+        if (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner)
         {
             var fq = new FocusQueueSection();
             if (selection.FocusGuard)
@@ -242,6 +248,14 @@ public static class ConfigTransferService
                 fq.PostGameExemptionDurationSeconds = Math.Clamp(settings.PostGameExemptionDurationSeconds, 5, 120);
                 fq.AutoPlayAgainEnabled = settings.AutoPlayAgainEnabled;
                 fq.AutoRequeueEnabled = settings.AutoRequeueEnabled;
+            }
+            if (selection.FocusAutoTransferOwner)
+            {
+                fq.AutoTransferOwnerEnabled = settings.AutoTransferOwnerEnabled;
+                fq.AutoTransferOwnerTargetName = settings.AutoTransferOwnerTargetName;
+                fq.AutoTransferOwnerFallbackFirst = settings.AutoTransferOwnerFallbackFirst;
+                fq.AutoTransferOwnerOnlyAfterGame = settings.AutoTransferOwnerOnlyAfterGame;
+                fq.AutoTransferOwnerDelaySeconds = Math.Clamp(settings.AutoTransferOwnerDelaySeconds, 0, 15);
             }
             bundle.FocusQueue = fq;
         }
@@ -497,7 +511,7 @@ public static class ConfigTransferService
             Strategy = strategy
         };
 
-        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain))
+        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner))
         {
             if (selection.FocusGuard && bundle.FocusQueue.FocusGuardEnabled.HasValue)
             {
@@ -539,6 +553,19 @@ public static class ConfigTransferService
                     target.AutoPlayAgainEnabled = bundle.FocusQueue.AutoPlayAgainEnabled.Value;
                 if (bundle.FocusQueue.AutoRequeueEnabled.HasValue)
                     target.AutoRequeueEnabled = bundle.FocusQueue.AutoRequeueEnabled.Value;
+            }
+            if (selection.FocusAutoTransferOwner)
+            {
+                if (bundle.FocusQueue.AutoTransferOwnerEnabled.HasValue)
+                    target.AutoTransferOwnerEnabled = bundle.FocusQueue.AutoTransferOwnerEnabled.Value;
+                if (bundle.FocusQueue.AutoTransferOwnerTargetName != null)
+                    target.AutoTransferOwnerTargetName = bundle.FocusQueue.AutoTransferOwnerTargetName.Trim();
+                if (bundle.FocusQueue.AutoTransferOwnerFallbackFirst.HasValue)
+                    target.AutoTransferOwnerFallbackFirst = bundle.FocusQueue.AutoTransferOwnerFallbackFirst.Value;
+                if (bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.HasValue)
+                    target.AutoTransferOwnerOnlyAfterGame = bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.Value;
+                if (bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue)
+                    target.AutoTransferOwnerDelaySeconds = Math.Clamp(bundle.FocusQueue.AutoTransferOwnerDelaySeconds.Value, 0, 15);
             }
 
             summary.AppliedModules |= ConfigModules.FocusQueue;

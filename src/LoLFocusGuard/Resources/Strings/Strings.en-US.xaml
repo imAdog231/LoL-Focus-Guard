@@ -379,4 +379,14 @@
     <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Champ Select: Allow client to pop up</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">Other Background: Block forced popups</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">SR &amp; ARAM Per-Phase Popup Rules</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">Auto Transfer Lobby Ownership</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerTitle">Auto Transfer Lobby Ownership</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerDesc">Automatically promotes another lobby member to party leader when you are leader, and pauses local auto-requeue to avoid conflicts.</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetLabel">Priority Target (Optional)</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetHint">Enter Riot ID (Name#TAG) or Summoner Name; leave empty to promote the first other member.</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallback">Fallback to the first other member if target is not in lobby</sys:String>
+    <sys:String x:Key="Str_AutoTransferAfterGame">Only trigger after returning from a game (End-of-Game / Play Again)</sys:String>
+    <sys:String x:Key="Str_AutoTransferDelayLabel">Delay after becoming leader / returning (0 – 15 s)</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerSuccess">Transferred lobby ownership to [{0}] and paused local auto-requeue.</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerFailed">Failed to transfer lobby ownership (HTTP {0}).</sys:String>
 </ResourceDictionary>

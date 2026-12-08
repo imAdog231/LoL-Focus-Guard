@@ -379,4 +379,14 @@
     <sys:String x:Key="Str_PopupPhaseChampSelectAllow">选人阶段：允许弹出／拉回前台</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">其他后台强制弹窗：拦截抢焦点</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">召唤师峡谷 / 大乱斗各阶段弹窗规则</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">自动转交房主</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerTitle">自动转交房主（Auto Transfer Ownership）</sys:String>
+    <sys:String x:Key="Str_AutoTransferOwnerDesc">身为房主且房间内有其他成员时自动转交房主权限，转交后会暂停本机自动排队以免冲突。</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetLabel">优先指定对象（选填）</sys:String>
+    <sys:String x:Key="Str_AutoTransferTargetHint">输入 Riot ID（名称#标签）或召唤师名称；留空则直接转交给第一位其他成员。</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallback">找不到指定对象时，自动改为转交给第一位其他成员</sys:String>
+    <sys:String x:Key="Str_AutoTransferAfterGame">仅在对局结束返回房间后触发</sys:String>
+    <sys:String x:Key="Str_AutoTransferDelayLabel">进入房间／返回后延迟秒数（0 ～ 15 秒）</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerSuccess">已自动将房主转交给 [{0}]，并暂停本机自动排队。</sys:String>
+    <sys:String x:Key="Log_AutoTransferOwnerFailed">自动转交房主失败（HTTP {0}）。</sys:String>
 </ResourceDictionary>
