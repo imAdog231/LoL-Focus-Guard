@@ -65,7 +65,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
   - `beta.postgame-honor-report`：左側導覽列獨立分頁「自動按讚與自動舉報」（結算自動按讚策略與防呆保護之指定對象自動舉報）。
 - **`dev`（開發版，包含全部 `stable` + `beta` 功能）**：
   - `dev.sandbox`：Dev 通道實驗沙盒。
-  - `dev.channel-matrix`：「系統設定」內的各版本通道功能對照面板（僅 `dev` 通道可見，直接連動 `FeatureFlags.GetFeatureMatrix()`）。
+  - `dev.channel-matrix`：「系統設定」內的各版本通道功能對照面板（`stable` 隱藏；`beta` 僅顯示 `Stable` / `Beta` 兩欄並嚴格過濾隱藏所有 `Dev` 欄位、徽章與專屬功能；`dev` 完整顯示 `Stable` / `Beta` / `Dev` 三欄與全部項目）。
   - `dev.auto-transfer-owner`：自動轉交房主（僅 `dev` 通道可見與啟用；轉交後暫停本機自動列隊）。
 
 ### 通道解鎖與介面佈局規範

@@ -339,6 +339,7 @@
 
     <sys:String x:Key="Str_ChannelMatrixTitle">版本通道功能矩阵（Channel Feature Matrix）</sys:String>
     <sys:String x:Key="Str_ChannelMatrixDesc">直接联动程序内置 FeatureFlags 注册表，实时对照正式版、测试版与开发版的功能开放状态。</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDescBeta">直接联动程序内置 FeatureFlags 注册表，实时对照正式版与测试版的功能开放状态。</sys:String>
     <sys:String x:Key="Str_MatrixColFeature">功能项目</sys:String>
     <sys:String x:Key="Str_MatrixColStable">正式版 (Stable)</sys:String>
     <sys:String x:Key="Str_MatrixColBeta">测试版 (Beta)</sys:String>

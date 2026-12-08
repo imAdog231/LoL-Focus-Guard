@@ -339,6 +339,7 @@
 
     <sys:String x:Key="Str_ChannelMatrixTitle">Kanal-Funktionsmatrix</sys:String>
     <sys:String x:Key="Str_ChannelMatrixDesc">Automatisch mit FeatureFlags synchronisiert für Stable, Beta und Dev.</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDescBeta">Automatisch mit FeatureFlags synchronisiert für Stable und Beta.</sys:String>
     <sys:String x:Key="Str_MatrixColFeature">Funktion</sys:String>
     <sys:String x:Key="Str_MatrixColStable">Stable</sys:String>
     <sys:String x:Key="Str_MatrixColBeta">Beta</sys:String>

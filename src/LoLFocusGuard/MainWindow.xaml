@@ -2529,7 +2529,9 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="{DynamicResource Str_ChannelMatrixTitle}" FontSize="14.5" FontWeight="SemiBold" />
-                                    <Border Margin="8,0,0,0"
+                                    <Border x:Name="ChannelMatrixDevBadge"
+                                            Visibility="Collapsed"
+                                            Margin="8,0,0,0"
                                             Padding="7,1"
                                             CornerRadius="4"
                                             Background="{DynamicResource AccentSelectedBg}"
@@ -2539,7 +2541,8 @@
                                         <TextBlock Text="{DynamicResource Str_DevBadge}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentSelectedText}" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="{DynamicResource Str_ChannelMatrixDesc}"
+                                <TextBlock x:Name="ChannelMatrixDescText"
+                                           Text="{DynamicResource Str_ChannelMatrixDesc}"
                                            FontSize="12"
                                            Foreground="{DynamicResource TextSecondary}"
                                            TextWrapping="Wrap"
@@ -2557,7 +2560,7 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="96" />
                                                 <ColumnDefinition Width="96" />
-                                                <ColumnDefinition Width="96" />
+                                                <ColumnDefinition x:Name="MatrixDevHeaderCol" Width="96" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0"
                                                        Text="{DynamicResource Str_MatrixColFeature}"
@@ -2579,7 +2582,8 @@
                                                        Foreground="{DynamicResource TextSecondary}"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center" />
-                                            <Border Grid.Column="3"
+                                            <Border x:Name="MatrixDevHeaderCell"
+                                                    Grid.Column="3"
                                                     Background="{DynamicResource AccentSelectedBg}"
                                                     BorderBrush="{DynamicResource AccentTeal}"
                                                     BorderThickness="1"
@@ -2607,7 +2611,7 @@
                                                                 <ColumnDefinition Width="*" />
                                                                 <ColumnDefinition Width="96" />
                                                                 <ColumnDefinition Width="96" />
-                                                                <ColumnDefinition Width="96" />
+                                                                <ColumnDefinition Width="{Binding DevColumnWidth}" />
                                                             </Grid.ColumnDefinitions>
                                                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
                                                                 <TextBlock Text="{Binding FeatureName}"
@@ -2637,6 +2641,7 @@
                                                                        HorizontalAlignment="Center"
                                                                        VerticalAlignment="Center" />
                                                             <Border Grid.Column="3"
+                                                                    Visibility="{Binding DevColumnVisibility}"
                                                                     Background="{DynamicResource AccentSelectedBg}"
                                                                     CornerRadius="4"
                                                                     Padding="0,2"

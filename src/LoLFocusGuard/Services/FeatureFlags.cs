@@ -36,7 +36,7 @@ public static class FeatureFlags
         [FeatureFlagKeys.ChampSelectAutoChat] = AppChannel.Beta,
         [FeatureFlagKeys.PostGameHonorReport] = AppChannel.Beta,
         [FeatureFlagKeys.DevSandbox] = AppChannel.Dev,
-        [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Dev,
+        [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Beta,
         [FeatureFlagKeys.AutoTransferLobbyOwner] = AppChannel.Dev
     };
 
@@ -80,6 +80,11 @@ public static class FeatureFlags
 
     public static IReadOnlyList<FeatureMatrixEntry> GetFeatureMatrix()
     {
+        return GetVisibleFeatureMatrix(AppChannel.Dev);
+    }
+
+    public static IReadOnlyList<FeatureMatrixEntry> GetVisibleFeatureMatrix(AppChannel maxChannel)
+    {
         var entries = new List<FeatureMatrixEntry>
         {
             new("core.baseline", "Str_MatrixFeatCoreBaseline", AppChannel.Stable, null)
@@ -87,6 +92,9 @@ public static class FeatureFlags
 
         foreach ((string key, AppChannel minChannel) in FlagMinimumChannel)
         {
+            if (minChannel > maxChannel)
+                continue;
+
             if (FlagDisplayMetadata.TryGetValue(key, out var meta))
             {
                 entries.Add(new FeatureMatrixEntry(key, meta.NameKey, minChannel, meta.ConditionKey));

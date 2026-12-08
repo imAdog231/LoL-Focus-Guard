@@ -339,6 +339,7 @@
 
     <sys:String x:Key="Str_ChannelMatrixTitle">채널별 기능 매트릭스</sys:String>
     <sys:String x:Key="Str_ChannelMatrixDesc">FeatureFlags 등록 정보와 자동 동기화되어 Stable / Beta / Dev 채널별 기능 지원 여부를 표시합니다.</sys:String>
+    <sys:String x:Key="Str_ChannelMatrixDescBeta">FeatureFlags 등록 정보와 자동 동기화되어 Stable / Beta 채널별 기능 지원 여부를 표시합니다.</sys:String>
     <sys:String x:Key="Str_MatrixColFeature">기능</sys:String>
     <sys:String x:Key="Str_MatrixColStable">Stable</sys:String>
     <sys:String x:Key="Str_MatrixColBeta">Beta</sys:String>

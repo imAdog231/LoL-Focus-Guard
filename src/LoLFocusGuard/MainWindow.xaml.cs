@@ -70,6 +70,8 @@ public partial class MainWindow : Window
         public Brush StableBrush { get; init; } = Brushes.Gray;
         public Brush BetaBrush { get; init; } = Brushes.Gray;
         public Brush DevBrush { get; init; } = Brushes.Teal;
+        public GridLength DevColumnWidth { get; init; } = new(96);
+        public Visibility DevColumnVisibility { get; init; } = Visibility.Visible;
     }
 
     private readonly ObservableCollection<LogEntry> _logs = new();
@@ -1516,7 +1518,7 @@ public partial class MainWindow : Window
         FriendMultiSearchCard.Visibility = multiSearchUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevZhuyinToggleCard.Visibility = zhuyinUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevAutoSimplifiedPanel.Visibility = autoSimpUnlocked ? Visibility.Visible : Visibility.Collapsed;
-        DevChannelMatrixCard.Visibility = AppChannelService.IsDevChannel ? Visibility.Visible : Visibility.Collapsed;
+        DevChannelMatrixCard.Visibility = AppChannelService.IsPreReleaseChannel ? Visibility.Visible : Visibility.Collapsed;
         DevAutoTransferOwnerCard.Visibility = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner)
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -1650,11 +1652,18 @@ public partial class MainWindow : Window
     private void RefreshChannelMatrixUi()
     {
         if (ChannelMatrixItems == null) return;
-        if (!AppChannelService.IsDevChannel)
+        AppChannel currentChannel = AppChannelService.CurrentChannel;
+        if (currentChannel == AppChannel.Stable)
         {
             ChannelMatrixItems.ItemsSource = null;
             return;
         }
+
+        bool isDev = currentChannel == AppChannel.Dev;
+        ChannelMatrixDevBadge.Visibility = isDev ? Visibility.Visible : Visibility.Collapsed;
+        ChannelMatrixDescText.Text = LocalizationService.Get(isDev ? "Str_ChannelMatrixDesc" : "Str_ChannelMatrixDescBeta");
+        MatrixDevHeaderCol.Width = isDev ? new GridLength(96) : new GridLength(0);
+        MatrixDevHeaderCell.Visibility = isDev ? Visibility.Visible : Visibility.Collapsed;
 
         Brush enabledBrush = TryFindResource("AccentTeal") as Brush
             ?? new SolidColorBrush(Color.FromRgb(45, 212, 191));
@@ -1662,7 +1671,7 @@ public partial class MainWindow : Window
             ?? new SolidColorBrush(Color.FromRgb(148, 163, 184));
 
         var rows = new List<ChannelMatrixRowView>();
-        foreach (FeatureMatrixEntry entry in FeatureFlags.GetFeatureMatrix())
+        foreach (FeatureMatrixEntry entry in FeatureFlags.GetVisibleFeatureMatrix(currentChannel))
         {
             bool onStable = AppChannel.Stable >= entry.MinimumChannel;
             bool onBeta = AppChannel.Beta >= entry.MinimumChannel;
@@ -1682,7 +1691,9 @@ public partial class MainWindow : Window
                 DevMark = onDev ? "✓" : "—",
                 StableBrush = onStable ? enabledBrush : disabledBrush,
                 BetaBrush = onBeta ? enabledBrush : disabledBrush,
-                DevBrush = onDev ? enabledBrush : disabledBrush
+                DevBrush = onDev ? enabledBrush : disabledBrush,
+                DevColumnWidth = isDev ? new GridLength(96) : new GridLength(0),
+                DevColumnVisibility = isDev ? Visibility.Visible : Visibility.Collapsed
             });
         }
 
