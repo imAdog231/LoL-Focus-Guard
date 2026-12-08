@@ -194,4 +194,21 @@
 • Startup &amp; Manual Update Checker: Automatically checks GitHub Releases on startup with one-click browser download and Skip Version support.
 
 • Slimmer Installer &amp; Auto VirusTotal CI: Setup.exe now shares a single .NET 8 runtime payload for a much smaller download.</sys:String>
+    <sys:String x:Key="Str_FeedbackBtn">Feedback</sys:String>
+    <sys:String x:Key="Str_FeedbackCardTitle">Feedback &amp; Bug Report</sys:String>
+    <sys:String x:Key="Str_FeedbackCardDesc">Report a bug or suggest a feature with optional privacy-masked system diagnostics.</sys:String>
+    <sys:String x:Key="Str_FeedbackTitle">Feedback &amp; Bug Report</sys:String>
+    <sys:String x:Key="Str_FeedbackSubtitle">Select a report type, describe what happened, and review any attached diagnostics before sharing.</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeLabel">Report Type</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeBug">Bug Report</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeFeature">Feature Request</sys:String>
+    <sys:String x:Key="Str_FeedbackDescLabel">Description</sys:String>
+    <sys:String x:Key="Str_FeedbackIncludeDiag">Attach privacy-masked system &amp; event diagnostics</sys:String>
+    <sys:String x:Key="Str_FeedbackPreviewLabel">Diagnostics Preview (Editable — personal paths &amp; usernames masked)</sys:String>
+    <sys:String x:Key="Str_FeedbackCopy">Copy Report</sys:String>
+    <sys:String x:Key="Str_FeedbackExport">Export Log...</sys:String>
+    <sys:String x:Key="Str_FeedbackOpenGitHub">Open GitHub Issue</sys:String>
+    <sys:String x:Key="Str_FeedbackCopied">Report copied to clipboard.</sys:String>
+    <sys:String x:Key="Str_FeedbackExported">Exported report to {0}.</sys:String>
+    <sys:String x:Key="Str_FeedbackCopiedForGitHub">Diagnostics were long, so full text was copied to clipboard (press Ctrl+V in GitHub).</sys:String>
 </ResourceDictionary>

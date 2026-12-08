@@ -194,4 +194,21 @@
 • 啟動自動檢查更新：背景自動比對 GitHub 最新版本，支援一鍵瀏覽器下載、略過此版本與手動檢查更新。
 
 • 安裝檔大幅瘦身：Setup.exe 改為共用單一 .NET 8 執行環境，下載體積更輕巧。</sys:String>
+    <sys:String x:Key="Str_FeedbackBtn">回報建議</sys:String>
+    <sys:String x:Key="Str_FeedbackCardTitle">問題回報與建議</sys:String>
+    <sys:String x:Key="Str_FeedbackCardDesc">回報 Bug 或提出功能建議，可選擇附帶已自動遮罩個資的系統與事件診斷報告。</sys:String>
+    <sys:String x:Key="Str_FeedbackTitle">問題回報與建議</sys:String>
+    <sys:String x:Key="Str_FeedbackSubtitle">選擇回報類型並填寫說明；送出前可完整檢視並編輯下方附帶的診斷資訊。</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeLabel">回報類型</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeBug">Bug 回報</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeFeature">功能建議</sys:String>
+    <sys:String x:Key="Str_FeedbackDescLabel">問題或建議說明</sys:String>
+    <sys:String x:Key="Str_FeedbackIncludeDiag">附帶自動蒐集的系統與事件診斷資訊（已遮罩個資）</sys:String>
+    <sys:String x:Key="Str_FeedbackPreviewLabel">診斷內容預覽（可自由檢視與編輯 — 已遮罩路徑與帳號）</sys:String>
+    <sys:String x:Key="Str_FeedbackCopy">複製診斷報告</sys:String>
+    <sys:String x:Key="Str_FeedbackExport">匯出診斷檔...</sys:String>
+    <sys:String x:Key="Str_FeedbackOpenGitHub">前往 GitHub 回報</sys:String>
+    <sys:String x:Key="Str_FeedbackCopied">已複製完整回報內容至剪貼簿。</sys:String>
+    <sys:String x:Key="Str_FeedbackExported">已匯出診斷報告至 {0}。</sys:String>
+    <sys:String x:Key="Str_FeedbackCopiedForGitHub">診斷內容較長，已自動複製至剪貼簿，請於 GitHub 頁面按 Ctrl+V 貼上。</sys:String>
 </ResourceDictionary>

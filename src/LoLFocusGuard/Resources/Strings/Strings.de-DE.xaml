@@ -194,4 +194,21 @@
 • Automatische Update-Prüfung beim Start: Prüft GitHub Releases mit direktem Download.
 
 • Schlankerer Installer: Setup.exe teilt eine einzige .NET 8 Laufzeit.</sys:String>
+    <sys:String x:Key="Str_FeedbackBtn">Feedback</sys:String>
+    <sys:String x:Key="Str_FeedbackCardTitle">Feedback &amp; Fehlerbericht</sys:String>
+    <sys:String x:Key="Str_FeedbackCardDesc">Melde einen Fehler oder schlage eine Funktion vor – optional mit anonymisierter Systemdiagnose.</sys:String>
+    <sys:String x:Key="Str_FeedbackTitle">Feedback &amp; Fehlerbericht</sys:String>
+    <sys:String x:Key="Str_FeedbackSubtitle">Wähle den Berichtstyp, beschreibe das Anliegen und prüfe vorab die angehängten Diagnosedaten.</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeLabel">Berichtstyp</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeBug">Fehlerbericht</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeFeature">Funktionswunsch</sys:String>
+    <sys:String x:Key="Str_FeedbackDescLabel">Beschreibung</sys:String>
+    <sys:String x:Key="Str_FeedbackIncludeDiag">Anonymisierte System- &amp; Ereignisdiagnose anhängen</sys:String>
+    <sys:String x:Key="Str_FeedbackPreviewLabel">Diagnosevorschau (bearbeitbar — Pfade &amp; Benutzernamen maskiert)</sys:String>
+    <sys:String x:Key="Str_FeedbackCopy">Bericht kopieren</sys:String>
+    <sys:String x:Key="Str_FeedbackExport">Log exportieren...</sys:String>
+    <sys:String x:Key="Str_FeedbackOpenGitHub">GitHub Issue öffnen</sys:String>
+    <sys:String x:Key="Str_FeedbackCopied">Bericht in die Zwischenablage kopiert.</sys:String>
+    <sys:String x:Key="Str_FeedbackExported">Bericht nach {0} exportiert.</sys:String>
+    <sys:String x:Key="Str_FeedbackCopiedForGitHub">Diagnose zu lang – vollständig in Zwischenablage kopiert (Strg+V auf GitHub).</sys:String>
 </ResourceDictionary>

@@ -194,4 +194,21 @@
 • 시작 시 자동 업데이트 확인: GitHub Releases를 자동 확인하여 원클릭 다운로드 및 버전 건너뛰기 제공.
 
 • 가벼운 설치 프로그램: 단일 .NET 8 런타임 공유로 Setup.exe 용량 대폭 감소.</sys:String>
+    <sys:String x:Key="Str_FeedbackBtn">피드백</sys:String>
+    <sys:String x:Key="Str_FeedbackCardTitle">버그 제보 및 기능 제안</sys:String>
+    <sys:String x:Key="Str_FeedbackCardDesc">개인정보가 마스킹된 시스템 진단 정보와 함께 버그를 제보하거나 기능을 제안할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_FeedbackTitle">버그 제보 및 기능 제안</sys:String>
+    <sys:String x:Key="Str_FeedbackSubtitle">유형을 선택하고 내용을 입력하세요. 첨부되는 진단 정보는 공유 전에 직접 확인하고 수정할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeLabel">제보 유형</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeBug">버그 제보</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeFeature">기능 제안</sys:String>
+    <sys:String x:Key="Str_FeedbackDescLabel">상세 설명</sys:String>
+    <sys:String x:Key="Str_FeedbackIncludeDiag">개인정보가 마스킹된 시스템 및 이벤트 진단 첨부</sys:String>
+    <sys:String x:Key="Str_FeedbackPreviewLabel">진단 미리보기 (편집 가능 — 개인 경로 및 사용자명 마스킹됨)</sys:String>
+    <sys:String x:Key="Str_FeedbackCopy">보고서 복사</sys:String>
+    <sys:String x:Key="Str_FeedbackExport">로그 내보내기...</sys:String>
+    <sys:String x:Key="Str_FeedbackOpenGitHub">GitHub Issue 열기</sys:String>
+    <sys:String x:Key="Str_FeedbackCopied">보고서가 클립보드에 복사되었습니다.</sys:String>
+    <sys:String x:Key="Str_FeedbackExported">진단 보고서를 {0}(으)로 내보냈습니다.</sys:String>
+    <sys:String x:Key="Str_FeedbackCopiedForGitHub">진단 내용이 길어 클립보드에 복사했습니다 (GitHub에서 Ctrl+V로 붙여넣기).</sys:String>
 </ResourceDictionary>

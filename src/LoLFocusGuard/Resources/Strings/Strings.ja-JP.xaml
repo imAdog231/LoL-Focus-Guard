@@ -194,4 +194,21 @@
 • 自動アップデート確認：起動時に GitHub Releases を自動確認し、ワンクリックでダウンロード可能。
 
 • 軽量インストーラー：Setup.exe が単一の .NET 8 ランタイムを共有し、容量を大幅削減。</sys:String>
+    <sys:String x:Key="Str_FeedbackBtn">フィードバック</sys:String>
+    <sys:String x:Key="Str_FeedbackCardTitle">バグ報告と機能リクエスト</sys:String>
+    <sys:String x:Key="Str_FeedbackCardDesc">個人情報をマスクしたシステム診断情報を添えて、バグ報告や機能提案を行えます。</sys:String>
+    <sys:String x:Key="Str_FeedbackTitle">バグ報告と機能リクエスト</sys:String>
+    <sys:String x:Key="Str_FeedbackSubtitle">種類を選んで内容を入力してください。添付される診断情報は送信前に確認・編集できます。</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeLabel">報告の種類</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeBug">バグ報告</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeFeature">機能リクエスト</sys:String>
+    <sys:String x:Key="Str_FeedbackDescLabel">詳細説明</sys:String>
+    <sys:String x:Key="Str_FeedbackIncludeDiag">プライバシー保護済みのシステム・イベント診断を添付する</sys:String>
+    <sys:String x:Key="Str_FeedbackPreviewLabel">診断プレビュー（編集可 — 個人パス・ユーザー名をマスク済み）</sys:String>
+    <sys:String x:Key="Str_FeedbackCopy">レポートをコピー</sys:String>
+    <sys:String x:Key="Str_FeedbackExport">ログを書き出す...</sys:String>
+    <sys:String x:Key="Str_FeedbackOpenGitHub">GitHub Issue を開く</sys:String>
+    <sys:String x:Key="Str_FeedbackCopied">レポートをクリップボードにコピーしました。</sys:String>
+    <sys:String x:Key="Str_FeedbackExported">診断ログを {0} に書き出しました。</sys:String>
+    <sys:String x:Key="Str_FeedbackCopiedForGitHub">診断内容が長いためクリップボードにコピーしました（GitHub で Ctrl+V で貼り付けてください）。</sys:String>
 </ResourceDictionary>

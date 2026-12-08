@@ -1045,6 +1045,19 @@ public partial class MainWindow : Window
         dialog.ShowDialog();
     }
 
+    private void OnOpenFeedbackClick(object sender, RoutedEventArgs e)
+    {
+        string diagnostics = DiagnosticsService.BuildDiagnosticsReport(
+            _settings,
+            _isAdminMode,
+            _lolDetected,
+            _lcuConnected,
+            _lcuPhase,
+            _logs);
+        FeedbackDialog dialog = new(diagnostics) { Owner = this };
+        dialog.ShowDialog();
+    }
+
     public void RestoreWindowFromExternalWake()
     {
         RestoreFromTray();

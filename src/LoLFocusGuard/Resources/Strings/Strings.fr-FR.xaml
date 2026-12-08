@@ -194,4 +194,21 @@
 • Vérification automatique des mises à jour au démarrage avec téléchargement direct.
 
 • Installateur plus léger : Setup.exe partage désormais un seul runtime .NET 8.</sys:String>
+    <sys:String x:Key="Str_FeedbackBtn">Signaler</sys:String>
+    <sys:String x:Key="Str_FeedbackCardTitle">Commentaires et signalement</sys:String>
+    <sys:String x:Key="Str_FeedbackCardDesc">Signalez un bug ou proposez une fonctionnalité avec des diagnostics système anonymisés.</sys:String>
+    <sys:String x:Key="Str_FeedbackTitle">Commentaires et signalement</sys:String>
+    <sys:String x:Key="Str_FeedbackSubtitle">Choisissez le type de retour, décrivez la situation et vérifiez les diagnostics avant partage.</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeLabel">Type de retour</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeBug">Signalement de bug</sys:String>
+    <sys:String x:Key="Str_FeedbackTypeFeature">Suggestion</sys:String>
+    <sys:String x:Key="Str_FeedbackDescLabel">Description</sys:String>
+    <sys:String x:Key="Str_FeedbackIncludeDiag">Joindre les diagnostics système et événements (données masquées)</sys:String>
+    <sys:String x:Key="Str_FeedbackPreviewLabel">Aperçu des diagnostics (modifiable — chemins et noms masqués)</sys:String>
+    <sys:String x:Key="Str_FeedbackCopy">Copier le rapport</sys:String>
+    <sys:String x:Key="Str_FeedbackExport">Exporter le journal...</sys:String>
+    <sys:String x:Key="Str_FeedbackOpenGitHub">Ouvrir une Issue GitHub</sys:String>
+    <sys:String x:Key="Str_FeedbackCopied">Rapport copié dans le presse-papiers.</sys:String>
+    <sys:String x:Key="Str_FeedbackExported">Rapport exporté vers {0}.</sys:String>
+    <sys:String x:Key="Str_FeedbackCopiedForGitHub">Diagnostics longs copiés dans le presse-papiers (Ctrl+V sur GitHub).</sys:String>
 </ResourceDictionary>
