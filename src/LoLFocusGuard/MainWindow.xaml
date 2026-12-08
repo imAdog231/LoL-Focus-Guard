@@ -336,7 +336,8 @@
                                            FontFamily="Consolas"
                                            FontSize="11"
                                            Foreground="#64748B"
-                                           Cursor="Hand"
+                                           Background="Transparent"
+                                           Cursor="Arrow"
                                            VerticalAlignment="Center"
                                            MouseLeftButtonDown="OnVersionLabelMouseDown" />
                                 <StackPanel x:Name="SidebarActionButtonsPanel"
