@@ -18,8 +18,8 @@ public enum AppChannel
 
 public static class AppChannelService
 {
-    private const string BetaUnlockSha256Hex = "4db03a277cfb9ef4c68b4c9780470eee479abacb5fd01b8a2c2b3cb955998e87";
-    private const string DevUnlockSha256Hex = "e245429528b53c96f869511c9dc4a44df58bbfafcc413afa40251861bdab99ea";
+    private const string BetaUnlockSha256Hex = "407e689ef089f63bd7ae1c3b26d977b01009ced0421d385620c745e0e5a0f9a6";
+    private const string DevUnlockSha256Hex = "6a0ed916c5787ccdce84bde0ad8b1cb66356936283fde48b6389e633ea531ec1";
 
     private sealed class ChannelConfigFile
     {
