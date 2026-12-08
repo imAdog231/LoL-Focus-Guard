@@ -94,7 +94,7 @@
 <td width="50%" valign="top">
 
 ### 🎨 4 套主題配色與 8 國語言
-支援即時切換 **Strata 深邃黑**、**海克斯科技藍金**、**午夜石板灰**、**暗夜櫻花紫** 4 套主題，以及 **8 國語言介面**，設定自動保存於 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
+支援即時切換 **白（Light）**、**灰（Gray）**、**黑（Dark）**、**Glass（玻璃）** 4 種主題模式，以及 **8 國語言介面**，設定自動保存於 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
 
 </td>
 <td width="50%" valign="top">

@@ -8,6 +8,7 @@ public partial class WhatsNewDialog : Window
     public WhatsNewDialog()
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
         VersionBadgeText.Text = $"v{UpdateCheckService.GetCurrentVersionString()}";
     }
 

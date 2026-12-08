@@ -12,10 +12,10 @@
     <sys:String x:Key="Str_StatusDisconnected">연결 안 됨</sys:String>
     <sys:String x:Key="Str_LanguageLabel">언어</sys:String>
     <sys:String x:Key="Str_ThemeLabel">테마</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata 다크</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">마법공학 블루</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">미드나잇 슬레이트</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">사쿠라 나이트</sys:String>
+    <sys:String x:Key="Str_ThemeLight">라이트 (화이트)</sys:String>
+    <sys:String x:Key="Str_ThemeGray">그레이 (회색)</sys:String>
+    <sys:String x:Key="Str_ThemeDark">다크 (블랙)</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">Glass (유리)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">탐색</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">포커스 및 매치</sys:String>
@@ -140,6 +140,10 @@
 
     <sys:String x:Key="Str_UpdateAvailable">새 버전 v{0} 사용 가능 (현재: v{1})</sys:String>
     <sys:String x:Key="Str_UpdateDownloadSetup">설치 파일 다운로드</sys:String>
+    <sys:String x:Key="Str_UpdateAutoNow">지금 자동 업데이트</sys:String>
+    <sys:String x:Key="Str_UpdateDownloading">업데이트 다운로드 중... {0}%</sys:String>
+    <sys:String x:Key="Str_UpdateVerifying">SHA-256 검증 중...</sys:String>
+    <sys:String x:Key="Str_UpdateLaunching">설치 프로그램 실행 중...</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">릴리스 노트</sys:String>
     <sys:String x:Key="Str_UpdateSkip">이 버전 건너뛰기</sys:String>
     <sys:String x:Key="Str_UpdateLater">나중에</sys:String>
@@ -150,6 +154,9 @@
     <sys:String x:Key="Log_UpdateFound">업데이트 발견: v{0} (현재 v{1}).</sys:String>
     <sys:String x:Key="Log_UpdateUpToDate">버전 확인: v{0}은(는) 최신입니다.</sys:String>
     <sys:String x:Key="Log_UpdateCheckError">업데이트 확인 건너뜀 ({0}).</sys:String>
+    <sys:String x:Key="Log_UpdateHashVerified">설치 파일 SHA-256 검증 완료 ({0}...).</sys:String>
+    <sys:String x:Key="Log_UpdateHashMismatch">SHA-256 불일치! 예상: {0}, 실제: {1}.</sys:String>
+    <sys:String x:Key="Log_UpdateAutoFailed">자동 업데이트 실패 ({0}); 브라우저에서 릴리스 페이지를 열었습니다.</sys:String>
 
     <sys:String x:Key="Str_WhatsNewTitle">새로운 기능 (What's New)</sys:String>
     <sys:String x:Key="Str_WhatsNewSubtitle">LoL Focus Guard를 업데이트해 주셔서 감사합니다! 이번 버전의 주요 변경 사항:</sys:String>

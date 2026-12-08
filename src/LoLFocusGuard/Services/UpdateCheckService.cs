@@ -1,7 +1,9 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,6 +19,14 @@ public sealed class UpdateCheckResult
     public string LatestVersion { get; init; } = string.Empty;
     public string ReleaseUrl { get; init; } = "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest";
     public string SetupDownloadUrl { get; init; } = "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe";
+    public string? ChecksumsDownloadUrl { get; init; }
+}
+
+public sealed class UpdateDownloadResult
+{
+    public bool Success { get; init; }
+    public string? InstallerPath { get; init; }
+    public string? ErrorMessage { get; init; }
 }
 
 public sealed class UpdateCheckService
@@ -74,6 +84,7 @@ public sealed class UpdateCheckService
                 : "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest";
 
             string setupUrl = $"https://github.com/imAdog231/LoL-Focus-Guard/releases/download/{rawTag}/LoL-Focus-Guard-Setup.exe";
+            string? checksumsUrl = null;
             if (root.TryGetProperty("assets", out JsonElement assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
             {
                 foreach (JsonElement asset in assetsEl.EnumerateArray())
@@ -81,16 +92,19 @@ public sealed class UpdateCheckService
                     string assetName = asset.TryGetProperty("name", out JsonElement nameEl)
                         ? nameEl.GetString() ?? string.Empty
                         : string.Empty;
-                    if (assetName.Equals("LoL-Focus-Guard-Setup.exe", StringComparison.OrdinalIgnoreCase))
+                    string? dl = asset.TryGetProperty("browser_download_url", out JsonElement dlEl)
+                        ? dlEl.GetString()
+                        : null;
+
+                    if (assetName.Equals("LoL-Focus-Guard-Setup.exe", StringComparison.OrdinalIgnoreCase) &&
+                        !string.IsNullOrWhiteSpace(dl))
                     {
-                        string? dl = asset.TryGetProperty("browser_download_url", out JsonElement dlEl)
-                            ? dlEl.GetString()
-                            : null;
-                        if (!string.IsNullOrWhiteSpace(dl))
-                        {
-                            setupUrl = dl;
-                        }
-                        break;
+                        setupUrl = dl;
+                    }
+                    else if (assetName.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase) &&
+                             !string.IsNullOrWhiteSpace(dl))
+                    {
+                        checksumsUrl = dl;
                     }
                 }
             }
@@ -116,7 +130,8 @@ public sealed class UpdateCheckService
                 CurrentVersion = currentStr,
                 LatestVersion = latestStr,
                 ReleaseUrl = releaseUrl,
-                SetupDownloadUrl = setupUrl
+                SetupDownloadUrl = setupUrl,
+                ChecksumsDownloadUrl = checksumsUrl
             };
         }
         catch (Exception ex)
@@ -153,6 +168,153 @@ public sealed class UpdateCheckService
             return true;
         }
         return false;
+    }
+
+    public async Task<UpdateDownloadResult> DownloadAndVerifySetupAsync(
+        UpdateCheckResult update,
+        IProgress<int>? progress = null,
+        Action<string>? statusCallback = null,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(update.SetupDownloadUrl))
+        {
+            return new UpdateDownloadResult { Success = false, ErrorMessage = "Missing setup download URL." };
+        }
+
+        string tempDir = Path.Combine(Path.GetTempPath(), "LoL-Focus-Guard-Update");
+        Directory.CreateDirectory(tempDir);
+        string destPath = Path.Combine(tempDir, $"LoL-Focus-Guard-Setup-{update.LatestVersion}.exe");
+
+        try
+        {
+            using HttpClient client = new()
+            {
+                Timeout = TimeSpan.FromSeconds(120)
+            };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("LoL-Focus-Guard");
+
+            using HttpResponseMessage resp = await client.GetAsync(
+                update.SetupDownloadUrl,
+                HttpCompletionOption.ResponseHeadersRead,
+                ct);
+
+            if (!resp.IsSuccessStatusCode)
+            {
+                return new UpdateDownloadResult
+                {
+                    Success = false,
+                    ErrorMessage = $"HTTP {(int)resp.StatusCode}"
+                };
+            }
+
+            long? totalBytes = resp.Content.Headers.ContentLength;
+            await using (Stream contentStream = await resp.Content.ReadAsStreamAsync(ct))
+            await using (FileStream fs = new(destPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
+            {
+                byte[] buffer = new byte[81920];
+                long totalRead = 0;
+                int lastPercent = -1;
+                int bytesRead;
+
+                while ((bytesRead = await contentStream.ReadAsync(buffer, ct)) > 0)
+                {
+                    await fs.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
+                    totalRead += bytesRead;
+
+                    if (totalBytes.HasValue && totalBytes.Value > 0)
+                    {
+                        int pct = (int)Math.Clamp((totalRead * 100L) / totalBytes.Value, 0, 100);
+                        if (pct != lastPercent)
+                        {
+                            lastPercent = pct;
+                            progress?.Report(pct);
+                        }
+                    }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(update.ChecksumsDownloadUrl))
+            {
+                statusCallback?.Invoke(LocalizationService.Get("Str_UpdateVerifying"));
+                string? expectedHash = await FetchExpectedSetupHashAsync(client, update.ChecksumsDownloadUrl, ct);
+                if (!string.IsNullOrWhiteSpace(expectedHash))
+                {
+                    string actualHash;
+                    await using (FileStream verifyStream = File.OpenRead(destPath))
+                    {
+                        byte[] hashBytes = await SHA256.HashDataAsync(verifyStream, ct);
+                        actualHash = Convert.ToHexString(hashBytes).ToLowerInvariant();
+                    }
+
+                    if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
+                    {
+                        try { File.Delete(destPath); } catch { }
+                        LogEmitted?.Invoke(new LogEntry(
+                            LogCategory.Warn,
+                            LocalizationService.Format("Log_UpdateHashMismatch", expectedHash, actualHash)));
+                        return new UpdateDownloadResult
+                        {
+                            Success = false,
+                            ErrorMessage = "SHA-256 verification failed."
+                        };
+                    }
+
+                    LogEmitted?.Invoke(new LogEntry(
+                        LogCategory.Info,
+                        LocalizationService.Format("Log_UpdateHashVerified", actualHash[..12])));
+                }
+            }
+
+            return new UpdateDownloadResult { Success = true, InstallerPath = destPath };
+        }
+        catch (Exception ex)
+        {
+            return new UpdateDownloadResult { Success = false, ErrorMessage = ex.Message };
+        }
+    }
+
+    private static async Task<string?> FetchExpectedSetupHashAsync(HttpClient client, string checksumsUrl, CancellationToken ct)
+    {
+        try
+        {
+            string text = await client.GetStringAsync(checksumsUrl, ct);
+            foreach (string rawLine in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            {
+                string line = rawLine.Trim();
+                if (line.EndsWith("LoL-Focus-Guard-Setup.exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    string[] parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length >= 1 && parts[0].Length == 64)
+                    {
+                        return parts[0].Trim();
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Ignore transient checksum fetch errors; installer still runs
+        }
+        return null;
+    }
+
+    public static bool LaunchInstaller(string setupPath, out string? error)
+    {
+        error = null;
+        try
+        {
+            Process.Start(new ProcessStartInfo(setupPath)
+            {
+                UseShellExecute = true,
+                Verb = "runas"
+            });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
     }
 
     public static void OpenUrlInBrowser(string url)

@@ -12,6 +12,7 @@
     <SolidColorBrush x:Key="AccentTeal" Color="#0AC8B9" />
     <SolidColorBrush x:Key="AccentPrimaryBg" Color="#0D6E68" />
     <SolidColorBrush x:Key="AccentPrimaryHover" Color="#0F827B" />
+    <SolidColorBrush x:Key="AccentPrimaryText" Color="#FFFFFF" />
     <SolidColorBrush x:Key="AccentSelectedBg" Color="#0F3A38" />
     <SolidColorBrush x:Key="AccentSelectedText" Color="#5EEAD4" />
     <SolidColorBrush x:Key="NavActiveBg" Color="#1C2632" />
@@ -20,4 +21,19 @@
     <SolidColorBrush x:Key="ScrollThumbHover" Color="#46576E" />
     <SolidColorBrush x:Key="ComboHoverBg" Color="#1E293B" />
     <SolidColorBrush x:Key="ComboHoverBorder" Color="#475569" />
+    <SolidColorBrush x:Key="ToggleThumbOff" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="ToggleThumbOn" Color="#0F1419" />
+    <SolidColorBrush x:Key="ToggleTrackOff" Color="#2D3748" />
+    <SolidColorBrush x:Key="UpdateBannerBg" Color="#102527" />
+    <SolidColorBrush x:Key="UpdateBannerBorder" Color="#0AC8B9" />
+    <SolidColorBrush x:Key="UpdateBannerText" Color="#5EEAD4" />
+    <SolidColorBrush x:Key="WarnBannerBg" Color="#2A1618" />
+    <SolidColorBrush x:Key="WarnBannerBorder" Color="#DC2626" />
+    <SolidColorBrush x:Key="WarnBannerTitle" Color="#FCA5A5" />
+    <SolidColorBrush x:Key="WarnBannerText" Color="#FECACA" />
+    <SolidColorBrush x:Key="RiskBannerBg" Color="#1B1914" />
+    <SolidColorBrush x:Key="RiskBannerBorder" Color="#785A28" />
+    <SolidColorBrush x:Key="RiskBannerText" Color="#F0C665" />
+    <SolidColorBrush x:Key="LogTimeText" Color="#64748B" />
+    <SolidColorBrush x:Key="LogMessageText" Color="#E2E8F0" />
 </ResourceDictionary>

@@ -39,6 +39,19 @@ internal static class Win32Api
     internal const int WS_EX_TOPMOST = 0x00000008;
     internal const int WS_EX_TOOLWINDOW = 0x00000080;
     internal const int DWMWA_CLOAKED = 14;
+    internal const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+    internal const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
+    internal const int DWMSBT_NONE = 1;
+    internal const int DWMSBT_TRANSIENTWINDOW = 3;
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct MARGINS
+    {
+        public int cxLeftWidth;
+        public int cxRightWidth;
+        public int cyTopHeight;
+        public int cyBottomHeight;
+    }
 
     internal static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
     internal static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
@@ -181,6 +194,12 @@ internal static class Win32Api
 
     [DllImport("dwmapi.dll")]
     internal static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out int pvAttribute, int cbAttribute);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     internal static extern IntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, int dwProcessId);

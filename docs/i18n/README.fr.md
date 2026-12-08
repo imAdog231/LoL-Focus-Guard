@@ -94,7 +94,7 @@ Un observateur léger à l'ouverture de session réveille automatiquement LoL Fo
 <td width="50%" valign="top">
 
 ### 🎨 4 Thèmes & 8 Langues en Direct
-Passez instantanément entre **Strata Sombre**, **Bleu Hextech**, **Ardoise Minuit** et **Nuit Sakura**, plus **8 langues** sauvegardées dans `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+Passez instantanément entre les thèmes **Clair**, **Gris**, **Sombre** et **Glass**, plus **8 langues** sauvegardées dans `%LocalAppData%\LoL-Focus-Guard\settings.json`.
 
 </td>
 <td width="50%" valign="top">

@@ -12,10 +12,10 @@
     <sys:String x:Key="Str_StatusDisconnected">未接続</sys:String>
     <sys:String x:Key="Str_LanguageLabel">言語</sys:String>
     <sys:String x:Key="Str_ThemeLabel">テーマ</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata ダーク</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">ヘクステックブルー</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">ミッドナイトスレート</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">サクラナイト</sys:String>
+    <sys:String x:Key="Str_ThemeLight">ライト (白)</sys:String>
+    <sys:String x:Key="Str_ThemeGray">グレー (灰)</sys:String>
+    <sys:String x:Key="Str_ThemeDark">ダーク (黒)</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">Glass (ガラス)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">ナビゲーション</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">フォーカスと待機</sys:String>
@@ -140,6 +140,10 @@
 
     <sys:String x:Key="Str_UpdateAvailable">新バージョン v{0} が利用可能です（現在：v{1}）</sys:String>
     <sys:String x:Key="Str_UpdateDownloadSetup">インストーラーをダウンロード</sys:String>
+    <sys:String x:Key="Str_UpdateAutoNow">今すぐ自動更新</sys:String>
+    <sys:String x:Key="Str_UpdateDownloading">更新をダウンロード中... {0}%</sys:String>
+    <sys:String x:Key="Str_UpdateVerifying">SHA-256 を検証中...</sys:String>
+    <sys:String x:Key="Str_UpdateLaunching">インストーラーを起動中...</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">リリースノート</sys:String>
     <sys:String x:Key="Str_UpdateSkip">このバージョンをスキップ</sys:String>
     <sys:String x:Key="Str_UpdateLater">あとで</sys:String>
@@ -150,6 +154,9 @@
     <sys:String x:Key="Log_UpdateFound">更新あり：v{0}（現在 v{1}）。</sys:String>
     <sys:String x:Key="Log_UpdateUpToDate">バージョン確認：v{0} は最新です。</sys:String>
     <sys:String x:Key="Log_UpdateCheckError">更新確認をスキップしました（{0}）。</sys:String>
+    <sys:String x:Key="Log_UpdateHashVerified">インストーラーの SHA-256 検証に成功（{0}...）。</sys:String>
+    <sys:String x:Key="Log_UpdateHashMismatch">SHA-256 が一致しません！期待値 {0}、実際 {1}。</sys:String>
+    <sys:String x:Key="Log_UpdateAutoFailed">自動更新に失敗（{0}）。ブラウザでリリースページを開きました。</sys:String>
 
     <sys:String x:Key="Str_WhatsNewTitle">更新履歴 (What's New)</sys:String>
     <sys:String x:Key="Str_WhatsNewSubtitle">LoL Focus Guard をアップデートいただきありがとうございます！主な変更点：</sys:String>

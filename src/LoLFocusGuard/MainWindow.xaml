@@ -90,10 +90,10 @@
                                       Margin="0,2,0,0"
                                       FontSize="11.5"
                                       SelectionChanged="OnThemeSelectionChanged">
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeStrataDark}" Tag="StrataDark" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeHextechBlue}" Tag="HextechBlue" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeMidnightSlate}" Tag="MidnightSlate" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeSakuraNight}" Tag="SakuraNight" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeLight}" Tag="Light" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeGray}" Tag="Gray" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeDark}" Tag="Dark" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeGlass}" Tag="Glass" />
                             </ComboBox>
                         </StackPanel>
                     </Border>
@@ -173,8 +173,8 @@
         <Border x:Name="UpdateBanner"
                 Grid.Row="1"
                 Visibility="Collapsed"
-                Background="#102527"
-                BorderBrush="#0AC8B9"
+                Background="{DynamicResource UpdateBannerBg}"
+                BorderBrush="{DynamicResource UpdateBannerBorder}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="14,9"
@@ -188,17 +188,18 @@
                            Grid.Column="0"
                            FontSize="12.5"
                            FontWeight="SemiBold"
-                           Foreground="#5EEAD4"
+                           Foreground="{DynamicResource UpdateBannerText}"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
                            Margin="0,0,12,0" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="{DynamicResource Str_UpdateDownloadSetup}"
+                    <Button x:Name="AutoUpdateButton"
+                            Content="{DynamicResource Str_UpdateAutoNow}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Padding="10,4"
                             FontSize="11.5"
                             Margin="0,0,6,0"
-                            Click="OnUpdateDownloadClick" />
+                            Click="OnAutoUpdateClick" />
                     <Button Content="{DynamicResource Str_UpdateViewNotes}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Padding="10,4"
@@ -840,8 +841,8 @@
                 <ScrollViewer x:Name="ExperimentalTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,4,0">
                         <!-- Overall Experimental Risk Banner -->
-                        <Border Background="#2A1618"
-                                BorderBrush="#DC2626"
+                        <Border Background="{DynamicResource WarnBannerBg}"
+                                BorderBrush="{DynamicResource WarnBannerBorder}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="14,10"
@@ -850,10 +851,10 @@
                                 <TextBlock Text="{DynamicResource Str_ExperimentalWarningTitle}"
                                            FontSize="13"
                                            FontWeight="Bold"
-                                           Foreground="#FCA5A5" />
+                                           Foreground="{DynamicResource WarnBannerTitle}" />
                                 <TextBlock Text="{DynamicResource Str_ExperimentalWarningBody}"
                                            FontSize="12"
-                                           Foreground="#FECACA"
+                                           Foreground="{DynamicResource WarnBannerText}"
                                            TextWrapping="Wrap"
                                            Margin="0,3,0,0" />
                             </StackPanel>
@@ -894,15 +895,15 @@
                                 Padding="16,14">
                             <StackPanel>
                                 <!-- Quick Chat Specific Risk Notice -->
-                                <Border Background="#1B1914"
-                                        BorderBrush="#785A28"
+                                <Border Background="{DynamicResource RiskBannerBg}"
+                                        BorderBrush="{DynamicResource RiskBannerBorder}"
                                         BorderThickness="1"
                                         CornerRadius="6"
                                         Padding="10,7"
                                         Margin="0,0,0,12">
                                     <TextBlock Text="{DynamicResource Str_QuickChatRiskNotice}"
                                                FontSize="11.5"
-                                               Foreground="#F0C665"
+                                               Foreground="{DynamicResource RiskBannerText}"
                                                TextWrapping="Wrap" />
                                 </Border>
 
@@ -1093,7 +1094,7 @@
                                                    Text="{Binding TimeText}"
                                                    FontFamily="Consolas"
                                                    FontSize="11.5"
-                                                   Foreground="#64748B" />
+                                                   Foreground="{DynamicResource LogTimeText}" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding Tag}"
                                                    FontFamily="Consolas"
@@ -1132,7 +1133,7 @@
                                                    Text="{Binding Message}"
                                                    FontFamily="Consolas, Segoe UI"
                                                    FontSize="12"
-                                                   Foreground="#E2E8F0"
+                                                   Foreground="{DynamicResource LogMessageText}"
                                                    TextWrapping="Wrap" />
                                     </Grid>
                                 </DataTemplate>

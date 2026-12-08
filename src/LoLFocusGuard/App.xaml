@@ -5,7 +5,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources/Themes/Theme.StrataDark.xaml" />
+                <ResourceDictionary Source="Resources/Themes/Theme.Dark.xaml" />
                 <ResourceDictionary Source="Resources/Strings/Strings.en-US.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
@@ -177,7 +177,7 @@
                                     Width="44"
                                     Height="24"
                                     CornerRadius="12"
-                                    Background="{DynamicResource BgSurface}"
+                                    Background="{DynamicResource ToggleTrackOff}"
                                     BorderBrush="{DynamicResource BorderSubtle}"
                                     BorderThickness="1">
                                 <Grid>
@@ -186,7 +186,7 @@
                                              Height="18"
                                              HorizontalAlignment="Left"
                                              Margin="2,0,0,0"
-                                             Fill="#CBD5E1" />
+                                             Fill="{DynamicResource ToggleThumbOff}" />
                                 </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
@@ -195,7 +195,7 @@
                                     <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentTeal}" />
                                     <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
                                     <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
-                                    <Setter TargetName="Thumb" Property="Fill" Value="#0F1419" />
+                                    <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource ToggleThumbOn}" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="Track" Property="Opacity" Value="0.45" />
@@ -318,6 +318,7 @@
 
             <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
                 <Setter Property="Background" Value="{DynamicResource AccentPrimaryBg}" />
+                <Setter Property="Foreground" Value="{DynamicResource AccentPrimaryText}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource AccentTeal}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Style.Triggers>

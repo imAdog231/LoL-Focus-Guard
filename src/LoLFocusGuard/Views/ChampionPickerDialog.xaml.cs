@@ -30,6 +30,7 @@ public partial class ChampionPickerDialog : Window
     public ChampionPickerDialog(GameDataService gameDataService)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
         _gameDataService = gameDataService;
         _allChampions = _gameDataService.GetChampions();
 

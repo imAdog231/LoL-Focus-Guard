@@ -157,6 +157,7 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(() => UpdateRepeatStatusUi(active, rule));
         SourceInitialized += (_, _) =>
         {
+            ThemeService.ApplyWindowChrome(this);
             _quickChatService.AttachToWindow(this);
             _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         };
@@ -270,7 +271,7 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
         if (ThemeComboBox.SelectedItem is not ComboBoxItem cbi) return;
 
-        string themeName = cbi.Tag?.ToString() ?? ThemeService.StrataDark;
+        string themeName = cbi.Tag?.ToString() ?? ThemeService.Dark;
         ThemeService.ApplyTheme(themeName);
         _settings.Theme = ThemeService.CurrentTheme;
         _settingsService.Save(_settings);
@@ -897,10 +898,44 @@ public partial class MainWindow : Window
             _pendingUpdate.CurrentVersion);
     }
 
-    private void OnUpdateDownloadClick(object sender, RoutedEventArgs e)
+    private async void OnAutoUpdateClick(object sender, RoutedEventArgs e)
     {
         if (_pendingUpdate == null) return;
-        UpdateCheckService.OpenUrlInBrowser(_pendingUpdate.SetupDownloadUrl);
+
+        AutoUpdateButton.IsEnabled = false;
+        UpdateBannerText.Text = LocalizationService.Format("Str_UpdateDownloading", 0);
+
+        Progress<int> progress = new(pct =>
+            UpdateBannerText.Text = LocalizationService.Format("Str_UpdateDownloading", pct));
+
+        UpdateDownloadResult dl = await _updateCheckService.DownloadAndVerifySetupAsync(
+            _pendingUpdate,
+            progress,
+            status => Dispatcher.BeginInvoke(() => UpdateBannerText.Text = status));
+
+        if (dl.Success && !string.IsNullOrWhiteSpace(dl.InstallerPath))
+        {
+            UpdateBannerText.Text = LocalizationService.Get("Str_UpdateLaunching");
+            if (UpdateCheckService.LaunchInstaller(dl.InstallerPath, out string? launchErr))
+            {
+                ExitApplication();
+                return;
+            }
+
+            AppendLog(new LogEntry(
+                LogCategory.Warn,
+                LocalizationService.Format("Log_UpdateAutoFailed", launchErr ?? "Failed to launch installer")));
+        }
+        else
+        {
+            AppendLog(new LogEntry(
+                LogCategory.Warn,
+                LocalizationService.Format("Log_UpdateAutoFailed", dl.ErrorMessage ?? "Download failed")));
+        }
+
+        UpdateCheckService.OpenUrlInBrowser(_pendingUpdate.ReleaseUrl);
+        AutoUpdateButton.IsEnabled = true;
+        RefreshUpdateBannerText();
     }
 
     private void OnUpdateReleaseNotesClick(object sender, RoutedEventArgs e)

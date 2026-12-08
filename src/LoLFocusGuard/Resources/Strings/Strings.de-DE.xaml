@@ -12,10 +12,10 @@
     <sys:String x:Key="Str_StatusDisconnected">Getrennt</sys:String>
     <sys:String x:Key="Str_LanguageLabel">Sprache</sys:String>
     <sys:String x:Key="Str_ThemeLabel">Design</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata Dunkel</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">Hextech-Blau</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">Mitternachtsschiefer</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">Sakura-Nacht</sys:String>
+    <sys:String x:Key="Str_ThemeLight">Hell (Weiß)</sys:String>
+    <sys:String x:Key="Str_ThemeGray">Grau</sys:String>
+    <sys:String x:Key="Str_ThemeDark">Dunkel (Schwarz)</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">Glass (Glas)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Fokus &amp; Warteschlange</sys:String>
@@ -140,6 +140,10 @@
 
     <sys:String x:Key="Str_UpdateAvailable">Neue Version v{0} verfügbar (aktuell: v{1}).</sys:String>
     <sys:String x:Key="Str_UpdateDownloadSetup">Setup herunterladen</sys:String>
+    <sys:String x:Key="Str_UpdateAutoNow">Jetzt automatisch updaten</sys:String>
+    <sys:String x:Key="Str_UpdateDownloading">Update wird heruntergeladen... {0}%</sys:String>
+    <sys:String x:Key="Str_UpdateVerifying">SHA-256 wird geprüft...</sys:String>
+    <sys:String x:Key="Str_UpdateLaunching">Installer wird gestartet...</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">Release Notes</sys:String>
     <sys:String x:Key="Str_UpdateSkip">Überspringen</sys:String>
     <sys:String x:Key="Str_UpdateLater">Später</sys:String>
@@ -150,6 +154,9 @@
     <sys:String x:Key="Log_UpdateFound">Update verfügbar: v{0} (aktuell v{1}).</sys:String>
     <sys:String x:Key="Log_UpdateUpToDate">Versionsprüfung: v{0} ist aktuell.</sys:String>
     <sys:String x:Key="Log_UpdateCheckError">Update-Prüfung übersprungen ({0}).</sys:String>
+    <sys:String x:Key="Log_UpdateHashVerified">Installer SHA-256 verifiziert ({0}...).</sys:String>
+    <sys:String x:Key="Log_UpdateHashMismatch">SHA-256 stimmt nicht überein! Erwartet {0}, erhalten {1}.</sys:String>
+    <sys:String x:Key="Log_UpdateAutoFailed">Auto-Update fehlgeschlagen ({0}); Release-Seite im Browser geöffnet.</sys:String>
 
     <sys:String x:Key="Str_WhatsNewTitle">Neuigkeiten</sys:String>
     <sys:String x:Key="Str_WhatsNewSubtitle">Vielen Dank für das Update von LoL Focus Guard! Das ist neu:</sys:String>

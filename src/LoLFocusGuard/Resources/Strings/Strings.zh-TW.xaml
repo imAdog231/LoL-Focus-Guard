@@ -12,10 +12,10 @@
     <sys:String x:Key="Str_StatusDisconnected">未連線</sys:String>
     <sys:String x:Key="Str_LanguageLabel">語言</sys:String>
     <sys:String x:Key="Str_ThemeLabel">主題配色</sys:String>
-    <sys:String x:Key="Str_ThemeStrataDark">Strata 深邃黑</sys:String>
-    <sys:String x:Key="Str_ThemeHextechBlue">海克斯科技藍金</sys:String>
-    <sys:String x:Key="Str_ThemeMidnightSlate">午夜石板灰</sys:String>
-    <sys:String x:Key="Str_ThemeSakuraNight">暗夜櫻花紫</sys:String>
+    <sys:String x:Key="Str_ThemeLight">白（Light）</sys:String>
+    <sys:String x:Key="Str_ThemeGray">灰（Gray）</sys:String>
+    <sys:String x:Key="Str_ThemeDark">黑（Dark）</sys:String>
+    <sys:String x:Key="Str_ThemeGlass">Glass（玻璃）</sys:String>
 
     <sys:String x:Key="Str_NavHeader">功能導覽</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">防搶焦點與配對</sys:String>
@@ -140,6 +140,10 @@
 
     <sys:String x:Key="Str_UpdateAvailable">發現新版本 v{0}（目前為 v{1}）</sys:String>
     <sys:String x:Key="Str_UpdateDownloadSetup">立即下載安裝檔</sys:String>
+    <sys:String x:Key="Str_UpdateAutoNow">立即自動更新</sys:String>
+    <sys:String x:Key="Str_UpdateDownloading">正在下載更新... {0}%</sys:String>
+    <sys:String x:Key="Str_UpdateVerifying">正在驗證 SHA-256...</sys:String>
+    <sys:String x:Key="Str_UpdateLaunching">正在啟動安裝精靈...</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">查看更新內容</sys:String>
     <sys:String x:Key="Str_UpdateSkip">略過此版本</sys:String>
     <sys:String x:Key="Str_UpdateLater">稍後再說</sys:String>
@@ -150,6 +154,9 @@
     <sys:String x:Key="Log_UpdateFound">發現新版本 v{0}（目前為 v{1}）。</sys:String>
     <sys:String x:Key="Log_UpdateUpToDate">版本檢查：v{0} 已是最新版本。</sys:String>
     <sys:String x:Key="Log_UpdateCheckError">已略過版本檢查（{0}）。</sys:String>
+    <sys:String x:Key="Log_UpdateHashVerified">已通過更新檔 SHA-256 校驗（{0}...）。</sys:String>
+    <sys:String x:Key="Log_UpdateHashMismatch">更新檔 SHA-256 校驗失敗！預期 {0}，實際 {1}。</sys:String>
+    <sys:String x:Key="Log_UpdateAutoFailed">自動更新失敗（{0}），已改為開啟瀏覽器下載頁。</sys:String>
 
     <sys:String x:Key="Str_WhatsNewTitle">更新日誌 (What's New)</sys:String>
     <sys:String x:Key="Str_WhatsNewSubtitle">感謝更新 LoL Focus Guard！本次版本的主要新功能與優化：</sys:String>
