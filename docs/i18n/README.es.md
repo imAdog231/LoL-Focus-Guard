@@ -72,14 +72,14 @@ Bloquea robos de enfoque, conserva el orden de tus ventanas y automatiza la cola
 
 - **Protección de enfoque Z-order no invasiva**: Cuando la cola o selección de campeones empuja a LoL al frente, lo devuelve detrás de la ventana anterior (`Otro Juego -> Bloc de Notas -> LoL`) sin minimizar. Los clics manuales y `Alt+Tab` pasan libremente, y se pausa automáticamente al terminar la partida (`8s` por defecto, configurable).
 - **Auto-aceptar LCU y utilidades de selección**: Conexión estrictamente local por `127.0.0.1` HTTPS para Auto-Aceptar partida, intercambio automático en banquillo de ARAM con selector visual, y asignación automática de hechizos D/F por campeón en todos los modos, ARAM o Grieta del Invocador.
-- **8 temas integrados e interfaz en 8 idiomas**: Cambia en vivo entre 4 temas minimalistas (Oscuro, Gris, Claro, Cristal) y 4 temas del universo LoL (Islas de la Sombra, Hextech, Demacia, Jonia), además de 8 idiomas completos sin reiniciar.
+- **9 temas integrados e interfaz en 8 idiomas**: Cambia en vivo entre 4 temas minimalistas (Oscuro, Gris, Claro, Cristal) y 5 temas del universo LoL (Islas de la Sombra, Hextech, Noxus, Fréljord, Jonia), además de 8 idiomas completos sin reiniciar.
 - **Inicio flexible, actualizaciones verificadas y diagnóstico privado**: Compatible con inicio con Windows, inicio automático con LoL (`--watch-lol`) y bandeja del sistema; incluye instalación automática verificada por SHA-256, diálogo de novedades y reporte de errores con diagnóstico anonimizado.
 - **Chat Rápido (Experimental, desactivado por defecto)**: Aislado en la sección Experimental. Usa `RegisterHotKey` y `SendInput` por código de escaneo solo cuando `League of Legends.exe` está en primer plano, con envío único o repetición (`≥300ms`).
 
 <details>
 <summary>Temas, modos de inicio y persistencia de ajustes</summary>
 
-- **8 Temas**: `Oscuro (Dark)`, `Gris (Gray)`, `Claro (Light)`, `Cristal (Glass)`, `Sombras (Shadow)`, `Hextech`, `Demacia` y `Jonia (Ionia)`.
+- **9 Temas**: `Oscuro (Dark)`, `Gris (Gray)`, `Claro (Light)`, `Cristal (Glass)`, `Sombras (Shadow)`, `Hextech`, `Noxus`, `Fréljord (Freljord)` y `Jonia (Ionia)`.
 - **Modos de inicio**: Configura **Iniciar con Windows** (`--minimized`) o **Iniciar automáticamente con LoL** (`--watch-lol`) desde Ajustes del Sistema.
 - **Configuración**: `%LocalAppData%\LoL-Focus-Guard\settings.json`
 

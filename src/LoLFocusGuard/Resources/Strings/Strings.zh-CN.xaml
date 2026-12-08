@@ -18,7 +18,8 @@
     <sys:String x:Key="Str_ThemeGlass">玻璃（Glass）</sys:String>
     <sys:String x:Key="Str_ThemeShadow">暗影岛（Shadow）</sys:String>
     <sys:String x:Key="Str_ThemeHextech">海克斯（Hextech）</sys:String>
-    <sys:String x:Key="Str_ThemeDemacia">德玛西亚（Demacia）</sys:String>
+    <sys:String x:Key="Str_ThemeNoxus">诺克萨斯（Noxus）</sys:String>
+    <sys:String x:Key="Str_ThemeFreljord">极地（Freljord）</sys:String>
     <sys:String x:Key="Str_ThemeIonia">艾欧尼亚（Ionia）</sys:String>
 
     <sys:String x:Key="Str_NavHeader">功能导航</sys:String>

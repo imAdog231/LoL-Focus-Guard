@@ -18,7 +18,8 @@
     <sys:String x:Key="Str_ThemeGlass">Glas (Glass)</sys:String>
     <sys:String x:Key="Str_ThemeShadow">Schatten (Shadow)</sys:String>
     <sys:String x:Key="Str_ThemeHextech">Hextech (Hextech)</sys:String>
-    <sys:String x:Key="Str_ThemeDemacia">Demacia (Demacia)</sys:String>
+    <sys:String x:Key="Str_ThemeNoxus">Noxus (Noxus)</sys:String>
+    <sys:String x:Key="Str_ThemeFreljord">Freljord (Freljord)</sys:String>
     <sys:String x:Key="Str_ThemeIonia">Ionia (Ionia)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>

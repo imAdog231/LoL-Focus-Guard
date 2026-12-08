@@ -79,7 +79,7 @@
 <details>
 <summary>테마 프리셋, 시작 모드 및 설정 저장 위치</summary>
 
-- **8가지 내장 테마**: `다크 (Dark)`, `그레이 (Gray)`, `라이트 (Light)`, `글래스 (Glass)`, `그림자 군도 (Shadow)`, `마법공학 (Hextech)`, `데마시아 (Demacia)`, `아이오니아 (Ionia)`.
+- **9가지 내장 테마**: `다크 (Dark)`, `그레이 (Gray)`, `라이트 (Light)`, `글래스 (Glass)`, `그림자 군도 (Shadow)`, `마법공학 (Hextech)`, `녹서스 (Noxus)`, `극지 (Freljord)`, `아이오니아 (Ionia)`.
 - **시작 모드**: 시스템 설정에서 **Windows 시작 시 자동 실행**(`--minimized`) 또는 **LoL 클라이언트 실행 시 자동 시작**(`--watch-lol`)을 선택할 수 있습니다.
 - **설정 저장**: `%LocalAppData%\LoL-Focus-Guard\settings.json`
 

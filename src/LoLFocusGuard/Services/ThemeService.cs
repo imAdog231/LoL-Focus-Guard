@@ -16,7 +16,8 @@ public static class ThemeService
     public const string Glass = "Glass";
     public const string Shadow = "Shadow";
     public const string Hextech = "Hextech";
-    public const string Demacia = "Demacia";
+    public const string Noxus = "Noxus";
+    public const string Freljord = "Freljord";
     public const string Ionia = "Ionia";
 
     public static string CurrentTheme { get; private set; } = Dark;
@@ -43,7 +44,12 @@ public static class ThemeService
         {
             return Hextech;
         }
-        if (name.Equals(Demacia, StringComparison.OrdinalIgnoreCase)) return Demacia;
+        if (name.Equals(Noxus, StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("Demacia", StringComparison.OrdinalIgnoreCase))
+        {
+            return Noxus;
+        }
+        if (name.Equals(Freljord, StringComparison.OrdinalIgnoreCase)) return Freljord;
         if (name.Equals(Ionia, StringComparison.OrdinalIgnoreCase) ||
             name.Equals("SakuraNight", StringComparison.OrdinalIgnoreCase))
         {
@@ -95,7 +101,7 @@ public static class ThemeService
 
         try
         {
-            bool isLightTheme = CurrentTheme == Light || CurrentTheme == Demacia;
+            bool isLightTheme = CurrentTheme == Light;
             int darkTitleBar = isLightTheme ? 0 : 1;
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkTitleBar, sizeof(int));
 
@@ -165,7 +171,8 @@ public static class ThemeService
                         Gray => Color.FromRgb(43, 46, 51),
                         Shadow => Color.FromRgb(7, 13, 12),
                         Hextech => Color.FromRgb(9, 20, 40),
-                        Demacia => Color.FromRgb(243, 245, 248),
+                        Noxus => Color.FromRgb(18, 12, 13),
+                        Freljord => Color.FromRgb(9, 21, 34),
                         Ionia => Color.FromRgb(20, 16, 36),
                         _ => Color.FromRgb(15, 20, 25)
                     };

@@ -98,7 +98,8 @@
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeGlass}" Tag="Glass" />
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeShadow}" Tag="Shadow" />
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeHextech}" Tag="Hextech" />
-                                <ComboBoxItem Content="{DynamicResource Str_ThemeDemacia}" Tag="Demacia" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeNoxus}" Tag="Noxus" />
+                                <ComboBoxItem Content="{DynamicResource Str_ThemeFreljord}" Tag="Freljord" />
                                 <ComboBoxItem Content="{DynamicResource Str_ThemeIonia}" Tag="Ionia" />
                             </ComboBox>
                         </StackPanel>

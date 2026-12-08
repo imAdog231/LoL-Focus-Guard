@@ -79,7 +79,7 @@
 <details>
 <summary>テーマ一覧・起動モード・設定の保存先</summary>
 
-- **8 種の内蔵テーマ**：`黒 (Dark)`、`灰 (Gray)`、`白 (Light)`、`ガラス (Glass)`、`シャドウ (Shadow)`、`ヘクステック (Hextech)`、`デマーシア (Demacia)`、`アイオニア (Ionia)`。
+- **9 種の内蔵テーマ**：`黒 (Dark)`、`灰 (Gray)`、`白 (Light)`、`ガラス (Glass)`、`シャドウ (Shadow)`、`ヘクステック (Hextech)`、`ノクサス (Noxus)`、`極地 (Freljord)`、`アイオニア (Ionia)`。
 - **起動モード**：システム設定から **Windows 起動時に自動起動**（`--minimized`）または **LoL クライアント起動時に自動起動**（`--watch-lol`）を選択できます。
 - **設定保存先**：`%LocalAppData%\LoL-Focus-Guard\settings.json`
 

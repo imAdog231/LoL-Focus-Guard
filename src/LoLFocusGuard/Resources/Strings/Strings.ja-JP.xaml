@@ -18,7 +18,8 @@
     <sys:String x:Key="Str_ThemeGlass">ガラス (Glass)</sys:String>
     <sys:String x:Key="Str_ThemeShadow">シャドウ (Shadow)</sys:String>
     <sys:String x:Key="Str_ThemeHextech">ヘクステック (Hextech)</sys:String>
-    <sys:String x:Key="Str_ThemeDemacia">デマーシア (Demacia)</sys:String>
+    <sys:String x:Key="Str_ThemeNoxus">ノクサス (Noxus)</sys:String>
+    <sys:String x:Key="Str_ThemeFreljord">極地 (Freljord)</sys:String>
     <sys:String x:Key="Str_ThemeIonia">アイオニア (Ionia)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">ナビゲーション</sys:String>

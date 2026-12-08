@@ -72,14 +72,14 @@ Blockiere Fokusdiebstahl, bewahre deine Fensterebenen und automatisiere die Wart
 
 - **Nicht-invasiver Z-Order-Fokusschutz**: Wenn Queue-Pop oder Champion-Select LoL in den Vordergrund drängen, wird LoL ohne Minimieren direkt hinter das vorherige Fenster zurückgesetzt (`Anderes Spiel -> Editor -> LoL`). Manuelle Klicks und `Alt+Tab` gehen durch, und nach Spielende pausiert der Schutz automatisch (`8s` Standard, anpassbar).
 - **LCU Auto-Accept & Champion-Select-Helfer**: Kommuniziert lokal über `127.0.0.1` HTTPS für Match-Auto-Accept, ARAM-Bank-Prioritätstausch mit visuellem Champion-Picker sowie automatische D/F-Beschwörerzauber pro Champion.
-- **8 Themes & 8 Sprachen Live-UI**: Wechsle sofort zwischen 4 minimalistischen Themes (Dunkel, Grau, Hell, Glas) und 4 LoL-Universum-Themes (Schatten, Hextech, Demacia, Ionia) sowie 8 UI-Sprachen ohne Neustart.
+- **9 Themes & 8 Sprachen Live-UI**: Wechsle sofort zwischen 4 minimalistischen Themes (Dunkel, Grau, Hell, Glas) und 5 LoL-Universum-Themes (Schatten, Hextech, Noxus, Freljord, Ionia) sowie 8 UI-Sprachen ohne Neustart.
 - **Flexible Startoptionen, verifizierte Updates & anonymisierte Diagnose**: Unterstützt Windows-Autostart, automatischen Start mit dem LoL-Client (`--watch-lol`) und System-Tray-Modus; inklusive SHA-256-verifizierter Auto-Installation, What's New-Dialog und Feedback-Tool mit datenschutzmaskierter Diagnose.
 - **Quick-Chat (Experimentell, Standard AUS)**: Isoliert im Bereich Experimentell. Nutzt `RegisterHotKey` und Hardware-Scancode `SendInput` ausschließlich bei aktivem `League of Legends.exe`, wahlweise als Einzelversand oder Toggle-Wiederholung (`≥300ms`).
 
 <details>
 <summary>Themes, Startmodi & Einstellungsdatei</summary>
 
-- **8 Themes**: `Dunkel (Dark)`, `Grau (Gray)`, `Hell (Light)`, `Glas (Glass)`, `Schatten (Shadow)`, `Hextech`, `Demacia` und `Ionia`.
+- **9 Themes**: `Dunkel (Dark)`, `Grau (Gray)`, `Hell (Light)`, `Glas (Glass)`, `Schatten (Shadow)`, `Hextech`, `Noxus`, `Freljord` und `Ionia`.
 - **Startmodi**: Konfiguriere **Mit Windows starten** (`--minimized`) oder **Automatisch mit LoL-Client starten** (`--watch-lol`) in den Systemeinstellungen.
 - **Speicherort**: `%LocalAppData%\LoL-Focus-Guard\settings.json`
 

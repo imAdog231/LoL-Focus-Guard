@@ -18,7 +18,8 @@
     <sys:String x:Key="Str_ThemeGlass">글래스 (Glass)</sys:String>
     <sys:String x:Key="Str_ThemeShadow">그림자 군도 (Shadow)</sys:String>
     <sys:String x:Key="Str_ThemeHextech">마법공학 (Hextech)</sys:String>
-    <sys:String x:Key="Str_ThemeDemacia">데마시아 (Demacia)</sys:String>
+    <sys:String x:Key="Str_ThemeNoxus">녹서스 (Noxus)</sys:String>
+    <sys:String x:Key="Str_ThemeFreljord">극지 (Freljord)</sys:String>
     <sys:String x:Key="Str_ThemeIonia">아이오니아 (Ionia)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">탐색</sys:String>

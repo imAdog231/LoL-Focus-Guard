@@ -72,14 +72,14 @@ Bloquez les vols de focus, préservez l'ordre de vos fenêtres et automatisez la
 
 - **Protection de focus Z-order non invasive** : Lorsque la file ou la sélection pousse LoL au premier plan, il le replace derrière la fenêtre précédente (`Autre Jeu -> Bloc-notes -> LoL`) sans le réduire. Les clics manuels et `Alt+Tab` passent librement, et une pause automatique s'active en fin de partie (`8s` par défaut, réglable).
 - **Acceptation auto LCU & outils de sélection** : Connexion locale via `127.0.0.1` HTTPS pour l'acceptation automatique, l'échange prioritaire sur le banc ARAM avec sélecteur visuel, et l'attribution auto des sorts D/F par champion.
-- **8 thèmes intégrés & 8 langues en direct** : Basculez instantanément entre 4 thèmes minimalistes (Sombre, Gris, Clair, Verre) et 4 thèmes de l'univers LoL (Ombres, Hextech, Demacia, Ionia), ainsi que 8 langues sans redémarrer.
+- **9 thèmes intégrés & 8 langues en direct** : Basculez instantanément entre 4 thèmes minimalistes (Sombre, Gris, Clair, Verre) et 5 thèmes de l'univers LoL (Ombres, Hextech, Noxus, Freljord, Ionia), ainsi que 8 langues sans redémarrer.
 - **Démarrage flexible, mises à jour vérifiées & diagnostic anonymisé** : Prend en charge le démarrage avec Windows, le lancement auto avec le client LoL (`--watch-lol`) et la barre système ; inclut l'installation auto vérifiée par SHA-256, les notes de version et un outil de signalement avec diagnostic masqué.
 - **Chat Rapide (Expérimental, désactivé par défaut)** : Isolé dans la section Expérimental. Utilise `RegisterHotKey` et `SendInput` matériel uniquement lorsque `League of Legends.exe` est au premier plan, en envoi unique ou répétition (`≥300ms`).
 
 <details>
 <summary>Thèmes, modes de démarrage & sauvegarde des paramètres</summary>
 
-- **8 Thèmes** : `Sombre (Dark)`, `Gris (Gray)`, `Clair (Light)`, `Verre (Glass)`, `Ombres (Shadow)`, `Hextech`, `Demacia` et `Ionia`.
+- **9 Thèmes** : `Sombre (Dark)`, `Gris (Gray)`, `Clair (Light)`, `Verre (Glass)`, `Ombres (Shadow)`, `Hextech`, `Noxus`, `Freljord` et `Ionia`.
 - **Modes de démarrage** : Activez **Démarrer avec Windows** (`--minimized`) ou **Lancement auto avec le client LoL** (`--watch-lol`) dans les Paramètres Système.
 - **Configuration** : `%LocalAppData%\LoL-Focus-Guard\settings.json`
 

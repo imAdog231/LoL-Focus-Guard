@@ -72,14 +72,14 @@ Block focus stealing, preserve your window layers, and automate queue checks —
 
 - **Non-invasive Z-order focus guard**: When queue pops or champ select transitions push LoL to the front, it puts LoL straight back behind whatever window was above it (`Other Game -> Notepad -> LoL` stays behind Notepad) without minimizing. Manual clicks on LoL and `Alt+Tab` switches pass right through with click-unlock protection, and post-game screens auto-allow cleanly (default `8s`, configurable).
 - **LCU auto-accept & champ-select utilities**: Communicates strictly over local `127.0.0.1` HTTPS for Ready-Check auto-accept (adjustable delay), ARAM bench priority sniper with a visual champion/role picker, and per-champion D/F summoner spell rules across All Modes, ARAM, or Summoner's Rift.
-- **8 built-in themes & 8-language live UI**: Switch live without restarting between 4 minimalist themes (Dark, Gray, Light, Glass) and 4 League universe themes (Shadow Isles, Hextech, Demacia, Ionia), across English, Traditional Chinese, Simplified Chinese, Japanese, Korean, Spanish, German, and French.
+- **9 built-in themes & 8-language live UI**: Switch live without restarting between 4 minimalist themes (Dark, Gray, Light, Glass) and 5 League universe themes (Shadow Isles, Hextech, Noxus, Freljord, Ionia), across English, Traditional Chinese, Simplified Chinese, Japanese, Korean, Spanish, German, and French.
 - **Flexible startup, verified updates & privacy-masked diagnostics**: Supports Start with Windows, Auto-launch with LoL Client (`--watch-lol`), and Minimize to System Tray. Includes SHA-256 verified auto-updates, What's New dialog, and a built-in Feedback & Bug Report dialog with privacy-masked diagnostics.
 - **Quick Chat (Experimental, default OFF)**: Isolated under the Experimental section. Uses `RegisterHotKey` and hardware-scancode `SendInput` exclusively while `League of Legends.exe` is in the foreground, supporting both Single Send and Toggle Repeat (`≥300ms`) with live status indicators.
 
 <details>
 <summary>Theme presets, startup modes & settings persistence</summary>
 
-- **Themes**: `Dark`, `Gray`, `Light`, `Glass` (Windows 11/10 Acrylic frosted glass), `Shadow` (Shadow Isles), `Hextech`, `Demacia`, and `Ionia`.
+- **Themes**: `Dark`, `Gray`, `Light`, `Glass` (Windows 11/10 Acrylic frosted glass), `Shadow` (Shadow Isles), `Hextech`, `Noxus`, `Freljord`, and `Ionia`.
 - **Startup Modes**: Choose between **Start with Windows** (`--minimized`) and **Auto-launch with LoL Client** (`--watch-lol`, wakes automatically when `LeagueClientUx.exe` starts).
 - **Persistence**: All preferences are stored locally in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
 - **Release Channels**: Supports 3-tier progressive channels (`stable`, `beta`, `dev`) with `--channel <stable|beta|dev>` CLI override and isolated `settings.beta.json` / `settings.dev.json`.
