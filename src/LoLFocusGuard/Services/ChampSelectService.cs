@@ -33,8 +33,14 @@ public sealed class ChampSelectService
     private List<int> _autoBanChampionIds = new();
     private bool _autoBanConfirmEnabled = true;
     private int _autoBanConfirmRemainingSeconds = 5;
+    private bool _autoChatEnabled;
+    private string _autoChatMessage = string.Empty;
+    private int _autoChatDelayMs = 1500;
 
     private string? _sessionGameMode;
+    private DateTime _champSelectEnteredUtc = DateTime.MinValue;
+    private bool _autoChatSent;
+    private int _autoChatAttempts;
     private DateTime _lastSwapAttemptUtc = DateTime.MinValue;
     private readonly Dictionary<int, DateTime> _perChampSwapCooldown = new();
 
@@ -104,12 +110,18 @@ public sealed class ChampSelectService
                 .ToList();
             _autoBanConfirmEnabled = settings.AutoBanConfirmEnabled;
             _autoBanConfirmRemainingSeconds = Math.Clamp(settings.AutoBanConfirmRemainingSeconds, 1, 15);
+            _autoChatEnabled = settings.ChampSelectAutoChatEnabled && FeatureFlags.IsEnabled(FeatureFlagKeys.ChampSelectAutoChat);
+            _autoChatMessage = (settings.ChampSelectAutoChatMessage ?? string.Empty).Trim();
+            _autoChatDelayMs = Math.Clamp(settings.ChampSelectAutoChatDelayMs, 300, 10000);
         }
     }
 
     public void ResetSessionState()
     {
         _sessionGameMode = null;
+        _champSelectEnteredUtc = DateTime.MinValue;
+        _autoChatSent = false;
+        _autoChatAttempts = 0;
         _lastSwapAttemptUtc = DateTime.MinValue;
         _perChampSwapCooldown.Clear();
         _lastSpellPatchUtc = DateTime.MinValue;
@@ -143,6 +155,9 @@ public sealed class ChampSelectService
         List<int> banChamps;
         bool autoBanConfirmEnabled;
         int banConfirmSec;
+        bool autoChatEnabled;
+        string autoChatMsg;
+        int autoChatDelayMs;
 
         lock (_settingsLock)
         {
@@ -164,15 +179,24 @@ public sealed class ChampSelectService
             banChamps = _autoBanChampionIds;
             autoBanConfirmEnabled = _autoBanConfirmEnabled;
             banConfirmSec = _autoBanConfirmRemainingSeconds;
+            autoChatEnabled = _autoChatEnabled;
+            autoChatMsg = _autoChatMessage;
+            autoChatDelayMs = _autoChatDelayMs;
         }
 
         if (!aramEnabled &&
             !aramSpellsEnabled &&
             !spellsEnabled &&
+            !(autoChatEnabled && !string.IsNullOrWhiteSpace(autoChatMsg)) &&
             !(autoHoverEnabled && hoverChamps.Count > 0) &&
             !(autoBanEnabled && banChamps.Count > 0))
         {
             return;
+        }
+
+        if (_champSelectEnteredUtc == DateTime.MinValue)
+        {
+            _champSelectEnteredUtc = DateTime.UtcNow;
         }
 
         if (_sessionGameMode == null)
@@ -266,6 +290,66 @@ public sealed class ChampSelectService
                 autoLockEnabled,
                 lockRemainingSec,
                 ct);
+        }
+
+        // 5. Champ Select Auto Chat (Beta/Dev)
+        if (autoChatEnabled &&
+            !_autoChatSent &&
+            _autoChatAttempts < 3 &&
+            !string.IsNullOrWhiteSpace(autoChatMsg) &&
+            (DateTime.UtcNow - _champSelectEnteredUtc).TotalMilliseconds >= autoChatDelayMs)
+        {
+            await TrySendChampSelectAutoChatAsync(client, autoChatMsg, ct);
+        }
+    }
+
+    private async Task TrySendChampSelectAutoChatAsync(HttpClient client, string message, CancellationToken ct)
+    {
+        _autoChatAttempts++;
+        try
+        {
+            using HttpResponseMessage convResp = await client.GetAsync("/lol-chat/v1/conversations", ct);
+            if (!convResp.IsSuccessStatusCode) return;
+
+            string json = await convResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) return;
+
+            string? convId = null;
+            foreach (JsonElement conv in doc.RootElement.EnumerateArray())
+            {
+                string type = conv.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                string id = conv.TryGetProperty("id", out JsonElement iEl) ? iEl.GetString() ?? string.Empty : string.Empty;
+                if (type.Equals("championSelect", StringComparison.OrdinalIgnoreCase) ||
+                    id.Contains("champ-select", StringComparison.OrdinalIgnoreCase))
+                {
+                    convId = id;
+                    break;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(convId)) return;
+
+            string payload = JsonSerializer.Serialize(new { body = message });
+            using StringContent content = new(payload, Encoding.UTF8, "application/json");
+            using HttpResponseMessage sendResp = await client.PostAsync(
+                $"/lol-chat/v1/conversations/{Uri.EscapeDataString(convId)}/messages",
+                content,
+                ct);
+
+            if (sendResp.IsSuccessStatusCode)
+            {
+                _autoChatSent = true;
+                LogEmitted?.Invoke(new LogEntry(LogCategory.Lcu, LocalizationService.Format("Log_ChampSelectAutoChatSent", message)));
+            }
+            else if (_autoChatAttempts >= 3)
+            {
+                LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, LocalizationService.Format("Log_ChampSelectAutoChatFailed", (int)sendResp.StatusCode)));
+            }
+        }
+        catch
+        {
+            // Ignore transient chat errors
         }
     }
 

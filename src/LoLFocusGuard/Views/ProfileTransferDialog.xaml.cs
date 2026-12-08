@@ -21,6 +21,7 @@ public partial class ProfileTransferDialog : Window
         AutoAccept,
         PostGameAndPlayAgain,
         FocusAutoTransferOwner,
+        FocusHonorReport,
         AramBenchToggle,
         AramChampion,
         AramSpellAutoToggle,
@@ -36,6 +37,7 @@ public partial class ProfileTransferDialog : Window
         QuickChatRule,
         RandomQuote,
         ZhuyinSettings,
+        ChampSelectAutoChatSettings,
         Theme,
         Language,
         SystemBehavior
@@ -393,6 +395,15 @@ public partial class ProfileTransferDialog : Window
                 Subtitle = _currentSettings.AutoTransferOwnerEnabled ? $"{_currentSettings.AutoTransferOwnerDelaySeconds}s" : "OFF"
             }, fqChecked);
         }
+        if (FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+        {
+            gFocus.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.FocusHonorReport,
+                Title = LocalizationService.Get("Str_NavHonorReport"),
+                Subtitle = (_currentSettings.AutoHonorEnabled || _currentSettings.AutoReportEnabled) ? "ON" : "OFF"
+            }, fqChecked);
+        }
         gFocus.InitializeState();
         _groups.Add(gFocus);
 
@@ -511,7 +522,10 @@ public partial class ProfileTransferDialog : Window
         bool qcChecked = initialSelection.HasFlag(ConfigModules.QuickChat);
         List<QuickChatRule> qcRules = _currentSettings.QuickChatRules ?? new List<QuickChatRule>();
         List<string> quotes = (_currentSettings.QuickChatRandomQuotes ?? new List<string>()).Where(q => !string.IsNullOrWhiteSpace(q)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        bool hasAnyQcItems = qcRules.Count > 0 || quotes.Count > 0 || FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle);
+        bool hasAnyQcItems = qcRules.Count > 0 ||
+                             quotes.Count > 0 ||
+                             FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle) ||
+                             FeatureFlags.IsEnabled(FeatureFlagKeys.ChampSelectAutoChat);
         var gQc = CreateGroup(ConfigModules.QuickChat, "Str_TransferModQuickChatTitle", "Str_TransferModQuickChatDesc", true, expTitle, hasAnyQcItems ? expTitle : mutedBadge, isZeroRulesEmpty: !hasAnyQcItems);
         if (hasAnyQcItems)
         {
@@ -547,6 +561,15 @@ public partial class ProfileTransferDialog : Window
                     Kind = TransferNodeKind.ZhuyinSettings,
                     Title = LocalizationService.Get("Str_ZhuyinToggleTitle"),
                     Subtitle = _currentSettings.ZhuyinToggleHotkey
+                }, qcChecked);
+            }
+            if (FeatureFlags.IsEnabled(FeatureFlagKeys.ChampSelectAutoChat))
+            {
+                gQc.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.ChampSelectAutoChatSettings,
+                    Title = LocalizationService.Get("Str_ChampSelectAutoChatTitle"),
+                    Subtitle = _currentSettings.ChampSelectAutoChatEnabled ? "ON" : "OFF"
                 }, qcChecked);
             }
         }
@@ -604,6 +627,8 @@ public partial class ProfileTransferDialog : Window
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.PostGameAndPlayAgain, Title = LocalizationService.Get("Str_TransferSubPostGame") }, true);
             if (fq.AutoTransferOwnerEnabled.HasValue || fq.AutoTransferOwnerTargetName != null || fq.AutoTransferOwnerDelaySeconds.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusAutoTransferOwner, Title = LocalizationService.Get("Str_AutoTransferOwnerTitle") }, true);
+            if (fq.AutoHonorEnabled.HasValue || fq.AutoHonorStrategy.HasValue || fq.AutoReportEnabled.HasValue)
+                gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusHonorReport, Title = LocalizationService.Get("Str_NavHonorReport") }, true);
         }
         gFocus.InitializeState();
         _groups.Add(gFocus);
@@ -721,6 +746,8 @@ public partial class ProfileTransferDialog : Window
             }
             if (qc.ZhuyinToggleEnabled.HasValue || !string.IsNullOrWhiteSpace(qc.ZhuyinToggleHotkey))
                 gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.ZhuyinSettings, Title = LocalizationService.Get("Str_ZhuyinToggleTitle"), Subtitle = qc.ZhuyinToggleHotkey ?? string.Empty }, true);
+            if (qc.ChampSelectAutoChatEnabled.HasValue || qc.ChampSelectAutoChatMessage != null || qc.ChampSelectAutoChatDelayMs.HasValue)
+                gQc.AddChild(new TransferNodeItem { Kind = TransferNodeKind.ChampSelectAutoChatSettings, Title = LocalizationService.Get("Str_ChampSelectAutoChatTitle") }, true);
         }
         gQc.InitializeState();
         _groups.Add(gQc);
@@ -802,6 +829,9 @@ public partial class ProfileTransferDialog : Window
                     case TransferNodeKind.FocusAutoTransferOwner:
                         sel.FocusAutoTransferOwner = true;
                         break;
+                    case TransferNodeKind.FocusHonorReport:
+                        sel.FocusHonorReport = true;
+                        break;
                     case TransferNodeKind.AramBenchToggle:
                         sel.AramBenchEnabledFlag = true;
                         break;
@@ -846,6 +876,9 @@ public partial class ProfileTransferDialog : Window
                         break;
                     case TransferNodeKind.ZhuyinSettings:
                         sel.ZhuyinToggleSettings = true;
+                        break;
+                    case TransferNodeKind.ChampSelectAutoChatSettings:
+                        sel.ChampSelectAutoChatSettings = true;
                         break;
                     case TransferNodeKind.Theme:
                         sel.Theme = true;

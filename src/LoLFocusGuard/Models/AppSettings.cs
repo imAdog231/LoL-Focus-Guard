@@ -2,6 +2,13 @@ using System.Collections.Generic;
 
 namespace LoLFocusGuard.Models;
 
+public enum AutoHonorStrategy
+{
+    Off,
+    RandomTeammate,
+    PremadeOrTargetFirst
+}
+
 public sealed class AppSettings
 {
     public string? Language { get; set; } = "en-US";
@@ -91,4 +98,18 @@ public sealed class AppSettings
     public bool AutoTransferOwnerFallbackFirst { get; set; } = true;
     public bool AutoTransferOwnerOnlyAfterGame { get; set; } = false;
     public int AutoTransferOwnerDelaySeconds { get; set; } = 3;
+
+    // Beta/Dev: Champ Select Auto Chat
+    public bool ChampSelectAutoChatEnabled { get; set; } = false;
+    public string ChampSelectAutoChatMessage { get; set; } = string.Empty;
+    public int ChampSelectAutoChatDelayMs { get; set; } = 1500;
+
+    // Beta/Dev: Post-Game Auto Honor & Auto Report
+    public bool AutoHonorEnabled { get; set; } = false;
+    public AutoHonorStrategy AutoHonorStrategy { get; set; } = AutoHonorStrategy.RandomTeammate;
+    public string AutoHonorTargetNames { get; set; } = string.Empty;
+    public bool AutoReportEnabled { get; set; } = false;
+    public string AutoReportTargetNames { get; set; } = string.Empty;
+    public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
+    public string AutoReportComment { get; set; } = string.Empty;
 }

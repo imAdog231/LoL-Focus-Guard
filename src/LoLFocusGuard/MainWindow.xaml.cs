@@ -191,6 +191,18 @@ public partial class MainWindow : Window
         AutoTransferDelaySlider.Value = _settings.AutoTransferOwnerDelaySeconds;
         AutoTransferDelayText.Text = $"{_settings.AutoTransferOwnerDelaySeconds}s";
 
+        ChampSelectAutoChatToggle.IsChecked = _settings.ChampSelectAutoChatEnabled;
+        ChampSelectAutoChatMessageBox.Text = _settings.ChampSelectAutoChatMessage ?? string.Empty;
+        ChampSelectAutoChatDelayBox.Text = Math.Clamp(_settings.ChampSelectAutoChatDelayMs, 300, 10000).ToString();
+
+        AutoHonorToggle.IsChecked = _settings.AutoHonorEnabled;
+        SelectComboBoxByTag(AutoHonorStrategyComboBox, _settings.AutoHonorStrategy.ToString());
+        AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
+        AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
+        AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
+        SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
+        AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
+
         QuickChatHotkeyRecorder.SetHotkey("F9");
 
         RandomPoolHotkeyRecorder.SetHotkey(
@@ -457,6 +469,7 @@ public partial class MainWindow : Window
         FocusTabPanel.Visibility = NavFocusTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         AramTabPanel.Visibility = NavAramTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ExperimentalTabPanel.Visibility = NavQuickChatTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        HonorReportTabPanel.Visibility = NavHonorReportTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SystemTabPanel.Visibility = NavSystemTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -1507,11 +1520,95 @@ public partial class MainWindow : Window
         DevAutoTransferOwnerCard.Visibility = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner)
             ? Visibility.Visible
             : Visibility.Collapsed;
+        BetaChampSelectAutoChatCard.Visibility = FeatureFlags.IsEnabled(FeatureFlagKeys.ChampSelectAutoChat)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        bool honorReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        NavHonorReportTab.Visibility = honorReportUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        if (!honorReportUnlocked && NavHonorReportTab.IsChecked == true)
+        {
+            NavFocusTab.IsChecked = true;
+        }
+
         RefreshZhuyinStateUi();
         RefreshChannelMatrixUi();
         SyncLcuAutoTransferSettings();
+        SyncLcuHonorReportSettings();
 
         ApplyFriendHotkeyServices();
+    }
+
+    private void SyncLcuHonorReportSettings()
+    {
+        if (_lcuService == null) return;
+        bool unlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        _lcuService.AutoHonorEnabled = unlocked && _settings.AutoHonorEnabled;
+        _lcuService.AutoHonorStrategy = _settings.AutoHonorStrategy;
+        _lcuService.AutoHonorTargetNames = _settings.AutoHonorTargetNames ?? string.Empty;
+        _lcuService.AutoReportEnabled = unlocked && _settings.AutoReportEnabled;
+        _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
+        _lcuService.AutoReportCategory = string.IsNullOrWhiteSpace(_settings.AutoReportCategory) ? "NEGATIVE_ATTITUDE" : _settings.AutoReportCategory;
+        _lcuService.AutoReportComment = _settings.AutoReportComment ?? string.Empty;
+    }
+
+    private async void OnRestartUxClick(object sender, RoutedEventArgs e)
+    {
+        RestartUxButton.IsEnabled = false;
+        try
+        {
+            await _lcuService.RestartClientUxAsync();
+            await System.Threading.Tasks.Task.Delay(4000);
+        }
+        finally
+        {
+            RestartUxButton.IsEnabled = true;
+        }
+    }
+
+    private void OnChampSelectAutoChatChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _settings.ChampSelectAutoChatEnabled = ChampSelectAutoChatToggle.IsChecked ?? false;
+        SaveAndSyncAutomationSettings();
+    }
+
+    private void OnChampSelectAutoChatTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _settings.ChampSelectAutoChatMessage = ChampSelectAutoChatMessageBox.Text ?? string.Empty;
+        SaveAndSyncAutomationSettings();
+    }
+
+    private void OnChampSelectAutoChatDelayLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (int.TryParse(ChampSelectAutoChatDelayBox.Text?.Trim(), out int ms))
+        {
+            _settings.ChampSelectAutoChatDelayMs = Math.Clamp(ms, 300, 10000);
+        }
+        ChampSelectAutoChatDelayBox.Text = _settings.ChampSelectAutoChatDelayMs.ToString();
+        SaveAndSyncAutomationSettings();
+    }
+
+    private void OnHonorReportConfigChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        _settings.AutoHonorEnabled = AutoHonorToggle.IsChecked ?? false;
+        string stratTag = (AutoHonorStrategyComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "RandomTeammate";
+        _settings.AutoHonorStrategy = Enum.TryParse<AutoHonorStrategy>(stratTag, out AutoHonorStrategy parsedStrat)
+            ? parsedStrat
+            : AutoHonorStrategy.RandomTeammate;
+        _settings.AutoHonorTargetNames = AutoHonorTargetBox.Text?.Trim() ?? string.Empty;
+
+        _settings.AutoReportEnabled = AutoReportToggle.IsChecked ?? false;
+        _settings.AutoReportTargetNames = AutoReportTargetBox.Text?.Trim() ?? string.Empty;
+        _settings.AutoReportCategory = (AutoReportCategoryComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "NEGATIVE_ATTITUDE";
+        _settings.AutoReportComment = AutoReportCommentBox.Text?.Trim() ?? string.Empty;
+
+        _settingsService.Save(_settings);
+        SyncLcuHonorReportSettings();
     }
 
     private void SyncLcuAutoTransferSettings()
@@ -2091,6 +2188,17 @@ public partial class MainWindow : Window
         _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
         _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
         SyncLcuAutoTransferSettings();
+        ChampSelectAutoChatToggle.IsChecked = _settings.ChampSelectAutoChatEnabled;
+        ChampSelectAutoChatMessageBox.Text = _settings.ChampSelectAutoChatMessage ?? string.Empty;
+        ChampSelectAutoChatDelayBox.Text = Math.Clamp(_settings.ChampSelectAutoChatDelayMs, 300, 10000).ToString();
+        AutoHonorToggle.IsChecked = _settings.AutoHonorEnabled;
+        SelectComboBoxByTag(AutoHonorStrategyComboBox, _settings.AutoHonorStrategy.ToString());
+        AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
+        AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
+        AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
+        SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
+        AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
+        SyncLcuHonorReportSettings();
         _champSelectService.UpdateSettings(_settings);
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         RefreshChannelUi();

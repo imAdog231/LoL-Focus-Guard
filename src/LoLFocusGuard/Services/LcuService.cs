@@ -41,6 +41,9 @@ public sealed class LcuService : IDisposable
     private DateTime _lobbyLeaderSeenUtc = DateTime.MinValue;
     private bool _ownershipTransferredThisLobby;
     private bool _returnedFromGameForTransfer;
+    private long _honoredGameId;
+    private long _reportedGameId;
+    private readonly Random _rng = new();
     private bool _disposed;
 
     public bool AutoAcceptEnabled { get; set; }
@@ -52,6 +55,13 @@ public sealed class LcuService : IDisposable
     public bool AutoTransferOwnerFallbackFirst { get; set; } = true;
     public bool AutoTransferOwnerOnlyAfterGame { get; set; }
     public int AutoTransferOwnerDelaySeconds { get; set; } = 3;
+    public bool AutoHonorEnabled { get; set; }
+    public AutoHonorStrategy AutoHonorStrategy { get; set; } = AutoHonorStrategy.RandomTeammate;
+    public string AutoHonorTargetNames { get; set; } = string.Empty;
+    public bool AutoReportEnabled { get; set; }
+    public string AutoReportTargetNames { get; set; } = string.Empty;
+    public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
+    public string AutoReportComment { get; set; } = string.Empty;
 
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
@@ -77,6 +87,34 @@ public sealed class LcuService : IDisposable
         HttpClient? client = _httpClient;
         if (client == null) return false;
         return await _gameDataService.RefreshFromLcuAsync(client, _cts.Token);
+    }
+
+    public async Task<bool> RestartClientUxAsync()
+    {
+        HttpClient? client = _httpClient;
+        if (client == null)
+        {
+            EmitLog(LogCategory.Warn, LocalizationService.Get("Log_LcuNotConnected"));
+            return false;
+        }
+
+        try
+        {
+            using HttpResponseMessage resp = await client.PostAsync("/riotclient/kill-and-restart-ux", null, _cts.Token);
+            if (resp.IsSuccessStatusCode)
+            {
+                EmitLog(LogCategory.Lcu, LocalizationService.Get("Log_RestartUxSuccess"));
+                return true;
+            }
+
+            EmitLog(LogCategory.Warn, LocalizationService.Format("Log_RestartUxFailed", (int)resp.StatusCode));
+            return false;
+        }
+        catch (Exception ex)
+        {
+            EmitLog(LogCategory.Warn, LocalizationService.Format("Log_RestartUxFailed", ex.Message));
+            return false;
+        }
     }
 
     private void EmitLog(LogCategory category, string message)
@@ -289,12 +327,36 @@ public sealed class LcuService : IDisposable
             _ownershipTransferredThisLobby = false;
         }
 
+        if (_currentPhase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase))
+        {
+            if (AutoHonorEnabled &&
+                AutoHonorStrategy != AutoHonorStrategy.Off &&
+                FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+            {
+                await TryAutoHonorAsync(client, ct);
+            }
+        }
+
         if (_currentPhase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase))
         {
             _returnedFromGameForTransfer = true;
             if (_endOfGameEnteredUtc == DateTime.MinValue)
             {
                 _endOfGameEnteredUtc = DateTime.UtcNow;
+            }
+
+            if (AutoHonorEnabled &&
+                AutoHonorStrategy != AutoHonorStrategy.Off &&
+                FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+            {
+                await TryAutoHonorAsync(client, ct);
+            }
+
+            if (AutoReportEnabled &&
+                !string.IsNullOrWhiteSpace(AutoReportTargetNames) &&
+                FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+            {
+                await TryAutoReportAsync(client, ct);
             }
 
             if (AutoPlayAgainEnabled &&
@@ -534,6 +596,186 @@ public sealed class LcuService : IDisposable
         {
             // Ignore transient lobby requeue errors
         }
+    }
+
+    private async Task TryAutoHonorAsync(HttpClient client, CancellationToken ct)
+    {
+        try
+        {
+            using HttpResponseMessage ballotResp = await client.GetAsync("/lol-honor-v2/v1/ballot", ct);
+            if (!ballotResp.IsSuccessStatusCode) return;
+
+            string json = await ballotResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            long gameId = root.TryGetProperty("gameId", out JsonElement gidEl) && gidEl.TryGetInt64(out long gid) ? gid : 0;
+            if (gameId <= 0 || gameId == _honoredGameId) return;
+
+            if (!root.TryGetProperty("eligiblePlayers", out JsonElement playersEl) || playersEl.ValueKind != JsonValueKind.Array)
+                return;
+
+            var candidates = new List<(long SummonerId, string Name, bool IsPremade)>();
+            foreach (JsonElement p in playersEl.EnumerateArray())
+            {
+                long sid = p.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sVal) ? sVal : 0;
+                if (sid <= 0) continue;
+                string name = p.TryGetProperty("summonerName", out JsonElement snEl) ? snEl.GetString() ?? $"#{sid}" : $"#{sid}";
+                bool premade = p.TryGetProperty("isPremade", out JsonElement pmEl) && pmEl.ValueKind == JsonValueKind.True;
+                candidates.Add((sid, name, premade));
+            }
+
+            if (candidates.Count == 0) return;
+
+            (long SummonerId, string Name, bool IsPremade) chosen = default;
+            bool found = false;
+
+            if (AutoHonorStrategy == AutoHonorStrategy.PremadeOrTargetFirst)
+            {
+                string[] targets = ParseNameList(AutoHonorTargetNames);
+                if (targets.Length > 0)
+                {
+                    foreach (var c in candidates)
+                    {
+                        if (Array.Exists(targets, t => c.Name.Equals(t, StringComparison.OrdinalIgnoreCase) || c.Name.Contains(t, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            chosen = c;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!found)
+                {
+                    foreach (var c in candidates)
+                    {
+                        if (c.IsPremade)
+                        {
+                            chosen = c;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!found)
+            {
+                chosen = candidates[_rng.Next(candidates.Count)];
+            }
+
+            string payload = JsonSerializer.Serialize(new
+            {
+                gameId,
+                honorCategory = "HEART",
+                summonerId = chosen.SummonerId
+            });
+            using StringContent content = new(payload, Encoding.UTF8, "application/json");
+            using HttpResponseMessage honorResp = await client.PostAsync("/lol-honor-v2/v1/honor-player", content, ct);
+
+            _honoredGameId = gameId;
+            if (honorResp.IsSuccessStatusCode)
+            {
+                EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoHonorSuccess", chosen.Name));
+            }
+            else
+            {
+                EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoHonorFailed", (int)honorResp.StatusCode));
+            }
+        }
+        catch
+        {
+            // Ignore transient honor errors
+        }
+    }
+
+    private async Task TryAutoReportAsync(HttpClient client, CancellationToken ct)
+    {
+        try
+        {
+            string[] targets = ParseNameList(AutoReportTargetNames);
+            if (targets.Length == 0) return;
+
+            using HttpResponseMessage eogResp = await client.GetAsync("/lol-end-of-game/v1/eog-stats-block", ct);
+            if (!eogResp.IsSuccessStatusCode) return;
+
+            string json = await eogResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            long gameId = root.TryGetProperty("gameId", out JsonElement gidEl) && gidEl.TryGetInt64(out long gid) ? gid : 0;
+            if (gameId <= 0 || gameId == _reportedGameId) return;
+
+            long localSummonerId = root.TryGetProperty("localPlayer", out JsonElement lpEl) &&
+                                   lpEl.TryGetProperty("summonerId", out JsonElement lsidEl) &&
+                                   lsidEl.TryGetInt64(out long lsid)
+                ? lsid
+                : 0;
+
+            if (!root.TryGetProperty("teams", out JsonElement teamsEl) || teamsEl.ValueKind != JsonValueKind.Array)
+                return;
+
+            _reportedGameId = gameId;
+            string category = string.IsNullOrWhiteSpace(AutoReportCategory) ? "NEGATIVE_ATTITUDE" : AutoReportCategory.Trim();
+            string comment = (AutoReportComment ?? string.Empty).Trim();
+
+            foreach (JsonElement team in teamsEl.EnumerateArray())
+            {
+                if (!team.TryGetProperty("players", out JsonElement playersEl) || playersEl.ValueKind != JsonValueKind.Array)
+                    continue;
+
+                foreach (JsonElement p in playersEl.EnumerateArray())
+                {
+                    long sid = p.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sVal) ? sVal : 0;
+                    if (sid <= 0 || sid == localSummonerId) continue;
+
+                    string puuid = p.TryGetProperty("puuid", out JsonElement puuidEl) ? puuidEl.GetString() ?? string.Empty : string.Empty;
+                    string sName = p.TryGetProperty("summonerName", out JsonElement snEl) ? snEl.GetString() ?? string.Empty : string.Empty;
+                    string gameName = p.TryGetProperty("riotIdGameName", out JsonElement gnEl) ? gnEl.GetString() ?? string.Empty : string.Empty;
+                    string tagLine = p.TryGetProperty("riotIdTagLine", out JsonElement tlEl) ? tlEl.GetString() ?? string.Empty : string.Empty;
+                    string riotId = !string.IsNullOrEmpty(gameName) && !string.IsNullOrEmpty(tagLine) ? $"{gameName}#{tagLine}" : gameName;
+                    string display = !string.IsNullOrEmpty(riotId) ? riotId : sName;
+
+                    bool matched = Array.Exists(targets, t =>
+                        (!string.IsNullOrEmpty(sName) && sName.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
+                        (!string.IsNullOrEmpty(gameName) && gameName.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
+                        (!string.IsNullOrEmpty(riotId) && riotId.Equals(t, StringComparison.OrdinalIgnoreCase)));
+
+                    if (!matched) continue;
+
+                    string payload = JsonSerializer.Serialize(new
+                    {
+                        gameId,
+                        offenderPuuid = puuid,
+                        offenderSummonerId = sid,
+                        categories = new[] { category },
+                        comment
+                    });
+                    using StringContent content = new(payload, Encoding.UTF8, "application/json");
+                    using HttpResponseMessage repResp = await client.PostAsync("/lol-player-report-sender/v1/end-of-game-reports", content, ct);
+
+                    if (repResp.IsSuccessStatusCode)
+                    {
+                        EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoReportSuccess", display));
+                    }
+                    else
+                    {
+                        EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoReportFailed", display, (int)repResp.StatusCode));
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Ignore transient report errors
+        }
+    }
+
+    private static string[] ParseNameList(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return Array.Empty<string>();
+        return raw.Split(new[] { ',', '\n', '\r', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
     public async Task<(bool Ok, string? Region, List<string> Summoners, string? ErrorKey)> FetchLobbyTeammatesAsync(CancellationToken ct = default)

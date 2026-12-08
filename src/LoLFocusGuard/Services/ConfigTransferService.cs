@@ -35,6 +35,7 @@ public static class ConfigTransferService
             sel.AutoAccept = true;
             sel.PostGameAndPlayAgain = true;
             sel.FocusAutoTransferOwner = true;
+            sel.FocusHonorReport = true;
         }
         if (modules.HasFlag(ConfigModules.AramWishlist))
         {
@@ -81,6 +82,7 @@ public static class ConfigTransferService
         {
             sel.QuickChatMainFlag = true;
             sel.ZhuyinToggleSettings = true;
+            sel.ChampSelectAutoChatSettings = true;
             if (settings.QuickChatRules != null)
             {
                 foreach (QuickChatRule r in settings.QuickChatRules)
@@ -129,6 +131,9 @@ public static class ConfigTransferService
                                          bundle.FocusQueue.AutoTransferOwnerFallbackFirst.HasValue ||
                                          bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.HasValue ||
                                          bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue;
+            sel.FocusHonorReport = bundle.FocusQueue.AutoHonorEnabled.HasValue ||
+                                   bundle.FocusQueue.AutoHonorStrategy.HasValue ||
+                                   bundle.FocusQueue.AutoReportEnabled.HasValue;
         }
         if (modules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
         {
@@ -186,6 +191,9 @@ public static class ConfigTransferService
             sel.ZhuyinToggleSettings = bundle.QuickChat.ZhuyinToggleEnabled.HasValue ||
                                        !string.IsNullOrWhiteSpace(bundle.QuickChat.ZhuyinToggleHotkey) ||
                                        bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue;
+            sel.ChampSelectAutoChatSettings = bundle.QuickChat.ChampSelectAutoChatEnabled.HasValue ||
+                                              bundle.QuickChat.ChampSelectAutoChatMessage != null ||
+                                              bundle.QuickChat.ChampSelectAutoChatDelayMs.HasValue;
             if (bundle.QuickChat.QuickChatRules != null)
             {
                 foreach (QuickChatRule r in bundle.QuickChat.QuickChatRules)
@@ -237,7 +245,7 @@ public static class ConfigTransferService
             ExportedAtUtc = DateTime.UtcNow
         };
 
-        if (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner)
+        if (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner || selection.FocusHonorReport)
         {
             var fq = new FocusQueueSection();
             if (selection.FocusGuard)
@@ -272,6 +280,16 @@ public static class ConfigTransferService
                 fq.AutoTransferOwnerFallbackFirst = settings.AutoTransferOwnerFallbackFirst;
                 fq.AutoTransferOwnerOnlyAfterGame = settings.AutoTransferOwnerOnlyAfterGame;
                 fq.AutoTransferOwnerDelaySeconds = Math.Clamp(settings.AutoTransferOwnerDelaySeconds, 0, 15);
+            }
+            if (selection.FocusHonorReport)
+            {
+                fq.AutoHonorEnabled = settings.AutoHonorEnabled;
+                fq.AutoHonorStrategy = settings.AutoHonorStrategy;
+                fq.AutoHonorTargetNames = settings.AutoHonorTargetNames;
+                fq.AutoReportEnabled = settings.AutoReportEnabled;
+                fq.AutoReportTargetNames = settings.AutoReportTargetNames;
+                fq.AutoReportCategory = settings.AutoReportCategory;
+                fq.AutoReportComment = settings.AutoReportComment;
             }
             bundle.FocusQueue = fq;
         }
@@ -371,7 +389,8 @@ public static class ConfigTransferService
         if (selection.QuickChatMainFlag ||
             selection.SelectedQuickChatRuleKeys.Count > 0 ||
             selection.SelectedRandomQuotes.Count > 0 ||
-            selection.ZhuyinToggleSettings)
+            selection.ZhuyinToggleSettings ||
+            selection.ChampSelectAutoChatSettings)
         {
             var qc = new QuickChatSection();
             if (selection.QuickChatMainFlag)
@@ -403,6 +422,12 @@ public static class ConfigTransferService
                 qc.ZhuyinToggleEnabled = settings.ZhuyinToggleEnabled;
                 qc.ZhuyinToggleHotkey = settings.ZhuyinToggleHotkey;
                 qc.ZhuyinToggleOnlyInLol = settings.ZhuyinToggleOnlyInLol;
+            }
+            if (selection.ChampSelectAutoChatSettings)
+            {
+                qc.ChampSelectAutoChatEnabled = settings.ChampSelectAutoChatEnabled;
+                qc.ChampSelectAutoChatMessage = settings.ChampSelectAutoChatMessage;
+                qc.ChampSelectAutoChatDelayMs = Math.Clamp(settings.ChampSelectAutoChatDelayMs, 300, 10000);
             }
             bundle.QuickChat = qc;
         }
@@ -549,7 +574,7 @@ public static class ConfigTransferService
             Strategy = strategy
         };
 
-        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner))
+        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner || selection.FocusHonorReport))
         {
             if (selection.FocusGuard && bundle.FocusQueue.FocusGuardEnabled.HasValue)
             {
@@ -604,6 +629,23 @@ public static class ConfigTransferService
                     target.AutoTransferOwnerOnlyAfterGame = bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.Value;
                 if (bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue)
                     target.AutoTransferOwnerDelaySeconds = Math.Clamp(bundle.FocusQueue.AutoTransferOwnerDelaySeconds.Value, 0, 15);
+            }
+            if (selection.FocusHonorReport)
+            {
+                if (bundle.FocusQueue.AutoHonorEnabled.HasValue)
+                    target.AutoHonorEnabled = bundle.FocusQueue.AutoHonorEnabled.Value;
+                if (bundle.FocusQueue.AutoHonorStrategy.HasValue && Enum.IsDefined(typeof(AutoHonorStrategy), bundle.FocusQueue.AutoHonorStrategy.Value))
+                    target.AutoHonorStrategy = bundle.FocusQueue.AutoHonorStrategy.Value;
+                if (bundle.FocusQueue.AutoHonorTargetNames != null)
+                    target.AutoHonorTargetNames = bundle.FocusQueue.AutoHonorTargetNames.Trim();
+                if (bundle.FocusQueue.AutoReportEnabled.HasValue)
+                    target.AutoReportEnabled = bundle.FocusQueue.AutoReportEnabled.Value;
+                if (bundle.FocusQueue.AutoReportTargetNames != null)
+                    target.AutoReportTargetNames = bundle.FocusQueue.AutoReportTargetNames.Trim();
+                if (!string.IsNullOrWhiteSpace(bundle.FocusQueue.AutoReportCategory))
+                    target.AutoReportCategory = bundle.FocusQueue.AutoReportCategory.Trim();
+                if (bundle.FocusQueue.AutoReportComment != null)
+                    target.AutoReportComment = bundle.FocusQueue.AutoReportComment.Trim();
             }
 
             summary.AppliedModules |= ConfigModules.FocusQueue;
@@ -895,7 +937,8 @@ public static class ConfigTransferService
             (selection.QuickChatMainFlag ||
              selection.SelectedQuickChatRuleKeys.Count > 0 ||
              selection.SelectedRandomQuotes.Count > 0 ||
-             selection.ZhuyinToggleSettings))
+             selection.ZhuyinToggleSettings ||
+             selection.ChampSelectAutoChatSettings))
         {
             if (selection.QuickChatMainFlag)
             {
@@ -988,6 +1031,15 @@ public static class ConfigTransferService
                     target.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(bundle.QuickChat.ZhuyinToggleHotkey);
                 if (bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue)
                     target.ZhuyinToggleOnlyInLol = bundle.QuickChat.ZhuyinToggleOnlyInLol.Value;
+            }
+            if (selection.ChampSelectAutoChatSettings)
+            {
+                if (bundle.QuickChat.ChampSelectAutoChatEnabled.HasValue)
+                    target.ChampSelectAutoChatEnabled = bundle.QuickChat.ChampSelectAutoChatEnabled.Value;
+                if (bundle.QuickChat.ChampSelectAutoChatMessage != null)
+                    target.ChampSelectAutoChatMessage = bundle.QuickChat.ChampSelectAutoChatMessage;
+                if (bundle.QuickChat.ChampSelectAutoChatDelayMs.HasValue)
+                    target.ChampSelectAutoChatDelayMs = Math.Clamp(bundle.QuickChat.ChampSelectAutoChatDelayMs.Value, 300, 10000);
             }
 
             summary.AppliedModules |= ConfigModules.QuickChat;

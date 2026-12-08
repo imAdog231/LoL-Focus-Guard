@@ -30,6 +30,7 @@ public sealed class ConfigTransferSelection
     public bool AutoAccept { get; set; }
     public bool PostGameAndPlayAgain { get; set; }
     public bool FocusAutoTransferOwner { get; set; }
+    public bool FocusHonorReport { get; set; }
 
     // 2. ARAM Selection & Spells
     public bool AramBenchEnabledFlag { get; set; }
@@ -51,6 +52,7 @@ public sealed class ConfigTransferSelection
     public HashSet<string> SelectedQuickChatRuleKeys { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> SelectedRandomQuotes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool ZhuyinToggleSettings { get; set; }
+    public bool ChampSelectAutoChatSettings { get; set; }
 
     // 5. Appearance & System
     public bool Theme { get; set; }
@@ -60,7 +62,7 @@ public sealed class ConfigTransferSelection
     public ConfigModules ToModulesMask()
     {
         ConfigModules mask = ConfigModules.None;
-        if (FocusGuard || FocusPopupPolicies || AutoAccept || PostGameAndPlayAgain || FocusAutoTransferOwner)
+        if (FocusGuard || FocusPopupPolicies || AutoAccept || PostGameAndPlayAgain || FocusAutoTransferOwner || FocusHonorReport)
             mask |= ConfigModules.FocusQueue;
         if (AramBenchEnabledFlag ||
             SelectedAramChampionIds.Count > 0 ||
@@ -75,7 +77,7 @@ public sealed class ConfigTransferSelection
             AutoSummonerSpellsFlag ||
             SelectedSpellRules.Count > 0)
             mask |= ConfigModules.SummonersRiftPickBan;
-        if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ZhuyinToggleSettings)
+        if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ZhuyinToggleSettings || ChampSelectAutoChatSettings)
             mask |= ConfigModules.QuickChat;
         if (Theme || Language || SystemBehavior)
             mask |= ConfigModules.AppearanceSystem;
@@ -116,6 +118,13 @@ public sealed class FocusQueueSection
     public bool? AutoTransferOwnerFallbackFirst { get; set; }
     public bool? AutoTransferOwnerOnlyAfterGame { get; set; }
     public int? AutoTransferOwnerDelaySeconds { get; set; }
+    public bool? AutoHonorEnabled { get; set; }
+    public AutoHonorStrategy? AutoHonorStrategy { get; set; }
+    public string? AutoHonorTargetNames { get; set; }
+    public bool? AutoReportEnabled { get; set; }
+    public string? AutoReportTargetNames { get; set; }
+    public string? AutoReportCategory { get; set; }
+    public string? AutoReportComment { get; set; }
 }
 
 public sealed class AramWishlistSection
@@ -172,6 +181,9 @@ public sealed class QuickChatSection
     public bool? ZhuyinToggleEnabled { get; set; }
     public string? ZhuyinToggleHotkey { get; set; }
     public bool? ZhuyinToggleOnlyInLol { get; set; }
+    public bool? ChampSelectAutoChatEnabled { get; set; }
+    public string? ChampSelectAutoChatMessage { get; set; }
+    public int? ChampSelectAutoChatDelayMs { get; set; }
 }
 
 public sealed class AppearanceSystemSection

@@ -11,6 +11,8 @@ public static class FeatureFlagKeys
     public const string LobbyMultiSearch = "beta.lobby-multi-search";
     public const string ZhuyinTradSimpToggle = "beta.zhuyin-toggle";
     public const string QuickChatAutoSimplified = "beta.quickchat-auto-simplified";
+    public const string ChampSelectAutoChat = "beta.champselect-auto-chat";
+    public const string PostGameHonorReport = "beta.postgame-honor-report";
     public const string DevSandbox = "dev.sandbox";
     public const string ChannelFeatureMatrix = "dev.channel-matrix";
     public const string AutoTransferLobbyOwner = "dev.auto-transfer-owner";
@@ -31,6 +33,8 @@ public static class FeatureFlags
         [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Beta,
         [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Beta,
         [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Stable,
+        [FeatureFlagKeys.ChampSelectAutoChat] = AppChannel.Beta,
+        [FeatureFlagKeys.PostGameHonorReport] = AppChannel.Beta,
         [FeatureFlagKeys.DevSandbox] = AppChannel.Dev,
         [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Dev,
         [FeatureFlagKeys.AutoTransferLobbyOwner] = AppChannel.Dev
@@ -44,6 +48,8 @@ public static class FeatureFlags
             [FeatureFlagKeys.LobbyMultiSearch] = ("Str_MatrixFeatMultiSearch", null),
             [FeatureFlagKeys.ZhuyinTradSimpToggle] = ("Str_MatrixFeatZhuyinToggle", "Str_MatrixCondChineseUi"),
             [FeatureFlagKeys.QuickChatAutoSimplified] = ("Str_MatrixFeatAutoSimp", "Str_MatrixCondChineseUi"),
+            [FeatureFlagKeys.ChampSelectAutoChat] = ("Str_MatrixFeatChampSelectAutoChat", null),
+            [FeatureFlagKeys.PostGameHonorReport] = ("Str_MatrixFeatHonorReport", null),
             [FeatureFlagKeys.DevSandbox] = ("Str_MatrixFeatDevSandbox", null),
             [FeatureFlagKeys.ChannelFeatureMatrix] = ("Str_MatrixFeatChannelMatrix", null),
             [FeatureFlagKeys.AutoTransferLobbyOwner] = ("Str_MatrixFeatAutoTransferOwner", null)
