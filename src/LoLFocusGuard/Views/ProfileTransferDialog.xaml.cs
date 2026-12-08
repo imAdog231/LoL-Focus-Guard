@@ -631,7 +631,9 @@ public partial class ProfileTransferDialog : Window
         {
             if (fq.FocusGuardEnabled.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusGuard, Title = LocalizationService.Get("Str_TransferSubFocusGuard"), Subtitle = fq.FocusGuardEnabled.Value ? "ON" : "OFF" }, true);
-            if (fq.SrBlockReadyCheckPopup.HasValue || fq.SrAllowChampSelectPopup.HasValue || fq.SrBlockOtherBackgroundPopup.HasValue ||
+            if (fq.SrBlockReadyCheckPopup.HasValue || fq.SrAllowChampSelectPopup.HasValue ||
+                fq.SrAllowChampSelectIntentPopup.HasValue || fq.SrAllowChampSelectBanPopup.HasValue || fq.SrAllowChampSelectPickPopup.HasValue ||
+                fq.SrBlockOtherBackgroundPopup.HasValue ||
                 fq.AramBlockReadyCheckPopup.HasValue || fq.AramAllowChampSelectPopup.HasValue || fq.AramBlockOtherBackgroundPopup.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusPopupPolicies, Title = LocalizationService.Get("Str_TransferSubPopupPolicies") }, true);
             if (fq.AutoAcceptEnabled.HasValue || fq.AutoAcceptDelaySeconds.HasValue)

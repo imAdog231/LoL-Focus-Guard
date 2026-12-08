@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">클릭하여 조합 키 녹화 (Esc 취소, Backspace 초기화) 또는 ▼ 눌러 기본 목록에서 빠른 선택</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">기본 단축키로 초기화</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">기본 단축키 목록에서 선택</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">선호 챔피언 선택 단계: 팝업 허용</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">밴 단계: 팝업 허용</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">픽 / 확정 단계: 팝업 허용</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">자동 픽/교환 또는 스펠 변경 시 챔피언 선택 채팅창에 로컬 노란색 시스템 알림 표시</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">알림: 소환사 주문 자동 변경이 현재 꺼져 있습니다. 적용하려면 위 스위치를 켜주세요.</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">일반 권한 모드로 실행 중 — 인게임 빠른 채팅은 관리자 권한이 필요합니다</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">Windows UIPI 권한 격리로 인해 일반 권한으로는 롤 인게임 창에 키 입력을 전송할 수 없습니다. 관리자 권한으로 실행하거나 Admin 버전을 사용해 주세요.</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">챔피언 자동 선택/교환 완료: {0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">{0}의 소환사 주문이 [{1}] [{2}](으)로 변경되었습니다</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">{0} 소환사 주문 변경 실패 (HTTP {1}): {2}</sys:String>
+
 </ResourceDictionary>

@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">Cliquer pour enregistrer (Échap annuler, Retour arrière réinitialiser) ou ▼ pour sélection rapide</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Réinitialiser le raccourci par défaut</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Sélection rapide des touches</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">Phase de pré-sélection : Autoriser la fenêtre</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Phase de bannissement : Autoriser la fenêtre</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">Phase de sélection / verrouillage : Autoriser la fenêtre</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">Afficher une notification système jaune locale dans le chat lors d'un choix/échange ou changement de sort</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">Rappel : Le changement automatique des sorts est désactivé. Activez l'interrupteur ci-dessus pour appliquer les règles.</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Mode standard — Le chat rapide en jeu nécessite les droits administrateur</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">En raison de l'isolation UIPI de Windows, les frappes simulées ne peuvent pas atteindre la fenêtre de jeu sans élévation. Veuillez exécuter en tant qu'administrateur (ou utiliser l'édition Admin).</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">Champion sélectionné / échangé automatiquement : {0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">Sorts d'invocateur de {0} mis à jour vers [{1}] [{2}]</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">Échec du changement de sorts pour {0} (HTTP {1}) : {2}</sys:String>
+
 </ResourceDictionary>

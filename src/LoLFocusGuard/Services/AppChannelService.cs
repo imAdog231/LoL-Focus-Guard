@@ -18,8 +18,10 @@ public enum AppChannel
 
 public static class AppChannelService
 {
-    private const string BetaUnlockSha256Hex = "407e689ef089f63bd7ae1c3b26d977b01009ced0421d385620c745e0e5a0f9a6";
-    private const string DevUnlockSha256Hex = "6a0ed916c5787ccdce84bde0ad8b1cb66356936283fde48b6389e633ea531ec1";
+    private const string UnlockHashSalt = "LoL-AFK2Ready::ChannelUnlock::v2::";
+    private const string BetaUnlockSaltedSha256Hex = "da439d9155353848e3b8d24bfcf9b0da60aa1c2b1e967636d76fb5778ab02445";
+    private const string DevUnlockSaltedSha256Hex = "28094966786271eb64f9c287d89d58c7808af628517a040d5f6a68e0f6cebde6";
+    private static readonly byte[] DpapiEntropy = Encoding.UTF8.GetBytes("LoL-AFK2Ready::ChannelToken::DPAPI::v1");
 
     private sealed class ChannelConfigFile
     {
@@ -188,17 +190,17 @@ public static class AppChannelService
         if (string.IsNullOrEmpty(normalized))
             return false;
 
-        byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(normalized));
+        byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(UnlockHashSalt + normalized));
         byte[] actualHexBytes = Encoding.UTF8.GetBytes(Convert.ToHexString(hashBytes).ToLowerInvariant());
 
-        if (CryptographicOperations.FixedTimeEquals(actualHexBytes, Encoding.UTF8.GetBytes(DevUnlockSha256Hex)))
+        if (CryptographicOperations.FixedTimeEquals(actualHexBytes, Encoding.UTF8.GetBytes(DevUnlockSaltedSha256Hex)))
         {
             unlockedChannel = AppChannel.Dev;
             SetChannel(AppChannel.Dev);
             return true;
         }
 
-        if (CryptographicOperations.FixedTimeEquals(actualHexBytes, Encoding.UTF8.GetBytes(BetaUnlockSha256Hex)))
+        if (CryptographicOperations.FixedTimeEquals(actualHexBytes, Encoding.UTF8.GetBytes(BetaUnlockSaltedSha256Hex)))
         {
             unlockedChannel = AppChannel.Beta;
             SetChannel(AppChannel.Beta);
@@ -206,6 +208,50 @@ public static class AppChannelService
         }
 
         return false;
+    }
+
+    public static string CreateProtectedChannelToken(AppChannel highestUnlockedTier, AppChannel activeChannel)
+    {
+        if (activeChannel > highestUnlockedTier)
+            activeChannel = highestUnlockedTier;
+
+        string payload = $"{ChannelToString(highestUnlockedTier)}|{ChannelToString(activeChannel)}|v1";
+        byte[] plainBytes = Encoding.UTF8.GetBytes(payload);
+        byte[] protectedBytes = ProtectedData.Protect(plainBytes, DpapiEntropy, DataProtectionScope.CurrentUser);
+        return Convert.ToBase64String(protectedBytes);
+    }
+
+    public static bool TryVerifyProtectedChannelToken(string? token, out AppChannel highestUnlockedTier, out AppChannel activeChannel)
+    {
+        highestUnlockedTier = AppChannel.Stable;
+        activeChannel = AppChannel.Stable;
+        if (string.IsNullOrWhiteSpace(token))
+            return false;
+
+        try
+        {
+            byte[] protectedBytes = Convert.FromBase64String(token.Trim());
+            byte[] plainBytes = ProtectedData.Unprotect(protectedBytes, DpapiEntropy, DataProtectionScope.CurrentUser);
+            string payload = Encoding.UTF8.GetString(plainBytes);
+            string[] parts = payload.Split('|');
+            if (parts.Length != 3 || parts[2] != "v1")
+                return false;
+
+            if (!TryParseChannel(parts[0], out AppChannel tier) ||
+                !TryParseChannel(parts[1], out AppChannel active))
+                return false;
+
+            if (active > tier)
+                active = tier;
+
+            highestUnlockedTier = tier;
+            activeChannel = active;
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public static void SetChannel(AppChannel channel)

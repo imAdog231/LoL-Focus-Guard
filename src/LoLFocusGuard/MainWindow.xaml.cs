@@ -116,15 +116,50 @@ public partial class MainWindow : Window
 
         _settings = _settingsService.Load();
         _settings.PostGameExemptionDurationSeconds = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
-        AppChannelService.ApplyPersistedChannel(_settings.UpdateChannel);
-        AppChannel highestAtStartup = AppChannelService.GetHighestTier(
-            AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
-            AppChannelService.CurrentChannel);
-        string normalizedTier = AppChannelService.ChannelToString(highestAtStartup);
-        if (!string.Equals(_settings.UnlockedChannelTier, normalizedTier, StringComparison.OrdinalIgnoreCase))
+        AppChannel highestAtStartup;
+        if (!AppChannelService.HasCliOverride && !AppChannelService.HasDedicatedChannelPackage)
         {
-            _settings.UnlockedChannelTier = normalizedTier;
-            _settingsService.Save(_settings);
+            if (AppChannelService.TryVerifyProtectedChannelToken(_settings.UnlockedChannelToken, out AppChannel verifiedTier, out AppChannel verifiedActive))
+            {
+                highestAtStartup = verifiedTier;
+                AppChannelService.SetChannel(verifiedActive);
+                string verifiedTierStr = AppChannelService.ChannelToString(verifiedTier);
+                string verifiedActiveStr = AppChannelService.ChannelToString(verifiedActive);
+                if (!string.Equals(_settings.UnlockedChannelTier, verifiedTierStr, StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(_settings.UpdateChannel, verifiedActiveStr, StringComparison.OrdinalIgnoreCase))
+                {
+                    _settings.UnlockedChannelTier = verifiedTierStr;
+                    _settings.UpdateChannel = verifiedActiveStr;
+                    _settingsService.Save(_settings);
+                }
+            }
+            else
+            {
+                highestAtStartup = AppChannel.Stable;
+                AppChannelService.SetChannel(AppChannel.Stable);
+                if (!string.Equals(_settings.UpdateChannel, "stable", StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(_settings.UnlockedChannelTier, "stable", StringComparison.OrdinalIgnoreCase) ||
+                    !string.IsNullOrEmpty(_settings.UnlockedChannelToken))
+                {
+                    _settings.UpdateChannel = "stable";
+                    _settings.UnlockedChannelTier = "stable";
+                    _settings.UnlockedChannelToken = null;
+                    _settingsService.Save(_settings);
+                }
+            }
+        }
+        else
+        {
+            AppChannelService.ApplyPersistedChannel(_settings.UpdateChannel);
+            highestAtStartup = AppChannelService.GetHighestTier(
+                AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
+                AppChannelService.CurrentChannel);
+            string normalizedTier = AppChannelService.ChannelToString(highestAtStartup);
+            if (!string.Equals(_settings.UnlockedChannelTier, normalizedTier, StringComparison.OrdinalIgnoreCase))
+            {
+                _settings.UnlockedChannelTier = normalizedTier;
+                _settingsService.Save(_settings);
+            }
         }
         FeatureFlags.ApplyRemoteEnabledFeatures(_settings.CachedRemoteEnabledFeatures);
 
@@ -164,11 +199,14 @@ public partial class MainWindow : Window
 
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
         SrBlockReadyCheckToggle.IsChecked = _settings.SrBlockReadyCheckPopup;
-        SrAllowChampSelectToggle.IsChecked = _settings.SrAllowChampSelectPopup;
+        SrAllowIntentToggle.IsChecked = _settings.GetEffectiveSrAllowIntentPopup();
+        SrAllowBanToggle.IsChecked = _settings.GetEffectiveSrAllowBanPopup();
+        SrAllowPickToggle.IsChecked = _settings.GetEffectiveSrAllowPickPopup();
         SrBlockOtherBgToggle.IsChecked = _settings.SrBlockOtherBackgroundPopup;
         AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
         AramAllowChampSelectToggle.IsChecked = _settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
+        ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
         DelayValueBox.Text = $"{DelaySlider.Value:0.0}";
@@ -253,6 +291,7 @@ public partial class MainWindow : Window
         _champSelectService = new ChampSelectService(_gameDataService);
         _champSelectService.LogEmitted += OnLogReceived;
         _champSelectService.UpdateSettings(_settings);
+        RefreshSpellToggleReminders();
 
         _lcuService = new LcuService(_gameDataService, _champSelectService)
         {
@@ -475,12 +514,16 @@ public partial class MainWindow : Window
             ModeBadge.SetResourceReference(Border.BackgroundProperty, "BadgeAdminBg");
             ModeBadge.SetResourceReference(Border.BorderBrushProperty, "BadgeAdminBorder");
             ModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "BadgeAdminText");
+            if (QuickChatAdminNoticeBanner != null)
+                QuickChatAdminNoticeBanner.Visibility = Visibility.Collapsed;
         }
         else
         {
             ModeBadge.SetResourceReference(Border.BackgroundProperty, "BadgeStdBg");
             ModeBadge.SetResourceReference(Border.BorderBrushProperty, "BadgeStdBorder");
             ModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "BadgeStdText");
+            if (QuickChatAdminNoticeBanner != null)
+                QuickChatAdminNoticeBanner.Visibility = Visibility.Visible;
         }
     }
 
@@ -1272,8 +1315,27 @@ public partial class MainWindow : Window
 
     private void SaveAndSyncAutomationSettings()
     {
+        _champSelectService.ForceReapplySpells();
         _champSelectService.UpdateSettings(_settings);
         _settingsService.Save(_settings);
+        RefreshSpellToggleReminders();
+    }
+
+    private void RefreshSpellToggleReminders()
+    {
+        if (AramSpellToggleReminderBanner != null)
+        {
+            bool showAramReminder = !_settings.AramAutoSummonerSpellsEnabled &&
+                                    ((_settings.AramChampionSpellRules?.Count ?? 0) > 0 || _settings.AramDefaultSpellEnabled);
+            AramSpellToggleReminderBanner.Visibility = showAramReminder ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        if (SrSpellToggleReminderBanner != null)
+        {
+            bool showSrReminder = !_settings.AutoSummonerSpellsEnabled &&
+                                  (_settings.ChampionSpellRules?.Count ?? 0) > 0;
+            SrSpellToggleReminderBanner.Visibility = showSrReminder ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     private void OnLogReceived(LogEntry entry)
@@ -1349,7 +1411,16 @@ public partial class MainWindow : Window
 
         if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
         {
-            return isAram ? _settings.AramAllowChampSelectPopup : _settings.SrAllowChampSelectPopup;
+            if (isAram)
+                return _settings.AramAllowChampSelectPopup;
+
+            return _champSelectService.CurrentSubPhase switch
+            {
+                ChampSelectSubPhase.Planning => _settings.GetEffectiveSrAllowIntentPopup(),
+                ChampSelectSubPhase.Banning => _settings.GetEffectiveSrAllowBanPopup(),
+                ChampSelectSubPhase.Picking or ChampSelectSubPhase.Finalization => _settings.GetEffectiveSrAllowPickPopup(),
+                _ => _settings.GetEffectiveSrAllowIntentPopup()
+            };
         }
 
         return isAram ? !_settings.AramBlockOtherBackgroundPopup : !_settings.SrBlockOtherBackgroundPopup;
@@ -1369,11 +1440,15 @@ public partial class MainWindow : Window
 
         _settings.FocusGuardEnabled = FocusGuardToggle.IsChecked ?? true;
         _settings.SrBlockReadyCheckPopup = SrBlockReadyCheckToggle.IsChecked ?? true;
-        _settings.SrAllowChampSelectPopup = SrAllowChampSelectToggle.IsChecked ?? true;
+        _settings.SrAllowChampSelectIntentPopup = SrAllowIntentToggle.IsChecked ?? true;
+        _settings.SrAllowChampSelectBanPopup = SrAllowBanToggle.IsChecked ?? true;
+        _settings.SrAllowChampSelectPickPopup = SrAllowPickToggle.IsChecked ?? true;
+        _settings.SrAllowChampSelectPopup = _settings.GetEffectiveSrAllowPickPopup();
         _settings.SrBlockOtherBackgroundPopup = SrBlockOtherBgToggle.IsChecked ?? true;
         _settings.AramBlockReadyCheckPopup = AramBlockReadyCheckToggle.IsChecked ?? true;
         _settings.AramAllowChampSelectPopup = AramAllowChampSelectToggle.IsChecked ?? true;
         _settings.AramBlockOtherBackgroundPopup = AramBlockOtherBgToggle.IsChecked ?? true;
+        _settings.ChampSelectLocalChatNotifyEnabled = ChampSelectLocalChatNotifyToggle.IsChecked ?? true;
         _settings.AutoAcceptEnabled = AutoAcceptToggle.IsChecked ?? false;
         _settings.PostGameExemptionEnabled = PostGameToggle.IsChecked ?? true;
         _settings.AutoPlayAgainEnabled = AutoPlayAgainToggle.IsChecked ?? false;
@@ -2178,6 +2253,7 @@ public partial class MainWindow : Window
                     AppChannelService.ParseChannelOrStable(_settings.UnlockedChannelTier),
                     AppChannelService.CurrentChannel);
                 _settings.UnlockedChannelTier = AppChannelService.ChannelToString(highest);
+                _settings.UnlockedChannelToken = AppChannelService.CreateProtectedChannelToken(highest, AppChannelService.CurrentChannel);
                 _settingsService.Save(_settings);
 
                 RefreshChannelUi();
@@ -2208,6 +2284,7 @@ public partial class MainWindow : Window
 
         AppChannelService.SetChannel(requested);
         _settings.UpdateChannel = AppChannelService.ChannelToString(requested);
+        _settings.UnlockedChannelToken = AppChannelService.CreateProtectedChannelToken(highestUnlocked, requested);
 
         if (requested == AppChannel.Stable)
         {
@@ -2477,11 +2554,14 @@ public partial class MainWindow : Window
         SelectLanguageInCombo(_settings.Language ?? LocalizationService.CurrentLanguage);
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
         SrBlockReadyCheckToggle.IsChecked = _settings.SrBlockReadyCheckPopup;
-        SrAllowChampSelectToggle.IsChecked = _settings.SrAllowChampSelectPopup;
+        SrAllowIntentToggle.IsChecked = _settings.GetEffectiveSrAllowIntentPopup();
+        SrAllowBanToggle.IsChecked = _settings.GetEffectiveSrAllowBanPopup();
+        SrAllowPickToggle.IsChecked = _settings.GetEffectiveSrAllowPickPopup();
         SrBlockOtherBgToggle.IsChecked = _settings.SrBlockOtherBackgroundPopup;
         AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
         AramAllowChampSelectToggle.IsChecked = _settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
+        ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
         DelayValueBox.Text = $"{DelaySlider.Value:0.0}";
@@ -2566,6 +2646,7 @@ public partial class MainWindow : Window
         RefreshAutoHoverUi();
         RefreshSpellRulesUi();
         RefreshAramSpellRulesUi();
+        RefreshSpellToggleReminders();
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
         RefreshRandomQuotesUi();

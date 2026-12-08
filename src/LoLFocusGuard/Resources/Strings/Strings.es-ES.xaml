@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">Clic para grabar combinación (Esc cancelar, Backspace restablecer) o ▼ para selección rápida</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Restablecer atajo predeterminado</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Selección rápida de teclas</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">Fase de intención / preselección: Permitir ventana emergente</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Fase de bloqueo (Ban): Permitir ventana emergente</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">Fase de selección / fijado: Permitir ventana emergente</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">Mostrar aviso amarillo local en el chat de selección al elegir/cambiar campeón o hechizos</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">Aviso: El cambio automático de hechizos está desactivado. Activa el interruptor superior para aplicar reglas.</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Modo estándar — El chat rápido en partida requiere permisos de administrador</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">Por el aislamiento UIPI de Windows, las teclas simuladas no llegan a la ventana del juego sin elevación. Ejecuta como administrador (o usa la edición Admin).</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">Campeón seleccionado/intercambiado automáticamente: {0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">Hechizos de {0} actualizados a [{1}] [{2}]</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">Error al cambiar hechizos de {0} (HTTP {1}): {2}</sys:String>
+
 </ResourceDictionary>

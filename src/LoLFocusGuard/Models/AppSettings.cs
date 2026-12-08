@@ -25,10 +25,18 @@ public sealed class AppSettings
     public bool FocusGuardEnabled { get; set; } = true;
     public bool SrBlockReadyCheckPopup { get; set; } = true;
     public bool SrAllowChampSelectPopup { get; set; } = true;
+    public bool? SrAllowChampSelectIntentPopup { get; set; }
+    public bool? SrAllowChampSelectBanPopup { get; set; }
+    public bool? SrAllowChampSelectPickPopup { get; set; }
     public bool SrBlockOtherBackgroundPopup { get; set; } = true;
     public bool AramBlockReadyCheckPopup { get; set; } = true;
     public bool AramAllowChampSelectPopup { get; set; } = true;
     public bool AramBlockOtherBackgroundPopup { get; set; } = true;
+    public bool ChampSelectLocalChatNotifyEnabled { get; set; } = true;
+
+    public bool GetEffectiveSrAllowIntentPopup() => SrAllowChampSelectIntentPopup ?? SrAllowChampSelectPopup;
+    public bool GetEffectiveSrAllowBanPopup() => SrAllowChampSelectBanPopup ?? SrAllowChampSelectPopup;
+    public bool GetEffectiveSrAllowPickPopup() => SrAllowChampSelectPickPopup ?? SrAllowChampSelectPopup;
     public bool AutoAcceptEnabled { get; set; } = false;
     public double AutoAcceptDelaySeconds { get; set; } = 1.0;
     public bool PostGameExemptionEnabled { get; set; } = true;
@@ -61,9 +69,10 @@ public sealed class AppSettings
     // Cached remote channel feature flags
     public List<string> CachedRemoteEnabledFeatures { get; set; } = new();
 
-    // Persisted update channel ("stable" / "beta" / "dev"), highest unlocked tier, & pre-release startup auto-update
+    // Persisted update channel ("stable" / "beta" / "dev"), highest unlocked tier, DPAPI token, & pre-release startup auto-update
     public string UpdateChannel { get; set; } = "stable";
     public string UnlockedChannelTier { get; set; } = "stable";
+    public string? UnlockedChannelToken { get; set; }
     public bool AutoUpdateOnStartupForPreRelease { get; set; } = false;
 
     // Auto Hover & Lock-in (all channels)

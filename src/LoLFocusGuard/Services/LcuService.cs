@@ -238,11 +238,44 @@ public sealed class LcuService : IDisposable
 
             string json = await resp.Content.ReadAsStringAsync(ct);
             using JsonDocument doc = JsonDocument.Parse(json);
-            if (doc.RootElement.TryGetProperty("gameData", out JsonElement gd) &&
-                gd.TryGetProperty("queue", out JsonElement q) &&
-                q.TryGetProperty("gameMode", out JsonElement gm))
+            if (doc.RootElement.TryGetProperty("gameData", out JsonElement gd))
             {
-                return gm.GetString() ?? string.Empty;
+                int queueId = 0;
+                string queueMode = string.Empty;
+                if (gd.TryGetProperty("queue", out JsonElement q))
+                {
+                    if (q.TryGetProperty("id", out JsonElement qIdEl))
+                        qIdEl.TryGetInt32(out queueId);
+                    if (q.TryGetProperty("gameMode", out JsonElement qGmEl))
+                        queueMode = qGmEl.GetString() ?? string.Empty;
+                }
+
+                int mapId = 0;
+                string mapMode = string.Empty;
+                if (doc.RootElement.TryGetProperty("map", out JsonElement m))
+                {
+                    if (m.TryGetProperty("id", out JsonElement mIdEl))
+                        mIdEl.TryGetInt32(out mapId);
+                    if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
+                        mapMode = mGmEl.GetString() ?? string.Empty;
+                }
+
+                string gameDataMode = gd.TryGetProperty("gameMode", out JsonElement gdGmEl)
+                    ? gdGmEl.GetString() ?? string.Empty
+                    : string.Empty;
+
+                if (queueId == 450 ||
+                    mapId == 12 ||
+                    queueMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                    mapMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                    gameDataMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "ARAM";
+                }
+
+                if (!string.IsNullOrWhiteSpace(queueMode)) return queueMode;
+                if (!string.IsNullOrWhiteSpace(mapMode)) return mapMode;
+                if (!string.IsNullOrWhiteSpace(gameDataMode)) return gameDataMode;
             }
         }
         catch

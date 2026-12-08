@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">Klicken zum Aufnehmen (Esc Abbrechen, Backspace Zurücksetzen) oder ▼ für Schnellauswahl</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Auf Standard zurücksetzen</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Schnellauswahl aus Standardtasten</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">Vorauswahl-Phase (Intent): Popup erlauben</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Bann-Phase: Popup erlauben</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">Pick- / Lock-In-Phase: Popup erlauben</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">Gelben lokalen Systemhinweis im Championauswahl-Chat bei Auto-Pick/-Tausch oder Zauberwechsel anzeigen</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">Hinweis: Der automatische Zauberwechsel ist derzeit AUS. Aktiviere oben den Hauptschalter, um Regeln anzuwenden.</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Standardmodus — Schnellchat im Spiel erfordert Administratorrechte</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">Wegen der Windows-UIPI-Isolation erreichen simulierte Tastenanschläge das LoL-Spielfenster nur mit Adminrechten. Bitte als Administrator ausführen (oder Admin-Edition nutzen).</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">Champion automatisch gewählt/getauscht: {0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">Beschwörerzauber für {0} auf [{1}] [{2}] aktualisiert</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">Zauberwechsel für {0} fehlgeschlagen (HTTP {1}): {2}</sys:String>
+
 </ResourceDictionary>

@@ -10,6 +10,15 @@ using LoLFocusGuard.Models;
 
 namespace LoLFocusGuard.Services;
 
+public enum ChampSelectSubPhase
+{
+    Unknown,
+    Planning,
+    Banning,
+    Picking,
+    Finalization
+}
+
 public sealed class ChampSelectService
 {
     private readonly GameDataService _gameData;
@@ -36,17 +45,24 @@ public sealed class ChampSelectService
     private bool _autoChatEnabled;
     private string _autoChatMessage = string.Empty;
     private int _autoChatDelayMs = 1500;
+    private bool _localChatNotifyEnabled = true;
 
     private string? _sessionGameMode;
     private DateTime _champSelectEnteredUtc = DateTime.MinValue;
     private bool _autoChatSent;
     private int _autoChatAttempts;
+    private string? _cachedChampSelectConvId;
     private DateTime _lastSwapAttemptUtc = DateTime.MinValue;
     private readonly Dictionary<int, DateTime> _perChampSwapCooldown = new();
 
     private DateTime _lastSpellPatchUtc = DateTime.MinValue;
     private int _lastPatchedChampId;
+    private int _lastTargetSpell1;
+    private int _lastTargetSpell2;
+    private volatile bool _forceSpellReapply;
     private int _spellPatchRetryCount;
+
+    public ChampSelectSubPhase CurrentSubPhase { get; private set; } = ChampSelectSubPhase.Unknown;
 
     private int _autoHoveredActionId = -1;
     private int _autoLockedActionId = -1;
@@ -113,7 +129,13 @@ public sealed class ChampSelectService
             _autoChatEnabled = settings.ChampSelectAutoChatEnabled && FeatureFlags.IsEnabled(FeatureFlagKeys.ChampSelectAutoChat);
             _autoChatMessage = (settings.ChampSelectAutoChatMessage ?? string.Empty).Trim();
             _autoChatDelayMs = Math.Clamp(settings.ChampSelectAutoChatDelayMs, 300, 10000);
+            _localChatNotifyEnabled = settings.ChampSelectLocalChatNotifyEnabled;
         }
+    }
+
+    public void ForceReapplySpells()
+    {
+        _forceSpellReapply = true;
     }
 
     public void ResetSessionState()
@@ -122,10 +144,15 @@ public sealed class ChampSelectService
         _champSelectEnteredUtc = DateTime.MinValue;
         _autoChatSent = false;
         _autoChatAttempts = 0;
+        _cachedChampSelectConvId = null;
+        CurrentSubPhase = ChampSelectSubPhase.Unknown;
         _lastSwapAttemptUtc = DateTime.MinValue;
         _perChampSwapCooldown.Clear();
         _lastSpellPatchUtc = DateTime.MinValue;
         _lastPatchedChampId = 0;
+        _lastTargetSpell1 = 0;
+        _lastTargetSpell2 = 0;
+        _forceSpellReapply = false;
         _spellPatchRetryCount = 0;
         _autoHoveredActionId = -1;
         _autoLockedActionId = -1;
@@ -184,22 +211,12 @@ public sealed class ChampSelectService
             autoChatDelayMs = _autoChatDelayMs;
         }
 
-        if (!aramEnabled &&
-            !aramSpellsEnabled &&
-            !spellsEnabled &&
-            !(autoChatEnabled && !string.IsNullOrWhiteSpace(autoChatMsg)) &&
-            !(autoHoverEnabled && hoverChamps.Count > 0) &&
-            !(autoBanEnabled && banChamps.Count > 0))
-        {
-            return;
-        }
-
         if (_champSelectEnteredUtc == DateTime.MinValue)
         {
             _champSelectEnteredUtc = DateTime.UtcNow;
         }
 
-        if (_sessionGameMode == null)
+        if (string.IsNullOrEmpty(_sessionGameMode))
         {
             _sessionGameMode = await FetchGameModeAsync(client, ct);
         }
@@ -213,6 +230,26 @@ public sealed class ChampSelectService
 
         if (!root.TryGetProperty("localPlayerCellId", out JsonElement cellEl) || !cellEl.TryGetInt32(out int localCellId))
             return;
+
+        CurrentSubPhase = DetectSubPhase(root, localCellId);
+
+        if (!aramEnabled &&
+            !aramSpellsEnabled &&
+            !spellsEnabled &&
+            !(autoChatEnabled && !string.IsNullOrWhiteSpace(autoChatMsg)) &&
+            !(autoHoverEnabled && hoverChamps.Count > 0) &&
+            !(autoBanEnabled && banChamps.Count > 0))
+        {
+            return;
+        }
+
+        string? chatRoomId = null;
+        if (root.TryGetProperty("chatDetails", out JsonElement chatDetailsEl) &&
+            chatDetailsEl.ValueKind == JsonValueKind.Object &&
+            chatDetailsEl.TryGetProperty("multiUserChatId", out JsonElement mucEl))
+        {
+            chatRoomId = mucEl.GetString();
+        }
 
         int myChampId = 0;
         int mySpell1 = 0;
@@ -232,18 +269,20 @@ public sealed class ChampSelectService
             }
         }
 
+        bool benchEnabled = root.TryGetProperty("benchEnabled", out JsonElement beEl) && beEl.ValueKind == JsonValueKind.True;
+
         // 1. ARAM Bench Sniper
         if (aramEnabled && wishlist.Count > 0)
         {
-            bool benchEnabled = root.TryGetProperty("benchEnabled", out JsonElement beEl) && beEl.ValueKind == JsonValueKind.True;
             if (benchEnabled && root.TryGetProperty("benchChampions", out JsonElement benchEl) && benchEl.ValueKind == JsonValueKind.Array)
             {
-                await TrySnipeBenchAsync(client, myChampId, wishlist, benchEl, ct);
+                await TrySnipeBenchAsync(client, myChampId, wishlist, benchEl, chatRoomId, ct);
             }
         }
 
         // 2. Champion -> Summoner Spells Auto-Switch (ARAM vs. Summoner's Rift)
-        bool isAramMode = (_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase);
+        bool isAramMode = (_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                          (string.IsNullOrEmpty(_sessionGameMode) && benchEnabled);
         if (isAramMode)
         {
             if (aramSpellsEnabled && myChampId > 0)
@@ -257,12 +296,13 @@ public sealed class ChampSelectService
                     aramDefaultEnabled,
                     aramDefaultSpell1,
                     aramDefaultSpell2,
+                    chatRoomId,
                     ct);
             }
         }
         else if (spellsEnabled && myChampId > 0 && rules.Count > 0)
         {
-            await TryApplySummonerSpellsAsync(client, myChampId, mySpell1, mySpell2, rules, ct);
+            await TryApplySummonerSpellsAsync(client, myChampId, mySpell1, mySpell2, rules, chatRoomId, ct);
         }
 
         // 3. Auto Ban (Summoner's Rift)
@@ -289,6 +329,7 @@ public sealed class ChampSelectService
                 hoverMode,
                 autoLockEnabled,
                 lockRemainingSec,
+                chatRoomId,
                 ct);
         }
 
@@ -495,6 +536,7 @@ public sealed class ChampSelectService
         SpellRuleMode hoverMode,
         bool autoLockEnabled,
         int lockRemainingSec,
+        string? chatRoomId,
         CancellationToken ct)
     {
         if (!DoesModeMatch(_sessionGameMode ?? string.Empty, hoverMode))
@@ -572,9 +614,18 @@ public sealed class ChampSelectService
                 {
                     _autoHoveredActionId = activePickActionId;
                     effectiveChampId = targetChampId;
+                    string hoverChampName = _gameData.GetChampionName(targetChampId);
                     LogEmitted?.Invoke(new LogEntry(
                         LogCategory.Lcu,
-                        LocalizationService.Format("Log_AutoHoverApplied", _gameData.GetChampionName(targetChampId))));
+                        LocalizationService.Format("Log_AutoHoverApplied", hoverChampName)));
+                    if (_localChatNotifyEnabled)
+                    {
+                        await SendLocalChampSelectSystemMessageAsync(
+                            client,
+                            chatRoomId,
+                            $"[LoL AFK2Ready] {LocalizationService.Format("ChatNotify_ChampSelected", hoverChampName)}",
+                            ct);
+                    }
                 }
             }
         }
@@ -602,9 +653,18 @@ public sealed class ChampSelectService
             if (lockResp.IsSuccessStatusCode)
             {
                 _autoLockedActionId = activePickActionId;
+                string lockChampName = _gameData.GetChampionName(effectiveChampId);
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Lcu,
-                    LocalizationService.Format("Log_AutoLockApplied", _gameData.GetChampionName(effectiveChampId), Math.Max(1, (int)Math.Ceiling(secLeft)))));
+                    LocalizationService.Format("Log_AutoLockApplied", lockChampName, Math.Max(1, (int)Math.Ceiling(secLeft)))));
+                if (_localChatNotifyEnabled)
+                {
+                    await SendLocalChampSelectSystemMessageAsync(
+                        client,
+                        chatRoomId,
+                        $"[LoL AFK2Ready] {LocalizationService.Format("ChatNotify_ChampSelected", lockChampName)}",
+                        ct);
+                }
             }
         }
     }
@@ -647,6 +707,106 @@ public sealed class ChampSelectService
         }
     }
 
+    private static ChampSelectSubPhase DetectSubPhase(JsonElement root, int localCellId)
+    {
+        if (root.TryGetProperty("timer", out JsonElement timerEl) &&
+            timerEl.TryGetProperty("phase", out JsonElement phaseEl))
+        {
+            string timerPhase = (phaseEl.GetString() ?? string.Empty).Trim();
+            if (timerPhase.Equals("PLANNING", StringComparison.OrdinalIgnoreCase))
+                return ChampSelectSubPhase.Planning;
+            if (timerPhase.Equals("FINALIZATION", StringComparison.OrdinalIgnoreCase))
+                return ChampSelectSubPhase.Finalization;
+        }
+
+        if (root.TryGetProperty("actions", out JsonElement actionsEl) && actionsEl.ValueKind == JsonValueKind.Array)
+        {
+            bool anyBanInProgress = false;
+            bool anyPickInProgress = false;
+
+            foreach (JsonElement group in actionsEl.EnumerateArray())
+            {
+                if (group.ValueKind != JsonValueKind.Array) continue;
+                foreach (JsonElement action in group.EnumerateArray())
+                {
+                    bool completed = action.TryGetProperty("completed", out JsonElement coEl) && coEl.ValueKind == JsonValueKind.True;
+                    bool inProgress = action.TryGetProperty("isInProgress", out JsonElement ipEl) && ipEl.ValueKind == JsonValueKind.True;
+                    if (completed || !inProgress) continue;
+
+                    string type = action.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                    int actorCellId = action.TryGetProperty("actorCellId", out JsonElement acEl) && acEl.TryGetInt32(out int ac) ? ac : -1;
+
+                    if (type.Equals("ban", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (actorCellId == localCellId) return ChampSelectSubPhase.Banning;
+                        anyBanInProgress = true;
+                    }
+                    else if (type.Equals("pick", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (actorCellId == localCellId) return ChampSelectSubPhase.Picking;
+                        anyPickInProgress = true;
+                    }
+                }
+            }
+
+            if (anyBanInProgress) return ChampSelectSubPhase.Banning;
+            if (anyPickInProgress) return ChampSelectSubPhase.Picking;
+        }
+
+        return ChampSelectSubPhase.Unknown;
+    }
+
+    private async Task SendLocalChampSelectSystemMessageAsync(
+        HttpClient client,
+        string? chatRoomId,
+        string body,
+        CancellationToken ct)
+    {
+        try
+        {
+            string? convId = !string.IsNullOrWhiteSpace(chatRoomId) ? chatRoomId : _cachedChampSelectConvId;
+            if (string.IsNullOrWhiteSpace(convId))
+            {
+                using HttpResponseMessage convResp = await client.GetAsync("/lol-chat/v1/conversations", ct);
+                if (convResp.IsSuccessStatusCode)
+                {
+                    string convJson = await convResp.Content.ReadAsStringAsync(ct);
+                    using JsonDocument convDoc = JsonDocument.Parse(convJson);
+                    if (convDoc.RootElement.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (JsonElement conv in convDoc.RootElement.EnumerateArray())
+                        {
+                            string cType = conv.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                            if (cType.Equals("championSelect", StringComparison.OrdinalIgnoreCase))
+                            {
+                                convId = conv.TryGetProperty("id", out JsonElement idEl) ? idEl.GetString() : null;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(convId)) return;
+            _cachedChampSelectConvId = convId;
+
+            string payload = JsonSerializer.Serialize(new
+            {
+                type = "system",
+                body
+            });
+            using StringContent content = new(payload, Encoding.UTF8, "application/json");
+            using HttpResponseMessage _ = await client.PostAsync(
+                $"/lol-chat/v1/conversations/{Uri.EscapeDataString(convId)}/messages",
+                content,
+                ct);
+        }
+        catch
+        {
+            // Ignore transient local chat notification errors
+        }
+    }
+
     private static async Task<string> FetchGameModeAsync(HttpClient client, CancellationToken ct)
     {
         try
@@ -656,11 +816,44 @@ public sealed class ChampSelectService
 
             string gfJson = await gfResp.Content.ReadAsStringAsync(ct);
             using JsonDocument gfDoc = JsonDocument.Parse(gfJson);
-            if (gfDoc.RootElement.TryGetProperty("gameData", out JsonElement gd) &&
-                gd.TryGetProperty("queue", out JsonElement q) &&
-                q.TryGetProperty("gameMode", out JsonElement gm))
+            if (gfDoc.RootElement.TryGetProperty("gameData", out JsonElement gd))
             {
-                return gm.GetString() ?? string.Empty;
+                int queueId = 0;
+                string queueMode = string.Empty;
+                if (gd.TryGetProperty("queue", out JsonElement q))
+                {
+                    if (q.TryGetProperty("id", out JsonElement qIdEl))
+                        qIdEl.TryGetInt32(out queueId);
+                    if (q.TryGetProperty("gameMode", out JsonElement qGmEl))
+                        queueMode = qGmEl.GetString() ?? string.Empty;
+                }
+
+                int mapId = 0;
+                string mapMode = string.Empty;
+                if (gfDoc.RootElement.TryGetProperty("map", out JsonElement m))
+                {
+                    if (m.TryGetProperty("id", out JsonElement mIdEl))
+                        mIdEl.TryGetInt32(out mapId);
+                    if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
+                        mapMode = mGmEl.GetString() ?? string.Empty;
+                }
+
+                string gameDataMode = gd.TryGetProperty("gameMode", out JsonElement gdGmEl)
+                    ? gdGmEl.GetString() ?? string.Empty
+                    : string.Empty;
+
+                if (queueId == 450 ||
+                    mapId == 12 ||
+                    queueMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                    mapMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                    gameDataMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "ARAM";
+                }
+
+                if (!string.IsNullOrWhiteSpace(queueMode)) return queueMode;
+                if (!string.IsNullOrWhiteSpace(mapMode)) return mapMode;
+                if (!string.IsNullOrWhiteSpace(gameDataMode)) return gameDataMode;
             }
         }
         catch
@@ -675,6 +868,7 @@ public sealed class ChampSelectService
         int myChampId,
         List<int> wishlist,
         JsonElement benchEl,
+        string? chatRoomId,
         CancellationToken ct)
     {
         DateTime now = DateTime.UtcNow;
@@ -718,7 +912,16 @@ public sealed class ChampSelectService
         string targetName = _gameData.GetChampionName(bestBenchChampId);
         if (swapResp.IsSuccessStatusCode)
         {
+            ForceReapplySpells();
             LogEmitted?.Invoke(new LogEntry(LogCategory.Aram, LocalizationService.Format("Log_AramSwapped", targetName, bestBenchPriority + 1)));
+            if (_localChatNotifyEnabled)
+            {
+                await SendLocalChampSelectSystemMessageAsync(
+                    client,
+                    chatRoomId,
+                    $"[LoL AFK2Ready] {LocalizationService.Format("ChatNotify_ChampSelected", targetName)}",
+                    ct);
+            }
         }
         else
         {
@@ -735,6 +938,7 @@ public sealed class ChampSelectService
         bool defaultEnabled,
         int defaultSpell1,
         int defaultSpell2,
+        string? chatRoomId,
         CancellationToken ct)
     {
         ChampionSpellRule? matched = aramRules.FirstOrDefault(r => r.ChampionId == myChampId);
@@ -754,7 +958,7 @@ public sealed class ChampSelectService
 
         if (targetSpell1 <= 0 || targetSpell2 <= 0) return;
 
-        await PatchSummonerSpellsIfNeededAsync(client, myChampId, currentSpell1, currentSpell2, targetSpell1, targetSpell2, ct);
+        await PatchSummonerSpellsIfNeededAsync(client, myChampId, currentSpell1, currentSpell2, targetSpell1, targetSpell2, chatRoomId, ct);
     }
 
     private async Task TryApplySummonerSpellsAsync(
@@ -763,12 +967,13 @@ public sealed class ChampSelectService
         int currentSpell1,
         int currentSpell2,
         List<ChampionSpellRule> rules,
+        string? chatRoomId,
         CancellationToken ct)
     {
         ChampionSpellRule? matched = FindMatchingRule(myChampId, _sessionGameMode ?? string.Empty, rules);
         if (matched == null) return;
 
-        await PatchSummonerSpellsIfNeededAsync(client, myChampId, currentSpell1, currentSpell2, matched.Spell1Id, matched.Spell2Id, ct);
+        await PatchSummonerSpellsIfNeededAsync(client, myChampId, currentSpell1, currentSpell2, matched.Spell1Id, matched.Spell2Id, chatRoomId, ct);
     }
 
     private async Task PatchSummonerSpellsIfNeededAsync(
@@ -778,21 +983,29 @@ public sealed class ChampSelectService
         int currentSpell2,
         int targetSpell1,
         int targetSpell2,
+        string? chatRoomId,
         CancellationToken ct)
     {
-        if (myChampId != _lastPatchedChampId)
+        if (_forceSpellReapply ||
+            myChampId != _lastPatchedChampId ||
+            targetSpell1 != _lastTargetSpell1 ||
+            targetSpell2 != _lastTargetSpell2)
         {
+            _forceSpellReapply = false;
             _lastPatchedChampId = myChampId;
+            _lastTargetSpell1 = targetSpell1;
+            _lastTargetSpell2 = targetSpell2;
             _spellPatchRetryCount = 0;
+            _lastSpellPatchUtc = DateTime.MinValue;
         }
 
         if (currentSpell1 == targetSpell1 && currentSpell2 == targetSpell2)
             return;
 
-        if (_spellPatchRetryCount >= 2) return;
+        if (_spellPatchRetryCount >= 3) return;
 
         DateTime now = DateTime.UtcNow;
-        if ((now - _lastSpellPatchUtc).TotalMilliseconds < 3000) return;
+        if ((now - _lastSpellPatchUtc).TotalMilliseconds < 1200) return;
 
         _lastSpellPatchUtc = now;
         _spellPatchRetryCount++;
@@ -813,10 +1026,32 @@ public sealed class ChampSelectService
         if (patchResp.IsSuccessStatusCode)
         {
             LogEmitted?.Invoke(new LogEntry(LogCategory.Spell, LocalizationService.Format("Log_SpellApplied", champName, dName, fName)));
+            if (_localChatNotifyEnabled)
+            {
+                await SendLocalChampSelectSystemMessageAsync(
+                    client,
+                    chatRoomId,
+                    $"[LoL AFK2Ready] {LocalizationService.Format("ChatNotify_SpellUpdated", champName, dName, fName)}",
+                    ct);
+            }
         }
         else
         {
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, LocalizationService.Format("Log_SpellFailed", champName, (int)patchResp.StatusCode)));
+            string respBody = string.Empty;
+            try
+            {
+                respBody = (await patchResp.Content.ReadAsStringAsync(ct)).Trim();
+                if (respBody.Length > 160) respBody = respBody[..160] + "...";
+            }
+            catch
+            {
+                // Ignore body read failures
+            }
+
+            string msg = string.IsNullOrWhiteSpace(respBody)
+                ? LocalizationService.Format("Log_SpellFailed", champName, (int)patchResp.StatusCode)
+                : LocalizationService.Format("Log_SpellFailedDetail", champName, (int)patchResp.StatusCode, respBody);
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, msg));
         }
     }
 

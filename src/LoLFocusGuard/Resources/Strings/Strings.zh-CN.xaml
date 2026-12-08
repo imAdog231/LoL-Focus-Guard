@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">点击输入区录制自定义组合键（Esc 取消、Backspace 重置），或点击右侧 ▼ 从常用列表快选</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">重置为默认快捷键</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">从常用快捷键列表快速选取</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">预选／想玩英雄阶段：允许弹出 / 拉回前台</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Ban 英雄阶段：允许弹出 / 拉回前台</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">选角锁定阶段：允许弹出 / 拉回前台</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">触发自动抢角／选角或自动换技能时，在选角聊天栏显示本地黄色系统通知</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">提示：当前“自动切换召唤师技能”总开关处于关闭状态，请开启上方开关才会在选角时自动生效。</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">当前为普通权限模式 — 游戏对局内快捷发言可能无法生效</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">受限于 Windows UIPI 权限隔离机制，普通权限程序无法向高权限运行的英雄联盟对局窗口发送按键模拟。请以“管理员身份”运行本程序（或使用 Admin 版）以确保游戏内热键发言正常生效。</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">已自动交换／选取英雄：{0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">{0} 的召唤师技能已更新为 [{1}] [{2}]</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">切换 {0} 的召唤师技能失败（HTTP {1}）：{2}</sys:String>
+
 </ResourceDictionary>

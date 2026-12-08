@@ -109,6 +109,9 @@ public sealed class FocusQueueSection
     public bool? FocusGuardEnabled { get; set; }
     public bool? SrBlockReadyCheckPopup { get; set; }
     public bool? SrAllowChampSelectPopup { get; set; }
+    public bool? SrAllowChampSelectIntentPopup { get; set; }
+    public bool? SrAllowChampSelectBanPopup { get; set; }
+    public bool? SrAllowChampSelectPickPopup { get; set; }
     public bool? SrBlockOtherBackgroundPopup { get; set; }
     public bool? AramBlockReadyCheckPopup { get; set; }
     public bool? AramAllowChampSelectPopup { get; set; }
@@ -147,6 +150,7 @@ public sealed class AramWishlistSection
     public int? AramDefaultSpell1Id { get; set; }
     public int? AramDefaultSpell2Id { get; set; }
     public List<ChampionSpellRule>? AramChampionSpellRules { get; set; }
+    public bool? ChampSelectLocalChatNotifyEnabled { get; set; }
     public bool? AutoHoverEnabled { get; set; }
     public List<int>? AutoHoverChampionIds { get; set; }
     public SpellRuleMode? AutoHoverMode { get; set; }

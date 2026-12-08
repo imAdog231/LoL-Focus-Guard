@@ -121,6 +121,9 @@ public static class ConfigTransferService
             sel.FocusGuard = bundle.FocusQueue.FocusGuardEnabled.HasValue;
             sel.FocusPopupPolicies = bundle.FocusQueue.SrBlockReadyCheckPopup.HasValue ||
                                      bundle.FocusQueue.SrAllowChampSelectPopup.HasValue ||
+                                     bundle.FocusQueue.SrAllowChampSelectIntentPopup.HasValue ||
+                                     bundle.FocusQueue.SrAllowChampSelectBanPopup.HasValue ||
+                                     bundle.FocusQueue.SrAllowChampSelectPickPopup.HasValue ||
                                      bundle.FocusQueue.SrBlockOtherBackgroundPopup.HasValue ||
                                      bundle.FocusQueue.AramBlockReadyCheckPopup.HasValue ||
                                      bundle.FocusQueue.AramAllowChampSelectPopup.HasValue ||
@@ -146,7 +149,8 @@ public static class ConfigTransferService
                 .Where(id => id > 0)
                 .Distinct()
                 .ToList() ?? new List<int>();
-            sel.AramAutoSummonerSpellsFlag = bundle.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue;
+            sel.AramAutoSummonerSpellsFlag = bundle.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue ||
+                                               bundle.AramWishlist.ChampSelectLocalChatNotifyEnabled.HasValue;
             sel.AramDefaultSpellFlag = bundle.AramWishlist.AramDefaultSpellEnabled.HasValue ||
                                        bundle.AramWishlist.AramDefaultSpell1Id.HasValue ||
                                        bundle.AramWishlist.AramDefaultSpell2Id.HasValue;
@@ -265,7 +269,10 @@ public static class ConfigTransferService
             if (selection.FocusPopupPolicies)
             {
                 fq.SrBlockReadyCheckPopup = settings.SrBlockReadyCheckPopup;
-                fq.SrAllowChampSelectPopup = settings.SrAllowChampSelectPopup;
+                fq.SrAllowChampSelectPopup = settings.GetEffectiveSrAllowPickPopup();
+                fq.SrAllowChampSelectIntentPopup = settings.GetEffectiveSrAllowIntentPopup();
+                fq.SrAllowChampSelectBanPopup = settings.GetEffectiveSrAllowBanPopup();
+                fq.SrAllowChampSelectPickPopup = settings.GetEffectiveSrAllowPickPopup();
                 fq.SrBlockOtherBackgroundPopup = settings.SrBlockOtherBackgroundPopup;
                 fq.AramBlockReadyCheckPopup = settings.AramBlockReadyCheckPopup;
                 fq.AramAllowChampSelectPopup = settings.AramAllowChampSelectPopup;
@@ -332,6 +339,7 @@ public static class ConfigTransferService
             if (selection.AramAutoSummonerSpellsFlag)
             {
                 aram.AramAutoSummonerSpellsEnabled = settings.AramAutoSummonerSpellsEnabled;
+                aram.ChampSelectLocalChatNotifyEnabled = settings.ChampSelectLocalChatNotifyEnabled;
             }
             if (selection.AramDefaultSpellFlag)
             {
@@ -613,6 +621,18 @@ public static class ConfigTransferService
                     target.SrBlockReadyCheckPopup = bundle.FocusQueue.SrBlockReadyCheckPopup.Value;
                 if (bundle.FocusQueue.SrAllowChampSelectPopup.HasValue)
                     target.SrAllowChampSelectPopup = bundle.FocusQueue.SrAllowChampSelectPopup.Value;
+                if (bundle.FocusQueue.SrAllowChampSelectIntentPopup.HasValue)
+                    target.SrAllowChampSelectIntentPopup = bundle.FocusQueue.SrAllowChampSelectIntentPopup.Value;
+                else if (bundle.FocusQueue.SrAllowChampSelectPopup.HasValue)
+                    target.SrAllowChampSelectIntentPopup = bundle.FocusQueue.SrAllowChampSelectPopup.Value;
+                if (bundle.FocusQueue.SrAllowChampSelectBanPopup.HasValue)
+                    target.SrAllowChampSelectBanPopup = bundle.FocusQueue.SrAllowChampSelectBanPopup.Value;
+                else if (bundle.FocusQueue.SrAllowChampSelectPopup.HasValue)
+                    target.SrAllowChampSelectBanPopup = bundle.FocusQueue.SrAllowChampSelectPopup.Value;
+                if (bundle.FocusQueue.SrAllowChampSelectPickPopup.HasValue)
+                    target.SrAllowChampSelectPickPopup = bundle.FocusQueue.SrAllowChampSelectPickPopup.Value;
+                else if (bundle.FocusQueue.SrAllowChampSelectPopup.HasValue)
+                    target.SrAllowChampSelectPickPopup = bundle.FocusQueue.SrAllowChampSelectPopup.Value;
                 if (bundle.FocusQueue.SrBlockOtherBackgroundPopup.HasValue)
                     target.SrBlockOtherBackgroundPopup = bundle.FocusQueue.SrBlockOtherBackgroundPopup.Value;
                 if (bundle.FocusQueue.AramBlockReadyCheckPopup.HasValue)
@@ -746,9 +766,12 @@ public static class ConfigTransferService
                 }
             }
 
-            if (selection.AramAutoSummonerSpellsFlag && bundle.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue)
+            if (selection.AramAutoSummonerSpellsFlag)
             {
-                target.AramAutoSummonerSpellsEnabled = bundle.AramWishlist.AramAutoSummonerSpellsEnabled.Value;
+                if (bundle.AramWishlist.AramAutoSummonerSpellsEnabled.HasValue)
+                    target.AramAutoSummonerSpellsEnabled = bundle.AramWishlist.AramAutoSummonerSpellsEnabled.Value;
+                if (bundle.AramWishlist.ChampSelectLocalChatNotifyEnabled.HasValue)
+                    target.ChampSelectLocalChatNotifyEnabled = bundle.AramWishlist.ChampSelectLocalChatNotifyEnabled.Value;
             }
 
             if (selection.AramDefaultSpellFlag)

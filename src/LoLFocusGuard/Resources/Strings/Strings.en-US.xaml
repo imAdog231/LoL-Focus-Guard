@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">Click to record custom combo (Esc to cancel, Backspace to reset), or click ▼ for quick-pick presets</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Reset to default hotkey</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Quick-pick from preset keys</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">Intent / Hover Phase: Allow popup / bring to front</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Banning Phase: Allow popup / bring to front</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">Picking / Lock-in Phase: Allow popup / bring to front</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">Show local yellow system notice in Champ Select chat on auto pick/swap or spell switch</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">Reminder: Auto-switch summoner spells is currently OFF. Enable the master toggle above to apply rules in Champ Select.</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Running in Standard Mode — In-game Quick Chat requires Administrator privileges</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">Due to Windows UIPI privilege isolation, simulated keystrokes cannot reach the League of Legends game window without elevation. Please run as Administrator (or use the Admin edition) for in-game Quick Chat to work.</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">Auto-picked / swapped champion: {0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">Summoner spells for {0} updated to [{1}] [{2}]</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">Failed to switch summoner spells for {0} (HTTP {1}): {2}</sys:String>
+
 </ResourceDictionary>

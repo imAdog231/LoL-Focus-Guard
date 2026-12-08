@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">點擊輸入區錄製自訂組合鍵（Esc 取消、Backspace 重設），或點擊右側 ▼ 從常用清單快選</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">重設為預設快捷鍵</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">從常用快捷鍵清單快速選取</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">預選／想玩角色階段：允許彈出 / 拉回前景</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Ban 角階段：允許彈出 / 拉回前景</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">選角鎖定階段：允許彈出 / 拉回前景</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">觸發自動搶角／選角或自動換技能時，於選角聊天欄顯示本地黃色系統通知</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">提醒：目前「自動切換召喚師技能」總開關為關閉狀態，請開啟上方開關才會於選角時自動套用。</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">目前為一般權限模式 — 遊戲對戰內發話可能無法送出</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">受限於 Windows UIPI 權限隔離機制，一般權限程式無法將按鍵模擬傳送至高權限執行中的英雄聯盟對戰視窗。請改以「系統管理員身分」執行本程式（或使用 Admin 版）以確保遊戲內熱鍵發話正常生效。</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">已自動交換／選取英雄：{0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">{0} 的召喚師技能已更新為 [{1}] [{2}]</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">切換 {0} 的召喚師技能失敗（HTTP {1}）：{2}</sys:String>
+
 </ResourceDictionary>

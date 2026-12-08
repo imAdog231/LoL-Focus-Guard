@@ -463,4 +463,15 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">クリックでカスタムキー記録（Esc でキャンセル、Backspace でリセット）、右の ▼ から定番キーを選択可能</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">デフォルトキーにリセット</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">定番キー一覧から選択</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">プリピック／希望選択フェーズ：ポップアップを許可</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanAllow">BANフェーズ：ポップアップを許可</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickAllow">ピック／確定フェーズ：ポップアップを許可</sys:String>
+    <sys:String x:Key="Str_ChampSelectLocalChatNotify">自動ピック／交換やスペル切替時にピックチャット欄へローカル黄色通知を表示</sys:String>
+    <sys:String x:Key="Str_SpellMasterOffReminder">お知らせ：サモナースペル自動切替のマスタースイッチがオフです。適用するには上のスイッチをオンにしてください。</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeTitle">標準権限モードで実行中 — 試合内チャット送信には管理者権限が必要です</sys:String>
+    <sys:String x:Key="Str_QuickChatAdminNoticeBody">Windows UIPI の制限により、管理者権限なしで LoL 試合ウィンドウへキー入力を送信できません。ゲーム内ホットキー発言を使うには管理者として実行（または Admin 版を使用）してください。</sys:String>
+    <sys:String x:Key="ChatNotify_ChampSelected">チャンピオンを自動選択／交換しました：{0}</sys:String>
+    <sys:String x:Key="ChatNotify_SpellUpdated">{0} のサモナースペルを [{1}] [{2}] に更新しました</sys:String>
+    <sys:String x:Key="Log_SpellFailedDetail">{0} のサモナースペル切替に失敗しました (HTTP {1})：{2}</sys:String>
+
 </ResourceDictionary>
