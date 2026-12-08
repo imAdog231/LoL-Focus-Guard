@@ -118,6 +118,7 @@ public sealed class FocusQueueSection
     public bool? AutoTransferOwnerEnabled { get; set; }
     public string? AutoTransferOwnerTargetName { get; set; }
     public bool? AutoTransferOwnerFallbackFirst { get; set; }
+    public AutoTransferFallbackStrategy? AutoTransferOwnerFallbackStrategy { get; set; }
     public bool? AutoTransferOwnerOnlyAfterGame { get; set; }
     public int? AutoTransferOwnerDelaySeconds { get; set; }
     public bool? AutoHonorEnabled { get; set; }
@@ -125,6 +126,9 @@ public sealed class FocusQueueSection
     public string? AutoHonorTargetNames { get; set; }
     public bool? AutoReportEnabled { get; set; }
     public string? AutoReportTargetNames { get; set; }
+    public List<int>? AutoReportChampionIds { get; set; }
+    public bool? AutoReportAllEnemies { get; set; }
+    public bool? AutoReportSingleMatchOnly { get; set; }
     public string? AutoReportCategory { get; set; }
     public string? AutoReportComment { get; set; }
 }

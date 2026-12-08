@@ -282,6 +282,7 @@ public static class ConfigTransferService
                 fq.AutoTransferOwnerEnabled = settings.AutoTransferOwnerEnabled;
                 fq.AutoTransferOwnerTargetName = settings.AutoTransferOwnerTargetName;
                 fq.AutoTransferOwnerFallbackFirst = settings.AutoTransferOwnerFallbackFirst;
+                fq.AutoTransferOwnerFallbackStrategy = settings.AutoTransferOwnerFallbackStrategy;
                 fq.AutoTransferOwnerOnlyAfterGame = settings.AutoTransferOwnerOnlyAfterGame;
                 fq.AutoTransferOwnerDelaySeconds = Math.Clamp(settings.AutoTransferOwnerDelaySeconds, 0, 15);
             }
@@ -292,6 +293,9 @@ public static class ConfigTransferService
                 fq.AutoHonorTargetNames = settings.AutoHonorTargetNames;
                 fq.AutoReportEnabled = settings.AutoReportEnabled;
                 fq.AutoReportTargetNames = settings.AutoReportTargetNames;
+                fq.AutoReportChampionIds = settings.AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList();
+                fq.AutoReportAllEnemies = settings.AutoReportAllEnemies;
+                fq.AutoReportSingleMatchOnly = settings.AutoReportSingleMatchOnly;
                 fq.AutoReportCategory = settings.AutoReportCategory;
                 fq.AutoReportComment = settings.AutoReportComment;
             }
@@ -636,6 +640,8 @@ public static class ConfigTransferService
                     target.AutoTransferOwnerTargetName = bundle.FocusQueue.AutoTransferOwnerTargetName.Trim();
                 if (bundle.FocusQueue.AutoTransferOwnerFallbackFirst.HasValue)
                     target.AutoTransferOwnerFallbackFirst = bundle.FocusQueue.AutoTransferOwnerFallbackFirst.Value;
+                if (bundle.FocusQueue.AutoTransferOwnerFallbackStrategy.HasValue && Enum.IsDefined(typeof(AutoTransferFallbackStrategy), bundle.FocusQueue.AutoTransferOwnerFallbackStrategy.Value))
+                    target.AutoTransferOwnerFallbackStrategy = bundle.FocusQueue.AutoTransferOwnerFallbackStrategy.Value;
                 if (bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.HasValue)
                     target.AutoTransferOwnerOnlyAfterGame = bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.Value;
                 if (bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue)
@@ -653,6 +659,12 @@ public static class ConfigTransferService
                     target.AutoReportEnabled = bundle.FocusQueue.AutoReportEnabled.Value;
                 if (bundle.FocusQueue.AutoReportTargetNames != null)
                     target.AutoReportTargetNames = bundle.FocusQueue.AutoReportTargetNames.Trim();
+                if (bundle.FocusQueue.AutoReportChampionIds != null)
+                    target.AutoReportChampionIds = bundle.FocusQueue.AutoReportChampionIds.Where(id => id > 0).Distinct().ToList();
+                if (bundle.FocusQueue.AutoReportAllEnemies.HasValue)
+                    target.AutoReportAllEnemies = bundle.FocusQueue.AutoReportAllEnemies.Value;
+                if (bundle.FocusQueue.AutoReportSingleMatchOnly.HasValue)
+                    target.AutoReportSingleMatchOnly = bundle.FocusQueue.AutoReportSingleMatchOnly.Value;
                 if (!string.IsNullOrWhiteSpace(bundle.FocusQueue.AutoReportCategory))
                     target.AutoReportCategory = bundle.FocusQueue.AutoReportCategory.Trim();
                 if (bundle.FocusQueue.AutoReportComment != null)

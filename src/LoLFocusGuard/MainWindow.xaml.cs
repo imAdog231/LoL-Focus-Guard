@@ -188,6 +188,7 @@ public partial class MainWindow : Window
         AutoTransferOwnerToggle.IsChecked = _settings.AutoTransferOwnerEnabled;
         AutoTransferTargetBox.Text = _settings.AutoTransferOwnerTargetName ?? string.Empty;
         AutoTransferFallbackCheck.IsChecked = _settings.AutoTransferOwnerFallbackFirst;
+        SelectComboBoxByTag(AutoTransferFallbackStrategyComboBox, _settings.AutoTransferOwnerFallbackStrategy.ToString());
         AutoTransferAfterGameCheck.IsChecked = _settings.AutoTransferOwnerOnlyAfterGame;
         _settings.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
         AutoTransferDelaySlider.Value = _settings.AutoTransferOwnerDelaySeconds;
@@ -202,6 +203,8 @@ public partial class MainWindow : Window
         AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
+        AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
+        AutoReportSingleMatchCheck.IsChecked = _settings.AutoReportSingleMatchOnly;
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
 
@@ -248,6 +251,8 @@ public partial class MainWindow : Window
         _lcuService.ConnectionStateChanged += OnLcuConnectionChanged;
         _lcuService.PostGamePhaseEntered += phase =>
             Dispatcher.BeginInvoke(() => ActivatePostGameExemption($"LCU [{phase}]"));
+        _lcuService.AutoReportSingleMatchConsumed += () =>
+            Dispatcher.BeginInvoke(OnAutoReportSingleMatchConsumed);
 
         _gameMonitor = new GameProcessMonitor(Dispatcher);
         _gameMonitor.GameProcessExited += () =>
@@ -594,6 +599,7 @@ public partial class MainWindow : Window
         RefreshAutoHoverUi();
         RefreshSpellRulesUi();
         RefreshAramSpellRulesUi();
+        RefreshAutoReportChampionsUi();
     }
 
     private void UpdateSelectedSpellChampionPreview()
@@ -1592,6 +1598,9 @@ public partial class MainWindow : Window
         _lcuService.AutoHonorTargetNames = _settings.AutoHonorTargetNames ?? string.Empty;
         _lcuService.AutoReportEnabled = unlocked && _settings.AutoReportEnabled;
         _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
+        _lcuService.AutoReportChampionIds = _settings.AutoReportChampionIds.ToList();
+        _lcuService.AutoReportAllEnemies = _settings.AutoReportAllEnemies;
+        _lcuService.AutoReportSingleMatchOnly = _settings.AutoReportSingleMatchOnly;
         _lcuService.AutoReportCategory = string.IsNullOrWhiteSpace(_settings.AutoReportCategory) ? "NEGATIVE_ATTITUDE" : _settings.AutoReportCategory;
         _lcuService.AutoReportComment = _settings.AutoReportComment ?? string.Empty;
     }
@@ -1648,11 +1657,66 @@ public partial class MainWindow : Window
 
         _settings.AutoReportEnabled = AutoReportToggle.IsChecked ?? false;
         _settings.AutoReportTargetNames = AutoReportTargetBox.Text?.Trim() ?? string.Empty;
+        _settings.AutoReportAllEnemies = AutoReportAllEnemiesToggle.IsChecked ?? false;
+        _settings.AutoReportSingleMatchOnly = AutoReportSingleMatchCheck.IsChecked ?? true;
         _settings.AutoReportCategory = (AutoReportCategoryComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "NEGATIVE_ATTITUDE";
         _settings.AutoReportComment = AutoReportCommentBox.Text?.Trim() ?? string.Empty;
 
         _settingsService.Save(_settings);
         SyncLcuHonorReportSettings();
+    }
+
+    private void RefreshAutoReportChampionsUi()
+    {
+        if (AutoReportChampionsListBox == null) return;
+        AutoReportChampionsListBox.ItemsSource = _settings.AutoReportChampionIds
+            .Where(id => id > 0)
+            .Distinct()
+            .Select((id, i) => new WishlistItemView
+            {
+                ChampionId = id,
+                RankText = $"#{i + 1}",
+                ChampionName = _gameDataService.GetChampionName(id),
+                Icon = _gameDataService.GetChampionIcon(id)
+            })
+            .ToList();
+    }
+
+    private async void OnPickAutoReportChampionClick(object sender, RoutedEventArgs e)
+    {
+        List<int> enemyIds = await _lcuService.FetchCurrentGameEnemyChampionsAsync();
+        ChampionPickerDialog picker = new(_gameDataService, enemyIds) { Owner = this };
+        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        {
+            if (!_settings.AutoReportChampionIds.Contains(picker.SelectedChampion.Id))
+            {
+                _settings.AutoReportChampionIds.Add(picker.SelectedChampion.Id);
+                _settingsService.Save(_settings);
+                SyncLcuHonorReportSettings();
+                RefreshAutoReportChampionsUi();
+            }
+        }
+    }
+
+    private void OnRemoveAutoReportChampionClick(object sender, RoutedEventArgs e)
+    {
+        if (AutoReportChampionsListBox.SelectedItem is not WishlistItemView item) return;
+        _settings.AutoReportChampionIds.Remove(item.ChampionId);
+        _settingsService.Save(_settings);
+        SyncLcuHonorReportSettings();
+        RefreshAutoReportChampionsUi();
+    }
+
+    private void OnAutoReportSingleMatchConsumed()
+    {
+        _settings.AutoReportChampionIds.Clear();
+        _settings.AutoReportAllEnemies = false;
+        _isInitializing = true;
+        AutoReportAllEnemiesToggle.IsChecked = false;
+        _isInitializing = false;
+        _settingsService.Save(_settings);
+        SyncLcuHonorReportSettings();
+        RefreshAutoReportChampionsUi();
     }
 
     private void SyncLcuAutoTransferSettings()
@@ -1662,6 +1726,7 @@ public partial class MainWindow : Window
         _lcuService.AutoTransferOwnerEnabled = unlocked && _settings.AutoTransferOwnerEnabled;
         _lcuService.AutoTransferOwnerTargetName = _settings.AutoTransferOwnerTargetName ?? string.Empty;
         _lcuService.AutoTransferOwnerFallbackFirst = _settings.AutoTransferOwnerFallbackFirst;
+        _lcuService.AutoTransferOwnerFallbackStrategy = _settings.AutoTransferOwnerFallbackStrategy;
         _lcuService.AutoTransferOwnerOnlyAfterGame = _settings.AutoTransferOwnerOnlyAfterGame;
         _lcuService.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
     }
@@ -1673,6 +1738,10 @@ public partial class MainWindow : Window
         _settings.AutoTransferOwnerEnabled = AutoTransferOwnerToggle.IsChecked ?? false;
         _settings.AutoTransferOwnerTargetName = AutoTransferTargetBox.Text?.Trim() ?? string.Empty;
         _settings.AutoTransferOwnerFallbackFirst = AutoTransferFallbackCheck.IsChecked ?? true;
+        string fbTag = (AutoTransferFallbackStrategyComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "FirstOtherMember";
+        _settings.AutoTransferOwnerFallbackStrategy = Enum.TryParse<AutoTransferFallbackStrategy>(fbTag, out AutoTransferFallbackStrategy parsedFb)
+            ? parsedFb
+            : AutoTransferFallbackStrategy.FirstOtherMember;
         _settings.AutoTransferOwnerOnlyAfterGame = AutoTransferAfterGameCheck.IsChecked ?? false;
 
         _settingsService.Save(_settings);
@@ -2254,9 +2323,13 @@ public partial class MainWindow : Window
         AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
+        AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
+        AutoReportSingleMatchCheck.IsChecked = _settings.AutoReportSingleMatchOnly;
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
+        SelectComboBoxByTag(AutoTransferFallbackStrategyComboBox, _settings.AutoTransferOwnerFallbackStrategy.ToString());
         SyncLcuHonorReportSettings();
+        RefreshAutoReportChampionsUi();
         _champSelectService.UpdateSettings(_settings);
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         RefreshChannelUi();

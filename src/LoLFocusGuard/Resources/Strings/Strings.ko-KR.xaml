@@ -438,4 +438,11 @@
     <sys:String x:Key="Str_MatrixFeatHonorReport">게임 종료 자동 명예 및 신고</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">테스트 채널 기본 반복: 게임 중 F12를 누르면 "?" 무한 반복 전송이 시작되고 다시 누르면 일시 중지됩니다(300ms 간격).</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">빠른 채팅: 반복 중 [{0}]</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackModeLabel">대체 위임 전략:</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackFirst">첫 번째 다른 멤버에게 위임</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackRandom">다른 멤버 중 무작위로 위임</sys:String>
+    <sys:String x:Key="Str_AutoReportChampsLabel">신고 대상 챔피언 (현재 게임 적 챔피언 우선 표시):</sys:String>
+    <sys:String x:Key="Str_AutoReportPickChampBtn">챔피언 선택...</sys:String>
+    <sys:String x:Key="Str_AutoReportAllEnemiesTitle">이번 게임의 모든 적 플레이어 자동 신고</sys:String>
+    <sys:String x:Key="Str_AutoReportSingleMatchOnly">단판 적용 (신고 후 지정 챔피언 및 전체 적 신고 자동 초기화)</sys:String>
 </ResourceDictionary>

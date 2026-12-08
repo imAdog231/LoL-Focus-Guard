@@ -282,6 +282,12 @@
                                      Content="{DynamicResource Str_NavLiveLog}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
+                        <RadioButton x:Name="NavHonorReportTab"
+                                     Visibility="Collapsed"
+                                     GroupName="MainNav"
+                                     Content="{DynamicResource Str_NavHonorReport}"
+                                     Style="{StaticResource SidebarNavStyle}"
+                                     Checked="OnNavTabChanged" />
 
                         <Separator Background="{DynamicResource BorderSubtle}" Margin="4,8,4,10" />
 
@@ -293,12 +299,6 @@
                         <RadioButton x:Name="NavQuickChatTab"
                                      GroupName="MainNav"
                                      Content="{DynamicResource Str_NavQuickChat}"
-                                     Style="{StaticResource SidebarNavStyle}"
-                                     Checked="OnNavTabChanged" />
-                        <RadioButton x:Name="NavHonorReportTab"
-                                     Visibility="Collapsed"
-                                     GroupName="MainNav"
-                                     Content="{DynamicResource Str_NavHonorReport}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
 
@@ -729,6 +729,19 @@
                                           Margin="0,0,0,6"
                                           Checked="OnAutoTransferConfigChanged"
                                           Unchecked="OnAutoTransferConfigChanged" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="220" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoTransferFallbackModeLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="AutoTransferFallbackStrategyComboBox" Grid.Column="2" Height="30" SelectedIndex="0" SelectionChanged="OnAutoTransferConfigChanged">
+                                        <ComboBoxItem Content="{DynamicResource Str_AutoTransferFallbackFirst}" Tag="FirstOtherMember" />
+                                        <ComboBoxItem Content="{DynamicResource Str_AutoTransferFallbackRandom}" Tag="RandomOtherMember" />
+                                    </ComboBox>
+                                </Grid>
 
                                 <CheckBox x:Name="AutoTransferAfterGameCheck"
                                           Content="{DynamicResource Str_AutoTransferAfterGame}"
@@ -2211,6 +2224,69 @@
                                              Style="{StaticResource DarkTextBoxStyle}"
                                              LostFocus="OnHonorReportConfigChanged" />
                                 </StackPanel>
+
+                                <!-- Target Champions (with current match enemy prioritization) -->
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{DynamicResource Str_AutoReportChampsLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ListBox x:Name="AutoReportChampionsListBox"
+                                                 Grid.Column="0"
+                                                 Height="88"
+                                                 Background="{DynamicResource BgInput}"
+                                                 BorderBrush="{DynamicResource BorderSubtle}"
+                                                 BorderThickness="1"
+                                                 Foreground="{DynamicResource TextPrimary}">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Padding" Value="8,4" />
+                                                    <Setter Property="Margin" Value="2,1" />
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Border Width="22" Height="22" CornerRadius="4" Background="#1E293B" ClipToBounds="True" Margin="0,0,8,0">
+                                                            <Image Source="{Binding Icon}" Width="22" Height="22" Stretch="UniformToFill" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding ChampionName}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Top" MinWidth="136">
+                                            <Button Content="{DynamicResource Str_AutoReportPickChampBtn}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" Click="OnPickAutoReportChampionClick" />
+                                            <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoReportChampionClick" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Report All Enemies & Single-Match Only -->
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoReportAllEnemiesTitle}" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                    <CheckBox x:Name="AutoReportAllEnemiesToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnHonorReportConfigChanged"
+                                              Unchecked="OnHonorReportConfigChanged" />
+                                </Grid>
+
+                                <CheckBox x:Name="AutoReportSingleMatchCheck"
+                                          Content="{DynamicResource Str_AutoReportSingleMatchOnly}"
+                                          Foreground="{DynamicResource TextPrimary}"
+                                          FontSize="12"
+                                          Margin="0,0,0,10"
+                                          Checked="OnHonorReportConfigChanged"
+                                          Unchecked="OnHonorReportConfigChanged" />
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>

@@ -438,4 +438,11 @@
     <sys:String x:Key="Str_MatrixFeatHonorReport">試合後自動称賛・通報</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">テストチャンネル初期設定：ゲーム中に F12 を押すと「?」無限連投を開始し、もう一度押すと停止します（300ms 間隔）。</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">クイックチャット：連投中 [{0}]</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackModeLabel">フォールバック方針：</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackFirst">最初の他メンバーへ委譲</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackRandom">他のメンバーからランダムに委譲</sys:String>
+    <sys:String x:Key="Str_AutoReportChampsLabel">通報対象チャンピオン（現在の敵構成を優先表示）：</sys:String>
+    <sys:String x:Key="Str_AutoReportPickChampBtn">チャンピオン選択...</sys:String>
+    <sys:String x:Key="Str_AutoReportAllEnemiesTitle">この試合の敵プレイヤー全員を自動通報する</sys:String>
+    <sys:String x:Key="Str_AutoReportSingleMatchOnly">1試合のみ有効（通報後に指定チャンピオンと全敵通報を自動クリア）</sys:String>
 </ResourceDictionary>

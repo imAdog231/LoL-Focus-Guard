@@ -438,4 +438,11 @@
     <sys:String x:Key="Str_MatrixFeatHonorReport">Auto-Ehrung &amp; Auto-Melden</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">Pre-Release-Standard: Im Spiel F12 drücken, um endlos "?" zu senden; erneut F12 zum Pausieren (300ms Intervall).</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">Quick-Chat: Aktiv [{0}]</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackModeLabel">Fallback-Strategie:</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackFirst">An erstes anderes Mitglied übergeben</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackRandom">Zufällig an anderes Mitglied übergeben</sys:String>
+    <sys:String x:Key="Str_AutoReportChampsLabel">Ziel-Champions (aktuelle Gegner zuerst):</sys:String>
+    <sys:String x:Key="Str_AutoReportPickChampBtn">Champion wählen...</sys:String>
+    <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Alle gegnerischen Spieler dieses Spiels melden</sys:String>
+    <sys:String x:Key="Str_AutoReportSingleMatchOnly">Nur für dieses Spiel (danach automatisch zurücksetzen)</sys:String>
 </ResourceDictionary>

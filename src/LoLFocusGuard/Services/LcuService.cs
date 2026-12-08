@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Management;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -53,6 +54,7 @@ public sealed class LcuService : IDisposable
     public bool AutoTransferOwnerEnabled { get; set; }
     public string AutoTransferOwnerTargetName { get; set; } = string.Empty;
     public bool AutoTransferOwnerFallbackFirst { get; set; } = true;
+    public AutoTransferFallbackStrategy AutoTransferOwnerFallbackStrategy { get; set; } = AutoTransferFallbackStrategy.FirstOtherMember;
     public bool AutoTransferOwnerOnlyAfterGame { get; set; }
     public int AutoTransferOwnerDelaySeconds { get; set; } = 3;
     public bool AutoHonorEnabled { get; set; }
@@ -60,8 +62,13 @@ public sealed class LcuService : IDisposable
     public string AutoHonorTargetNames { get; set; } = string.Empty;
     public bool AutoReportEnabled { get; set; }
     public string AutoReportTargetNames { get; set; } = string.Empty;
+    public List<int> AutoReportChampionIds { get; set; } = new();
+    public bool AutoReportAllEnemies { get; set; }
+    public bool AutoReportSingleMatchOnly { get; set; } = true;
     public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
     public string AutoReportComment { get; set; } = string.Empty;
+
+    public event Action? AutoReportSingleMatchConsumed;
 
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
@@ -353,7 +360,7 @@ public sealed class LcuService : IDisposable
             }
 
             if (AutoReportEnabled &&
-                !string.IsNullOrWhiteSpace(AutoReportTargetNames) &&
+                (!string.IsNullOrWhiteSpace(AutoReportTargetNames) || AutoReportChampionIds.Count > 0 || AutoReportAllEnemies) &&
                 FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
             {
                 await TryAutoReportAsync(client, ct);
@@ -526,7 +533,9 @@ public sealed class LcuService : IDisposable
 
             if (!found && (string.IsNullOrEmpty(targetQuery) || AutoTransferOwnerFallbackFirst))
             {
-                chosen = otherMembers[0];
+                chosen = AutoTransferOwnerFallbackStrategy == AutoTransferFallbackStrategy.RandomOtherMember
+                    ? otherMembers[_rng.Next(otherMembers.Count)]
+                    : otherMembers[0];
                 found = true;
             }
 
@@ -690,12 +699,84 @@ public sealed class LcuService : IDisposable
         }
     }
 
+    public async Task<List<int>> FetchCurrentGameEnemyChampionsAsync(CancellationToken ct = default)
+    {
+        var result = new List<int>();
+        HttpClient? client = _httpClient;
+        if (client == null) return result;
+
+        try
+        {
+            long localSummonerId = 0;
+            using (HttpResponseMessage sumResp = await client.GetAsync("/lol-summoner/v1/current-summoner", ct))
+            {
+                if (sumResp.IsSuccessStatusCode)
+                {
+                    string sumJson = await sumResp.Content.ReadAsStringAsync(ct);
+                    using JsonDocument sumDoc = JsonDocument.Parse(sumJson);
+                    if (sumDoc.RootElement.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sid))
+                        localSummonerId = sid;
+                }
+            }
+
+            using HttpResponseMessage sessResp = await client.GetAsync("/lol-gameflow/v1/session", ct);
+            if (!sessResp.IsSuccessStatusCode) return result;
+
+            string json = await sessResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("gameData", out JsonElement gdEl)) return result;
+
+            var team1 = new List<(long SummonerId, int ChampionId)>();
+            var team2 = new List<(long SummonerId, int ChampionId)>();
+
+            if (gdEl.TryGetProperty("teamOne", out JsonElement t1El) && t1El.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement p in t1El.EnumerateArray())
+                {
+                    long sid = p.TryGetProperty("summonerId", out JsonElement sEl) && sEl.TryGetInt64(out long sv) ? sv : 0;
+                    int cid = p.TryGetProperty("championId", out JsonElement cEl) && cEl.TryGetInt32(out int cv) ? cv : 0;
+                    team1.Add((sid, cid));
+                }
+            }
+
+            if (gdEl.TryGetProperty("teamTwo", out JsonElement t2El) && t2El.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement p in t2El.EnumerateArray())
+                {
+                    long sid = p.TryGetProperty("summonerId", out JsonElement sEl) && sEl.TryGetInt64(out long sv) ? sv : 0;
+                    int cid = p.TryGetProperty("championId", out JsonElement cEl) && cEl.TryGetInt32(out int cv) ? cv : 0;
+                    team2.Add((sid, cid));
+                }
+            }
+
+            bool localInTeam1 = localSummonerId > 0 && team1.Exists(x => x.SummonerId == localSummonerId);
+            bool localInTeam2 = localSummonerId > 0 && team2.Exists(x => x.SummonerId == localSummonerId);
+            var enemies = localInTeam1 ? team2 : (localInTeam2 ? team1 : new List<(long SummonerId, int ChampionId)>());
+
+            foreach (var e in enemies)
+            {
+                if (e.ChampionId > 0 && !result.Contains(e.ChampionId))
+                    result.Add(e.ChampionId);
+            }
+        }
+        catch
+        {
+            // Ignore transient gameflow session errors
+        }
+
+        return result;
+    }
+
     private async Task TryAutoReportAsync(HttpClient client, CancellationToken ct)
     {
         try
         {
             string[] targets = ParseNameList(AutoReportTargetNames);
-            if (targets.Length == 0) return;
+            List<int> champTargets = AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList() ?? new List<int>();
+            bool reportAllEnemies = AutoReportAllEnemies;
+
+            if (targets.Length == 0 && champTargets.Count == 0 && !reportAllEnemies)
+                return;
 
             using HttpResponseMessage eogResp = await client.GetAsync("/lol-end-of-game/v1/eog-stats-block", ct);
             if (!eogResp.IsSuccessStatusCode) return;
@@ -712,24 +793,55 @@ public sealed class LcuService : IDisposable
                                    lsidEl.TryGetInt64(out long lsid)
                 ? lsid
                 : 0;
+            int localTeamId = lpEl.ValueKind == JsonValueKind.Object &&
+                              lpEl.TryGetProperty("teamId", out JsonElement ltidEl) &&
+                              ltidEl.TryGetInt32(out int ltid)
+                ? ltid
+                : 0;
 
             if (!root.TryGetProperty("teams", out JsonElement teamsEl) || teamsEl.ValueKind != JsonValueKind.Array)
                 return;
 
+            if (localTeamId <= 0 && localSummonerId > 0)
+            {
+                foreach (JsonElement team in teamsEl.EnumerateArray())
+                {
+                    int tid = team.TryGetProperty("teamId", out JsonElement tEl) && tEl.TryGetInt32(out int tv) ? tv : 0;
+                    if (team.TryGetProperty("players", out JsonElement playersEl) && playersEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (JsonElement p in playersEl.EnumerateArray())
+                        {
+                            long sid = p.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sVal) ? sVal : 0;
+                            if (sid == localSummonerId && tid > 0)
+                            {
+                                localTeamId = tid;
+                                break;
+                            }
+                        }
+                    }
+                    if (localTeamId > 0) break;
+                }
+            }
+
             _reportedGameId = gameId;
             string category = string.IsNullOrWhiteSpace(AutoReportCategory) ? "NEGATIVE_ATTITUDE" : AutoReportCategory.Trim();
             string comment = (AutoReportComment ?? string.Empty).Trim();
+            var reportedSids = new HashSet<long>();
 
             foreach (JsonElement team in teamsEl.EnumerateArray())
             {
+                int teamId = team.TryGetProperty("teamId", out JsonElement tidEl) && tidEl.TryGetInt32(out int tv) ? tv : 0;
+                bool isEnemyTeam = localTeamId > 0 && teamId > 0 && teamId != localTeamId;
+
                 if (!team.TryGetProperty("players", out JsonElement playersEl) || playersEl.ValueKind != JsonValueKind.Array)
                     continue;
 
                 foreach (JsonElement p in playersEl.EnumerateArray())
                 {
                     long sid = p.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sVal) ? sVal : 0;
-                    if (sid <= 0 || sid == localSummonerId) continue;
+                    if (sid <= 0 || sid == localSummonerId || !reportedSids.Add(sid)) continue;
 
+                    int champId = p.TryGetProperty("championId", out JsonElement cEl) && cEl.TryGetInt32(out int cv) ? cv : 0;
                     string puuid = p.TryGetProperty("puuid", out JsonElement puuidEl) ? puuidEl.GetString() ?? string.Empty : string.Empty;
                     string sName = p.TryGetProperty("summonerName", out JsonElement snEl) ? snEl.GetString() ?? string.Empty : string.Empty;
                     string gameName = p.TryGetProperty("riotIdGameName", out JsonElement gnEl) ? gnEl.GetString() ?? string.Empty : string.Empty;
@@ -737,12 +849,15 @@ public sealed class LcuService : IDisposable
                     string riotId = !string.IsNullOrEmpty(gameName) && !string.IsNullOrEmpty(tagLine) ? $"{gameName}#{tagLine}" : gameName;
                     string display = !string.IsNullOrEmpty(riotId) ? riotId : sName;
 
-                    bool matched = Array.Exists(targets, t =>
+                    bool matchedName = targets.Length > 0 && Array.Exists(targets, t =>
                         (!string.IsNullOrEmpty(sName) && sName.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
                         (!string.IsNullOrEmpty(gameName) && gameName.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
                         (!string.IsNullOrEmpty(riotId) && riotId.Equals(t, StringComparison.OrdinalIgnoreCase)));
 
-                    if (!matched) continue;
+                    bool matchedChamp = champId > 0 && champTargets.Contains(champId) && (isEnemyTeam || localTeamId <= 0);
+                    bool matchedAllEnemy = reportAllEnemies && isEnemyTeam;
+
+                    if (!matchedName && !matchedChamp && !matchedAllEnemy) continue;
 
                     string payload = JsonSerializer.Serialize(new
                     {
@@ -764,6 +879,11 @@ public sealed class LcuService : IDisposable
                         EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoReportFailed", display, (int)repResp.StatusCode));
                     }
                 }
+            }
+
+            if (AutoReportSingleMatchOnly && (champTargets.Count > 0 || reportAllEnemies))
+            {
+                AutoReportSingleMatchConsumed?.Invoke();
             }
         }
         catch

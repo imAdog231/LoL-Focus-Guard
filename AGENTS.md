@@ -60,12 +60,12 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
   - `beta.early-access`：搶先體驗與純 C# 免 UAC Zip 一鍵自動更新。
   - `beta.random-quote-pool`：一鍵摳字隨機語錄池。
   - `beta.champselect-auto-chat`：選角大廳自動發話（支援延遲毫秒與防重複送出）。
-  - `beta.postgame-honor-report`：左側導覽列獨立分頁「自動按讚與自動舉報」（結算自動按讚策略與防呆保護之指定對象自動舉報）。
+  - `beta.postgame-honor-report`：左側導覽列「功能導覽」分組獨立分頁「自動按讚與自動舉報」（結算自動按讚策略，以及支援指定召喚師／指定敵方英雄單場生效／一鍵檢舉所有敵方玩家之自動舉報）。
   - 預設 `F12` 一鍵切換無限連發 `?`（`ToggleRepeat`、`300ms` 間隔，按一下啟動、再按一下暫停）。
 - **`dev`（開發版，包含全部 `stable` + `beta` 功能）**：
   - `dev.sandbox`：Dev 通道實驗沙盒。
   - `dev.channel-matrix`：「系統設定」內的各版本通道功能對照面板（`stable` 隱藏；`beta` 僅顯示 `Stable` / `Beta` 兩欄並嚴格過濾隱藏所有 `Dev` 欄位、徽章與專屬功能；`dev` 完整顯示 `Stable` / `Beta` / `Dev` 三欄與全部項目）。
-  - `dev.auto-transfer-owner`：自動轉交房主（僅 `dev` 通道可見與啟用；轉交後暫停本機自動列隊）。
+  - `dev.auto-transfer-owner`：自動轉交房主（僅 `dev` 通道可見與啟用；支援轉交第一位或隨機其他成員，轉交後暫停本機自動列隊）。
 
 ### 通道解鎖與介面佈局規範
 - **純隱藏密語觸發**：`stable` 正式版模式下，「系統設定」頁面**不得**顯示任何測試通道或解鎖輸入框；僅能透過連點左下角版本號標籤（`VersionLabel`）5 下開啟 `ChannelUnlockDialog`（SHA-256 雜湊比對：`-beta` 解鎖 `beta`、`-dev` 解鎖 `dev`）。進入 `beta` / `dev` 後才於「系統設定」顯示通道狀態與「切回正式版」按鈕。

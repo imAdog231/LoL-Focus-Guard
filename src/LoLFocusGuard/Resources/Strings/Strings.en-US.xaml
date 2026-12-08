@@ -438,4 +438,11 @@
     <sys:String x:Key="Str_MatrixFeatHonorReport">Post-Game Auto Honor &amp; Report</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">Pre-Release Default Loop: With Quick Chat enabled, press F12 in-game to toggle infinite "?" spam, and press F12 again to pause (300ms interval).</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">Quick Chat: Looping [{0}]</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackModeLabel">Fallback Strategy:</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackFirst">Transfer to First Other Member</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackRandom">Randomly Transfer to Another Member</sys:String>
+    <sys:String x:Key="Str_AutoReportChampsLabel">Target Enemy Champions (current match enemies shown first):</sys:String>
+    <sys:String x:Key="Str_AutoReportPickChampBtn">Pick Champion...</sys:String>
+    <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Auto-Report All Matched Enemy Players in Current Game</sys:String>
+    <sys:String x:Key="Str_AutoReportSingleMatchOnly">Single-match only (auto-clear target champions &amp; all-enemy toggle after report)</sys:String>
 </ResourceDictionary>

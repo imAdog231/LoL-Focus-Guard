@@ -23,16 +23,20 @@ public partial class ChampionPickerDialog : Window
 
     private readonly GameDataService _gameDataService;
     private readonly IReadOnlyList<ChampionInfo> _allChampions;
+    private readonly HashSet<int> _priorityChampionIds;
     private string _selectedRole = "all";
 
     public ChampionInfo? SelectedChampion { get; private set; }
 
-    public ChampionPickerDialog(GameDataService gameDataService)
+    public ChampionPickerDialog(GameDataService gameDataService, IReadOnlyList<int>? priorityChampionIds = null)
     {
         InitializeComponent();
         SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
         _gameDataService = gameDataService;
         _allChampions = _gameDataService.GetChampions();
+        _priorityChampionIds = priorityChampionIds != null
+            ? new HashSet<int>(priorityChampionIds)
+            : new HashSet<int>();
 
         Loaded += (_, _) => SearchBox.Focus();
         ApplyFilter();
@@ -73,6 +77,11 @@ public partial class ChampionPickerDialog : Window
             filtered = filtered.Where(c =>
                 c.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 c.Alias.Contains(query, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (_priorityChampionIds.Count > 0)
+        {
+            filtered = filtered.OrderByDescending(c => _priorityChampionIds.Contains(c.Id));
         }
 
         List<ChampionTileItem> tiles = filtered

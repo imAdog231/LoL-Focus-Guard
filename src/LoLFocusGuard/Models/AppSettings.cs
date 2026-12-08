@@ -9,6 +9,12 @@ public enum AutoHonorStrategy
     PremadeOrTargetFirst
 }
 
+public enum AutoTransferFallbackStrategy
+{
+    FirstOtherMember,
+    RandomOtherMember
+}
+
 public sealed class AppSettings
 {
     public string? Language { get; set; } = "en-US";
@@ -97,6 +103,7 @@ public sealed class AppSettings
     public bool AutoTransferOwnerEnabled { get; set; } = false;
     public string AutoTransferOwnerTargetName { get; set; } = string.Empty;
     public bool AutoTransferOwnerFallbackFirst { get; set; } = true;
+    public AutoTransferFallbackStrategy AutoTransferOwnerFallbackStrategy { get; set; } = AutoTransferFallbackStrategy.FirstOtherMember;
     public bool AutoTransferOwnerOnlyAfterGame { get; set; } = false;
     public int AutoTransferOwnerDelaySeconds { get; set; } = 3;
 
@@ -111,6 +118,9 @@ public sealed class AppSettings
     public string AutoHonorTargetNames { get; set; } = string.Empty;
     public bool AutoReportEnabled { get; set; } = false;
     public string AutoReportTargetNames { get; set; } = string.Empty;
+    public List<int> AutoReportChampionIds { get; set; } = new();
+    public bool AutoReportAllEnemies { get; set; } = false;
+    public bool AutoReportSingleMatchOnly { get; set; } = true;
     public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
     public string AutoReportComment { get; set; } = string.Empty;
 }

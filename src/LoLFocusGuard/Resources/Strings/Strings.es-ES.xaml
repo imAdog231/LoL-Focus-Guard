@@ -438,4 +438,11 @@
     <sys:String x:Key="Str_MatrixFeatHonorReport">Auto-Honor y Auto-Reporte</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">Bucle por defecto: En partida, pulsa F12 para alternar envío infinito de "?" y vuelve a pulsar F12 para pausar (300ms).</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">Chat Rápido: Bucle [{0}]</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackModeLabel">Estrategia alternativa:</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackFirst">Transferir al primer miembro</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackRandom">Transferir aleatoriamente a otro miembro</sys:String>
+    <sys:String x:Key="Str_AutoReportChampsLabel">Campeones objetivo (enemigos actuales primero):</sys:String>
+    <sys:String x:Key="Str_AutoReportPickChampBtn">Elegir campeón...</sys:String>
+    <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Auto-reportar a todos los enemigos de esta partida</sys:String>
+    <sys:String x:Key="Str_AutoReportSingleMatchOnly">Solo esta partida (limpiar automáticamente tras reportar)</sys:String>
 </ResourceDictionary>

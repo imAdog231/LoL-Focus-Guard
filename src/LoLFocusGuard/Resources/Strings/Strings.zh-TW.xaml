@@ -438,4 +438,11 @@
     <sys:String x:Key="Str_MatrixFeatHonorReport">結算自動按讚與自動舉報</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">測試通道預設連發：開啟主開關後，於遊戲中按下 F12 即可一鍵切換「無限連發 ?」，再按一下 F12 立即暫停（間隔 300ms）。</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">一鍵摳字：連發中 [{0}]</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackModeLabel">備援轉交策略：</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackFirst">轉交給第一位其他成員</sys:String>
+    <sys:String x:Key="Str_AutoTransferFallbackRandom">隨機轉交給任一其他成員</sys:String>
+    <sys:String x:Key="Str_AutoReportChampsLabel">指定舉報敵方英雄清單（對局中優先顯示目前敵方陣容）：</sys:String>
+    <sys:String x:Key="Str_AutoReportPickChampBtn">選擇舉報英雄...</sys:String>
+    <sys:String x:Key="Str_AutoReportAllEnemiesTitle">自動檢舉本場所有配對到的敵方玩家</sys:String>
+    <sys:String x:Key="Str_AutoReportSingleMatchOnly">單場生效（結算執行舉報後自動清空指定英雄與全敵方開關）</sys:String>
 </ResourceDictionary>
