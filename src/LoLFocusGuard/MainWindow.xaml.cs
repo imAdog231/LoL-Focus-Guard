@@ -398,6 +398,8 @@ public partial class MainWindow : Window
         SidebarAramSummary.Text = LocalizationService.Format("Str_SummaryAram", _settings.AramBenchSniperEnabled ? on : off);
         SidebarSpellSummary.Text = LocalizationService.Format("Str_SummarySpell", _settings.AutoSummonerSpellsEnabled ? on : off);
         SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChat", _settings.QuickChatEnabled ? on : off);
+        SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, _settings.QuickChatEnabled ? "ExpStatusOn" : "ExpStatusOff");
+        SidebarChatSummary.FontWeight = _settings.QuickChatEnabled ? FontWeights.Bold : FontWeights.Normal;
     }
 
     private void ActivatePostGameExemption(string trigger)

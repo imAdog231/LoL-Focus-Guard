@@ -45,4 +45,6 @@
     <SolidColorBrush x:Key="BadgeStdBg" Color="#2A3647" />
     <SolidColorBrush x:Key="BadgeStdBorder" Color="#60A5FA" />
     <SolidColorBrush x:Key="BadgeStdText" Color="#BFDBFE" />
+    <SolidColorBrush x:Key="ExpStatusOff" Color="#D97706" />
+    <SolidColorBrush x:Key="ExpStatusOn" Color="#FBBF24" />
 </ResourceDictionary>
