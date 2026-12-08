@@ -26,6 +26,9 @@
    - Every release must include clear, bulleted Release Notes (`docs/releases/vX.Y.Z.md`) listing all new features, improvements, and bug fixes.
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
+6. **Current Baseline Version**
+   - **`v2.3.0`**（`stable` 顯示 `v2.3.0`、`beta` 顯示 `v2.3.0-beta`、`dev` 顯示 `v2.3.0-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`）。
+
 ## UI Theme Naming Convention
 
 All theme dropdown labels (`Strings.*.xaml`) and README theme lists (`README.md`, `docs/i18n/*`) must follow the canonical naming format below—never revert the 4 base themes to `深邃黑`, `石墨灰`, `純淨白`/`纯净白`, or `毛玻璃`:

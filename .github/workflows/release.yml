@@ -38,9 +38,13 @@ jobs:
             $tag = "${{ github.ref_name }}"
           }
           $ver = $tag.TrimStart('v')
+          $baseVer = ($ver -split '-')[0]
+          $isPre = ($tag -match '-(beta|dev|alpha|rc|friend)').ToString().ToLowerInvariant()
           "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
           "APP_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append
-          Write-Host "Release Tag: $tag | App Version: $ver"
+          "BASE_VERSION=$baseVer" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "IS_PRERELEASE=$isPre" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Release Tag: $tag | App Version: $ver | Base Version: $baseVer | Prerelease: $isPre"
 
       - name: Build Standard and Admin Portable Editions
         shell: pwsh
@@ -71,6 +75,28 @@ jobs:
             throw "Inno Setup compilation failed with exit code $LASTEXITCODE."
           }
 
+      - name: Build Portable Zip Package
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -match '-beta(?:\.(.+))?$') {
+            $suffix = $Matches[1]
+            if ([string]::IsNullOrWhiteSpace($suffix)) {
+              .\scripts\build-channel.ps1 -Channel beta -Edition Admin
+            } else {
+              .\scripts\build-channel.ps1 -Channel beta -Edition Admin -VersionSuffix $suffix
+            }
+          } elseif ($env:RELEASE_TAG -match '-dev(?:\.(.+))?$') {
+            $suffix = $Matches[1]
+            if ([string]::IsNullOrWhiteSpace($suffix)) {
+              .\scripts\build-channel.ps1 -Channel dev -Edition Admin
+            } else {
+              .\scripts\build-channel.ps1 -Channel dev -Edition Admin -VersionSuffix $suffix
+            }
+          } else {
+            $zipPath = "dist\LoL-Focus-Guard-$($env:RELEASE_TAG)-Portable.zip"
+            Compress-Archive -Path "dist\LoL-Focus-Guard-Admin.exe", "dist\LoL-Focus-Guard-Standard.exe" -DestinationPath $zipPath -CompressionLevel Optimal -Force
+          }
+
       - name: Verify release artifacts
         shell: pwsh
         run: |
@@ -84,23 +110,23 @@ jobs:
               throw "Missing release artifact: $file"
             }
           }
+          $zips = Get-ChildItem dist -Filter "*.zip"
+          if ($zips.Count -eq 0) {
+            throw "Missing .zip release artifact in dist/"
+          }
           Get-ChildItem dist -File | Select-Object Name, @{Name="SizeMB";Expression={[math]::Round($_.Length / 1MB, 2)}} | Format-Table -AutoSize
 
       - name: Generate SHA-256 checksums and verification table
         shell: pwsh
         run: |
-          $artifacts = @(
-            "LoL-Focus-Guard-Setup.exe",
-            "LoL-Focus-Guard-Admin.exe",
-            "LoL-Focus-Guard-Standard.exe"
-          )
+          $artifacts = Get-ChildItem dist -File | Where-Object { $_.Extension -in @('.exe', '.zip') } | Sort-Object Name
 
           $checksumLines = @()
           $tableRows = @()
 
-          foreach ($name in $artifacts) {
-            $path = Join-Path "dist" $name
-            $hash = (Get-FileHash -Path $path -Algorithm SHA256).Hash.ToLowerInvariant()
+          foreach ($item in $artifacts) {
+            $name = $item.Name
+            $hash = (Get-FileHash -Path $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             $checksumLines += "$hash  $name"
             $vtUrl = "https://www.virustotal.com/gui/file/$hash"
             $tableRows += "| ``$name`` | ``$hash`` | [VirusTotal]($vtUrl) |"
@@ -110,6 +136,9 @@ jobs:
 
           $body = @()
           $releaseNotesFile = Join-Path "docs\releases" "$($env:RELEASE_TAG).md"
+          if (-not (Test-Path $releaseNotesFile)) {
+            $releaseNotesFile = Join-Path "docs\releases" "v$($env:BASE_VERSION).md"
+          }
           if (Test-Path $releaseNotesFile) {
             $body += Get-Content -Path $releaseNotesFile -Encoding UTF8
             $body += ""
@@ -144,11 +173,12 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           name: LoL Focus Guard ${{ env.RELEASE_TAG }}
           body_path: dist/release-body.md
+          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
+          make_latest: ${{ env.IS_PRERELEASE != 'true' }}
           generate_release_notes: true
           files: |
-            dist/LoL-Focus-Guard-Setup.exe
-            dist/LoL-Focus-Guard-Admin.exe
-            dist/LoL-Focus-Guard-Standard.exe
+            dist/*.exe
+            dist/*.zip
             dist/SHA256SUMS.txt
 
       - name: Upload release binaries to VirusTotal
