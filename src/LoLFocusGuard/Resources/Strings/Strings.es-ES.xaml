@@ -23,7 +23,7 @@
 
     <sys:String x:Key="Str_NavHeader">NAVEGACIÓN</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Enfoque y Cola</sys:String>
-    <sys:String x:Key="Str_NavAramSpells">ARAM y Hechizos</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">Intercambio y Hechizos</sys:String>
     <sys:String x:Key="Str_NavLiveLog">Registro en Vivo</sys:String>
     <sys:String x:Key="Str_ActiveModules">MÓDULOS ACTIVOS</sys:String>
     <sys:String x:Key="Str_SummaryFocus">Guardia Enfoque: {0}</sys:String>

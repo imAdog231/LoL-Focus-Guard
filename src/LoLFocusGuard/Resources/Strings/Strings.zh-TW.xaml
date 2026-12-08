@@ -23,7 +23,7 @@
 
     <sys:String x:Key="Str_NavHeader">功能導覽</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">防搶焦點與配對</sys:String>
-    <sys:String x:Key="Str_NavAramSpells">單中搶角與技能</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">搶角與技能</sys:String>
     <sys:String x:Key="Str_NavLiveLog">即時事件記錄</sys:String>
     <sys:String x:Key="Str_ActiveModules">模組狀態</sys:String>
     <sys:String x:Key="Str_SummaryFocus">防搶焦點：{0}</sys:String>

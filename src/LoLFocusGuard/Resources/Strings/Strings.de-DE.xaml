@@ -23,7 +23,7 @@
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Fokus &amp; Warteschlange</sys:String>
-    <sys:String x:Key="Str_NavAramSpells">ARAM &amp; Zauber</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">Tausch &amp; Zauber</sys:String>
     <sys:String x:Key="Str_NavLiveLog">Live-Protokoll</sys:String>
     <sys:String x:Key="Str_ActiveModules">AKTIVE MODULE</sys:String>
     <sys:String x:Key="Str_SummaryFocus">Fokusschutz: {0}</sys:String>

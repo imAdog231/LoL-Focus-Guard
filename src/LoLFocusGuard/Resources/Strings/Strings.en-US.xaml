@@ -23,7 +23,7 @@
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Focus &amp; Queue</sys:String>
-    <sys:String x:Key="Str_NavAramSpells">ARAM &amp; Spells</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">Champ Swap &amp; Spells</sys:String>
     <sys:String x:Key="Str_NavLiveLog">Live Log</sys:String>
     <sys:String x:Key="Str_ActiveModules">ACTIVE MODULES</sys:String>
     <sys:String x:Key="Str_SummaryFocus">Focus Guard: {0}</sys:String>

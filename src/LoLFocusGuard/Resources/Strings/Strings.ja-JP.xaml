@@ -23,7 +23,7 @@
 
     <sys:String x:Key="Str_NavHeader">ナビゲーション</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">フォーカスと待機</sys:String>
-    <sys:String x:Key="Str_NavAramSpells">ARAM とサモナースペル</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">ピック交換とスペル</sys:String>
     <sys:String x:Key="Str_NavLiveLog">リアルタイムログ</sys:String>
     <sys:String x:Key="Str_ActiveModules">モジュール状態</sys:String>
     <sys:String x:Key="Str_SummaryFocus">フォーカス保護：{0}</sys:String>

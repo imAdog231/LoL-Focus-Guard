@@ -23,7 +23,7 @@
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Focus &amp; File</sys:String>
-    <sys:String x:Key="Str_NavAramSpells">ARAM &amp; Sorts</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">Échange &amp; Sorts</sys:String>
     <sys:String x:Key="Str_NavLiveLog">Journal en Direct</sys:String>
     <sys:String x:Key="Str_ActiveModules">MODULES ACTIFS</sys:String>
     <sys:String x:Key="Str_SummaryFocus">Focus Guard : {0}</sys:String>

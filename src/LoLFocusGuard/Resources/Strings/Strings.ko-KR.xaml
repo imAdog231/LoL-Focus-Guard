@@ -23,7 +23,7 @@
 
     <sys:String x:Key="Str_NavHeader">탐색</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">포커스 및 매치</sys:String>
-    <sys:String x:Key="Str_NavAramSpells">칼바람 및 스펠</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">챔피언 스왑 및 스펠</sys:String>
     <sys:String x:Key="Str_NavLiveLog">실시간 로그</sys:String>
     <sys:String x:Key="Str_ActiveModules">활성 모듈</sys:String>
     <sys:String x:Key="Str_SummaryFocus">포커스 보호: {0}</sys:String>
