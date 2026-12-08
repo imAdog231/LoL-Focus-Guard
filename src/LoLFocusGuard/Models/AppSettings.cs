@@ -5,6 +5,7 @@ namespace LoLFocusGuard.Models;
 public sealed class AppSettings
 {
     public string? Language { get; set; }
+    public string Theme { get; set; } = "StrataDark";
     public string? SkippedUpdateVersion { get; set; }
     public string? LastSeenWhatsNewVersion { get; set; }
     public bool FocusGuardEnabled { get; set; } = true;
@@ -13,6 +14,7 @@ public sealed class AppSettings
     public bool PostGameExemptionEnabled { get; set; } = true;
     public int PostGameExemptionDurationSeconds { get; set; } = 15;
     public bool MinimizeToTrayOnClose { get; set; } = true;
+    public bool AutoLaunchWithLolEnabled { get; set; } = false;
 
     // ARAM Bench Sniper (disabled by default)
     public bool AramBenchSniperEnabled { get; set; } = false;

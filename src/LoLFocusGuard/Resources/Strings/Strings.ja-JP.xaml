@@ -1,0 +1,166 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_AppTitle">LoL Focus Guard</sys:String>
+    <sys:String x:Key="Str_Subtitle">非侵入型 Z-order フォーカス保護、LCU 自動承認＆ピック補助ツール</sys:String>
+    <sys:String x:Key="Str_ModeAdmin">管理者モード</sys:String>
+    <sys:String x:Key="Str_ModeStandard">標準モード</sys:String>
+    <sys:String x:Key="Str_LolClientLabel">LoL クライアント</sys:String>
+    <sys:String x:Key="Str_LcuApiLabel">LCU API</sys:String>
+    <sys:String x:Key="Str_StatusDetected">検出済み</sys:String>
+    <sys:String x:Key="Str_StatusNotRunning">未起動</sys:String>
+    <sys:String x:Key="Str_StatusDisconnected">未接続</sys:String>
+    <sys:String x:Key="Str_LanguageLabel">言語</sys:String>
+    <sys:String x:Key="Str_ThemeLabel">テーマ</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata ダーク</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">ヘクステックブルー</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">ミッドナイトスレート</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">サクラナイト</sys:String>
+
+    <sys:String x:Key="Str_NavHeader">ナビゲーション</sys:String>
+    <sys:String x:Key="Str_NavFocusQueue">フォーカスと待機</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">ARAM とサモナースペル</sys:String>
+    <sys:String x:Key="Str_NavLiveLog">リアルタイムログ</sys:String>
+    <sys:String x:Key="Str_ActiveModules">モジュール状態</sys:String>
+    <sys:String x:Key="Str_SummaryFocus">フォーカス保護：{0}</sys:String>
+    <sys:String x:Key="Str_SummaryQueue">自動承認：{0}</sys:String>
+    <sys:String x:Key="Str_SummaryAram">ARAM スナイパー：{0}</sys:String>
+    <sys:String x:Key="Str_SummarySpell">自動スペル：{0}</sys:String>
+    <sys:String x:Key="Str_On">ON</sys:String>
+    <sys:String x:Key="Str_Off">OFF</sys:String>
+
+    <sys:String x:Key="Str_FocusTitle">フォーカス保護（Z-Order 復元）</sys:String>
+    <sys:String x:Key="Str_FocusDesc">バックグラウンドでのフォーカス奪取をブロックし、最小化せずに元のウィンドウ階層へ戻します。</sys:String>
+    <sys:String x:Key="Str_AutoAcceptTitle">マッチング自動承認（LCU Ready-Check）</sys:String>
+    <sys:String x:Key="Str_AutoAcceptDesc">ローカル HTTPS LCU API 経由でマッチング確認を検出し、自動的に承認します。</sys:String>
+    <sys:String x:Key="Str_AcceptDelayLabel">承認遅延（0.0 ～ 5.0 秒）</sys:String>
+    <sys:String x:Key="Str_PostGameTitle">試合終了後のリザルト画面自動許可</sys:String>
+    <sys:String x:Key="Str_PostGameDesc">試合終了時（LCU EndOfGame またはゲーム終了時）に一時的に保護を停止し、リザルト画面を表示します。</sys:String>
+    <sys:String x:Key="Str_PostGameDurationLabel">許可時間（5 ～ 120 秒）</sys:String>
+    <sys:String x:Key="Str_PostGameCountdown">許可中：{0}s</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayTitle">閉じる時にシステムトレイへ格納</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayDesc">ウィンドウを閉じてもシステムトレイに常駐し、バックグラウンド保護を維持します。</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolTitle">LoL クライアント起動時に自動起動</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolDesc">サインイン時に軽量ウォッチャーを待機させ、LeagueClientUx.exe 起動時に自動起動します（LoL 終了後もトレイに常駐）。</sys:String>
+
+    <sys:String x:Key="Str_GameDataWaiting">ゲームデータ：LCU 接続待ち（LoL クライアントを起動してチャンピオン一覧を取得してください）。</sys:String>
+    <sys:String x:Key="Str_GameDataLoaded">ゲームデータ：{0} 体のチャンピオン、{1} 個のサモナースペルをキャッシュ済み。</sys:String>
+    <sys:String x:Key="Str_RefreshFromLcu">LCU から更新</sys:String>
+    <sys:String x:Key="Str_AramTitle">ARAM ベンチ自動スワップ（優先リスト）</sys:String>
+    <sys:String x:Key="Str_AramDesc">ベンチに現在のチャンピオンより優先度の高いウィッシュリストのチャンピオンが出現した場合、自動で交換します。</sys:String>
+    <sys:String x:Key="Str_SearchChampTooltip">チャンピオン名を検索</sys:String>
+    <sys:String x:Key="Str_AddToWishlist">リストに追加</sys:String>
+    <sys:String x:Key="Str_MoveUp">上へ</sys:String>
+    <sys:String x:Key="Str_MoveDown">下へ</sys:String>
+    <sys:String x:Key="Str_Remove">削除</sys:String>
+
+    <sys:String x:Key="Str_SpellsTitle">チャンピオン別サモナースペル自動設定（D / F）</sys:String>
+    <sys:String x:Key="Str_SpellsDesc">チャンピオン選択／交換時にルールと一致すると、指定した D / F スペルを自動適用します。</sys:String>
+    <sys:String x:Key="Str_ModeAll">全モード</sys:String>
+    <sys:String x:Key="Str_ModeAramOnly">ARAM のみ</sys:String>
+    <sys:String x:Key="Str_ModeSR">サモナーズリフト</sys:String>
+    <sys:String x:Key="Str_AddUpdateRule">追加／更新</sys:String>
+    <sys:String x:Key="Str_DeleteRule">ルール削除</sys:String>
+
+    <sys:String x:Key="Str_LiveLogTitle">リアルタイムイベントログ</sys:String>
+    <sys:String x:Key="Str_ClearLog">ログ消去</sys:String>
+
+    <sys:String x:Key="Tray_ShowWindow">LoL Focus Guard を表示</sys:String>
+    <sys:String x:Key="Tray_FocusGuard">フォーカス保護</sys:String>
+    <sys:String x:Key="Tray_AutoAccept">マッチング自動承認</sys:String>
+    <sys:String x:Key="Tray_Exit">終了</sys:String>
+    <sys:String x:Key="Tray_BalloonBody">システムトレイに最小化されました。右クリックで設定切替や終了ができます。</sys:String>
+
+    <sys:String x:Key="Log_AdminStart">管理者モードで起動：昇格ウィンドウとも完全に互換性があります。</sys:String>
+    <sys:String x:Key="Log_StandardStart">標準モードで起動：管理者権限ウィンドウへはフォーカスを戻せません。</sys:String>
+    <sys:String x:Key="Log_EngineStarted">フォーカス保護エンジン開始（25ms 入力監視 / 150ms Z-order 巡回）。</sys:String>
+    <sys:String x:Key="Log_HookFailed">WinEventHook の登録に失敗（Win32 エラー {0}）。</sys:String>
+    <sys:String x:Key="Log_ZOrderCorrected">Z-order 修正：LoL を [{0}] の背後に戻しました。</sys:String>
+    <sys:String x:Key="Log_ZOrderFailed">Z-order 復元に失敗（Win32 エラー {0}）。対象が昇格アプリの場合は管理者版を使用してください。</sys:String>
+    <sys:String x:Key="Log_PostGameAllow">LoL の前面表示を許可（試合終了後の猶予中）。</sys:String>
+    <sys:String x:Key="Log_UserAllow">ユーザーによる LoL への切り替えを許可（{0}）。</sys:String>
+    <sys:String x:Key="Log_FocusBlocked">LoL のフォーカス奪取をブロック -> [{0}] へ復元、LoL を [{1}] の背後に配置。</sys:String>
+    <sys:String x:Key="Log_BlockFail">フォーカス奪取をブロックしましたが Z-order 復元に失敗（{0}）</sys:String>
+    <sys:String x:Key="Log_PostGameActivated">試合終了後の許可ウィンドウを {0} 秒間有効化（{1}）。</sys:String>
+    <sys:String x:Key="Log_PostGameEnded">試合終了後の許可ウィンドウが終了し、フォーカス保護を再開しました。</sys:String>
+    <sys:String x:Key="Log_LcuConnected">ローカル LCU API に接続しました（Port {0}）。</sys:String>
+    <sys:String x:Key="Log_LcuLost">LCU API との接続が切断されました。</sys:String>
+    <sys:String x:Key="Log_LcuExpired">LCU セッショントークン期限切れ、再接続中。</sys:String>
+    <sys:String x:Key="Log_AutoAccepted">マッチングを自動承認しました（遅延 {0:0.0} 秒）。</sys:String>
+    <sys:String x:Key="Log_GameDataCached">LCU から {0} 体のチャンピオンと {1} 個のスペルをキャッシュしました。</sys:String>
+    <sys:String x:Key="Log_LcuNotConnected">ゲームデータを更新できません：LCU 未接続です。</sys:String>
+    <sys:String x:Key="Log_AramSwapped">ARAM ベンチから [{0}] へ交換（優先順位 #{1}）。</sys:String>
+    <sys:String x:Key="Log_AramSwapHttp">[{0}] との交換で HTTP {1} が返されました。</sys:String>
+    <sys:String x:Key="Log_SpellApplied">[{0}] にスペルを適用：D={1}、F={2}。</sys:String>
+    <sys:String x:Key="Log_SpellFailed">[{0}] のスペル設定に失敗（HTTP {1}）。</sys:String>
+
+    <sys:String x:Key="Str_RoleAll">すべて</sys:String>
+    <sys:String x:Key="Str_RoleAssassin">アサシン</sys:String>
+    <sys:String x:Key="Str_RoleFighter">ファイター</sys:String>
+    <sys:String x:Key="Str_RoleMage">メイジ</sys:String>
+    <sys:String x:Key="Str_RoleMarksman">マークスマン</sys:String>
+    <sys:String x:Key="Str_RoleSupport">サポート</sys:String>
+    <sys:String x:Key="Str_RoleTank">タンク</sys:String>
+
+    <sys:String x:Key="Str_PickChampion">+ チャンピオン選択</sys:String>
+    <sys:String x:Key="Str_SelectChampionBtn">チャンピオンを選択...</sys:String>
+    <sys:String x:Key="Str_PickChampionTitle">チャンピオン選択</sys:String>
+    <sys:String x:Key="Str_SearchPlaceholder">チャンピオン名で検索...</sys:String>
+    <sys:String x:Key="Str_NoChampionSelected">未選択</sys:String>
+    <sys:String x:Key="Str_NoChampionsFound">該当するチャンピオンがいません。LoL を起動するか更新してください。</sys:String>
+    <sys:String x:Key="Str_Close">閉じる</sys:String>
+
+    <sys:String x:Key="Str_NavExperimental">実験的機能</sys:String>
+    <sys:String x:Key="Str_SummaryChat">クイックチャット：{0}</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningTitle">実験的機能 — 自己責任でご利用ください</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningBody">このタブの機能はデフォルトで無効です。Windows ホットキーフックや入力シミュレーションを使用するため、アンチチートやウイルス対策ソフトのヒューリスティック検出に反応する可能性があります。</sys:String>
+    <sys:String x:Key="Str_QuickChatRiskNotice">リスク注意：League of Legends.exe が最前面の時のみ RegisterHotKey とハードウェアスキャンコード SendInput を使用します。連投モードはゲーム内チャット制限を受ける場合があります。</sys:String>
+    <sys:String x:Key="Str_QuickChatTitle">ゲーム内クイックチャット</sys:String>
+    <sys:String x:Key="Str_QuickChatDesc">ホットキーで定型文（Unicode 対応）を送信します（League of Legends.exe が最前面の時のみ動作）。</sys:String>
+    <sys:String x:Key="Str_HotkeyLabel">ホットキー</sys:String>
+    <sys:String x:Key="Str_ChannelLabel">送信先</sys:String>
+    <sys:String x:Key="Str_ChannelTeam">チーム</sys:String>
+    <sys:String x:Key="Str_ChannelAll">全体 (/all)</sys:String>
+    <sys:String x:Key="Str_SendModeLabel">送信モード</sys:String>
+    <sys:String x:Key="Str_SendModeSingle">単発送信</sys:String>
+    <sys:String x:Key="Str_SendModeRepeat">連投トグル</sys:String>
+    <sys:String x:Key="Str_RepeatIntervalLabel">送信間隔</sys:String>
+    <sys:String x:Key="Str_ModeSingleShort">単発</sys:String>
+    <sys:String x:Key="Str_ModeRepeatShort">連投 {0}ms</sys:String>
+    <sys:String x:Key="Str_RepeatActiveStatus">連投実行中 [{0}]（{1}ms）</sys:String>
+    <sys:String x:Key="Str_StopRepeat">停止</sys:String>
+    <sys:String x:Key="Tray_AutoSpamActive">LoL Focus Guard [連投中：{0}]</sys:String>
+    <sys:String x:Key="Str_QuickChatMessageLabel">定型メッセージ</sys:String>
+    <sys:String x:Key="Log_QuickChatSent">クイックチャット [{0}] -> [{1}]：{2}</sys:String>
+    <sys:String x:Key="Log_QuickChatRegFail">ホットキー [{0}] の登録に失敗（Win32 エラー {1}）。</sys:String>
+    <sys:String x:Key="Log_RepeatStarted">[{0}] で連投を開始しました（間隔 {1}ms）。</sys:String>
+    <sys:String x:Key="Log_RepeatStopped">[{0}] の連投を停止しました（{1}）。</sys:String>
+    <sys:String x:Key="Log_AutoLaunchUpdated">LoL 連動自動起動を {0} に設定しました。</sys:String>
+    <sys:String x:Key="Log_AutoLaunchFailed">自動起動設定の更新に失敗：{0}</sys:String>
+
+    <sys:String x:Key="Str_UpdateAvailable">新バージョン v{0} が利用可能です（現在：v{1}）</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadSetup">インストーラーをダウンロード</sys:String>
+    <sys:String x:Key="Str_UpdateViewNotes">リリースノート</sys:String>
+    <sys:String x:Key="Str_UpdateSkip">このバージョンをスキップ</sys:String>
+    <sys:String x:Key="Str_UpdateLater">あとで</sys:String>
+    <sys:String x:Key="Str_CheckUpdates">更新確認</sys:String>
+    <sys:String x:Key="Str_CheckingUpdates">確認中...</sys:String>
+    <sys:String x:Key="Str_UpToDate">最新バージョンです</sys:String>
+    <sys:String x:Key="Str_UpdateCheckFailed">確認失敗（オフライン）</sys:String>
+    <sys:String x:Key="Log_UpdateFound">更新あり：v{0}（現在 v{1}）。</sys:String>
+    <sys:String x:Key="Log_UpdateUpToDate">バージョン確認：v{0} は最新です。</sys:String>
+    <sys:String x:Key="Log_UpdateCheckError">更新確認をスキップしました（{0}）。</sys:String>
+
+    <sys:String x:Key="Str_WhatsNewTitle">更新履歴 (What's New)</sys:String>
+    <sys:String x:Key="Str_WhatsNewSubtitle">LoL Focus Guard をアップデートいただきありがとうございます！主な変更点：</sys:String>
+    <sys:String x:Key="Str_WhatsNewGotIt">了解</sys:String>
+    <sys:String x:Key="Str_WhatsNewBody" xml:space="preserve">• ビジュアルチャンピオンピッカー＆アイコンキャッシュ：重複排除・ロール絞り込み・リアルタイム検索に対応し、ARAM ウィッシュリストやスペル設定にアイコンを表示。
+
+• ダーク UI 刷新＆レイアウト修正：すべてのコンボボックスやスクロールバーを統一デザインにし、右端の見切れを修正。
+
+• 実験的クイックチャット（デフォルト OFF）：RegisterHotKey とハードウェアスキャンコード SendInput による定型文送信に対応。
+
+• 自動アップデート確認：起動時に GitHub Releases を自動確認し、ワンクリックでダウンロード可能。
+
+• 軽量インストーラー：Setup.exe が単一の .NET 8 ランタイムを共有し、容量を大幅削減。</sys:String>
+</ResourceDictionary>

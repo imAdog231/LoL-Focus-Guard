@@ -10,6 +10,11 @@ public static class LocalizationService
     public const string English = "en-US";
     public const string TraditionalChinese = "zh-TW";
     public const string SimplifiedChinese = "zh-CN";
+    public const string Japanese = "ja-JP";
+    public const string Korean = "ko-KR";
+    public const string Spanish = "es-ES";
+    public const string German = "de-DE";
+    public const string French = "fr-FR";
 
     private static string _currentLanguage = English;
 
@@ -32,6 +37,12 @@ public static class LocalizationService
             return SimplifiedChinese;
         }
 
+        if (ui.StartsWith("ja", StringComparison.OrdinalIgnoreCase)) return Japanese;
+        if (ui.StartsWith("ko", StringComparison.OrdinalIgnoreCase)) return Korean;
+        if (ui.StartsWith("es", StringComparison.OrdinalIgnoreCase)) return Spanish;
+        if (ui.StartsWith("de", StringComparison.OrdinalIgnoreCase)) return German;
+        if (ui.StartsWith("fr", StringComparison.OrdinalIgnoreCase)) return French;
+
         return English;
     }
 
@@ -40,6 +51,11 @@ public static class LocalizationService
         if (string.IsNullOrWhiteSpace(code)) return DetectSystemLanguage();
         if (code.Equals(TraditionalChinese, StringComparison.OrdinalIgnoreCase)) return TraditionalChinese;
         if (code.Equals(SimplifiedChinese, StringComparison.OrdinalIgnoreCase)) return SimplifiedChinese;
+        if (code.Equals(Japanese, StringComparison.OrdinalIgnoreCase) || code.Equals("ja", StringComparison.OrdinalIgnoreCase)) return Japanese;
+        if (code.Equals(Korean, StringComparison.OrdinalIgnoreCase) || code.Equals("ko", StringComparison.OrdinalIgnoreCase)) return Korean;
+        if (code.Equals(Spanish, StringComparison.OrdinalIgnoreCase) || code.Equals("es", StringComparison.OrdinalIgnoreCase)) return Spanish;
+        if (code.Equals(German, StringComparison.OrdinalIgnoreCase) || code.Equals("de", StringComparison.OrdinalIgnoreCase)) return German;
+        if (code.Equals(French, StringComparison.OrdinalIgnoreCase) || code.Equals("fr", StringComparison.OrdinalIgnoreCase)) return French;
         return English;
     }
 

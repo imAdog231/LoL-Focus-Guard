@@ -1,0 +1,166 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_AppTitle">LoL Focus Guard</sys:String>
+    <sys:String x:Key="Str_Subtitle">비침투형 Z-order 포커스 보호, LCU 자동 수락 및 픽 보조 도구</sys:String>
+    <sys:String x:Key="Str_ModeAdmin">관리자 모드</sys:String>
+    <sys:String x:Key="Str_ModeStandard">일반 모드</sys:String>
+    <sys:String x:Key="Str_LolClientLabel">LoL 클라이언트</sys:String>
+    <sys:String x:Key="Str_LcuApiLabel">LCU API</sys:String>
+    <sys:String x:Key="Str_StatusDetected">감지됨</sys:String>
+    <sys:String x:Key="Str_StatusNotRunning">실행 안 됨</sys:String>
+    <sys:String x:Key="Str_StatusDisconnected">연결 안 됨</sys:String>
+    <sys:String x:Key="Str_LanguageLabel">언어</sys:String>
+    <sys:String x:Key="Str_ThemeLabel">테마</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata 다크</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">마법공학 블루</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">미드나잇 슬레이트</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">사쿠라 나이트</sys:String>
+
+    <sys:String x:Key="Str_NavHeader">탐색</sys:String>
+    <sys:String x:Key="Str_NavFocusQueue">포커스 및 매치</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">칼바람 및 스펠</sys:String>
+    <sys:String x:Key="Str_NavLiveLog">실시간 로그</sys:String>
+    <sys:String x:Key="Str_ActiveModules">활성 모듈</sys:String>
+    <sys:String x:Key="Str_SummaryFocus">포커스 보호: {0}</sys:String>
+    <sys:String x:Key="Str_SummaryQueue">자동 수락: {0}</sys:String>
+    <sys:String x:Key="Str_SummaryAram">칼바람 스나이퍼: {0}</sys:String>
+    <sys:String x:Key="Str_SummarySpell">자동 스펠: {0}</sys:String>
+    <sys:String x:Key="Str_On">켜짐</sys:String>
+    <sys:String x:Key="Str_Off">꺼짐</sys:String>
+
+    <sys:String x:Key="Str_FocusTitle">포커스 보호 (Z-Order 복원)</sys:String>
+    <sys:String x:Key="Str_FocusDesc">백그라운드 포커스 탈취를 차단하고 창을 최소화하지 않은 채 원래 창 계층 뒤로 되돌립니다.</sys:String>
+    <sys:String x:Key="Str_AutoAcceptTitle">매칭 자동 수락 (LCU Ready-Check)</sys:String>
+    <sys:String x:Key="Str_AutoAcceptDesc">로컬 HTTPS LCU API를 통해 매치 확인을 감지하고 자동으로 수락합니다.</sys:String>
+    <sys:String x:Key="Str_AcceptDelayLabel">수락 지연 시간 (0.0 – 5.0초)</sys:String>
+    <sys:String x:Key="Str_PostGameTitle">게임 종료 후 결과 화면 자동 허용</sys:String>
+    <sys:String x:Key="Str_PostGameDesc">게임 종료 시(LCU EndOfGame 또는 게임 프로세스 종료) 포커스 보호를 잠시 일시 중지합니다.</sys:String>
+    <sys:String x:Key="Str_PostGameDurationLabel">허용 유지 시간 (5 – 120초)</sys:String>
+    <sys:String x:Key="Str_PostGameCountdown">허용 중: {0}s</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayTitle">닫기 시 시스템 트레이로 최소화</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayDesc">창을 닫으면 시스템 트레이로 숨겨져 백그라운드 보호를 유지합니다.</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolTitle">LoL 클라이언트 실행 시 자동 시작</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolDesc">로그인 시 가벼운 감시자를 대기시켜 LeagueClientUx.exe가 켜질 때 자동으로 실행합니다 (LoL 종료 후에도 트레이 상주).</sys:String>
+
+    <sys:String x:Key="Str_GameDataWaiting">게임 데이터: LCU 연결 대기 중 (챔피언 목록을 불러오려면 LoL 클라이언트를 실행하세요).</sys:String>
+    <sys:String x:Key="Str_GameDataLoaded">게임 데이터: 챔피언 {0}명, 소환사 주문 {1}개 캐시됨.</sys:String>
+    <sys:String x:Key="Str_RefreshFromLcu">LCU에서 새로고침</sys:String>
+    <sys:String x:Key="Str_AramTitle">칼바람 나락 벤치 자동 스왑 (우선순위 목록)</sys:String>
+    <sys:String x:Key="Str_AramDesc">벤치에 현재 챔피언보다 우선순위가 높은 위시리스트 챔피언이 나오면 자동으로 교환합니다.</sys:String>
+    <sys:String x:Key="Str_SearchChampTooltip">챔피언 이름 검색</sys:String>
+    <sys:String x:Key="Str_AddToWishlist">목록에 추가</sys:String>
+    <sys:String x:Key="Str_MoveUp">위로</sys:String>
+    <sys:String x:Key="Str_MoveDown">아래로</sys:String>
+    <sys:String x:Key="Str_Remove">제거</sys:String>
+
+    <sys:String x:Key="Str_SpellsTitle">챔피언별 소환사 주문 자동 설정 (D / F)</sys:String>
+    <sys:String x:Key="Str_SpellsDesc">챔피언 선택 또는 교환 시 규칙과 일치하면 지정한 D / F 소환사 주문을 자동 적용합니다.</sys:String>
+    <sys:String x:Key="Str_ModeAll">모든 모드</sys:String>
+    <sys:String x:Key="Str_ModeAramOnly">칼바람 나락 전용</sys:String>
+    <sys:String x:Key="Str_ModeSR">소환사의 협곡</sys:String>
+    <sys:String x:Key="Str_AddUpdateRule">규칙 추가 / 업데이트</sys:String>
+    <sys:String x:Key="Str_DeleteRule">규칙 삭제</sys:String>
+
+    <sys:String x:Key="Str_LiveLogTitle">실시간 이벤트 로그</sys:String>
+    <sys:String x:Key="Str_ClearLog">로그 지우기</sys:String>
+
+    <sys:String x:Key="Tray_ShowWindow">LoL Focus Guard 열기</sys:String>
+    <sys:String x:Key="Tray_FocusGuard">포커스 보호</sys:String>
+    <sys:String x:Key="Tray_AutoAccept">매치 자동 수락</sys:String>
+    <sys:String x:Key="Tray_Exit">종료</sys:String>
+    <sys:String x:Key="Tray_BalloonBody">시스템 트레이로 최소화되었습니다. 아이콘을 우클릭하여 전환하거나 종료할 수 있습니다.</sys:String>
+
+    <sys:String x:Key="Log_AdminStart">관리자 모드로 실행됨: 승격된 창과 완벽 호환됩니다.</sys:String>
+    <sys:String x:Key="Log_StandardStart">일반 모드로 실행됨: 관리자 권한 창으로 포커스를 복원할 수 없습니다.</sys:String>
+    <sys:String x:Key="Log_EngineStarted">포커스 보호 엔진 시작 (25ms 입력 추적 / 150ms Z-order 검사).</sys:String>
+    <sys:String x:Key="Log_HookFailed">WinEventHook 등록 실패 (Win32 오류 {0}).</sys:String>
+    <sys:String x:Key="Log_ZOrderCorrected">Z-order 복원: LoL을 [{0}] 뒤로 이동했습니다.</sys:String>
+    <sys:String x:Key="Log_ZOrderFailed">Z-order 복원 실패 (Win32 오류 {0}). 대상이 관리자 창이면 Admin 버전을 사용하세요.</sys:String>
+    <sys:String x:Key="Log_PostGameAllow">LoL 포그라운드 허용 (게임 종료 후 유예 활성).</sys:String>
+    <sys:String x:Key="Log_UserAllow">사용자의 LoL 전환 허용 ({0}).</sys:String>
+    <sys:String x:Key="Log_FocusBlocked">LoL 포커스 탈취 차단 -> [{0}]로 복원, LoL을 [{1}] 뒤로 배치.</sys:String>
+    <sys:String x:Key="Log_BlockFail">포커스 탈취는 차단했으나 Z-order 복원 실패 ({0})</sys:String>
+    <sys:String x:Key="Log_PostGameActivated">게임 종료 후 포커스 허용 {0}초 활성화 ({1}).</sys:String>
+    <sys:String x:Key="Log_PostGameEnded">게임 종료 후 허용 시간 종료; 포커스 보호가 재개되었습니다.</sys:String>
+    <sys:String x:Key="Log_LcuConnected">로컬 LCU API 연결됨 (Port {0}).</sys:String>
+    <sys:String x:Key="Log_LcuLost">LCU 연결이 끊어졌습니다.</sys:String>
+    <sys:String x:Key="Log_LcuExpired">LCU 세션 토큰 만료; 재연결 중.</sys:String>
+    <sys:String x:Key="Log_AutoAccepted">매칭 준비 확인 자동 수락됨 (지연 {0:0.0}초).</sys:String>
+    <sys:String x:Key="Log_GameDataCached">LCU에서 챔피언 {0}명 및 스펠 {1}개를 캐시했습니다.</sys:String>
+    <sys:String x:Key="Log_LcuNotConnected">게임 데이터를 새로고칠 수 없음: LCU가 연결되지 않았습니다.</sys:String>
+    <sys:String x:Key="Log_AramSwapped">칼바람 벤치에서 [{0}]로 교환됨 (우선순위 #{1}).</sys:String>
+    <sys:String x:Key="Log_AramSwapHttp">[{0}] 교환 요청이 HTTP {1}을 반환했습니다.</sys:String>
+    <sys:String x:Key="Log_SpellApplied">[{0}] 스펠 적용됨: D={1}, F={2}.</sys:String>
+    <sys:String x:Key="Log_SpellFailed">[{0}] 스펠 설정 실패 (HTTP {1}).</sys:String>
+
+    <sys:String x:Key="Str_RoleAll">전체</sys:String>
+    <sys:String x:Key="Str_RoleAssassin">암살자</sys:String>
+    <sys:String x:Key="Str_RoleFighter">전사</sys:String>
+    <sys:String x:Key="Str_RoleMage">마법사</sys:String>
+    <sys:String x:Key="Str_RoleMarksman">원거리 딜러</sys:String>
+    <sys:String x:Key="Str_RoleSupport">서포터</sys:String>
+    <sys:String x:Key="Str_RoleTank">탱커</sys:String>
+
+    <sys:String x:Key="Str_PickChampion">+ 챔피언 선택</sys:String>
+    <sys:String x:Key="Str_SelectChampionBtn">챔피언 선택...</sys:String>
+    <sys:String x:Key="Str_PickChampionTitle">챔피언 선택</sys:String>
+    <sys:String x:Key="Str_SearchPlaceholder">챔피언 검색...</sys:String>
+    <sys:String x:Key="Str_NoChampionSelected">선택된 챔피언 없음</sys:String>
+    <sys:String x:Key="Str_NoChampionsFound">일치하는 챔피언이 없습니다. LoL 클라이언트를 켜거나 새로고침하세요.</sys:String>
+    <sys:String x:Key="Str_Close">닫기</sys:String>
+
+    <sys:String x:Key="Str_NavExperimental">실험실 기능</sys:String>
+    <sys:String x:Key="Str_SummaryChat">빠른 채팅: {0}</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningTitle">실험실 기능 — 사용자 책임 하에 이용</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningBody">이 탭의 모듈은 기본적으로 꺼져 있습니다. Windows 단축키 훅이나 입력 시뮬레이션을 사용하므로 안티치트나 백신 휴리스틱 탐지를 유발할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_QuickChatRiskNotice">위험 안내: League of Legends.exe가 최상위 창일 때만 RegisterHotKey 및 하드웨어 스캔코드 SendInput을 사용합니다. 반복 전송 모드는 게임 내 채팅 도배 제한을 받을 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_QuickChatTitle">인게임 빠른 채팅 단축키</sys:String>
+    <sys:String x:Key="Str_QuickChatDesc">단축키로 미리 지정한 메시지를 전송합니다 (League of Legends.exe가 활성 창일 때만 작동).</sys:String>
+    <sys:String x:Key="Str_HotkeyLabel">단축키</sys:String>
+    <sys:String x:Key="Str_ChannelLabel">채널</sys:String>
+    <sys:String x:Key="Str_ChannelTeam">팀</sys:String>
+    <sys:String x:Key="Str_ChannelAll">전체 (/all)</sys:String>
+    <sys:String x:Key="Str_SendModeLabel">전송 모드</sys:String>
+    <sys:String x:Key="Str_SendModeSingle">단일 전송</sys:String>
+    <sys:String x:Key="Str_SendModeRepeat">반복 토글</sys:String>
+    <sys:String x:Key="Str_RepeatIntervalLabel">전송 간격</sys:String>
+    <sys:String x:Key="Str_ModeSingleShort">단일</sys:String>
+    <sys:String x:Key="Str_ModeRepeatShort">반복 {0}ms</sys:String>
+    <sys:String x:Key="Str_RepeatActiveStatus">반복 전송 실행 중 [{0}] ({1}ms)</sys:String>
+    <sys:String x:Key="Str_StopRepeat">중지</sys:String>
+    <sys:String x:Key="Tray_AutoSpamActive">LoL Focus Guard [반복 전송: {0}]</sys:String>
+    <sys:String x:Key="Str_QuickChatMessageLabel">메시지 내용</sys:String>
+    <sys:String x:Key="Log_QuickChatSent">빠른 채팅 [{0}] -> [{1}]: {2}</sys:String>
+    <sys:String x:Key="Log_QuickChatRegFail">단축키 [{0}] 등록 실패 (Win32 오류 {1}).</sys:String>
+    <sys:String x:Key="Log_RepeatStarted">[{0}] 반복 전송 시작 ({1}ms 간격).</sys:String>
+    <sys:String x:Key="Log_RepeatStopped">[{0}] 반복 전송 중지됨 ({1}).</sys:String>
+    <sys:String x:Key="Log_AutoLaunchUpdated">LoL 연동 자동 시작 설정: {0}.</sys:String>
+    <sys:String x:Key="Log_AutoLaunchFailed">자동 시작 설정 변경 실패: {0}</sys:String>
+
+    <sys:String x:Key="Str_UpdateAvailable">새 버전 v{0} 사용 가능 (현재: v{1})</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadSetup">설치 파일 다운로드</sys:String>
+    <sys:String x:Key="Str_UpdateViewNotes">릴리스 노트</sys:String>
+    <sys:String x:Key="Str_UpdateSkip">이 버전 건너뛰기</sys:String>
+    <sys:String x:Key="Str_UpdateLater">나중에</sys:String>
+    <sys:String x:Key="Str_CheckUpdates">업데이트 확인</sys:String>
+    <sys:String x:Key="Str_CheckingUpdates">확인 중...</sys:String>
+    <sys:String x:Key="Str_UpToDate">최신 버전입니다</sys:String>
+    <sys:String x:Key="Str_UpdateCheckFailed">확인 실패 (오프라인)</sys:String>
+    <sys:String x:Key="Log_UpdateFound">업데이트 발견: v{0} (현재 v{1}).</sys:String>
+    <sys:String x:Key="Log_UpdateUpToDate">버전 확인: v{0}은(는) 최신입니다.</sys:String>
+    <sys:String x:Key="Log_UpdateCheckError">업데이트 확인 건너뜀 ({0}).</sys:String>
+
+    <sys:String x:Key="Str_WhatsNewTitle">새로운 기능 (What's New)</sys:String>
+    <sys:String x:Key="Str_WhatsNewSubtitle">LoL Focus Guard를 업데이트해 주셔서 감사합니다! 이번 버전의 주요 변경 사항:</sys:String>
+    <sys:String x:Key="Str_WhatsNewGotIt">확인</sys:String>
+    <sys:String x:Key="Str_WhatsNewBody" xml:space="preserve">• 비주얼 챔피언 선택기 및 아이콘 캐시: 중복 제거, 역할 필터, 실시간 검색 및 칼바람 위시리스트/스펠 규칙 아이콘 지원.
+
+• 다크 UI 및 레이아웃 개선: 모든 드롭다운과 스크롤바를 다크 테마로 통일하고 오른쪽 잘림 현상을 수정.
+
+• 실험적 빠른 채팅 (기본 꺼짐): RegisterHotKey 및 하드웨어 스캔코드 SendInput을 통한 단축키 채팅 지원.
+
+• 시작 시 자동 업데이트 확인: GitHub Releases를 자동 확인하여 원클릭 다운로드 및 버전 건너뛰기 제공.
+
+• 가벼운 설치 프로그램: 단일 .NET 8 런타임 공유로 Setup.exe 용량 대폭 감소.</sys:String>
+</ResourceDictionary>

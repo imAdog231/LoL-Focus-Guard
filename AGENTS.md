@@ -21,3 +21,7 @@
      3. Run `.\build.ps1` and verify both `LoL-Focus-Guard-Standard.exe` and `LoL-Focus-Guard-Admin.exe` compile with 0 errors.
      4. Commit and push the version bump to `main`.
      5. Only then create and push the corresponding Git tag (`git tag vX.Y.Z; git push origin vX.Y.Z`) to trigger GitHub Actions.
+
+5. **Release Notes / What's New Standard (English Only)**
+   - Every release must include clear, bulleted Release Notes (`docs/releases/vX.Y.Z.md`) listing all new features, improvements, and bug fixes.
+   - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.

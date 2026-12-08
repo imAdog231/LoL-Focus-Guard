@@ -30,6 +30,7 @@ PrivilegesRequired=admin
 CloseApplications=yes
 CloseApplicationsFilter=*.exe
 AppMutex=LoLFocusGuardMutex
+SetupIconFile=..\src\LoLFocusGuard\Resources\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 
@@ -40,28 +41,28 @@ Name: "chinesesimp"; MessagesFile: "Languages\ChineseSimplified.isl"
 
 [CustomMessages]
 english.EditionGroup=Edition Selection
-english.EditionAdmin=Admin Mode (Recommended - full support for Admin-elevated games/emulators)
-english.EditionStandard=Standard Mode (No UAC prompt - for non-elevated windows only)
+english.EditionAdmin=Admin Mode (Recommended - compatible with UAC-elevated games & emulators)
+english.EditionStandard=Standard Mode (No UAC prompt - does not support some UAC-elevated games/emulators)
 english.TaskDesktopIcon=Create a desktop shortcut
-english.TaskAutoStart=Launch at Windows startup (minimized to system tray)
+english.TaskStartMenuIcon=Create a Start Menu shortcut
 english.TaskAdditional=Additional options:
 english.UninstallName=Uninstall LoL Focus Guard
 english.LaunchApp=Launch LoL Focus Guard
 
 chinesetrad.EditionGroup=選擇安裝版本
-chinesetrad.EditionAdmin=Admin Mode（管理員版，預設推薦 — 完整支援以管理員執行的手遊／模擬器）
-chinesetrad.EditionStandard=Standard Mode（免管理員版 — 無 UAC 提示，僅限一般權限視窗）
+chinesetrad.EditionAdmin=Admin Mode（管理員版，預設推薦 — 相容高權限（UAC）遊戲與模擬器）
+chinesetrad.EditionStandard=Standard Mode（免管理員版 — 無 UAC 提示，不支援部分高權限（UAC）遊戲／模擬器）
 chinesetrad.TaskDesktopIcon=建立桌面捷徑
-chinesetrad.TaskAutoStart=開機自動啟動（縮小至系統工作列）
+chinesetrad.TaskStartMenuIcon=建立 Windows 開始選單捷徑
 chinesetrad.TaskAdditional=其他選項：
 chinesetrad.UninstallName=解除安裝 LoL Focus Guard
 chinesetrad.LaunchApp=立即啟動 LoL Focus Guard
 
 chinesesimp.EditionGroup=选择安装版本
-chinesesimp.EditionAdmin=Admin Mode（管理员版，默认推荐 — 完整支持以管理员运行的手游／模拟器）
-chinesesimp.EditionStandard=Standard Mode（免管理员版 — 无 UAC 提示，仅限普通权限窗口）
+chinesesimp.EditionAdmin=Admin Mode（管理员版，默认推荐 — 兼容高权限（UAC）游戏与模拟器）
+chinesesimp.EditionStandard=Standard Mode（免管理员版 — 无 UAC 提示，不支持部分高权限（UAC）游戏／模拟器）
 chinesesimp.TaskDesktopIcon=创建桌面快捷方式
-chinesesimp.TaskAutoStart=开机自动启动（最小化到系统托盘）
+chinesesimp.TaskStartMenuIcon=创建 Windows 开始菜单快捷方式
 chinesesimp.TaskAdditional=附加选项：
 chinesesimp.UninstallName=卸载 LoL Focus Guard
 chinesesimp.LaunchApp=立即启动 LoL Focus Guard
@@ -76,7 +77,7 @@ Name: "edition\standard"; Description: "{cm:EditionStandard}"; Flags: exclusive
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TaskDesktopIcon}"; GroupDescription: "{cm:TaskAdditional}"
-Name: "autostart"; Description: "{cm:TaskAutoStart}"; GroupDescription: "{cm:TaskAdditional}"
+Name: "startmenuicon"; Description: "{cm:TaskStartMenuIcon}"; GroupDescription: "{cm:TaskAdditional}"
 
 [Files]
 Source: "..\dist\installer-payload\shared\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -85,20 +86,21 @@ Source: "..\dist\installer-payload\standard\LoL-Focus-Guard.exe"; DestDir: "{app
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\{cm:UninstallName}"; Filename: "{uninstallexe}"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: startmenuicon
+Name: "{group}\{cm:UninstallName}"; Filename: "{uninstallexe}"; Tasks: startmenuicon
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
-[Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "LoLFocusGuard"; ValueData: """{app}\{#MyAppExeName}"" --minimized"; Components: edition\standard; Tasks: autostart; Flags: uninsdeletevalue
-
 [Run]
-Filename: "schtasks.exe"; Parameters: "/create /tn ""LoL Focus Guard"" /tr ""\""{app}\{#MyAppExeName}\"" --minimized"" /sc onlogon /rl highest /f"; Components: edition\admin; Tasks: autostart; Flags: runhidden
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Components: edition\admin; Verb: runas; Flags: nowait postinstall skipifsilent shellexec
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Components: edition\standard; Flags: nowait postinstall skipifsilent shellexec
 
 [UninstallRun]
 Filename: "taskkill.exe"; Parameters: "/F /IM {#MyAppExeName}"; Flags: runhidden; RunOnceId: "KillLoLFocusGuard"
 Filename: "schtasks.exe"; Parameters: "/delete /tn ""LoL Focus Guard"" /f"; Flags: runhidden; RunOnceId: "RemoveScheduledTask"
+Filename: "schtasks.exe"; Parameters: "/delete /tn ""LoL Focus Guard Watcher"" /f"; Flags: runhidden; RunOnceId: "RemoveWatcherTask"
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}"
 
 [Code]
 procedure TerminateRunningInstances();
@@ -116,6 +118,8 @@ var
 begin
   TerminateRunningInstances();
   RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'LoLFocusGuard');
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'LoLFocusGuardWatcher');
   Exec('schtasks.exe', '/delete /tn "LoL Focus Guard" /f', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('schtasks.exe', '/delete /tn "LoL Focus Guard Watcher" /f', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Result := '';
 end;

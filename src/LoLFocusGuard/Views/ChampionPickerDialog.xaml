@@ -8,8 +8,8 @@
         MinHeight="460"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
-        Background="{StaticResource BgWindow}"
-        Foreground="{StaticResource TextPrimary}"
+        Background="{DynamicResource BgWindow}"
+        Foreground="{DynamicResource TextPrimary}"
         FontFamily="Segoe UI, Microsoft JhengHei UI, sans-serif">
     <Grid Margin="16">
         <Grid.RowDefinitions>
@@ -64,8 +64,8 @@
 
         <!-- Champion Grid -->
         <Border Grid.Row="2"
-                Background="{StaticResource BgCard}"
-                BorderBrush="{StaticResource BorderSubtle}"
+                Background="{DynamicResource BgCard}"
+                BorderBrush="{DynamicResource BorderSubtle}"
                 BorderThickness="1"
                 CornerRadius="10"
                 Padding="10">
@@ -88,8 +88,8 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="Tile"
-                                                    Background="#11171E"
-                                                    BorderBrush="#253040"
+                                                    Background="{DynamicResource BgSidebar}"
+                                                    BorderBrush="{DynamicResource BorderSubtle}"
                                                     BorderThickness="1"
                                                     CornerRadius="8"
                                                     Padding="6">
@@ -97,15 +97,15 @@
                                                     <Border Width="48"
                                                             Height="48"
                                                             CornerRadius="8"
-                                                            Background="#1E293B"
-                                                            BorderBrush="#334155"
+                                                            Background="{DynamicResource BgSurface}"
+                                                            BorderBrush="{DynamicResource BorderSubtle}"
                                                             BorderThickness="1"
                                                             ClipToBounds="True">
                                                         <Grid>
                                                             <TextBlock Text="{Binding Initials}"
                                                                        FontSize="15"
                                                                        FontWeight="Bold"
-                                                                       Foreground="#64748B"
+                                                                       Foreground="{DynamicResource TextSecondary}"
                                                                        HorizontalAlignment="Center"
                                                                        VerticalAlignment="Center" />
                                                             <Image Source="{Binding Icon}"
@@ -116,7 +116,7 @@
                                                     </Border>
                                                     <TextBlock Text="{Binding Name}"
                                                                FontSize="11.5"
-                                                               Foreground="#E6EDF3"
+                                                               Foreground="{DynamicResource TextPrimary}"
                                                                TextAlignment="Center"
                                                                TextTrimming="CharacterEllipsis"
                                                                Width="72"
@@ -125,11 +125,11 @@
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Tile" Property="Background" Value="#182430" />
-                                                    <Setter TargetName="Tile" Property="BorderBrush" Value="#0AC8B9" />
+                                                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource NavHoverBg}" />
+                                                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource AccentTeal}" />
                                                 </Trigger>
                                                 <Trigger Property="IsPressed" Value="True">
-                                                    <Setter TargetName="Tile" Property="Background" Value="#0F3A38" />
+                                                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource AccentSelectedBg}" />
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -143,7 +143,7 @@
                 <TextBlock x:Name="EmptyStateText"
                            Visibility="Collapsed"
                            Text="{DynamicResource Str_NoChampionsFound}"
-                           Foreground="{StaticResource TextSecondary}"
+                           Foreground="{DynamicResource TextSecondary}"
                            FontSize="13"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"

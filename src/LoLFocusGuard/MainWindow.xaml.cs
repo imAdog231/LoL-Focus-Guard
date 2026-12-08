@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         public QuickChatRule Rule { get; init; } = new();
         public string KeyName => $"[{Rule.KeyName}]";
         public string ChannelLabel { get; init; } = string.Empty;
+        public string ModeLabel { get; init; } = string.Empty;
         public string Message => Rule.Message;
     }
 
@@ -99,7 +100,16 @@ public partial class MainWindow : Window
             _settingsService.Save(_settings);
         }
 
+        string activeTheme = ThemeService.NormalizeTheme(_settings.Theme);
+        ThemeService.ApplyTheme(activeTheme);
+        if (!string.Equals(_settings.Theme, activeTheme, StringComparison.Ordinal))
+        {
+            _settings.Theme = activeTheme;
+            _settingsService.Save(_settings);
+        }
+
         SelectLanguageInCombo(activeLang);
+        SelectThemeInCombo(activeTheme);
         ApplyPrivilegeBadge();
 
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
@@ -110,6 +120,7 @@ public partial class MainWindow : Window
         PostGameDurationSlider.Value = _settings.PostGameExemptionDurationSeconds;
         PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
+        AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
         AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
         AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
         QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
@@ -142,6 +153,8 @@ public partial class MainWindow : Window
 
         _quickChatService = new QuickChatService(Dispatcher);
         _quickChatService.LogEmitted += OnLogReceived;
+        _quickChatService.RepeatStateChanged += (active, rule) =>
+            Dispatcher.BeginInvoke(() => UpdateRepeatStatusUi(active, rule));
         SourceInitialized += (_, _) =>
         {
             _quickChatService.AttachToWindow(this);
@@ -238,6 +251,31 @@ public partial class MainWindow : Window
         LanguageComboBox.SelectedIndex = 0;
     }
 
+    private void SelectThemeInCombo(string themeName)
+    {
+        foreach (object item in ThemeComboBox.Items)
+        {
+            if (item is ComboBoxItem cbi &&
+                string.Equals(cbi.Tag?.ToString(), themeName, StringComparison.OrdinalIgnoreCase))
+            {
+                ThemeComboBox.SelectedItem = cbi;
+                return;
+            }
+        }
+        ThemeComboBox.SelectedIndex = 0;
+    }
+
+    private void OnThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (ThemeComboBox.SelectedItem is not ComboBoxItem cbi) return;
+
+        string themeName = cbi.Tag?.ToString() ?? ThemeService.StrataDark;
+        ThemeService.ApplyTheme(themeName);
+        _settings.Theme = ThemeService.CurrentTheme;
+        _settingsService.Save(_settings);
+    }
+
     private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
@@ -257,6 +295,7 @@ public partial class MainWindow : Window
         UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
         RefreshUpdateBannerText();
+        UpdateRepeatStatusUi(_quickChatService.IsRepeating, _quickChatService.ActiveRepeatRule);
         _trayService.RefreshLocalization();
     }
 
@@ -296,11 +335,11 @@ public partial class MainWindow : Window
 
     private void OnNavTabChanged(object sender, RoutedEventArgs e)
     {
-        if (FocusTabPanel == null || AramTabPanel == null || QuickChatTabPanel == null || LogTabPanel == null) return;
+        if (FocusTabPanel == null || AramTabPanel == null || ExperimentalTabPanel == null || LogTabPanel == null) return;
 
         FocusTabPanel.Visibility = NavFocusTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         AramTabPanel.Visibility = NavAramTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        QuickChatTabPanel.Visibility = NavQuickChatTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        ExperimentalTabPanel.Visibility = NavExperimentalTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -561,11 +600,23 @@ public partial class MainWindow : Window
             {
                 Rule = r,
                 ChannelLabel = LocalizationService.Get(
-                    r.Channel == QuickChatChannel.All ? "Str_ChannelAll" : "Str_ChannelTeam")
+                    r.Channel == QuickChatChannel.All ? "Str_ChannelAll" : "Str_ChannelTeam"),
+                ModeLabel = r.SendMode == QuickChatSendMode.ToggleRepeat
+                    ? LocalizationService.Format("Str_ModeRepeatShort", Math.Clamp(r.RepeatIntervalMs, QuickChatService.MinRepeatIntervalMs, QuickChatService.MaxRepeatIntervalMs))
+                    : LocalizationService.Get("Str_ModeSingleShort")
             })
             .ToList();
 
         QuickChatRulesListBox.ItemsSource = items;
+    }
+
+    private void OnQuickChatModeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (RepeatIntervalPanel == null || QuickChatModeComboBox == null) return;
+        string modeTag = (QuickChatModeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Single";
+        bool isRepeat = string.Equals(modeTag, "ToggleRepeat", StringComparison.OrdinalIgnoreCase);
+        RepeatIntervalPanel.IsEnabled = isRepeat;
+        RepeatIntervalPanel.Opacity = isRepeat ? 1.0 : 0.5;
     }
 
     private void OnQuickChatRuleSelected(object sender, SelectionChangedEventArgs e)
@@ -573,6 +624,8 @@ public partial class MainWindow : Window
         if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
         QuickChatKeyComboBox.SelectedItem = item.Rule.KeyName;
         QuickChatChannelComboBox.SelectedIndex = item.Rule.Channel == QuickChatChannel.All ? 1 : 0;
+        QuickChatModeComboBox.SelectedIndex = item.Rule.SendMode == QuickChatSendMode.ToggleRepeat ? 1 : 0;
+        QuickChatIntervalBox.Text = Math.Clamp(item.Rule.RepeatIntervalMs, QuickChatService.MinRepeatIntervalMs, QuickChatService.MaxRepeatIntervalMs).ToString();
         QuickChatMessageBox.Text = item.Rule.Message;
     }
 
@@ -587,12 +640,26 @@ public partial class MainWindow : Window
             ? QuickChatChannel.All
             : QuickChatChannel.Team;
 
+        string modeTag = (QuickChatModeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Single";
+        QuickChatSendMode sendMode = string.Equals(modeTag, "ToggleRepeat", StringComparison.OrdinalIgnoreCase)
+            ? QuickChatSendMode.ToggleRepeat
+            : QuickChatSendMode.Single;
+
+        int intervalMs = 500;
+        if (int.TryParse(QuickChatIntervalBox.Text?.Trim(), out int parsed))
+        {
+            intervalMs = Math.Clamp(parsed, QuickChatService.MinRepeatIntervalMs, QuickChatService.MaxRepeatIntervalMs);
+        }
+        QuickChatIntervalBox.Text = intervalMs.ToString();
+
         QuickChatRule? existing = _settings.QuickChatRules
             .FirstOrDefault(r => string.Equals(r.KeyName, key, StringComparison.OrdinalIgnoreCase));
 
         if (existing != null)
         {
             existing.Channel = channel;
+            existing.SendMode = sendMode;
+            existing.RepeatIntervalMs = intervalMs;
             existing.Message = msg;
         }
         else
@@ -601,6 +668,8 @@ public partial class MainWindow : Window
             {
                 KeyName = key,
                 Channel = channel,
+                SendMode = sendMode,
+                RepeatIntervalMs = intervalMs,
                 Message = msg
             });
         }
@@ -608,6 +677,30 @@ public partial class MainWindow : Window
         _settingsService.Save(_settings);
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         RefreshQuickChatRulesUi();
+    }
+
+    private void OnStopRepeatClick(object sender, RoutedEventArgs e)
+    {
+        _quickChatService.StopRepeat("UI button");
+    }
+
+    private void UpdateRepeatStatusUi(bool active, QuickChatRule? rule)
+    {
+        if (active && rule != null)
+        {
+            string msg = LocalizationService.Format("Str_RepeatActiveStatus", rule.KeyName, rule.RepeatIntervalMs);
+            RepeatStatusText.Text = msg;
+            RepeatStatusBanner.Visibility = Visibility.Visible;
+            TopRepeatBadgeText.Text = msg;
+            TopRepeatBadge.Visibility = Visibility.Visible;
+            _trayService.SetAutoSpamStatus(true, rule.KeyName);
+        }
+        else
+        {
+            RepeatStatusBanner.Visibility = Visibility.Collapsed;
+            TopRepeatBadge.Visibility = Visibility.Collapsed;
+            _trayService.SetAutoSpamStatus(false, null);
+        }
     }
 
     private void OnDeleteQuickChatRuleClick(object sender, RoutedEventArgs e)
@@ -829,6 +922,35 @@ public partial class MainWindow : Window
     private void OnUpdateLaterClick(object sender, RoutedEventArgs e)
     {
         UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnAutoLaunchChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        bool enabled = AutoLaunchLolToggle.IsChecked ?? false;
+        if (AutoLaunchService.ApplySetting(enabled, _isAdminMode, out string? error))
+        {
+            _settings.AutoLaunchWithLolEnabled = enabled;
+            _settingsService.Save(_settings);
+            AppendLog(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_AutoLaunchUpdated", LocalizationService.Get(enabled ? "Str_On" : "Str_Off"))));
+        }
+        else
+        {
+            _isInitializing = true;
+            AutoLaunchLolToggle.IsChecked = !enabled;
+            _isInitializing = false;
+            AppendLog(new LogEntry(
+                LogCategory.Warn,
+                LocalizationService.Format("Log_AutoLaunchFailed", error ?? "Unknown error")));
+        }
+    }
+
+    public void RestoreWindowFromExternalWake()
+    {
+        RestoreFromTray();
     }
 
     private void RestoreFromTray()

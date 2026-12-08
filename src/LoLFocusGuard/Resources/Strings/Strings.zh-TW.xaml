@@ -11,6 +11,11 @@
     <sys:String x:Key="Str_StatusNotRunning">未執行</sys:String>
     <sys:String x:Key="Str_StatusDisconnected">未連線</sys:String>
     <sys:String x:Key="Str_LanguageLabel">語言</sys:String>
+    <sys:String x:Key="Str_ThemeLabel">主題配色</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata 深邃黑</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">海克斯科技藍金</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">午夜石板灰</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">暗夜櫻花紫</sys:String>
 
     <sys:String x:Key="Str_NavHeader">功能導覽</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">防搶焦點與配對</sys:String>
@@ -35,6 +40,8 @@
     <sys:String x:Key="Str_PostGameCountdown">結算放行中：{0}s</sys:String>
     <sys:String x:Key="Str_MinimizeTrayTitle">關閉視窗時縮小至系統工作列</sys:String>
     <sys:String x:Key="Str_MinimizeTrayDesc">點擊右上角關閉按鈕時隱藏至 System Tray，維持背景持續防護。</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolTitle">隨 LOL 客戶端自動啟動</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolDesc">開機時於背景輕量監聽，偵測到 LeagueClientUx.exe 啟動時自動喚起本工具（關閉 LOL 後維持工作列常駐）。</sys:String>
 
     <sys:String x:Key="Str_GameDataWaiting">遊戲資料：等待 LCU 連線中（請開啟 LOL 客戶端以自動載入英雄清單）。</sys:String>
     <sys:String x:Key="Str_GameDataLoaded">遊戲資料：已快取 {0} 位英雄、{1} 個召喚師技能。</sys:String>
@@ -103,18 +110,33 @@
     <sys:String x:Key="Str_NoChampionsFound">找不到符合的英雄，請開啟 LOL 客戶端或點擊重新整理。</sys:String>
     <sys:String x:Key="Str_Close">關閉</sys:String>
 
-    <sys:String x:Key="Str_NavQuickChat">快捷發話</sys:String>
-    <sys:String x:Key="Str_SummaryChat">快捷發話：{0}</sys:String>
-    <sys:String x:Key="Str_QuickChatNotice">實驗性功能：透過 Windows RegisterHotKey 與硬體掃描碼 SendInput 模擬輸入，僅在啟用時註冊熱鍵，請自行斟酌使用。</sys:String>
-    <sys:String x:Key="Str_QuickChatTitle">遊戲內一鍵快捷發話</sys:String>
+    <sys:String x:Key="Str_NavExperimental">實驗性功能</sys:String>
+    <sys:String x:Key="Str_SummaryChat">一鍵摳字：{0}</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningTitle">實驗性功能區塊 — 請自行評估風險</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningBody">此分頁功能預設關閉。由於涉及 Windows 熱鍵註冊或鍵盤輸入模擬，可能觸發遊戲反作弊保護或防毒軟體啟發式偵測，請確認了解風險後再手動啟用。</sys:String>
+    <sys:String x:Key="Str_QuickChatRiskNotice">風險提示：僅於 League of Legends.exe 位於前景時透過 RegisterHotKey 與硬體掃描碼 SendInput 送出文字；開啟連發模式可能受遊戲聊天頻率限制。</sys:String>
+    <sys:String x:Key="Str_QuickChatTitle">一鍵摳字（遊戲內熱鍵發話）</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">按下熱鍵即可於對戰中發送預設文字（僅在前景視窗為 League of Legends.exe 時生效）。</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">快捷鍵</sys:String>
     <sys:String x:Key="Str_ChannelLabel">發送頻道</sys:String>
     <sys:String x:Key="Str_ChannelTeam">隊伍頻道</sys:String>
     <sys:String x:Key="Str_ChannelAll">全體頻道 (/all)</sys:String>
+    <sys:String x:Key="Str_SendModeLabel">發送模式</sys:String>
+    <sys:String x:Key="Str_SendModeSingle">單次發送</sys:String>
+    <sys:String x:Key="Str_SendModeRepeat">開關連發</sys:String>
+    <sys:String x:Key="Str_RepeatIntervalLabel">發送間隔</sys:String>
+    <sys:String x:Key="Str_ModeSingleShort">單次</sys:String>
+    <sys:String x:Key="Str_ModeRepeatShort">連發 {0}ms</sys:String>
+    <sys:String x:Key="Str_RepeatActiveStatus">連發運行中 [{0}]（{1}ms）</sys:String>
+    <sys:String x:Key="Str_StopRepeat">停止連發</sys:String>
+    <sys:String x:Key="Tray_AutoSpamActive">LoL Focus Guard [連發運行中：{0}]</sys:String>
     <sys:String x:Key="Str_QuickChatMessageLabel">預設發話內容</sys:String>
-    <sys:String x:Key="Log_QuickChatSent">快捷發話 [{0}] -> [{1}]：{2}</sys:String>
+    <sys:String x:Key="Log_QuickChatSent">一鍵摳字 [{0}] -> [{1}]：{2}</sys:String>
     <sys:String x:Key="Log_QuickChatRegFail">註冊熱鍵 [{0}] 失敗（Win32 錯誤碼 {1}）。</sys:String>
+    <sys:String x:Key="Log_RepeatStarted">已啟動 [{0}] 連發模式（間隔 {1}ms）。</sys:String>
+    <sys:String x:Key="Log_RepeatStopped">已停止 [{0}] 連發模式（{1}）。</sys:String>
+    <sys:String x:Key="Log_AutoLaunchUpdated">隨 LOL 自動啟動已設為：{0}。</sys:String>
+    <sys:String x:Key="Log_AutoLaunchFailed">更新隨 LOL 自動啟動設定失敗：{0}</sys:String>
 
     <sys:String x:Key="Str_UpdateAvailable">發現新版本 v{0}（目前為 v{1}）</sys:String>
     <sys:String x:Key="Str_UpdateDownloadSetup">立即下載安裝檔</sys:String>

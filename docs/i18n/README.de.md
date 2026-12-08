@@ -8,9 +8,9 @@
 
 <br />
 
-**Halte League of Legends zuverlässig im Hintergrund.**
+**Halte League of Legends im Hintergrund.**
 <br />
-Fokus-Klau blockieren, Fenster-Ebenen bewahren und Match-Checks lokal automatisieren.
+Blockiere Fokusdiebstahl, bewahre deine Fensterebenen und automatisiere die Warteschlange — lokal.
 
 <br />
 
@@ -20,14 +20,22 @@ Fokus-Klau blockieren, Fenster-Ebenen bewahren und Match-Checks lokal automatisi
 
 [![Download](https://img.shields.io/github/v/release/imAdog231/LoL-Focus-Guard?style=flat-square&label=Download&labelColor=1E293B&color=0D9488)](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-334155?style=flat-square&labelColor=1E293B)
+![.NET 8 WPF](https://img.shields.io/badge/.NET%208-WPF-512BD4?style=flat-square&labelColor=1E293B)
 ![Vanguard Safe](https://img.shields.io/badge/Vanguard-Safe-2E7D32?style=flat-square&labelColor=1E293B)
 [![License](https://img.shields.io/badge/License-Non--Commercial-8A6D3B?style=flat-square&labelColor=1E293B)](../../LICENSE)
 
 <br />
 
-[**Setup herunterladen (.exe)**](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe) · [Portable Admin](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe) · [Portable Standard](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Standard.exe)
+<a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe">
+  <img src="../../assets/btn-download-de.svg" alt="Setup Herunterladen (.exe)" width="310" />
+</a>
 <br />
-<sub>Admin Mode unterstützt UAC-Spiele & Emulatoren · Standard Mode ohne UAC</sub>
+<sub>
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe">Portable Admin</a> ·
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Standard.exe">Portable Standard</a>
+</sub>
+<br />
+<sub>Admin-Modus unterstützt UAC-Spiele & Emulatoren · Standard-Modus ohne UAC</sub>
 
 <br /><br />
 
@@ -46,18 +54,57 @@ Fokus-Klau blockieren, Fenster-Ebenen bewahren und Match-Checks lokal automatisi
 
 ---
 
-**Leichtgewichtig, aufgeräumt, quelloffen.** In der Warteschlange oder Champion-Auswahl will man chatten oder etwas anderes spielen, ohne dass der LoL-Client ständig in den Vordergrund springt.
+**Leichtgewichtiges Tool, kein Ballast, quelloffen.** In der Warteschlange zu warten sollte nicht bedeuten, aus Chats, Browser oder anderen Spielen gerissen zu werden.
 
-`Leichtgewichtig` · `Klare UI` · `Ein-Klick-Setup` · `System-Tray`
+`Leichtgewichtiges Tool` · `Geringer Ressourcenverbrauch` · `Einfaches Setup` · `Tray-Hintergrundschutz`
 
 <a id="features"></a>
 ## Funktionen
 
-- **Fokus-Klau ohne Minimieren stoppen**: Wenn der LoL-Client bei einem Match-Popup nach vorne springt, wird er direkt hinter das zuvor darüber liegende Fenster zurückgeschoben (z. B. `Anderes Spiel -> Editor -> LoL` bleibt hinter dem Editor), ohne deine Eingaben zu unterbrechen.
-- **Erkennt echte Klicks zuverlässig**: Klicks auf LoL, die Taskleiste oder `Alt+Tab` / `Win` werden normal durchgelassen; ein Anti-Lockout-Schutz verhindert versehentliches Aussperren.
-- **Automatische Freigabe nach dem Spiel**: Sobald ein Match endet (`EndOfGame` über LCU oder Beenden von `League of Legends.exe`), pausiert der Schutz für eine einstellbare Zeitspanne.
-- **Integrierte LCU-Helfer**: Optionales Auto-Accept mit einstellbarer Verzögerung, ARAM-Bank-Prioritätswechsel sowie automatische D/F-Zauberregeln pro Champion (standardmäßig deaktiviert).
-- **Mehrsprachige UI & Tray-Modus**: Live-Wechsel zwischen Englisch, Traditionellem und Vereinfachtem Chinesisch ohne Neustart; Einstellungen werden unter `%LocalAppData%\LoL-Focus-Guard\settings.json` gespeichert.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🛡️ Z-Order-Fokuswiederherstellung
+Blockiert Fokusdiebstahl durch `LeagueClientUx.exe` und schiebt LoL direkt hinter die vorherige Fensterebene zurück (`Anderes Spiel → Editor → LoL`) — **ohne Minimieren**.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎯 Absichtserkennung & Nach-Spiel-Ausnahme
+Manuelle Klicks auf LoL, Taskleiste oder `Alt+Tab` werden durchgelassen. Nach Spielende (`EndOfGame` oder Spielende) pausiert der Schutz automatisch für den Ergebnisbildschirm.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ⚡ Integrierte LCU-Helfer
+Optionales **Auto-Accept** (einstellbare Verzögerung), **ARAM-Bank-Sniper** mit visuellem Champion-Picker und **Auto-Beschwörerzauber (D/F)** über lokales `127.0.0.1` HTTPS.
+
+</td>
+<td width="50%" valign="top">
+
+### 🚀 Automatisch mit LoL-Client starten
+Ein leichter Wächter bei Anmeldung weckt LoL Focus Guard automatisch, sobald `LeagueClientUx.exe` startet (bleibt nach LoL-Ende im Tray).
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🎨 4 Themes & 8 Sprachen Live-UI
+Wechsle sofort zwischen **Strata Dunkel**, **Hextech-Blau**, **Mitternachtsschiefer** und **Sakura-Nacht** sowie **8 UI-Sprachen**, gespeichert in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+
+</td>
+<td width="50%" valign="top">
+
+### 💬 Experimentell: Quick-Chat & Dauerfeuer
+Isoliert im Tab **Experimentell** (standardmäßig AUS). Hotkey-Nachrichten für Team/Alle plus **Toggle-Wiederholungsmodus** (`≥300ms`) mit Live-Statusanzeige.
+
+</td>
+</tr>
+</table>
 
 <a id="how-it-works"></a>
 ## Funktionsweise
@@ -68,55 +115,55 @@ Fokus-Klau blockieren, Fenster-Ebenen bewahren und Match-Checks lokal automatisi
 
 <br />
 
-Überwacht Windows-Vordergrundereignisse, gibt bei unerwünschtem Fokus-Wechsel durch `LeagueClientUx.exe` den Fokus an dein aktives Fenster zurück und stellt die ursprüngliche Z-Order ohne Minimieren wieder her.
+Überwacht Vordergrundwechsel über Windows-Hooks, gibt den Fokus bei unbefugtem Fokusdiebstahl durch `LeagueClientUx.exe` an dein aktives Fenster zurück und platziert LoL ohne Minimieren hinter dem vorherigen Anker.
 
 <details>
-<summary>Technische Details: Z-Order-Anker, Klickerkennung & LCU-API</summary>
+<summary>Technische Details: Z-Order-Anker, Absichtserkennung & LCU-API</summary>
 
-- **Z-Order-Anker**: Speichert reguläre Fenster über `LeagueClientUx.exe` und stellt die Reihenfolge per `SetWinEventHook` + `SetWindowPos` + `AttachThreadInput` wieder her.
-- **Klickerkennung**: Unterscheidet echte Benutzereingaben (`GetAsyncKeyState` + `WindowFromPoint`) und `Alt+Tab` von automatischen Client-Popups.
-- **Lokale LCU-HTTPS-API**: Verbindet ausschließlich lokal zu `127.0.0.1` über Startparameter oder `lockfile`.
+- **Z-Order-Anker**: Verfolgt reguläre Fenster über `LeagueClientUx.exe` (`SetWinEventHook` + `SetWindowPos` + `AttachThreadInput`).
+- **Absichtserkennung**: Unterscheidet echte Klicks (`GetAsyncKeyState` + `WindowFromPoint`) und `Alt+Tab` von Client-Popups.
+- **Lokale LCU-HTTPS-API**: Verbindet ausschließlich lokal zu `127.0.0.1`.
 
 </details>
 
 <a id="editions"></a>
 ## Editionen
 
-| Edition | UAC-Rechte | Normale Apps | Erhöhte Spiele / Emulatoren | Empfohlen für |
+| Edition | UAC-Rechte | Standard-Apps | Erhöhte Spiele / Emulatoren | Geeignet für |
 | :--- | :---: | :---: | :---: | :--- |
-| **Admin Mode** *(Empfohlen)* | `requireAdministrator` | Unterstützt | **Unterstützt** | UAC-Spiele oder Emulatoren mit Admin-Rechten |
-| **Standard Mode** | `asInvoker` (Kein UAC) | Unterstützt | Blockiert (`Win32 Error 5`) | Normale Desktop-Anwendungen ohne Admin-Rechte |
+| **Admin-Modus** *(Empfohlen)* | `requireAdministrator` | Unterstützt | **Unterstützt** | **Kompatibel mit UAC-erhöhten Spielen & Emulatoren** |
+| **Standard-Modus** | `asInvoker` (Kein UAC) | Unterstützt | Blockiert (`Win32 Error 5`) | **Unterstützt einige UAC-erhöhte Spiele/Emulatoren nicht** |
 
 > [!TIP]
-> **Setup empfohlen:** Mit `LoL-Focus-Guard-Setup.exe` wählst du bequem **Admin** oder **Standard**, legst bei Bedarf eine Desktop-Verknüpfung an und aktivierst den minimierten Autostart im System-Tray.
+> **Installer & Auto-Start:** Starte `LoL-Focus-Guard-Setup.exe`, wähle **Admin** oder **Standard** und erstelle Desktop-/Startmenü-Verknüpfungen. Aktiviere **Automatisch mit LoL-Client starten** in der App.
 
 > [!NOTE]
-> **Windows SmartScreen:** Da dieses kostenlose Projekt ohne kommerzielles Code-Signing-Zertifikat signiert ist, erscheint beim ersten Start eventuell ein SmartScreen-Hinweis. Klicke auf **Weitere Informationen → Trotzdem ausführen**.
+> **Windows SmartScreen:** Da kein kommerzielles Code-Signing-Zertifikat verwendet wird, erscheint beim ersten Start ggf. SmartScreen. Klicke auf **Weitere Informationen → Trotzdem ausführen**.
 
 <a id="security"></a>
 ## Sicherheit, Verifizierung & Antivirus
 
-- **Transparente Builds:** Jedes Release wird direkt über **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** erstellt und enthält [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **VirusTotal**-Links in den **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** sowie **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)**-Nachweise.
-- **Kernfunktionen (Riot Vanguard kompatibel):** Focus Guard und LCU-Helfer arbeiten 100 % extern — keine DLL-Injektion, kein Speicherzugriff und keine Eingabesimulation im Spiel.
-- **Quick Chat (Experimentell, standardmäßig AUS):** Registriert Hotkeys (`RegisterHotKey`) nur bei manueller Aktivierung und sendet `SendInput`-Scancodes ausschließlich, wenn `League of Legends.exe` im Vordergrund ist.
+- **Transparente CI-Builds:** Alle Binaries werden von **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** aus öffentlichem Quellcode erstellt und enthalten [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **VirusTotal**-Links sowie **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)**.
+- **Kernfunktionen (Riot Vanguard Safe):** 100% extern — keine DLL-Injektion, kein Speicherzugriff, keine Änderung von Spieldateien.
+- **Experimentelle Funktionen (Standard AUS):** Quick-Chat (`RegisterHotKey` + `SendInput`) ist im Tab **Experimentell** isoliert und nur bei aktivem `League of Legends.exe` nutzbar.
 
 <details>
-<summary>Hinweise zu heuristischen Fehlalarmen & lokaler Prüfung</summary>
+<summary>Warum VirusTotal 1/68 heuristische Fehlalarme (z. B. Bkav Pro) zeigen kann</summary>
 
-- Da kein bezahltes Code-Signing-Zertifikat vorliegt und Standard-Windows-APIs (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`) genutzt werden, können einige Virenscanner gelegentlich heuristische Fehlalarme melden.
-- Prüfe Hashes lokal mit `Get-FileHash <Datei> -Algorithm SHA256`, sieh dir die VirusTotal-Berichte unter **[GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** an oder kompiliere selbst via `.\build.ps1`.
+- Da dies kostenlose Software ohne bezahltes Code-Signing-Zertifikat ist und **.NET 8 Single-File-Packaging** sowie Standard-**Win32-Fenster-APIs** (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`) nutzt, kann ein einzelner Nischen-Scanner auf VirusTotal (wie **Bkav Pro**, `1/68`) einen heuristischen Fehlalarm melden, während alle großen Tier-1-Scanner sauber bleiben.
+- Prüfe Hashes lokal mit `Get-FileHash <Datei> -Algorithm SHA256` oder kompiliere selbst mit `.\build.ps1`.
 
 </details>
 
 <a id="license"></a>
 ## Lizenz & Kommerzielle Nutzung
 
-- Veröffentlicht unter der **[PolyForm Noncommercial 1.0.0](../../LICENSE)**-Lizenz für persönliche, kostenlose und schulische/Forschungszwecke.
-- **Kommerzielle Nutzung untersagt:** Ohne ausdrückliche schriftliche Genehmigung des Autors sind Verkauf, Weiterverkauf, kostenpflichtige Bündelung, Einbettung in kommerzielle Produkte oder sonstige gewerbliche Zwecke streng untersagt.
-- **Kommerzielle Kooperationen:** Für kommerzielle Lizenzen oder individuelle Integrationen melde dich gerne über [GitHub Issues](https://github.com/imAdog231/LoL-Focus-Guard/issues).
+- Lizenziert unter **[PolyForm Noncommercial License 1.0.0](../../LICENSE)** für persönliche und nicht-kommerzielle Nutzung.
+- **Kommerzielle Nutzung untersagt:** Verkauf, Weiterverkauf oder Einbindung in kommerzielle Produkte ohne schriftliche Genehmigung ist verboten.
+- **Partnerschaften:** Kontakt über [GitHub Issues](https://github.com/imAdog231/LoL-Focus-Guard/issues).
 
 <a id="build"></a>
-## Selbst kompilieren
+## Aus Quellcode kompilieren
 
 <details>
 <summary>Lokale Build-Anleitung (.NET 8 SDK)</summary>
@@ -126,7 +173,7 @@ Fokus-Klau blockieren, Fenster-Ebenen bewahren und Match-Checks lokal automatisi
 .\build.ps1
 ```
 
-Ausgabe unter `dist/`:
+Ausgaben in `dist/`:
 - `dist/LoL-Focus-Guard-Standard.exe`
 - `dist/LoL-Focus-Guard-Admin.exe`
 

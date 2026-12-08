@@ -11,6 +11,11 @@
     <sys:String x:Key="Str_StatusNotRunning">Not Running</sys:String>
     <sys:String x:Key="Str_StatusDisconnected">Disconnected</sys:String>
     <sys:String x:Key="Str_LanguageLabel">Language</sys:String>
+    <sys:String x:Key="Str_ThemeLabel">Theme</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata Dark</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">Hextech Blue</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">Midnight Slate</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">Sakura Night</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Focus &amp; Queue</sys:String>
@@ -35,6 +40,8 @@
     <sys:String x:Key="Str_PostGameCountdown">Exempt: {0}s</sys:String>
     <sys:String x:Key="Str_MinimizeTrayTitle">Minimize to System Tray on Close</sys:String>
     <sys:String x:Key="Str_MinimizeTrayDesc">Closing the window hides it to the System Tray so background protection stays active.</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolTitle">Auto-Launch with LoL Client</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolDesc">Runs a lightweight background watcher at logon and automatically wakes LoL Focus Guard when LeagueClientUx.exe starts (stays in tray after LoL closes).</sys:String>
 
     <sys:String x:Key="Str_GameDataWaiting">Game Data: waiting for LCU connection (connect LoL client to load champion list).</sys:String>
     <sys:String x:Key="Str_GameDataLoaded">Game Data: {0} champions, {1} summoner spells cached.</sys:String>
@@ -103,18 +110,33 @@
     <sys:String x:Key="Str_NoChampionsFound">No champions match your filter. Connect LoL client or click Refresh.</sys:String>
     <sys:String x:Key="Str_Close">Close</sys:String>
 
-    <sys:String x:Key="Str_NavQuickChat">Quick Chat</sys:String>
+    <sys:String x:Key="Str_NavExperimental">Experimental</sys:String>
     <sys:String x:Key="Str_SummaryChat">Quick Chat: {0}</sys:String>
-    <sys:String x:Key="Str_QuickChatNotice">Experimental: Uses Windows RegisterHotKey and hardware-scancode SendInput. Hotkeys are only registered when enabled; use at your own discretion.</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningTitle">Experimental Features — Use at Your Own Risk</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningBody">Modules in this tab are disabled by default. Because they use Windows hotkey hooks or input simulation, they may trigger anti-cheat heuristics or antivirus false positives. Enable only if you understand the risks.</sys:String>
+    <sys:String x:Key="Str_QuickChatRiskNotice">Risk Notice: Uses RegisterHotKey and hardware-scancode SendInput exclusively when League of Legends.exe is foreground. Toggle Repeat mode may be restricted by game chat rate limits.</sys:String>
     <sys:String x:Key="Str_QuickChatTitle">In-Game Quick Chat Hotkeys</sys:String>
     <sys:String x:Key="Str_QuickChatDesc">Send preset Unicode messages in League of Legends using hotkeys (only active while League of Legends.exe is in foreground).</sys:String>
     <sys:String x:Key="Str_HotkeyLabel">Hotkey</sys:String>
     <sys:String x:Key="Str_ChannelLabel">Channel</sys:String>
     <sys:String x:Key="Str_ChannelTeam">Team</sys:String>
     <sys:String x:Key="Str_ChannelAll">All (/all)</sys:String>
+    <sys:String x:Key="Str_SendModeLabel">Send Mode</sys:String>
+    <sys:String x:Key="Str_SendModeSingle">Single Send</sys:String>
+    <sys:String x:Key="Str_SendModeRepeat">Toggle Repeat</sys:String>
+    <sys:String x:Key="Str_RepeatIntervalLabel">Interval</sys:String>
+    <sys:String x:Key="Str_ModeSingleShort">Single</sys:String>
+    <sys:String x:Key="Str_ModeRepeatShort">Repeat {0}ms</sys:String>
+    <sys:String x:Key="Str_RepeatActiveStatus">Auto-Spam Active [{0}] ({1}ms)</sys:String>
+    <sys:String x:Key="Str_StopRepeat">Stop</sys:String>
+    <sys:String x:Key="Tray_AutoSpamActive">LoL Focus Guard [Auto-Spam: {0}]</sys:String>
     <sys:String x:Key="Str_QuickChatMessageLabel">Preset Message</sys:String>
     <sys:String x:Key="Log_QuickChatSent">Quick Chat [{0}] -> [{1}]: {2}</sys:String>
     <sys:String x:Key="Log_QuickChatRegFail">Failed to register hotkey [{0}] (Win32 error {1}).</sys:String>
+    <sys:String x:Key="Log_RepeatStarted">Auto-Spam started on [{0}] every {1}ms.</sys:String>
+    <sys:String x:Key="Log_RepeatStopped">Auto-Spam stopped on [{0}] ({1}).</sys:String>
+    <sys:String x:Key="Log_AutoLaunchUpdated">Auto-launch with LoL Client set to {0}.</sys:String>
+    <sys:String x:Key="Log_AutoLaunchFailed">Failed to update Auto-launch setting: {0}</sys:String>
 
     <sys:String x:Key="Str_UpdateAvailable">New version v{0} is available (current: v{1}).</sys:String>
     <sys:String x:Key="Str_UpdateDownloadSetup">Download Setup</sys:String>

@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="BgWindow" Color="#0F1419" />
+    <SolidColorBrush x:Key="BgSidebar" Color="#11171E" />
+    <SolidColorBrush x:Key="BgCard" Color="#161C24" />
+    <SolidColorBrush x:Key="BgSurface" Color="#1C232D" />
+    <SolidColorBrush x:Key="BgInput" Color="#0B0F14" />
+    <SolidColorBrush x:Key="BorderSubtle" Color="#253040" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#E6EDF3" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#8B949E" />
+    <SolidColorBrush x:Key="AccentGold" Color="#C89B3C" />
+    <SolidColorBrush x:Key="AccentTeal" Color="#0AC8B9" />
+    <SolidColorBrush x:Key="AccentPrimaryBg" Color="#0D6E68" />
+    <SolidColorBrush x:Key="AccentPrimaryHover" Color="#0F827B" />
+    <SolidColorBrush x:Key="AccentSelectedBg" Color="#0F3A38" />
+    <SolidColorBrush x:Key="AccentSelectedText" Color="#5EEAD4" />
+    <SolidColorBrush x:Key="NavActiveBg" Color="#1C2632" />
+    <SolidColorBrush x:Key="NavHoverBg" Color="#1A222C" />
+    <SolidColorBrush x:Key="ScrollThumb" Color="#2B3646" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#46576E" />
+    <SolidColorBrush x:Key="ComboHoverBg" Color="#1E293B" />
+    <SolidColorBrush x:Key="ComboHoverBorder" Color="#475569" />
+</ResourceDictionary>

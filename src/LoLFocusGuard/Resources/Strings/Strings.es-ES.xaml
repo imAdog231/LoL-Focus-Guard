@@ -1,0 +1,166 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_AppTitle">LoL Focus Guard</sys:String>
+    <sys:String x:Key="Str_Subtitle">Protección de enfoque Z-order no invasiva, auto-aceptar LCU y asistente de selección</sys:String>
+    <sys:String x:Key="Str_ModeAdmin">Modo Admin</sys:String>
+    <sys:String x:Key="Str_ModeStandard">Modo Estándar</sys:String>
+    <sys:String x:Key="Str_LolClientLabel">Cliente LoL</sys:String>
+    <sys:String x:Key="Str_LcuApiLabel">LCU API</sys:String>
+    <sys:String x:Key="Str_StatusDetected">Detectado</sys:String>
+    <sys:String x:Key="Str_StatusNotRunning">Inactivo</sys:String>
+    <sys:String x:Key="Str_StatusDisconnected">Desconectado</sys:String>
+    <sys:String x:Key="Str_LanguageLabel">Idioma</sys:String>
+    <sys:String x:Key="Str_ThemeLabel">Tema</sys:String>
+    <sys:String x:Key="Str_ThemeStrataDark">Strata Oscuro</sys:String>
+    <sys:String x:Key="Str_ThemeHextechBlue">Azul Hextech</sys:String>
+    <sys:String x:Key="Str_ThemeMidnightSlate">Pizarra Medianoche</sys:String>
+    <sys:String x:Key="Str_ThemeSakuraNight">Noche Sakura</sys:String>
+
+    <sys:String x:Key="Str_NavHeader">NAVEGACIÓN</sys:String>
+    <sys:String x:Key="Str_NavFocusQueue">Enfoque y Cola</sys:String>
+    <sys:String x:Key="Str_NavAramSpells">ARAM y Hechizos</sys:String>
+    <sys:String x:Key="Str_NavLiveLog">Registro en Vivo</sys:String>
+    <sys:String x:Key="Str_ActiveModules">MÓDULOS ACTIVOS</sys:String>
+    <sys:String x:Key="Str_SummaryFocus">Guardia Enfoque: {0}</sys:String>
+    <sys:String x:Key="Str_SummaryQueue">Auto-Aceptar: {0}</sys:String>
+    <sys:String x:Key="Str_SummaryAram">ARAM Sniper: {0}</sys:String>
+    <sys:String x:Key="Str_SummarySpell">Auto-Hechizos: {0}</sys:String>
+    <sys:String x:Key="Str_On">ACTIVO</sys:String>
+    <sys:String x:Key="Str_Off">INACTIVO</sys:String>
+
+    <sys:String x:Key="Str_FocusTitle">Focus Guard (Restauración Z-Order)</sys:String>
+    <sys:String x:Key="Str_FocusDesc">Bloquea robos de enfoque en segundo plano y devuelve LoL detrás de su capa de ventana anterior sin minimizar.</sys:String>
+    <sys:String x:Key="Str_AutoAcceptTitle">Auto-Aceptar Partida (LCU Ready-Check)</sys:String>
+    <sys:String x:Key="Str_AutoAcceptDesc">Acepta automáticamente la confirmación de partida mediante la API HTTPS local de LCU.</sys:String>
+    <sys:String x:Key="Str_AcceptDelayLabel">Retraso al aceptar (0.0s – 5.0s)</sys:String>
+    <sys:String x:Key="Str_PostGameTitle">Permitir Pantalla Post-Partida</sys:String>
+    <sys:String x:Key="Str_PostGameDesc">Pausa Focus Guard temporalmente al finalizar una partida (LCU EndOfGame o cierre de League of Legends.exe).</sys:String>
+    <sys:String x:Key="Str_PostGameDurationLabel">Duración de exención (5s – 120s)</sys:String>
+    <sys:String x:Key="Str_PostGameCountdown">Exento: {0}s</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayTitle">Minimizar a la bandeja al cerrar</sys:String>
+    <sys:String x:Key="Str_MinimizeTrayDesc">Al cerrar la ventana se oculta en la bandeja del sistema para mantener la protección activa.</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolTitle">Iniciar automáticamente con LoL</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolDesc">Ejecuta un monitor ligero al iniciar sesión y despierta LoL Focus Guard cuando se abre LeagueClientUx.exe (permanece en bandeja al cerrar LoL).</sys:String>
+
+    <sys:String x:Key="Str_GameDataWaiting">Datos del juego: esperando conexión LCU (abre el cliente de LoL para cargar campeones).</sys:String>
+    <sys:String x:Key="Str_GameDataLoaded">Datos del juego: {0} campeones y {1} hechizos de invocador en caché.</sys:String>
+    <sys:String x:Key="Str_RefreshFromLcu">Actualizar desde LCU</sys:String>
+    <sys:String x:Key="Str_AramTitle">Intercambio Automático en ARAM (Lista de Prioridad)</sys:String>
+    <sys:String x:Key="Str_AramDesc">Intercambia automáticamente con campeones del banquillo que tengan mayor prioridad en tu lista que tu campeón actual.</sys:String>
+    <sys:String x:Key="Str_SearchChampTooltip">Buscar campeón</sys:String>
+    <sys:String x:Key="Str_AddToWishlist">Añadir a lista</sys:String>
+    <sys:String x:Key="Str_MoveUp">Subir</sys:String>
+    <sys:String x:Key="Str_MoveDown">Bajar</sys:String>
+    <sys:String x:Key="Str_Remove">Quitar</sys:String>
+
+    <sys:String x:Key="Str_SpellsTitle">Hechizos Automáticos por Campeón (D / F)</sys:String>
+    <sys:String x:Key="Str_SpellsDesc">Configura automáticamente D (hechizo 1) y F (hechizo 2) en selección de campeón según tus reglas.</sys:String>
+    <sys:String x:Key="Str_ModeAll">Todos los modos</sys:String>
+    <sys:String x:Key="Str_ModeAramOnly">Solo ARAM</sys:String>
+    <sys:String x:Key="Str_ModeSR">Grieta del Invocador</sys:String>
+    <sys:String x:Key="Str_AddUpdateRule">Añadir / Actualizar</sys:String>
+    <sys:String x:Key="Str_DeleteRule">Eliminar regla</sys:String>
+
+    <sys:String x:Key="Str_LiveLogTitle">Registro de Eventos en Vivo</sys:String>
+    <sys:String x:Key="Str_ClearLog">Limpiar registro</sys:String>
+
+    <sys:String x:Key="Tray_ShowWindow">Mostrar LoL Focus Guard</sys:String>
+    <sys:String x:Key="Tray_FocusGuard">Focus Guard</sys:String>
+    <sys:String x:Key="Tray_AutoAccept">Auto-Aceptar Partida</sys:String>
+    <sys:String x:Key="Tray_Exit">Salir</sys:String>
+    <sys:String x:Key="Tray_BalloonBody">Minimizado a la bandeja del sistema. Haz clic derecho en el icono para cambiar opciones o salir.</sys:String>
+
+    <sys:String x:Key="Log_AdminStart">Ejecutando en Modo Admin: compatibilidad total con ventanas elevadas.</sys:String>
+    <sys:String x:Key="Log_StandardStart">Ejecutando en Modo Estándar: no puede restaurar enfoque a ventanas de Administrador.</sys:String>
+    <sys:String x:Key="Log_EngineStarted">Motor Focus Guard iniciado (sondeo entrada 25ms / ancla Z-order 150ms).</sys:String>
+    <sys:String x:Key="Log_HookFailed">Error al registrar WinEventHook (error Win32 {0}).</sys:String>
+    <sys:String x:Key="Log_ZOrderCorrected">Desviación Z-order corregida: LoL devuelto detrás de [{0}].</sys:String>
+    <sys:String x:Key="Log_ZOrderFailed">Error al restaurar Z-order (Win32 {0}). Usa la edición Admin si la ventana está elevada.</sys:String>
+    <sys:String x:Key="Log_PostGameAllow">LoL permitido en primer plano (exención post-partida activa).</sys:String>
+    <sys:String x:Key="Log_UserAllow">Cambio manual a LoL permitido ({0}).</sys:String>
+    <sys:String x:Key="Log_FocusBlocked">Robo de enfoque bloqueado -> restaurado a [{0}], LoL detrás de [{1}].</sys:String>
+    <sys:String x:Key="Log_BlockFail">Robo bloqueado pero falló restauración Z-order ({0})</sys:String>
+    <sys:String x:Key="Log_PostGameActivated">Exención post-partida activada por {0}s ({1}).</sys:String>
+    <sys:String x:Key="Log_PostGameEnded">Ventana post-partida finalizada; Focus Guard reanudado.</sys:String>
+    <sys:String x:Key="Log_LcuConnected">Conectado a LCU API local en puerto {0}.</sys:String>
+    <sys:String x:Key="Log_LcuLost">Conexión LCU perdida.</sys:String>
+    <sys:String x:Key="Log_LcuExpired">Token de sesión LCU expirado; reconectando.</sys:String>
+    <sys:String x:Key="Log_AutoAccepted">Partida aceptada automáticamente (retraso {0:0.0}s).</sys:String>
+    <sys:String x:Key="Log_GameDataCached">{0} campeones y {1} hechizos cacheados desde LCU.</sys:String>
+    <sys:String x:Key="Log_LcuNotConnected">No se pueden actualizar datos: LCU no conectado.</sys:String>
+    <sys:String x:Key="Log_AramSwapped">Intercambiado a [{0}] desde banquillo (prioridad #{1}).</sys:String>
+    <sys:String x:Key="Log_AramSwapHttp">Intercambio por [{0}] devolvió HTTP {1}.</sys:String>
+    <sys:String x:Key="Log_SpellApplied">Hechizos aplicados para [{0}]: D={1}, F={2}.</sys:String>
+    <sys:String x:Key="Log_SpellFailed">Error al configurar hechizos para [{0}] (HTTP {1}).</sys:String>
+
+    <sys:String x:Key="Str_RoleAll">Todos</sys:String>
+    <sys:String x:Key="Str_RoleAssassin">Asesino</sys:String>
+    <sys:String x:Key="Str_RoleFighter">Luchador</sys:String>
+    <sys:String x:Key="Str_RoleMage">Mago</sys:String>
+    <sys:String x:Key="Str_RoleMarksman">Tirador</sys:String>
+    <sys:String x:Key="Str_RoleSupport">Soporte</sys:String>
+    <sys:String x:Key="Str_RoleTank">Tanque</sys:String>
+
+    <sys:String x:Key="Str_PickChampion">+ Elegir Campeón</sys:String>
+    <sys:String x:Key="Str_SelectChampionBtn">Seleccionar Campeón...</sys:String>
+    <sys:String x:Key="Str_PickChampionTitle">Seleccionar Campeón</sys:String>
+    <sys:String x:Key="Str_SearchPlaceholder">Buscar campeón...</sys:String>
+    <sys:String x:Key="Str_NoChampionSelected">Ningún campeón seleccionado</sys:String>
+    <sys:String x:Key="Str_NoChampionsFound">No hay campeones. Conecta el cliente de LoL o pulsa Actualizar.</sys:String>
+    <sys:String x:Key="Str_Close">Cerrar</sys:String>
+
+    <sys:String x:Key="Str_NavExperimental">Experimental</sys:String>
+    <sys:String x:Key="Str_SummaryChat">Chat Rápido: {0}</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningTitle">Funciones Experimentales — Úsalo bajo tu propio riesgo</sys:String>
+    <sys:String x:Key="Str_ExperimentalWarningBody">Los módulos de esta pestaña están desactivados por defecto. Al usar ganchos de teclado o simulación de entrada, pueden activar alertas heurísticas de antivirus o anti-trampas.</sys:String>
+    <sys:String x:Key="Str_QuickChatRiskNotice">Aviso de riesgo: Usa RegisterHotKey y SendInput por código de escaneo solo cuando League of Legends.exe está en primer plano. El modo repetición puede verse limitado por el filtro de spam del juego.</sys:String>
+    <sys:String x:Key="Str_QuickChatTitle">Chat Rápido en Partida</sys:String>
+    <sys:String x:Key="Str_QuickChatDesc">Envía mensajes Unicode predefinidos con atajos de teclado (solo activo con League of Legends.exe en primer plano).</sys:String>
+    <sys:String x:Key="Str_HotkeyLabel">Atajo</sys:String>
+    <sys:String x:Key="Str_ChannelLabel">Canal</sys:String>
+    <sys:String x:Key="Str_ChannelTeam">Equipo</sys:String>
+    <sys:String x:Key="Str_ChannelAll">Todos (/all)</sys:String>
+    <sys:String x:Key="Str_SendModeLabel">Modo</sys:String>
+    <sys:String x:Key="Str_SendModeSingle">Envío Único</sys:String>
+    <sys:String x:Key="Str_SendModeRepeat">Repetición (Toggle)</sys:String>
+    <sys:String x:Key="Str_RepeatIntervalLabel">Intervalo</sys:String>
+    <sys:String x:Key="Str_ModeSingleShort">Único</sys:String>
+    <sys:String x:Key="Str_ModeRepeatShort">Rep. {0}ms</sys:String>
+    <sys:String x:Key="Str_RepeatActiveStatus">Repetición Activa [{0}] ({1}ms)</sys:String>
+    <sys:String x:Key="Str_StopRepeat">Detener</sys:String>
+    <sys:String x:Key="Tray_AutoSpamActive">LoL Focus Guard [Repetición: {0}]</sys:String>
+    <sys:String x:Key="Str_QuickChatMessageLabel">Mensaje predefinido</sys:String>
+    <sys:String x:Key="Log_QuickChatSent">Chat Rápido [{0}] -> [{1}]: {2}</sys:String>
+    <sys:String x:Key="Log_QuickChatRegFail">Error al registrar atajo [{0}] (Win32 {1}).</sys:String>
+    <sys:String x:Key="Log_RepeatStarted">Repetición iniciada en [{0}] cada {1}ms.</sys:String>
+    <sys:String x:Key="Log_RepeatStopped">Repetición detenida en [{0}] ({1}).</sys:String>
+    <sys:String x:Key="Log_AutoLaunchUpdated">Inicio automático con LoL establecido en: {0}.</sys:String>
+    <sys:String x:Key="Log_AutoLaunchFailed">Error al actualizar inicio automático: {0}</sys:String>
+
+    <sys:String x:Key="Str_UpdateAvailable">Nueva versión v{0} disponible (actual: v{1}).</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadSetup">Descargar Instalador</sys:String>
+    <sys:String x:Key="Str_UpdateViewNotes">Notas de Versión</sys:String>
+    <sys:String x:Key="Str_UpdateSkip">Omitir Versión</sys:String>
+    <sys:String x:Key="Str_UpdateLater">Más tarde</sys:String>
+    <sys:String x:Key="Str_CheckUpdates">Buscar Updates</sys:String>
+    <sys:String x:Key="Str_CheckingUpdates">Buscando...</sys:String>
+    <sys:String x:Key="Str_UpToDate">Estás al día.</sys:String>
+    <sys:String x:Key="Str_UpdateCheckFailed">Error al comprobar (sin red).</sys:String>
+    <sys:String x:Key="Log_UpdateFound">Actualización disponible: v{0} (actual v{1}).</sys:String>
+    <sys:String x:Key="Log_UpdateUpToDate">Comprobación: v{0} es la última versión.</sys:String>
+    <sys:String x:Key="Log_UpdateCheckError">Comprobación omitida ({0}).</sys:String>
+
+    <sys:String x:Key="Str_WhatsNewTitle">Novedades</sys:String>
+    <sys:String x:Key="Str_WhatsNewSubtitle">¡Gracias por actualizar LoL Focus Guard! Esto es lo nuevo en esta versión:</sys:String>
+    <sys:String x:Key="Str_WhatsNewGotIt">Entendido</sys:String>
+    <sys:String x:Key="Str_WhatsNewBody" xml:space="preserve">• Selector visual de campeones y caché de iconos: lista deduplicada con filtros por rol y búsqueda en tiempo real.
+
+• Interfaz oscura unificada: controles estilizados y corrección de recortes en el borde derecho.
+
+• Chat rápido experimental (desactivado por defecto): envío por atajos con RegisterHotKey y SendInput.
+
+• Comprobación automática de actualizaciones: verifica GitHub Releases al iniciar con descarga directa.
+
+• Instalador más ligero: Setup.exe ahora comparte un único entorno .NET 8.</sys:String>
+</ResourceDictionary>

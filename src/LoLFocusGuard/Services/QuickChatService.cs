@@ -31,15 +31,44 @@ public sealed class QuickChatService : IDisposable
 
     private const int HotkeyIdBase = 0x4C46; // 'LF'
 
+    public const int MinRepeatIntervalMs = 300;
+    public const int MaxRepeatIntervalMs = 10000;
+
     private readonly Dispatcher _dispatcher;
     private readonly Dictionary<int, QuickChatRule> _activeHotkeys = new();
     private HwndSource? _hwndSource;
     private IntPtr _hwnd = IntPtr.Zero;
     private DateTime _lastTriggerUtc = DateTime.MinValue;
     private int _isSending;
+    private CancellationTokenSource? _repeatCts;
+    private QuickChatRule? _activeRepeatRule;
+    private readonly object _repeatLock = new();
     private bool _disposed;
 
+    public bool IsRepeating
+    {
+        get
+        {
+            lock (_repeatLock)
+            {
+                return _repeatCts != null;
+            }
+        }
+    }
+
+    public QuickChatRule? ActiveRepeatRule
+    {
+        get
+        {
+            lock (_repeatLock)
+            {
+                return _activeRepeatRule;
+            }
+        }
+    }
+
     public event Action<LogEntry>? LogEmitted;
+    public event Action<bool, QuickChatRule?>? RepeatStateChanged;
 
     public QuickChatService(Dispatcher dispatcher)
     {
@@ -58,6 +87,7 @@ public sealed class QuickChatService : IDisposable
 
     public void ApplyConfiguration(bool enabled, IReadOnlyList<QuickChatRule> rules)
     {
+        StopRepeat();
         UnregisterAll();
         if (!enabled || _hwnd == IntPtr.Zero || rules == null) return;
 
@@ -76,6 +106,8 @@ public sealed class QuickChatService : IDisposable
                 {
                     KeyName = rule.KeyName ?? "F9",
                     Channel = rule.Channel,
+                    SendMode = rule.SendMode,
+                    RepeatIntervalMs = Math.Clamp(rule.RepeatIntervalMs, MinRepeatIntervalMs, MaxRepeatIntervalMs),
                     Message = rule.Message
                 };
             }
@@ -86,6 +118,45 @@ public sealed class QuickChatService : IDisposable
                     LogCategory.Warn,
                     LocalizationService.Format("Log_QuickChatRegFail", rule.KeyName ?? string.Empty, err)));
             }
+        }
+    }
+
+    public void StopRepeat(string? reason = null)
+    {
+        CancellationTokenSource? ctsToCancel = null;
+        QuickChatRule? stoppedRule = null;
+
+        lock (_repeatLock)
+        {
+            if (_repeatCts != null)
+            {
+                ctsToCancel = _repeatCts;
+                stoppedRule = _activeRepeatRule;
+                _repeatCts = null;
+                _activeRepeatRule = null;
+            }
+        }
+
+        if (ctsToCancel != null)
+        {
+            try
+            {
+                ctsToCancel.Cancel();
+            }
+            catch
+            {
+                // Ignore
+            }
+            ctsToCancel.Dispose();
+
+            if (stoppedRule != null)
+            {
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Chat,
+                    LocalizationService.Format("Log_RepeatStopped", stoppedRule.KeyName, reason ?? "stopped")));
+            }
+
+            RepeatStateChanged?.Invoke(false, null);
         }
     }
 
@@ -118,13 +189,178 @@ public sealed class QuickChatService : IDisposable
     private void HandleHotkeyTriggered(QuickChatRule rule)
     {
         DateTime now = DateTime.UtcNow;
-        if ((now - _lastTriggerUtc).TotalMilliseconds < 300) return;
-        if (!IsLeagueGameForeground()) return;
-
-        if (Interlocked.CompareExchange(ref _isSending, 1, 0) != 0) return;
+        if ((now - _lastTriggerUtc).TotalMilliseconds < 250) return;
         _lastTriggerUtc = now;
 
-        _ = SendQuickChatAsync(rule);
+        if (rule.SendMode == QuickChatSendMode.ToggleRepeat)
+        {
+            bool sameKeyActive = false;
+            lock (_repeatLock)
+            {
+                sameKeyActive = _repeatCts != null &&
+                                _activeRepeatRule != null &&
+                                string.Equals(_activeRepeatRule.KeyName, rule.KeyName, StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (sameKeyActive)
+            {
+                StopRepeat("hotkey");
+                return;
+            }
+
+            if (!IsLeagueGameForeground()) return;
+
+            StopRepeat("switched");
+
+            CancellationTokenSource cts = new();
+            lock (_repeatLock)
+            {
+                _repeatCts = cts;
+                _activeRepeatRule = rule;
+            }
+
+            RepeatStateChanged?.Invoke(true, rule);
+            _ = RunRepeatLoopAsync(rule, cts);
+            return;
+        }
+
+        if (!IsLeagueGameForeground()) return;
+        if (Interlocked.CompareExchange(ref _isSending, 1, 0) != 0) return;
+
+        _ = SendSingleQuickChatAsync(rule);
+    }
+
+    private async Task SendSingleQuickChatAsync(QuickChatRule rule)
+    {
+        string? previousClipboard = null;
+        bool hadClipboardText = false;
+        try
+        {
+            await CaptureClipboardAsync(prev =>
+            {
+                previousClipboard = prev;
+                hadClipboardText = prev != null;
+            });
+
+            await SendQuickChatOnceAsync(rule, logEach: true, CancellationToken.None);
+
+            await Task.Delay(150);
+            if (hadClipboardText && previousClipboard != null)
+            {
+                await RestoreClipboardAsync(previousClipboard);
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _isSending, 0);
+        }
+    }
+
+    private async Task RunRepeatLoopAsync(QuickChatRule rule, CancellationTokenSource cts)
+    {
+        CancellationToken ct = cts.Token;
+        int intervalMs = Math.Clamp(rule.RepeatIntervalMs, MinRepeatIntervalMs, MaxRepeatIntervalMs);
+        string? previousClipboard = null;
+        bool hadClipboardText = false;
+
+        LogEmitted?.Invoke(new LogEntry(
+            LogCategory.Chat,
+            LocalizationService.Format("Log_RepeatStarted", rule.KeyName, intervalMs)));
+
+        await CaptureClipboardAsync(prev =>
+        {
+            previousClipboard = prev;
+            hadClipboardText = prev != null;
+        });
+
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                if (!IsLeagueGameForeground())
+                {
+                    StopRepeat("focus lost");
+                    break;
+                }
+
+                if (Interlocked.CompareExchange(ref _isSending, 1, 0) == 0)
+                {
+                    try
+                    {
+                        await SendQuickChatOnceAsync(rule, logEach: false, ct);
+                    }
+                    finally
+                    {
+                        Interlocked.Exchange(ref _isSending, 0);
+                    }
+                }
+
+                await Task.Delay(intervalMs, ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Normal cancellation via StopRepeat
+        }
+        finally
+        {
+            if (hadClipboardText && previousClipboard != null)
+            {
+                await RestoreClipboardAsync(previousClipboard);
+            }
+
+            bool clearedHere = false;
+            lock (_repeatLock)
+            {
+                if (ReferenceEquals(_repeatCts, cts))
+                {
+                    _repeatCts = null;
+                    _activeRepeatRule = null;
+                    clearedHere = true;
+                }
+            }
+
+            if (clearedHere)
+            {
+                cts.Dispose();
+                RepeatStateChanged?.Invoke(false, null);
+            }
+        }
+    }
+
+    private async Task CaptureClipboardAsync(Action<string?> onCaptured)
+    {
+        await _dispatcher.InvokeAsync(() =>
+        {
+            try
+            {
+                if (Clipboard.ContainsText(TextDataFormat.UnicodeText))
+                {
+                    onCaptured(Clipboard.GetText(TextDataFormat.UnicodeText));
+                    return;
+                }
+            }
+            catch
+            {
+                // Ignore transient clipboard lock errors
+            }
+            onCaptured(null);
+        });
+    }
+
+    private async Task RestoreClipboardAsync(string text)
+    {
+        await _dispatcher.InvokeAsync(() =>
+        {
+            try
+            {
+                Clipboard.SetText(text, TextDataFormat.UnicodeText);
+            }
+            catch
+            {
+                // Ignore clipboard restore failures
+            }
+        });
     }
 
     private static bool IsLeagueGameForeground()
@@ -146,76 +382,47 @@ public sealed class QuickChatService : IDisposable
         }
     }
 
-    private async Task SendQuickChatAsync(QuickChatRule rule)
+    private async Task SendQuickChatOnceAsync(QuickChatRule rule, bool logEach, CancellationToken ct)
     {
-        string? previousClipboard = null;
-        bool hadClipboardText = false;
+        string finalText = rule.Channel == QuickChatChannel.All
+            ? $"/all {rule.Message}"
+            : rule.Message;
 
-        try
+        await _dispatcher.InvokeAsync(() =>
         {
-            string finalText = rule.Channel == QuickChatChannel.All
-                ? $"/all {rule.Message}"
-                : rule.Message;
-
-            await _dispatcher.InvokeAsync(() =>
+            try
             {
-                try
-                {
-                    if (Clipboard.ContainsText(TextDataFormat.UnicodeText))
-                    {
-                        previousClipboard = Clipboard.GetText(TextDataFormat.UnicodeText);
-                        hadClipboardText = true;
-                    }
-                    Clipboard.SetText(finalText, TextDataFormat.UnicodeText);
-                }
-                catch
-                {
-                    // Ignore transient clipboard lock errors
-                }
-            });
+                Clipboard.SetText(finalText, TextDataFormat.UnicodeText);
+            }
+            catch
+            {
+                // Ignore transient clipboard lock errors
+            }
+        });
 
-            // 1. Open chat box (Enter)
-            SendScanKey(SC_ENTER, keyUp: false);
-            SendScanKey(SC_ENTER, keyUp: true);
-            await Task.Delay(45);
+        // 1. Open chat box (Enter)
+        SendScanKey(SC_ENTER, keyUp: false);
+        SendScanKey(SC_ENTER, keyUp: true);
+        await Task.Delay(45, ct);
 
-            // 2. Paste Unicode text (Ctrl + V)
-            SendScanKey(SC_LCTRL, keyUp: false);
-            SendScanKey(SC_V, keyUp: false);
-            SendScanKey(SC_V, keyUp: true);
-            SendScanKey(SC_LCTRL, keyUp: true);
-            await Task.Delay(35);
+        // 2. Paste Unicode text (Ctrl + V)
+        SendScanKey(SC_LCTRL, keyUp: false);
+        SendScanKey(SC_V, keyUp: false);
+        SendScanKey(SC_V, keyUp: true);
+        SendScanKey(SC_LCTRL, keyUp: true);
+        await Task.Delay(35, ct);
 
-            // 3. Submit chat message (Enter)
-            SendScanKey(SC_ENTER, keyUp: false);
-            SendScanKey(SC_ENTER, keyUp: true);
+        // 3. Submit chat message (Enter)
+        SendScanKey(SC_ENTER, keyUp: false);
+        SendScanKey(SC_ENTER, keyUp: true);
 
+        if (logEach)
+        {
             string channelName = LocalizationService.Get(
                 rule.Channel == QuickChatChannel.All ? "Str_ChannelAll" : "Str_ChannelTeam");
             LogEmitted?.Invoke(new LogEntry(
                 LogCategory.Chat,
                 LocalizationService.Format("Log_QuickChatSent", rule.KeyName, channelName, rule.Message)));
-
-            // Restore user's previous clipboard after 150ms
-            await Task.Delay(150);
-            if (hadClipboardText && previousClipboard != null)
-            {
-                await _dispatcher.InvokeAsync(() =>
-                {
-                    try
-                    {
-                        Clipboard.SetText(previousClipboard, TextDataFormat.UnicodeText);
-                    }
-                    catch
-                    {
-                        // Ignore clipboard restore failures
-                    }
-                });
-            }
-        }
-        finally
-        {
-            Interlocked.Exchange(ref _isSending, 0);
         }
     }
 
@@ -239,6 +446,7 @@ public sealed class QuickChatService : IDisposable
         if (_disposed) return;
         _disposed = true;
 
+        StopRepeat();
         UnregisterAll();
         _hwndSource?.RemoveHook(WndProc);
         _hwndSource = null;

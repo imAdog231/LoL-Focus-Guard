@@ -11,9 +11,9 @@ namespace LoLFocusGuard.Helpers;
 
 public static class IconGenerator
 {
-    public static Icon CreateTrayIcon()
+    public static Icon CreateTrayIcon(bool isAutoSpamming = false)
     {
-        using Bitmap bmp = RenderShieldBitmap(32);
+        using Bitmap bmp = RenderShieldBitmap(32, isAutoSpamming);
         IntPtr hIcon = bmp.GetHicon();
         try
         {
@@ -28,21 +28,31 @@ public static class IconGenerator
 
     public static ImageSource CreateWindowIcon()
     {
-        using Bitmap bmp = RenderShieldBitmap(64);
-        using MemoryStream ms = new();
-        bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-        ms.Position = 0;
+        try
+        {
+            Uri icoUri = new("pack://application:,,,/Resources/app.ico", UriKind.Absolute);
+            BitmapFrame frame = BitmapFrame.Create(icoUri);
+            frame.Freeze();
+            return frame;
+        }
+        catch
+        {
+            using Bitmap bmp = RenderShieldBitmap(64, false);
+            using MemoryStream ms = new();
+            bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+            ms.Position = 0;
 
-        BitmapImage image = new();
-        image.BeginInit();
-        image.CacheOption = BitmapCacheOption.OnLoad;
-        image.StreamSource = ms;
-        image.EndInit();
-        image.Freeze();
-        return image;
+            BitmapImage image = new();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = ms;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
     }
 
-    private static Bitmap RenderShieldBitmap(int size)
+    private static Bitmap RenderShieldBitmap(int size, bool isAutoSpamming)
     {
         Bitmap bmp = new(size, size);
         using Graphics g = Graphics.FromImage(bmp);
@@ -82,6 +92,17 @@ public static class IconGenerator
         float rw = w * 0.40f;
         float rh = h * 0.28f;
         g.FillRectangle(layerBrush, rx, ry, rw, rh);
+
+        if (isAutoSpamming)
+        {
+            float dotSize = size * 0.36f;
+            float dx = size - dotSize - 1f;
+            float dy = size - dotSize - 1f;
+            using System.Drawing.Brush ringBrush = new SolidBrush(System.Drawing.Color.White);
+            using System.Drawing.Brush dotBrush = new SolidBrush(System.Drawing.Color.FromArgb(255, 239, 68, 68));
+            g.FillEllipse(ringBrush, dx - 1.2f, dy - 1.2f, dotSize + 2.4f, dotSize + 2.4f);
+            g.FillEllipse(dotBrush, dx, dy, dotSize, dotSize);
+        }
 
         return bmp;
     }

@@ -12,8 +12,11 @@ public sealed class TrayService : IDisposable
     private readonly ToolStripMenuItem _focusGuardItem;
     private readonly ToolStripMenuItem _autoAcceptItem;
     private readonly ToolStripMenuItem _exitItem;
-    private readonly Icon _icon;
+    private readonly Icon _normalIcon;
+    private readonly Icon _spamIcon;
     private readonly bool _isAdminMode;
+    private bool _isAutoSpamming;
+    private string? _spamKeyName;
     private bool _disposed;
 
     public event Action? ShowWindowRequested;
@@ -24,7 +27,8 @@ public sealed class TrayService : IDisposable
     public TrayService(bool isAdminMode)
     {
         _isAdminMode = isAdminMode;
-        _icon = IconGenerator.CreateTrayIcon();
+        _normalIcon = IconGenerator.CreateTrayIcon(false);
+        _spamIcon = IconGenerator.CreateTrayIcon(true);
 
         ContextMenuStrip menu = new()
         {
@@ -60,7 +64,7 @@ public sealed class TrayService : IDisposable
 
         _notifyIcon = new NotifyIcon
         {
-            Icon = _icon,
+            Icon = _normalIcon,
             Text = GetTrayTooltip(),
             ContextMenuStrip = menu,
             Visible = true
@@ -71,9 +75,23 @@ public sealed class TrayService : IDisposable
 
     private string GetTrayTooltip()
     {
+        if (_isAutoSpamming && !string.IsNullOrEmpty(_spamKeyName))
+        {
+            string active = LocalizationService.Format("Tray_AutoSpamActive", _spamKeyName);
+            return active.Length > 63 ? active[..63] : active;
+        }
+
         string mode = LocalizationService.Get(_isAdminMode ? "Str_ModeAdmin" : "Str_ModeStandard");
         string full = $"LoL Focus Guard ({mode})";
         return full.Length > 63 ? full[..63] : full;
+    }
+
+    public void SetAutoSpamStatus(bool active, string? keyName)
+    {
+        _isAutoSpamming = active;
+        _spamKeyName = keyName;
+        _notifyIcon.Icon = active ? _spamIcon : _normalIcon;
+        _notifyIcon.Text = GetTrayTooltip();
     }
 
     public void RefreshLocalization()
@@ -102,6 +120,7 @@ public sealed class TrayService : IDisposable
         _disposed = true;
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
-        _icon.Dispose();
+        _normalIcon.Dispose();
+        _spamIcon.Dispose();
     }
 }

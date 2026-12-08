@@ -20,12 +20,20 @@ Block focus stealing, preserve your window layers, and automate queue checks —
 
 [![Download](https://img.shields.io/github/v/release/imAdog231/LoL-Focus-Guard?style=flat-square&label=Download&labelColor=1E293B&color=0D9488)](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-334155?style=flat-square&labelColor=1E293B)
+![.NET 8 WPF](https://img.shields.io/badge/.NET%208-WPF-512BD4?style=flat-square&labelColor=1E293B)
 ![Vanguard Safe](https://img.shields.io/badge/Vanguard-Safe-2E7D32?style=flat-square&labelColor=1E293B)
 [![License](https://img.shields.io/badge/License-Non--Commercial-8A6D3B?style=flat-square&labelColor=1E293B)](LICENSE)
 
 <br />
 
-[**Download Setup (.exe)**](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe) · [Portable Admin](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe) · [Portable Standard](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Standard.exe)
+<a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe">
+  <img src="assets/btn-download-en.svg" alt="Download Latest Setup (.exe)" width="310" />
+</a>
+<br />
+<sub>
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe">Portable Admin</a> ·
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Standard.exe">Portable Standard</a>
+</sub>
 <br />
 <sub>Admin Mode supports UAC games & emulators · Standard Mode requires no UAC</sub>
 
@@ -46,18 +54,57 @@ Block focus stealing, preserve your window layers, and automate queue checks —
 
 ---
 
-**Lightweight, clean, source-available.** Waiting in queue shouldn't mean getting yanked out of your messages, browser, or mobile game every time the League client decides to jump to the front.
+**Lightweight utility, zero bloat, source-available.** Waiting in queue shouldn't mean getting yanked out of your messages, browser, or mobile game every time the League client decides to jump to the front.
 
-`Lightweight` · `Clean UI` · `One-Click Setup` · `Quiet Background Guard`
+`Lightweight Utility` · `Low Resource Usage` · `Zero Complex Setup` · `Background Tray Guard`
 
 <a id="features"></a>
 ## Features
 
-- **Blocks LoL focus stealing without minimizing**: When queue pops or champ select transitions push LoL to the front, it puts LoL straight back behind whatever window was above it (`Other Game -> Notepad -> LoL` stays behind Notepad), keeping your active work uninterrupted.
-- **Knows when you actually clicked LoL**: Clicking the LoL window, clicking its taskbar icon, or switching with `Alt+Tab` / `Win` passes right through, backed by a click-unlock safeguard so you never get locked out.
-- **Post-game stats screen auto-allow**: Once a match ends (via LCU `EndOfGame` phases or `League of Legends.exe` exiting), Focus Guard steps aside so the post-game lobby appears normally, with an adjustable timer in the UI.
-- **Built-in LCU utilities**: Optional match Auto-Accept (with adjustable delay), an ARAM bench priority sniper, and per-champion D/F summoner spell rules. Advanced champ-select helpers are off by default.
-- **Trilingual UI & Tray Mode**: Switch between English, Traditional Chinese, and Simplified Chinese live without restarting, minimize to the System Tray, and keep preferences saved in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🛡️ Z-Order Focus Restoration
+Blocks `LeagueClientUx.exe` from stealing foreground focus and places LoL straight back behind its previous window layer (`Other Game → Notepad → LoL` stays behind Notepad) — **without minimizing**.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎯 Smart Intent & Post-Game Allow
+Manual clicks on LoL, taskbar switches, and `Alt+Tab` pass right through. When a match ends (`EndOfGame` or `League of Legends.exe` exit), Focus Guard steps aside automatically for the post-game screen.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ⚡ Built-in LCU Utilities
+Optional match **Auto-Accept** (adjustable delay), **ARAM Bench Priority Sniper** with visual champion picker, and per-champion **D/F Summoner Spell** rules — all via local `127.0.0.1` LCU HTTPS.
+
+</td>
+<td width="50%" valign="top">
+
+### 🚀 Auto-Launch with LoL Client
+Runs a silent lightweight watcher at logon and automatically wakes LoL Focus Guard whenever `LeagueClientUx.exe` starts, staying resident in the System Tray even after LoL closes.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🎨 4 Themes & 8-Language Live UI
+Switch live between **Strata Dark**, **Hextech Blue**, **Midnight Slate**, and **Sakura Night**, plus **8 languages** (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `de`, `fr`) — saved in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+
+</td>
+<td width="50%" valign="top">
+
+### 💬 Experimental: Quick Chat & Auto-Spam
+Isolated in the **Experimental** tab (off by default). Supports preset hotkeys (`F1–F12`) for Team / All chat, plus **Toggle Repeat** mode with custom intervals (`≥300ms`) and live tray/UI status indicators.
+
+</td>
+</tr>
+</table>
 
 <a id="how-it-works"></a>
 ## How It Works
@@ -84,11 +131,11 @@ LoL Focus Guard watches foreground window changes via Windows hooks, restores fo
 
 | Edition | UAC Elevation | Standard Apps | Elevated Games / Emulators | Best For |
 | :--- | :---: | :---: | :---: | :--- |
-| **Admin Mode** *(Recommended)* | `requireAdministrator` | Supported | **Supported** | Playing UAC-elevated games or emulators |
-| **Standard Mode** | `asInvoker` (No UAC) | Supported | Blocked (`Win32 Error 5`) | General desktop & non-admin apps |
+| **Admin Mode** *(Recommended)* | `requireAdministrator` | Supported | **Supported** | **Compatible with UAC-elevated games & emulators** |
+| **Standard Mode** | `asInvoker` (No UAC) | Supported | Blocked (`Win32 Error 5`) | **Does not support some UAC-elevated games / emulators** |
 
 > [!TIP]
-> **Installer Options:** Run `LoL-Focus-Guard-Setup.exe` to pick **Admin** or **Standard** mode, optionally create a desktop shortcut, and enable **Launch at Windows startup (minimized to tray)**.
+> **Installer & Auto-Launch:** Run `LoL-Focus-Guard-Setup.exe` to pick **Admin** or **Standard** mode and optionally create Desktop / Start Menu shortcuts. Inside the app, you can enable **Auto-launch with LoL Client** (`--watch-lol`) so it wakes automatically whenever League opens.
 
 > [!NOTE]
 > **Windows SmartScreen:** Because this source-available project does not use a commercial code-signing certificate, Windows may show a SmartScreen prompt on first launch. Click **More info → Run anyway** to proceed.
@@ -98,14 +145,14 @@ LoL Focus Guard watches foreground window changes via Windows hooks, restores fo
 
 - **Transparent CI Builds & Checksums:** Every release binary is compiled directly from public source by **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** and includes [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **VirusTotal** links in **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**, and **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** attestations.
 - **Core Features (Riot Vanguard Safe):** Focus Guard and LCU utilities are 100% external — zero DLL injection, zero game memory reading or writing, zero modification of game files, and zero in-game input simulation.
-- **Quick Chat (Experimental, Default OFF):** Disabled by default. Only when manually enabled does it register hotkeys via Windows `RegisterHotKey` (`MOD_NOREPEAT`) and simulate chat input (`SendInput` hardware scancodes) exclusively while `League of Legends.exe` is in the foreground.
+- **Experimental Features (Default OFF):** Quick Chat (`RegisterHotKey` + hardware-scancode `SendInput`) is isolated in the **Experimental** tab and disabled by default, activating only while `League of Legends.exe` is in the foreground.
 
 <details>
-<summary>Why antivirus heuristic false positives can happen & how to verify</summary>
+<summary>Why VirusTotal may show 1/68 heuristic false positives (e.g. Bkav Pro) & how to verify</summary>
 
 - This is free, source-available software without a paid commercial code-signing certificate.
-- Because it uses standard Windows APIs (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`) to detect clicks and restore window Z-order, some antivirus scanners may occasionally flag it with heuristic false positives.
-- You can verify file hashes locally with `Get-FileHash <file> -Algorithm SHA256`, review the VirusTotal links on **[GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**, or compile from source yourself using `.\build.ps1`.
+- Because the portable builds use **.NET 8 single-file packaging** and standard **Win32 window APIs** (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`), an occasional obscure antivirus engine on VirusTotal (such as **Bkav Pro**, `1/68`) may trigger a generic heuristic false positive, while all mainstream Tier-1 antivirus engines pass cleanly.
+- You can verify file hashes locally with `Get-FileHash <file> -Algorithm SHA256`, inspect the VirusTotal links on **[GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**, or compile from source yourself using `.\build.ps1`.
 
 </details>
 
