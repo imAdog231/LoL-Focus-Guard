@@ -365,4 +365,6 @@
     <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] 已存在于“自动禁用”列表中，不可重复加入喜好英雄。</sys:String>
     <sys:String x:Key="Log_AutoBanHovered">已自动预选禁用目标：[{0}]。</sys:String>
     <sys:String x:Key="Log_AutoBanConfirmed">已于倒计时 {1} 秒自动确认禁用：[{0}]。</sys:String>
+    <sys:String x:Key="Str_TransferModSrTitle">召唤师峡谷（Summoner's Rift）选人设置</sys:String>
+    <sys:String x:Key="Str_TransferModSrDesc">包含自动禁用设置与列表、自动选喜好英雄与倒计时锁定列表。</sys:String>
 </ResourceDictionary>

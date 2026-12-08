@@ -365,4 +365,6 @@
     <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] は自動 BAN に登録済みのため、お気に入りピックに追加できません。</sys:String>
     <sys:String x:Key="Log_AutoBanHovered">BAN 対象を自動選択しました：[{0}]。</sys:String>
     <sys:String x:Key="Log_AutoBanConfirmed">残り {1} 秒で [{0}] を自動 BAN 確定しました。</sys:String>
+    <sys:String x:Key="Str_TransferModSrTitle">サモナーズリフト選択設定</sys:String>
+    <sys:String x:Key="Str_TransferModSrDesc">自動 BAN 設定・リスト、お気に入りピック（ホバー＆自動ロック）を含みます。</sys:String>
 </ResourceDictionary>

@@ -24,6 +24,7 @@ public partial class ProfileTransferDialog : Window
         AutoBanToggle,
         AutoBanChampion,
         AutoHoverAndLock,
+        AutoHoverChampion,
         SpellAutoToggle,
         SpellRule,
         QuickChatMainToggle,
@@ -376,7 +377,7 @@ public partial class ProfileTransferDialog : Window
         gFocus.InitializeState();
         _groups.Add(gFocus);
 
-        // 2. ARAM Wishlist & Auto Hover
+        // 2. ARAM Selection
         bool aramChecked = initialSelection.HasFlag(ConfigModules.AramWishlist);
         List<int> aramIds = (_currentSettings.AramWishlistChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
         var gAram = CreateGroup(ConfigModules.AramWishlist, "Str_TransferModAramTitle", "Str_TransferModAramDesc", true, normalTitle, aramIds.Count > 0 ? tealBadge : mutedBadge);
@@ -396,31 +397,48 @@ public partial class ProfileTransferDialog : Window
                 Title = $"#{i + 1} {ResolveChampionName(cid)}"
             }, aramChecked);
         }
-        gAram.AddChild(new TransferNodeItem
+        gAram.InitializeState();
+        _groups.Add(gAram);
+
+        // 2b. Summoner's Rift Pick & Ban
+        bool srChecked = initialSelection.HasFlag(ConfigModules.SummonersRiftPickBan);
+        List<int> banIds = (_currentSettings.AutoBanChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
+        List<int> hoverIds = (_currentSettings.AutoHoverChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
+        var gSr = CreateGroup(ConfigModules.SummonersRiftPickBan, "Str_TransferModSrTitle", "Str_TransferModSrDesc", true, normalTitle, (banIds.Count + hoverIds.Count) > 0 ? tealBadge : mutedBadge);
+        gSr.AddChild(new TransferNodeItem
         {
             Kind = TransferNodeKind.AutoBanToggle,
             Title = LocalizationService.Get("Str_AutoBanTitle"),
-            Subtitle = _currentSettings.AutoBanEnabled ? "ON" : "OFF"
-        }, aramChecked);
-        List<int> banIds = (_currentSettings.AutoBanChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
+            Subtitle = _currentSettings.AutoBanEnabled ? $"{_currentSettings.AutoBanConfirmRemainingSeconds}s" : "OFF"
+        }, srChecked);
         for (int i = 0; i < banIds.Count; i++)
         {
             int cid = banIds[i];
-            gAram.AddChild(new TransferNodeItem
+            gSr.AddChild(new TransferNodeItem
             {
                 Kind = TransferNodeKind.AutoBanChampion,
                 ChampionId = cid,
                 Title = $"Ban #{i + 1} {ResolveChampionName(cid)}"
-            }, aramChecked);
+            }, srChecked);
         }
-        gAram.AddChild(new TransferNodeItem
+        gSr.AddChild(new TransferNodeItem
         {
             Kind = TransferNodeKind.AutoHoverAndLock,
             Title = LocalizationService.Get("Str_AutoHoverTitle"),
-            Subtitle = _currentSettings.AutoHoverEnabled ? "ON" : "OFF"
-        }, aramChecked);
-        gAram.InitializeState();
-        _groups.Add(gAram);
+            Subtitle = _currentSettings.AutoHoverEnabled ? (_currentSettings.AutoLockInEnabled ? $"{_currentSettings.AutoLockInRemainingSeconds}s" : "Hover") : "OFF"
+        }, srChecked);
+        for (int i = 0; i < hoverIds.Count; i++)
+        {
+            int cid = hoverIds[i];
+            gSr.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.AutoHoverChampion,
+                ChampionId = cid,
+                Title = $"Pick #{i + 1} {ResolveChampionName(cid)}"
+            }, srChecked);
+        }
+        gSr.InitializeState();
+        _groups.Add(gSr);
 
         // 3. Summoner Spell Rules
         bool spellChecked = initialSelection.HasFlag(ConfigModules.SpellRules);
@@ -548,7 +566,7 @@ public partial class ProfileTransferDialog : Window
         gFocus.InitializeState();
         _groups.Add(gFocus);
 
-        // 2. ARAM Wishlist & Auto Hover
+        // 2. ARAM Selection
         AramWishlistSection? aram = _importBundle.AramWishlist;
         bool aramAvail = _availableModules.HasFlag(ConfigModules.AramWishlist) && aram != null;
         var gAram = CreateGroup(ConfigModules.AramWishlist, "Str_TransferModAramTitle", "Str_TransferModAramDesc", aramAvail, normalTitle, aramAvail ? tealBadge : mutedBadge);
@@ -562,19 +580,35 @@ public partial class ProfileTransferDialog : Window
                 int cid = ids[i];
                 gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AramChampion, ChampionId = cid, Title = $"#{i + 1} {ResolveChampionName(cid)}" }, true);
             }
-            if (aram.AutoBanEnabled.HasValue || aram.AutoBanConfirmEnabled.HasValue || aram.AutoBanConfirmRemainingSeconds.HasValue)
-                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoBanToggle, Title = LocalizationService.Get("Str_AutoBanTitle"), Subtitle = aram.AutoBanEnabled == true ? "ON" : "OFF" }, true);
-            List<int> banIds = (aram.AutoBanChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
-            for (int i = 0; i < banIds.Count; i++)
-            {
-                int cid = banIds[i];
-                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoBanChampion, ChampionId = cid, Title = $"Ban #{i + 1} {ResolveChampionName(cid)}" }, true);
-            }
-            if (aram.AutoHoverEnabled.HasValue || aram.AutoHoverChampionIds != null || aram.AutoLockInEnabled.HasValue)
-                gAram.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoHoverAndLock, Title = LocalizationService.Get("Str_AutoHoverTitle") }, true);
         }
         gAram.InitializeState();
         _groups.Add(gAram);
+
+        // 2b. Summoner's Rift Pick & Ban
+        SummonersRiftSection? sr = _importBundle.SummonersRift;
+        bool srAvail = _availableModules.HasFlag(ConfigModules.SummonersRiftPickBan) && sr != null;
+        var gSr = CreateGroup(ConfigModules.SummonersRiftPickBan, "Str_TransferModSrTitle", "Str_TransferModSrDesc", srAvail, normalTitle, srAvail ? tealBadge : mutedBadge);
+        if (srAvail && sr != null)
+        {
+            if (sr.AutoBanEnabled.HasValue || sr.AutoBanConfirmEnabled.HasValue || sr.AutoBanConfirmRemainingSeconds.HasValue)
+                gSr.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoBanToggle, Title = LocalizationService.Get("Str_AutoBanTitle"), Subtitle = sr.AutoBanEnabled == true ? "ON" : "OFF" }, true);
+            List<int> banIds = (sr.AutoBanChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
+            for (int i = 0; i < banIds.Count; i++)
+            {
+                int cid = banIds[i];
+                gSr.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoBanChampion, ChampionId = cid, Title = $"Ban #{i + 1} {ResolveChampionName(cid)}" }, true);
+            }
+            if (sr.AutoHoverEnabled.HasValue || sr.AutoHoverMode.HasValue || sr.AutoLockInEnabled.HasValue || sr.AutoLockInRemainingSeconds.HasValue)
+                gSr.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoHoverAndLock, Title = LocalizationService.Get("Str_AutoHoverTitle"), Subtitle = sr.AutoHoverEnabled == true ? "ON" : "OFF" }, true);
+            List<int> hoverIds = (sr.AutoHoverChampionIds ?? new List<int>()).Where(id => id > 0).Distinct().Take(3).ToList();
+            for (int i = 0; i < hoverIds.Count; i++)
+            {
+                int cid = hoverIds[i];
+                gSr.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoHoverChampion, ChampionId = cid, Title = $"Pick #{i + 1} {ResolveChampionName(cid)}" }, true);
+            }
+        }
+        gSr.InitializeState();
+        _groups.Add(gSr);
 
         // 3. Summoner Spell Rules
         SpellRulesSection? spells = _importBundle.SpellRules;
@@ -722,6 +756,9 @@ public partial class ProfileTransferDialog : Window
                         break;
                     case TransferNodeKind.AutoHoverAndLock:
                         sel.AutoHoverAndLock = true;
+                        break;
+                    case TransferNodeKind.AutoHoverChampion:
+                        sel.SelectedAutoHoverChampionIds.Add(child.ChampionId);
                         break;
                     case TransferNodeKind.SpellAutoToggle:
                         sel.AutoSummonerSpellsFlag = true;

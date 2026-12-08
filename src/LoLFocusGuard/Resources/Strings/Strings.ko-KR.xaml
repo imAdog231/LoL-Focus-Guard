@@ -365,4 +365,6 @@
     <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}]은(는) 자동 밴 목록에 있어 선호 픽에 추가할 수 없습니다.</sys:String>
     <sys:String x:Key="Log_AutoBanHovered">자동 밴 대상 선택: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoBanConfirmed">남은 시간 {1}초에 [{0}] 자동 밴 확정.</sys:String>
+    <sys:String x:Key="Str_TransferModSrTitle">소환사의 협곡 픽/밴 설정</sys:String>
+    <sys:String x:Key="Str_TransferModSrDesc">자동 밴 설정/목록, 선호 챔피언(호버 및 자동 락인) 목록을 포함합니다.</sys:String>
 </ResourceDictionary>

@@ -12,7 +12,8 @@ public enum ConfigModules
     SpellRules = 1 << 2,
     QuickChat = 1 << 3,
     AppearanceSystem = 1 << 4,
-    All = FocusQueue | AramWishlist | SpellRules | QuickChat | AppearanceSystem
+    SummonersRiftPickBan = 1 << 5,
+    All = FocusQueue | AramWishlist | SummonersRiftPickBan | SpellRules | QuickChat | AppearanceSystem
 }
 
 public enum ListConflictStrategy
@@ -28,12 +29,15 @@ public sealed class ConfigTransferSelection
     public bool AutoAccept { get; set; }
     public bool PostGameAndPlayAgain { get; set; }
 
-    // 2. ARAM Wishlist, Auto Ban & Auto Hover
+    // 2. ARAM Selection
     public bool AramBenchEnabledFlag { get; set; }
     public List<int> SelectedAramChampionIds { get; set; } = new();
+
+    // 2b. Summoner's Rift Pick & Ban
     public bool AutoBanFlag { get; set; }
     public List<int> SelectedAutoBanChampionIds { get; set; } = new();
     public bool AutoHoverAndLock { get; set; }
+    public List<int> SelectedAutoHoverChampionIds { get; set; } = new();
 
     // 3. Summoner Spell Rules
     public bool AutoSummonerSpellsFlag { get; set; }
@@ -55,8 +59,10 @@ public sealed class ConfigTransferSelection
         ConfigModules mask = ConfigModules.None;
         if (FocusGuard || AutoAccept || PostGameAndPlayAgain)
             mask |= ConfigModules.FocusQueue;
-        if (AramBenchEnabledFlag || SelectedAramChampionIds.Count > 0 || AutoBanFlag || SelectedAutoBanChampionIds.Count > 0 || AutoHoverAndLock)
+        if (AramBenchEnabledFlag || SelectedAramChampionIds.Count > 0)
             mask |= ConfigModules.AramWishlist;
+        if (AutoBanFlag || SelectedAutoBanChampionIds.Count > 0 || AutoHoverAndLock || SelectedAutoHoverChampionIds.Count > 0)
+            mask |= ConfigModules.SummonersRiftPickBan;
         if (AutoSummonerSpellsFlag || SelectedSpellRules.Count > 0)
             mask |= ConfigModules.SpellRules;
         if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ZhuyinToggleSettings)
@@ -74,6 +80,7 @@ public sealed class ConfigTransferBundle
     public DateTime ExportedAtUtc { get; set; } = DateTime.UtcNow;
     public FocusQueueSection? FocusQueue { get; set; }
     public AramWishlistSection? AramWishlist { get; set; }
+    public SummonersRiftSection? SummonersRift { get; set; }
     public SpellRulesSection? SpellRules { get; set; }
     public QuickChatSection? QuickChat { get; set; }
     public AppearanceSystemSection? AppearanceSystem { get; set; }
@@ -103,6 +110,19 @@ public sealed class AramWishlistSection
     public List<int>? AutoBanChampionIds { get; set; }
     public bool? AutoBanConfirmEnabled { get; set; }
     public int? AutoBanConfirmRemainingSeconds { get; set; }
+}
+
+public sealed class SummonersRiftSection
+{
+    public bool? AutoBanEnabled { get; set; }
+    public List<int>? AutoBanChampionIds { get; set; }
+    public bool? AutoBanConfirmEnabled { get; set; }
+    public int? AutoBanConfirmRemainingSeconds { get; set; }
+    public bool? AutoHoverEnabled { get; set; }
+    public List<int>? AutoHoverChampionIds { get; set; }
+    public SpellRuleMode? AutoHoverMode { get; set; }
+    public bool? AutoLockInEnabled { get; set; }
+    public int? AutoLockInRemainingSeconds { get; set; }
 }
 
 public sealed class SpellRulesSection

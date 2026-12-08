@@ -365,4 +365,6 @@
     <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] est déjà dans Auto Ban et ne peut pas être ajouté à Choix favoris.</sys:String>
     <sys:String x:Key="Log_AutoBanHovered">Cible de ban pré-sélectionnée : [{0}].</sys:String>
     <sys:String x:Key="Log_AutoBanConfirmed">Ban confirmé automatiquement [{0}] à {1}s restantes.</sys:String>
+    <sys:String x:Key="Str_TransferModSrTitle">Sélection Faille de l'invocateur</sys:String>
+    <sys:String x:Key="Str_TransferModSrDesc">Cibles Auto Ban, Choix favoris (Hover &amp; verrouillage) et minuterie.</sys:String>
 </ResourceDictionary>

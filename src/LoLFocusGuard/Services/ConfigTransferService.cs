@@ -37,13 +37,21 @@ public static class ConfigTransferService
         if (modules.HasFlag(ConfigModules.AramWishlist))
         {
             sel.AramBenchEnabledFlag = true;
-            sel.AutoBanFlag = true;
-            sel.AutoHoverAndLock = true;
             sel.SelectedAramChampionIds = settings.AramWishlistChampionIds?
                 .Where(id => id > 0)
                 .Distinct()
                 .ToList() ?? new List<int>();
+        }
+        if (modules.HasFlag(ConfigModules.SummonersRiftPickBan))
+        {
+            sel.AutoBanFlag = true;
+            sel.AutoHoverAndLock = true;
             sel.SelectedAutoBanChampionIds = settings.AutoBanChampionIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .Take(3)
+                .ToList() ?? new List<int>();
+            sel.SelectedAutoHoverChampionIds = settings.AutoHoverChampionIds?
                 .Where(id => id > 0)
                 .Distinct()
                 .Take(3)
@@ -105,17 +113,26 @@ public static class ConfigTransferService
         if (modules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
         {
             sel.AramBenchEnabledFlag = bundle.AramWishlist.AramBenchSniperEnabled.HasValue;
-            sel.AutoBanFlag = bundle.AramWishlist.AutoBanEnabled.HasValue ||
-                              bundle.AramWishlist.AutoBanConfirmEnabled.HasValue ||
-                              bundle.AramWishlist.AutoBanConfirmRemainingSeconds.HasValue;
-            sel.AutoHoverAndLock = bundle.AramWishlist.AutoHoverEnabled.HasValue ||
-                                   bundle.AramWishlist.AutoHoverChampionIds != null ||
-                                   bundle.AramWishlist.AutoLockInEnabled.HasValue;
             sel.SelectedAramChampionIds = bundle.AramWishlist.AramWishlistChampionIds?
                 .Where(id => id > 0)
                 .Distinct()
                 .ToList() ?? new List<int>();
-            sel.SelectedAutoBanChampionIds = bundle.AramWishlist.AutoBanChampionIds?
+        }
+        if (modules.HasFlag(ConfigModules.SummonersRiftPickBan) && bundle.SummonersRift != null)
+        {
+            sel.AutoBanFlag = bundle.SummonersRift.AutoBanEnabled.HasValue ||
+                              bundle.SummonersRift.AutoBanConfirmEnabled.HasValue ||
+                              bundle.SummonersRift.AutoBanConfirmRemainingSeconds.HasValue;
+            sel.AutoHoverAndLock = bundle.SummonersRift.AutoHoverEnabled.HasValue ||
+                                   bundle.SummonersRift.AutoHoverMode.HasValue ||
+                                   bundle.SummonersRift.AutoLockInEnabled.HasValue ||
+                                   bundle.SummonersRift.AutoLockInRemainingSeconds.HasValue;
+            sel.SelectedAutoBanChampionIds = bundle.SummonersRift.AutoBanChampionIds?
+                .Where(id => id > 0)
+                .Distinct()
+                .Take(3)
+                .ToList() ?? new List<int>();
+            sel.SelectedAutoHoverChampionIds = bundle.SummonersRift.AutoHoverChampionIds?
                 .Where(id => id > 0)
                 .Distinct()
                 .Take(3)
@@ -213,11 +230,7 @@ public static class ConfigTransferService
             bundle.FocusQueue = fq;
         }
 
-        if (selection.AramBenchEnabledFlag ||
-            selection.SelectedAramChampionIds.Count > 0 ||
-            selection.AutoBanFlag ||
-            selection.SelectedAutoBanChampionIds.Count > 0 ||
-            selection.AutoHoverAndLock)
+        if (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0)
         {
             var aram = new AramWishlistSection();
             if (selection.AramBenchEnabledFlag)
@@ -232,16 +245,25 @@ public static class ConfigTransferService
                     .Distinct()
                     .ToList();
             }
+            bundle.AramWishlist = aram;
+        }
+
+        if (selection.AutoBanFlag ||
+            selection.SelectedAutoBanChampionIds.Count > 0 ||
+            selection.AutoHoverAndLock ||
+            selection.SelectedAutoHoverChampionIds.Count > 0)
+        {
+            var sr = new SummonersRiftSection();
             if (selection.AutoBanFlag)
             {
-                aram.AutoBanEnabled = settings.AutoBanEnabled;
-                aram.AutoBanConfirmEnabled = settings.AutoBanConfirmEnabled;
-                aram.AutoBanConfirmRemainingSeconds = Math.Clamp(settings.AutoBanConfirmRemainingSeconds, 1, 15);
+                sr.AutoBanEnabled = settings.AutoBanEnabled;
+                sr.AutoBanConfirmEnabled = settings.AutoBanConfirmEnabled;
+                sr.AutoBanConfirmRemainingSeconds = Math.Clamp(settings.AutoBanConfirmRemainingSeconds, 1, 15);
             }
             if (selection.SelectedAutoBanChampionIds.Count > 0)
             {
                 var selectedBanSet = new HashSet<int>(selection.SelectedAutoBanChampionIds.Where(id => id > 0));
-                aram.AutoBanChampionIds = (settings.AutoBanChampionIds ?? new List<int>())
+                sr.AutoBanChampionIds = (settings.AutoBanChampionIds ?? new List<int>())
                     .Where(id => id > 0 && selectedBanSet.Contains(id))
                     .Distinct()
                     .Take(3)
@@ -249,17 +271,21 @@ public static class ConfigTransferService
             }
             if (selection.AutoHoverAndLock)
             {
-                aram.AutoHoverEnabled = settings.AutoHoverEnabled;
-                aram.AutoHoverChampionIds = settings.AutoHoverChampionIds?
-                    .Where(id => id > 0)
+                sr.AutoHoverEnabled = settings.AutoHoverEnabled;
+                sr.AutoHoverMode = settings.AutoHoverMode;
+                sr.AutoLockInEnabled = settings.AutoLockInEnabled;
+                sr.AutoLockInRemainingSeconds = Math.Clamp(settings.AutoLockInRemainingSeconds, 1, 15);
+            }
+            if (selection.SelectedAutoHoverChampionIds.Count > 0)
+            {
+                var selectedHoverSet = new HashSet<int>(selection.SelectedAutoHoverChampionIds.Where(id => id > 0));
+                sr.AutoHoverChampionIds = (settings.AutoHoverChampionIds ?? new List<int>())
+                    .Where(id => id > 0 && selectedHoverSet.Contains(id))
                     .Distinct()
                     .Take(3)
-                    .ToList() ?? new List<int>();
-                aram.AutoHoverMode = settings.AutoHoverMode;
-                aram.AutoLockInEnabled = settings.AutoLockInEnabled;
-                aram.AutoLockInRemainingSeconds = Math.Clamp(settings.AutoLockInRemainingSeconds, 1, 15);
+                    .ToList();
             }
-            bundle.AramWishlist = aram;
+            bundle.SummonersRift = sr;
         }
 
         if (selection.AutoSummonerSpellsFlag || selection.SelectedSpellRules.Count > 0)
@@ -398,9 +424,16 @@ public static class ConfigTransferService
                 return false;
             }
 
+            MigrateLegacyAramToSummonersRift(parsed);
+
             ConfigModules available = ConfigModules.None;
             if (parsed.FocusQueue != null) available |= ConfigModules.FocusQueue;
-            if (parsed.AramWishlist != null) available |= ConfigModules.AramWishlist;
+            if (parsed.AramWishlist != null &&
+                (parsed.AramWishlist.AramBenchSniperEnabled.HasValue || parsed.AramWishlist.AramWishlistChampionIds != null))
+            {
+                available |= ConfigModules.AramWishlist;
+            }
+            if (parsed.SummonersRift != null) available |= ConfigModules.SummonersRiftPickBan;
             if (parsed.SpellRules != null) available |= ConfigModules.SpellRules;
             if (parsed.QuickChat != null) available |= ConfigModules.QuickChat;
             if (parsed.AppearanceSystem != null) available |= ConfigModules.AppearanceSystem;
@@ -480,12 +513,7 @@ public static class ConfigTransferService
             summary.AppliedModules |= ConfigModules.FocusQueue;
         }
 
-        if (bundle.AramWishlist != null &&
-            (selection.AramBenchEnabledFlag ||
-             selection.SelectedAramChampionIds.Count > 0 ||
-             selection.AutoBanFlag ||
-             selection.SelectedAutoBanChampionIds.Count > 0 ||
-             selection.AutoHoverAndLock))
+        if (bundle.AramWishlist != null && (selection.AramBenchEnabledFlag || selection.SelectedAramChampionIds.Count > 0))
         {
             if (selection.AramBenchEnabledFlag && bundle.AramWishlist.AramBenchSniperEnabled.HasValue)
             {
@@ -530,20 +558,30 @@ public static class ConfigTransferService
                 }
             }
 
+            summary.AppliedModules |= ConfigModules.AramWishlist;
+        }
+
+        SummonersRiftSection? srSection = bundle.SummonersRift;
+        if (srSection != null &&
+            (selection.AutoBanFlag ||
+             selection.SelectedAutoBanChampionIds.Count > 0 ||
+             selection.AutoHoverAndLock ||
+             selection.SelectedAutoHoverChampionIds.Count > 0))
+        {
             if (selection.AutoBanFlag)
             {
-                if (bundle.AramWishlist.AutoBanEnabled.HasValue)
-                    target.AutoBanEnabled = bundle.AramWishlist.AutoBanEnabled.Value;
-                if (bundle.AramWishlist.AutoBanConfirmEnabled.HasValue)
-                    target.AutoBanConfirmEnabled = bundle.AramWishlist.AutoBanConfirmEnabled.Value;
-                if (bundle.AramWishlist.AutoBanConfirmRemainingSeconds.HasValue)
-                    target.AutoBanConfirmRemainingSeconds = Math.Clamp(bundle.AramWishlist.AutoBanConfirmRemainingSeconds.Value, 1, 15);
+                if (srSection.AutoBanEnabled.HasValue)
+                    target.AutoBanEnabled = srSection.AutoBanEnabled.Value;
+                if (srSection.AutoBanConfirmEnabled.HasValue)
+                    target.AutoBanConfirmEnabled = srSection.AutoBanConfirmEnabled.Value;
+                if (srSection.AutoBanConfirmRemainingSeconds.HasValue)
+                    target.AutoBanConfirmRemainingSeconds = Math.Clamp(srSection.AutoBanConfirmRemainingSeconds.Value, 1, 15);
             }
 
-            if (selection.SelectedAutoBanChampionIds.Count > 0 && bundle.AramWishlist.AutoBanChampionIds != null)
+            if (selection.SelectedAutoBanChampionIds.Count > 0 && srSection.AutoBanChampionIds != null)
             {
                 var selectedBanSet = new HashSet<int>(selection.SelectedAutoBanChampionIds.Where(id => id > 0));
-                List<int> incomingBan = bundle.AramWishlist.AutoBanChampionIds
+                List<int> incomingBan = srSection.AutoBanChampionIds
                     .Where(id => id > 0 && selectedBanSet.Contains(id))
                     .Distinct()
                     .Take(3)
@@ -570,44 +608,45 @@ public static class ConfigTransferService
 
             if (selection.AutoHoverAndLock)
             {
-                if (bundle.AramWishlist.AutoHoverEnabled.HasValue)
-                    target.AutoHoverEnabled = bundle.AramWishlist.AutoHoverEnabled.Value;
-                if (bundle.AramWishlist.AutoHoverMode.HasValue && Enum.IsDefined(typeof(SpellRuleMode), bundle.AramWishlist.AutoHoverMode.Value))
-                    target.AutoHoverMode = bundle.AramWishlist.AutoHoverMode.Value;
-                if (bundle.AramWishlist.AutoLockInEnabled.HasValue)
-                    target.AutoLockInEnabled = bundle.AramWishlist.AutoLockInEnabled.Value;
-                if (bundle.AramWishlist.AutoLockInRemainingSeconds.HasValue)
-                    target.AutoLockInRemainingSeconds = Math.Clamp(bundle.AramWishlist.AutoLockInRemainingSeconds.Value, 1, 15);
+                if (srSection.AutoHoverEnabled.HasValue)
+                    target.AutoHoverEnabled = srSection.AutoHoverEnabled.Value;
+                if (srSection.AutoHoverMode.HasValue && Enum.IsDefined(typeof(SpellRuleMode), srSection.AutoHoverMode.Value))
+                    target.AutoHoverMode = srSection.AutoHoverMode.Value;
+                if (srSection.AutoLockInEnabled.HasValue)
+                    target.AutoLockInEnabled = srSection.AutoLockInEnabled.Value;
+                if (srSection.AutoLockInRemainingSeconds.HasValue)
+                    target.AutoLockInRemainingSeconds = Math.Clamp(srSection.AutoLockInRemainingSeconds.Value, 1, 15);
+            }
 
-                if (bundle.AramWishlist.AutoHoverChampionIds != null)
+            if (selection.SelectedAutoHoverChampionIds.Count > 0 && srSection.AutoHoverChampionIds != null)
+            {
+                var selectedHoverSet = new HashSet<int>(selection.SelectedAutoHoverChampionIds.Where(id => id > 0));
+                List<int> incomingHover = srSection.AutoHoverChampionIds
+                    .Where(id => id > 0 && selectedHoverSet.Contains(id))
+                    .Distinct()
+                    .Take(3)
+                    .ToList();
+
+                if (strategy == ListConflictStrategy.Overwrite)
                 {
-                    List<int> incomingHover = bundle.AramWishlist.AutoHoverChampionIds
-                        .Where(id => id > 0)
-                        .Distinct()
-                        .Take(3)
-                        .ToList();
-
-                    if (strategy == ListConflictStrategy.Overwrite)
+                    target.AutoHoverChampionIds = incomingHover;
+                }
+                else
+                {
+                    target.AutoHoverChampionIds ??= new List<int>();
+                    var existingHover = new HashSet<int>(target.AutoHoverChampionIds);
+                    foreach (int id in incomingHover)
                     {
-                        target.AutoHoverChampionIds = incomingHover;
-                    }
-                    else
-                    {
-                        target.AutoHoverChampionIds ??= new List<int>();
-                        var existingHover = new HashSet<int>(target.AutoHoverChampionIds);
-                        foreach (int id in incomingHover)
+                        if (target.AutoHoverChampionIds.Count >= 3) break;
+                        if (existingHover.Add(id))
                         {
-                            if (target.AutoHoverChampionIds.Count >= 3) break;
-                            if (existingHover.Add(id))
-                            {
-                                target.AutoHoverChampionIds.Add(id);
-                            }
+                            target.AutoHoverChampionIds.Add(id);
                         }
                     }
                 }
             }
 
-            summary.AppliedModules |= ConfigModules.AramWishlist;
+            summary.AppliedModules |= ConfigModules.SummonersRiftPickBan;
         }
 
         if (bundle.SpellRules != null && (selection.AutoSummonerSpellsFlag || selection.SelectedSpellRules.Count > 0))
@@ -793,6 +832,38 @@ public static class ConfigTransferService
         }
 
         return summary;
+    }
+
+    private static void MigrateLegacyAramToSummonersRift(ConfigTransferBundle bundle)
+    {
+        if (bundle.SummonersRift != null || bundle.AramWishlist == null)
+            return;
+
+        AramWishlistSection legacy = bundle.AramWishlist;
+        bool hasLegacySr = legacy.AutoBanEnabled.HasValue ||
+                           legacy.AutoBanChampionIds != null ||
+                           legacy.AutoBanConfirmEnabled.HasValue ||
+                           legacy.AutoBanConfirmRemainingSeconds.HasValue ||
+                           legacy.AutoHoverEnabled.HasValue ||
+                           legacy.AutoHoverChampionIds != null ||
+                           legacy.AutoHoverMode.HasValue ||
+                           legacy.AutoLockInEnabled.HasValue ||
+                           legacy.AutoLockInRemainingSeconds.HasValue;
+
+        if (!hasLegacySr) return;
+
+        bundle.SummonersRift = new SummonersRiftSection
+        {
+            AutoBanEnabled = legacy.AutoBanEnabled,
+            AutoBanChampionIds = legacy.AutoBanChampionIds,
+            AutoBanConfirmEnabled = legacy.AutoBanConfirmEnabled,
+            AutoBanConfirmRemainingSeconds = legacy.AutoBanConfirmRemainingSeconds,
+            AutoHoverEnabled = legacy.AutoHoverEnabled,
+            AutoHoverChampionIds = legacy.AutoHoverChampionIds,
+            AutoHoverMode = legacy.AutoHoverMode,
+            AutoLockInEnabled = legacy.AutoLockInEnabled,
+            AutoLockInRemainingSeconds = legacy.AutoLockInRemainingSeconds
+        };
     }
 
     private static List<ChampionSpellRule> SanitizeSpellRules(IEnumerable<ChampionSpellRule>? rules)

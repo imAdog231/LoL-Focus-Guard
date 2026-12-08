@@ -365,4 +365,6 @@
     <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] ya está en Auto-Ban y no se puede añadir a Selecciones preferidas.</sys:String>
     <sys:String x:Key="Log_AutoBanHovered">Objetivo de ban preseleccionado: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoBanConfirmed">Ban confirmado automáticamente [{0}] con {1}s restantes.</sys:String>
+    <sys:String x:Key="Str_TransferModSrTitle">Selección de Grieta del Invocador</sys:String>
+    <sys:String x:Key="Str_TransferModSrDesc">Objetivos de Auto-Ban, Selecciones preferidas y temporizador de bloqueo.</sys:String>
 </ResourceDictionary>

@@ -365,4 +365,6 @@
     <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] is already in your Auto Ban list and cannot be added to Preferred Picks.</sys:String>
     <sys:String x:Key="Log_AutoBanHovered">Auto-hovered ban target: [{0}].</sys:String>
     <sys:String x:Key="Log_AutoBanConfirmed">Auto-confirmed ban [{0}] with {1}s remaining.</sys:String>
+    <sys:String x:Key="Str_TransferModSrTitle">Summoner's Rift Selection</sys:String>
+    <sys:String x:Key="Str_TransferModSrDesc">Auto Ban targets, Preferred Picks (Auto Hover &amp; Lock-in), and countdown settings.</sys:String>
 </ResourceDictionary>

@@ -1843,6 +1843,8 @@ public partial class MainWindow : Window
             names.Add(LocalizationService.Get("Str_TransferModFocusTitle"));
         if (modules.HasFlag(ConfigModules.AramWishlist))
             names.Add(LocalizationService.Get("Str_TransferModAramTitle"));
+        if (modules.HasFlag(ConfigModules.SummonersRiftPickBan))
+            names.Add(LocalizationService.Get("Str_TransferModSrTitle"));
         if (modules.HasFlag(ConfigModules.SpellRules))
             names.Add(LocalizationService.Get("Str_TransferModSpellsTitle"));
         if (modules.HasFlag(ConfigModules.QuickChat))

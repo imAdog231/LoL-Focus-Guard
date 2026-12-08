@@ -365,4 +365,6 @@
     <sys:String x:Key="Str_AutoHoverConflictWithBan">[{0}] 已存在於「自動 Ban 角」清單中，不可重複加入喜好英雄。</sys:String>
     <sys:String x:Key="Log_AutoBanHovered">已自動預選 Ban 目標：[{0}]。</sys:String>
     <sys:String x:Key="Log_AutoBanConfirmed">已於倒數 {1} 秒自動確認 Ban：[{0}]。</sys:String>
+    <sys:String x:Key="Str_TransferModSrTitle">召喚峽谷（Summoner's Rift）選角設定</sys:String>
+    <sys:String x:Key="Str_TransferModSrDesc">包含自動 Ban 角設定與清單、自動選喜好英雄與倒數鎖定清單。</sys:String>
 </ResourceDictionary>
