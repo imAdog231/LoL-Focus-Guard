@@ -30,7 +30,7 @@ public static class FeatureFlags
         [FeatureFlagKeys.RandomQuotePool] = AppChannel.Beta,
         [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Beta,
         [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Beta,
-        [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Beta,
+        [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Stable,
         [FeatureFlagKeys.DevSandbox] = AppChannel.Dev,
         [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Dev,
         [FeatureFlagKeys.AutoTransferLobbyOwner] = AppChannel.Dev
