@@ -144,6 +144,14 @@
     <sys:String x:Key="Str_UpdateDownloading">Update wird heruntergeladen... {0}%</sys:String>
     <sys:String x:Key="Str_UpdateVerifying">SHA-256 wird geprüft...</sys:String>
     <sys:String x:Key="Str_UpdateLaunching">Installer wird gestartet...</sys:String>
+    <sys:String x:Key="Str_UpdateDialogTitle">Update verfügbar</sys:String>
+    <sys:String x:Key="Str_UpdateDialogHeader">Eine neue Version v{0} ist verfügbar (aktuell: v{1}). Wähle eine Option:</sys:String>
+    <sys:String x:Key="Str_UpdateNotesHeader">ZUSAMMENFASSUNG</sys:String>
+    <sys:String x:Key="Str_UpdateNotesEmpty">Keine Release Notes für diese Version vorhanden.</sys:String>
+    <sys:String x:Key="Str_UpdateNowAuto">Jetzt aktualisieren (Auto)</sys:String>
+    <sys:String x:Key="Str_UpdateManualDownload">Manueller Download (GitHub)</sys:String>
+    <sys:String x:Key="Str_UpdateHashFailedUi">SHA-256-Prüfung fehlgeschlagen. Temporäre Datei gelöscht; GitHub geöffnet.</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadFailedUi">Auto-Update fehlgeschlagen ({0}). GitHub Releases im Browser geöffnet.</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">Release Notes</sys:String>
     <sys:String x:Key="Str_UpdateSkip">Überspringen</sys:String>
     <sys:String x:Key="Str_UpdateLater">Später</sys:String>

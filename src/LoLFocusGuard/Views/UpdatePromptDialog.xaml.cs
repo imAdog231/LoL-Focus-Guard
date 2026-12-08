@@ -1,0 +1,132 @@
+using System;
+using System.Threading;
+using System.Windows;
+using System.Windows.Media;
+using LoLFocusGuard.Models;
+using LoLFocusGuard.Services;
+
+namespace LoLFocusGuard.Views;
+
+public partial class UpdatePromptDialog : Window
+{
+    private readonly UpdateCheckService _updateService;
+    private readonly UpdateCheckResult _update;
+    private readonly Action<LogEntry>? _logCallback;
+    private CancellationTokenSource? _downloadCts;
+
+    public bool ShouldExitApp { get; private set; }
+
+    public UpdatePromptDialog(
+        UpdateCheckService updateService,
+        UpdateCheckResult update,
+        Action<LogEntry>? logCallback = null)
+    {
+        InitializeComponent();
+        SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
+
+        _updateService = updateService;
+        _update = update;
+        _logCallback = logCallback;
+
+        VersionBadgeText.Text = $"v{update.LatestVersion}";
+        HeaderText.Text = LocalizationService.Format(
+            "Str_UpdateDialogHeader",
+            update.LatestVersion,
+            update.CurrentVersion);
+
+        NotesText.Text = string.IsNullOrWhiteSpace(update.ReleaseNotes)
+            ? LocalizationService.Get("Str_UpdateNotesEmpty")
+            : update.ReleaseNotes;
+    }
+
+    private async void OnUpdateNowClick(object sender, RoutedEventArgs e)
+    {
+        UpdateNowButton.IsEnabled = false;
+        ManualDownloadButton.IsEnabled = false;
+        ProgressPanel.Visibility = Visibility.Visible;
+        DownloadProgressBar.Value = 0;
+        StatusText.Foreground = (Brush)FindResource("AccentSelectedText");
+        StatusText.Text = LocalizationService.Format("Str_UpdateDownloading", 0);
+
+        _downloadCts?.Dispose();
+        _downloadCts = new CancellationTokenSource();
+
+        Progress<int> progress = new(pct =>
+        {
+            DownloadProgressBar.Value = pct;
+            StatusText.Text = LocalizationService.Format("Str_UpdateDownloading", pct);
+        });
+
+        UpdateDownloadResult dl = await _updateService.DownloadAndVerifySetupAsync(
+            _update,
+            progress,
+            status => Dispatcher.BeginInvoke(() => StatusText.Text = status),
+            _downloadCts.Token);
+
+        if (_downloadCts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (dl.Success && !string.IsNullOrWhiteSpace(dl.InstallerPath))
+        {
+            DownloadProgressBar.Value = 100;
+            StatusText.Text = LocalizationService.Get("Str_UpdateLaunching");
+
+            if (UpdateCheckService.LaunchInstaller(dl.InstallerPath, out string? launchErr))
+            {
+                ShouldExitApp = true;
+                DialogResult = true;
+                Close();
+                return;
+            }
+
+            _logCallback?.Invoke(new LogEntry(
+                LogCategory.Warn,
+                LocalizationService.Format("Log_UpdateAutoFailed", launchErr ?? "Launch failed")));
+            ShowFailureAndFallback(LocalizationService.Format("Str_UpdateDownloadFailedUi", launchErr ?? "Launch failed"));
+            return;
+        }
+
+        string errMsg = dl.ErrorMessage ?? "Download failed";
+        _logCallback?.Invoke(new LogEntry(
+            LogCategory.Warn,
+            LocalizationService.Format("Log_UpdateAutoFailed", errMsg)));
+
+        string uiMsg = dl.IsHashMismatch
+            ? LocalizationService.Get("Str_UpdateHashFailedUi")
+            : LocalizationService.Format("Str_UpdateDownloadFailedUi", errMsg);
+        ShowFailureAndFallback(uiMsg);
+    }
+
+    private void ShowFailureAndFallback(string message)
+    {
+        StatusText.Foreground = (Brush)FindResource("WarnBannerTitle");
+        StatusText.Text = message;
+        UpdateNowButton.IsEnabled = true;
+        ManualDownloadButton.IsEnabled = true;
+        UpdateCheckService.OpenUrlInBrowser(_update.ReleaseUrl);
+    }
+
+    private void OnManualDownloadClick(object sender, RoutedEventArgs e)
+    {
+        UpdateCheckService.OpenUrlInBrowser(_update.ReleaseUrl);
+        DialogResult = false;
+        Close();
+    }
+
+    private void OnLaterClick(object sender, RoutedEventArgs e)
+    {
+        _downloadCts?.Cancel();
+        DialogResult = false;
+        Close();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _downloadCts?.Cancel();
+        _downloadCts?.Dispose();
+        _downloadCts = null;
+        base.OnClosed(e);
+    }
+}

@@ -144,6 +144,14 @@
     <sys:String x:Key="Str_UpdateDownloading">正在下载更新... {0}%</sys:String>
     <sys:String x:Key="Str_UpdateVerifying">正在校验 SHA-256...</sys:String>
     <sys:String x:Key="Str_UpdateLaunching">正在启动安装向导...</sys:String>
+    <sys:String x:Key="Str_UpdateDialogTitle">发现新版本</sys:String>
+    <sys:String x:Key="Str_UpdateDialogHeader">检测到新版本 v{0}（当前版本：v{1}），请选择更新方式：</sys:String>
+    <sys:String x:Key="Str_UpdateNotesHeader">更新摘要</sys:String>
+    <sys:String x:Key="Str_UpdateNotesEmpty">此版本未提供额外更新说明。</sys:String>
+    <sys:String x:Key="Str_UpdateNowAuto">立即更新（自动下载并安装）</sys:String>
+    <sys:String x:Key="Str_UpdateManualDownload">前往 GitHub 手动下载</sys:String>
+    <sys:String x:Key="Str_UpdateHashFailedUi">SHA-256 哈希校验失败！已删除临时文件并打开 GitHub 下载页。</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadFailedUi">自动更新失败（{0}），已转为打开浏览器下载页。</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">查看更新内容</sys:String>
     <sys:String x:Key="Str_UpdateSkip">跳过此版本</sys:String>
     <sys:String x:Key="Str_UpdateLater">稍后再说</sys:String>

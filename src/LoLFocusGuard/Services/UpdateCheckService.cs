@@ -20,11 +20,13 @@ public sealed class UpdateCheckResult
     public string ReleaseUrl { get; init; } = "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest";
     public string SetupDownloadUrl { get; init; } = "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe";
     public string? ChecksumsDownloadUrl { get; init; }
+    public string ReleaseNotes { get; init; } = string.Empty;
 }
 
 public sealed class UpdateDownloadResult
 {
     public bool Success { get; init; }
+    public bool IsHashMismatch { get; init; }
     public string? InstallerPath { get; init; }
     public string? ErrorMessage { get; init; }
 }
@@ -83,6 +85,10 @@ public sealed class UpdateCheckService
                 ? urlEl.GetString()!
                 : "https://github.com/imAdog231/LoL-Focus-Guard/releases/latest";
 
+            string releaseNotes = root.TryGetProperty("body", out JsonElement bodyEl)
+                ? (bodyEl.GetString() ?? string.Empty).Trim()
+                : string.Empty;
+
             string setupUrl = $"https://github.com/imAdog231/LoL-Focus-Guard/releases/download/{rawTag}/LoL-Focus-Guard-Setup.exe";
             string? checksumsUrl = null;
             if (root.TryGetProperty("assets", out JsonElement assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
@@ -131,7 +137,8 @@ public sealed class UpdateCheckService
                 LatestVersion = latestStr,
                 ReleaseUrl = releaseUrl,
                 SetupDownloadUrl = setupUrl,
-                ChecksumsDownloadUrl = checksumsUrl
+                ChecksumsDownloadUrl = checksumsUrl,
+                ReleaseNotes = releaseNotes
             };
         }
         catch (Exception ex)
@@ -184,6 +191,7 @@ public sealed class UpdateCheckService
         string tempDir = Path.Combine(Path.GetTempPath(), "LoL-Focus-Guard-Update");
         Directory.CreateDirectory(tempDir);
         string destPath = Path.Combine(tempDir, $"LoL-Focus-Guard-Setup-{update.LatestVersion}.exe");
+        string checksumPath = Path.Combine(tempDir, $"SHA256SUMS-{update.LatestVersion}.txt");
 
         try
         {
@@ -233,51 +241,72 @@ public sealed class UpdateCheckService
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(update.ChecksumsDownloadUrl))
+            // Mandatory SHA-256 verification
+            statusCallback?.Invoke(LocalizationService.Get("Str_UpdateVerifying"));
+            string checksumsUrl = !string.IsNullOrWhiteSpace(update.ChecksumsDownloadUrl)
+                ? update.ChecksumsDownloadUrl
+                : $"https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v{update.LatestVersion}/SHA256SUMS.txt";
+
+            string? expectedHash = await DownloadAndParseSetupHashAsync(client, checksumsUrl, checksumPath, ct);
+            if (string.IsNullOrWhiteSpace(expectedHash))
             {
-                statusCallback?.Invoke(LocalizationService.Get("Str_UpdateVerifying"));
-                string? expectedHash = await FetchExpectedSetupHashAsync(client, update.ChecksumsDownloadUrl, ct);
-                if (!string.IsNullOrWhiteSpace(expectedHash))
+                SafeDeleteFile(destPath);
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    LocalizationService.Format("Log_UpdateHashMismatch", "unavailable", "aborted")));
+                return new UpdateDownloadResult
                 {
-                    string actualHash;
-                    await using (FileStream verifyStream = File.OpenRead(destPath))
-                    {
-                        byte[] hashBytes = await SHA256.HashDataAsync(verifyStream, ct);
-                        actualHash = Convert.ToHexString(hashBytes).ToLowerInvariant();
-                    }
-
-                    if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
-                    {
-                        try { File.Delete(destPath); } catch { }
-                        LogEmitted?.Invoke(new LogEntry(
-                            LogCategory.Warn,
-                            LocalizationService.Format("Log_UpdateHashMismatch", expectedHash, actualHash)));
-                        return new UpdateDownloadResult
-                        {
-                            Success = false,
-                            ErrorMessage = "SHA-256 verification failed."
-                        };
-                    }
-
-                    LogEmitted?.Invoke(new LogEntry(
-                        LogCategory.Info,
-                        LocalizationService.Format("Log_UpdateHashVerified", actualHash[..12])));
-                }
+                    Success = false,
+                    IsHashMismatch = true,
+                    ErrorMessage = "SHA256SUMS.txt unavailable or missing Setup hash."
+                };
             }
+
+            string actualHash;
+            await using (FileStream verifyStream = File.OpenRead(destPath))
+            {
+                byte[] hashBytes = await SHA256.HashDataAsync(verifyStream, ct);
+                actualHash = Convert.ToHexString(hashBytes).ToLowerInvariant();
+            }
+
+            if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
+            {
+                SafeDeleteFile(destPath);
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    LocalizationService.Format("Log_UpdateHashMismatch", expectedHash, actualHash)));
+                return new UpdateDownloadResult
+                {
+                    Success = false,
+                    IsHashMismatch = true,
+                    ErrorMessage = "SHA-256 verification failed."
+                };
+            }
+
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_UpdateHashVerified", actualHash[..12])));
 
             return new UpdateDownloadResult { Success = true, InstallerPath = destPath };
         }
         catch (Exception ex)
         {
+            SafeDeleteFile(destPath);
             return new UpdateDownloadResult { Success = false, ErrorMessage = ex.Message };
         }
     }
 
-    private static async Task<string?> FetchExpectedSetupHashAsync(HttpClient client, string checksumsUrl, CancellationToken ct)
+    private static async Task<string?> DownloadAndParseSetupHashAsync(
+        HttpClient client,
+        string checksumsUrl,
+        string checksumPath,
+        CancellationToken ct)
     {
         try
         {
             string text = await client.GetStringAsync(checksumsUrl, ct);
+            await File.WriteAllTextAsync(checksumPath, text, ct);
+
             foreach (string rawLine in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
             {
                 string line = rawLine.Trim();
@@ -293,9 +322,21 @@ public sealed class UpdateCheckService
         }
         catch
         {
-            // Ignore transient checksum fetch errors; installer still runs
+            // Handled by caller as mandatory verification failure
         }
         return null;
+    }
+
+    private static void SafeDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch
+        {
+            // Ignore cleanup failure
+        }
     }
 
     public static bool LaunchInstaller(string setupPath, out string? error)
@@ -305,6 +346,7 @@ public sealed class UpdateCheckService
         {
             Process.Start(new ProcessStartInfo(setupPath)
             {
+                Arguments = "/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS",
                 UseShellExecute = true,
                 Verb = "runas"
             });

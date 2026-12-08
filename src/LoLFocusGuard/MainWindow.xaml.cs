@@ -846,6 +846,13 @@ public partial class MainWindow : Window
             _pendingUpdate = result;
             RefreshUpdateBannerText();
             UpdateBanner.Visibility = Visibility.Visible;
+
+            UpdatePromptDialog dialog = new(_updateCheckService, result, AppendLog) { Owner = this };
+            dialog.ShowDialog();
+            if (dialog.ShouldExitApp)
+            {
+                ExitApplication();
+            }
         });
     }
 
@@ -874,6 +881,13 @@ public partial class MainWindow : Window
             _pendingUpdate = result;
             RefreshUpdateBannerText();
             UpdateBanner.Visibility = Visibility.Visible;
+
+            UpdatePromptDialog dialog = new(_updateCheckService, result, AppendLog) { Owner = this };
+            dialog.ShowDialog();
+            if (dialog.ShouldExitApp)
+            {
+                ExitApplication();
+            }
         }
         else
         {
@@ -898,44 +912,16 @@ public partial class MainWindow : Window
             _pendingUpdate.CurrentVersion);
     }
 
-    private async void OnAutoUpdateClick(object sender, RoutedEventArgs e)
+    private void OnAutoUpdateClick(object sender, RoutedEventArgs e)
     {
         if (_pendingUpdate == null) return;
 
-        AutoUpdateButton.IsEnabled = false;
-        UpdateBannerText.Text = LocalizationService.Format("Str_UpdateDownloading", 0);
-
-        Progress<int> progress = new(pct =>
-            UpdateBannerText.Text = LocalizationService.Format("Str_UpdateDownloading", pct));
-
-        UpdateDownloadResult dl = await _updateCheckService.DownloadAndVerifySetupAsync(
-            _pendingUpdate,
-            progress,
-            status => Dispatcher.BeginInvoke(() => UpdateBannerText.Text = status));
-
-        if (dl.Success && !string.IsNullOrWhiteSpace(dl.InstallerPath))
+        UpdatePromptDialog dialog = new(_updateCheckService, _pendingUpdate, AppendLog) { Owner = this };
+        dialog.ShowDialog();
+        if (dialog.ShouldExitApp)
         {
-            UpdateBannerText.Text = LocalizationService.Get("Str_UpdateLaunching");
-            if (UpdateCheckService.LaunchInstaller(dl.InstallerPath, out string? launchErr))
-            {
-                ExitApplication();
-                return;
-            }
-
-            AppendLog(new LogEntry(
-                LogCategory.Warn,
-                LocalizationService.Format("Log_UpdateAutoFailed", launchErr ?? "Failed to launch installer")));
+            ExitApplication();
         }
-        else
-        {
-            AppendLog(new LogEntry(
-                LogCategory.Warn,
-                LocalizationService.Format("Log_UpdateAutoFailed", dl.ErrorMessage ?? "Download failed")));
-        }
-
-        UpdateCheckService.OpenUrlInBrowser(_pendingUpdate.ReleaseUrl);
-        AutoUpdateButton.IsEnabled = true;
-        RefreshUpdateBannerText();
     }
 
     private void OnUpdateReleaseNotesClick(object sender, RoutedEventArgs e)

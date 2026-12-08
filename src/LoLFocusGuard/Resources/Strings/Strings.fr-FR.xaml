@@ -144,6 +144,14 @@
     <sys:String x:Key="Str_UpdateDownloading">Téléchargement... {0}%</sys:String>
     <sys:String x:Key="Str_UpdateVerifying">Vérification SHA-256...</sys:String>
     <sys:String x:Key="Str_UpdateLaunching">Lancement de l'installateur...</sys:String>
+    <sys:String x:Key="Str_UpdateDialogTitle">Mise à jour disponible</sys:String>
+    <sys:String x:Key="Str_UpdateDialogHeader">Une nouvelle version v{0} est disponible (actuelle : v{1}). Choisissez une option :</sys:String>
+    <sys:String x:Key="Str_UpdateNotesHeader">RÉSUMÉ DE LA VERSION</sys:String>
+    <sys:String x:Key="Str_UpdateNotesEmpty">Aucune note de version fournie pour cette sortie.</sys:String>
+    <sys:String x:Key="Str_UpdateNowAuto">Mettre à jour (Automatique)</sys:String>
+    <sys:String x:Key="Str_UpdateManualDownload">Téléchargement manuel (GitHub)</sys:String>
+    <sys:String x:Key="Str_UpdateHashFailedUi">Échec de vérification SHA-256. Fichier supprimé ; GitHub ouvert.</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadFailedUi">Échec de mise à jour ({0}). Page GitHub ouverte dans le navigateur.</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">Notes de version</sys:String>
     <sys:String x:Key="Str_UpdateSkip">Ignorer</sys:String>
     <sys:String x:Key="Str_UpdateLater">Plus tard</sys:String>

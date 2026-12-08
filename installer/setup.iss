@@ -91,8 +91,8 @@ Name: "{group}\{cm:UninstallName}"; Filename: "{uninstallexe}"; Tasks: startmenu
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Components: edition\admin; Verb: runas; Flags: nowait postinstall skipifsilent shellexec
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Components: edition\standard; Flags: nowait postinstall skipifsilent shellexec
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Components: edition\admin; Verb: runas; Flags: nowait postinstall shellexec
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Components: edition\standard; Flags: nowait postinstall shellexec
 
 [UninstallRun]
 Filename: "taskkill.exe"; Parameters: "/F /IM {#MyAppExeName}"; Flags: runhidden; RunOnceId: "KillLoLFocusGuard"

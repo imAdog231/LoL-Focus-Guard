@@ -144,6 +144,14 @@
     <sys:String x:Key="Str_UpdateDownloading">更新をダウンロード中... {0}%</sys:String>
     <sys:String x:Key="Str_UpdateVerifying">SHA-256 を検証中...</sys:String>
     <sys:String x:Key="Str_UpdateLaunching">インストーラーを起動中...</sys:String>
+    <sys:String x:Key="Str_UpdateDialogTitle">アップデートが利用可能</sys:String>
+    <sys:String x:Key="Str_UpdateDialogHeader">新バージョン v{0} が公開されています（現在：v{1}）。更新方法を選択してください：</sys:String>
+    <sys:String x:Key="Str_UpdateNotesHeader">更新概要</sys:String>
+    <sys:String x:Key="Str_UpdateNotesEmpty">このバージョンのリリースノートはありません。</sys:String>
+    <sys:String x:Key="Str_UpdateNowAuto">今すぐ更新（自動ダウンロード＆インストール）</sys:String>
+    <sys:String x:Key="Str_UpdateManualDownload">GitHub で手動ダウンロード</sys:String>
+    <sys:String x:Key="Str_UpdateHashFailedUi">SHA-256 検証に失敗しました。一時ファイルを削除し、GitHub を開きました。</sys:String>
+    <sys:String x:Key="Str_UpdateDownloadFailedUi">自動更新に失敗しました（{0}）。ブラウザでリリースページを開きました。</sys:String>
     <sys:String x:Key="Str_UpdateViewNotes">リリースノート</sys:String>
     <sys:String x:Key="Str_UpdateSkip">このバージョンをスキップ</sys:String>
     <sys:String x:Key="Str_UpdateLater">あとで</sys:String>
