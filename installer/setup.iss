@@ -79,8 +79,9 @@ Name: "desktopicon"; Description: "{cm:TaskDesktopIcon}"; GroupDescription: "{cm
 Name: "autostart"; Description: "{cm:TaskAutoStart}"; GroupDescription: "{cm:TaskAdditional}"
 
 [Files]
-Source: "..\dist\LoL-Focus-Guard-Admin.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Components: edition\admin; Flags: ignoreversion
-Source: "..\dist\LoL-Focus-Guard-Standard.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Components: edition\standard; Flags: ignoreversion
+Source: "..\dist\installer-payload\shared\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\installer-payload\admin\LoL-Focus-Guard.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Components: edition\admin; Flags: ignoreversion
+Source: "..\dist\installer-payload\standard\LoL-Focus-Guard.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Components: edition\standard; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

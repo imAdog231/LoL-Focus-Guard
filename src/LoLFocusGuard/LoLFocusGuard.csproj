@@ -17,12 +17,14 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Edition)' == 'Admin'">
-    <AssemblyName>LoL-Focus-Guard-Admin</AssemblyName>
+    <AssemblyName Condition="'$(InstallerMode)' != 'true'">LoL-Focus-Guard-Admin</AssemblyName>
+    <AssemblyName Condition="'$(InstallerMode)' == 'true'">LoL-Focus-Guard</AssemblyName>
     <ApplicationManifest>app.admin.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Edition)' != 'Admin'">
-    <AssemblyName>LoL-Focus-Guard-Standard</AssemblyName>
+    <AssemblyName Condition="'$(InstallerMode)' != 'true'">LoL-Focus-Guard-Standard</AssemblyName>
+    <AssemblyName Condition="'$(InstallerMode)' == 'true'">LoL-Focus-Guard</AssemblyName>
     <ApplicationManifest>app.standard.manifest</ApplicationManifest>
   </PropertyGroup>
 
