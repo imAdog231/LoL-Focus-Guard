@@ -22,7 +22,7 @@ public static class DiagnosticsService
         IReadOnlyList<LogEntry> logs)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("=== LoL Focus Guard Diagnostics ===");
+        sb.AppendLine("=== LoL AFK2Ready Diagnostics ===");
         sb.AppendLine($"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
         sb.AppendLine($"App Version    : {AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString())}");
         sb.AppendLine($"Channel        : {AppChannelService.ChannelName}");

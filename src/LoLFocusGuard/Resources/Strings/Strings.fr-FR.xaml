@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="Str_AppTitle">LoL Focus Guard</sys:String>
+    <sys:String x:Key="Str_AppTitle">LoL AFK2Ready</sys:String>
     <sys:String x:Key="Str_Subtitle">Protection Z-order non invasive, acceptation auto LCU &amp; assistant de sélection</sys:String>
     <sys:String x:Key="Str_ModeAdmin">Mode Admin</sys:String>
     <sys:String x:Key="Str_ModeStandard">Mode Standard</sys:String>
@@ -46,9 +46,9 @@
     <sys:String x:Key="Str_MinimizeTrayTitle">Réduire dans la zone de notification</sys:String>
     <sys:String x:Key="Str_MinimizeTrayDesc">Fermer la fenêtre la masque dans la barre système pour garder la protection active.</sys:String>
     <sys:String x:Key="Str_AutoLaunchLolTitle">Lancement auto avec le client LoL</sys:String>
-    <sys:String x:Key="Str_AutoLaunchLolDesc">Lance un observateur léger à la session et ouvre LoL Focus Guard au démarrage de LeagueClientUx.exe.</sys:String>
+    <sys:String x:Key="Str_AutoLaunchLolDesc">Lance un observateur léger à la session et ouvre LoL AFK2Ready au démarrage de LeagueClientUx.exe.</sys:String>
     <sys:String x:Key="Str_StartWithWindowsTitle">Démarrer avec Windows</sys:String>
-    <sys:String x:Key="Str_StartWithWindowsDesc">Lance LoL Focus Guard réduit dans la barre système à la session (Planificateur de tâches en Mode Admin ou Registre HKCU en Mode Standard).</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsDesc">Lance LoL AFK2Ready réduit dans la barre système à la session (Planificateur de tâches en Mode Admin ou Registre HKCU en Mode Standard).</sys:String>
     <sys:String x:Key="Str_AppearancePrefsTitle">Apparence et Langue</sys:String>
     <sys:String x:Key="Str_AppearancePrefsDesc">Synchronisé dans les deux sens avec la barre supérieure et enregistré dans settings.json.</sys:String>
     <sys:String x:Key="Str_UpdatesAboutTitle">Mises à jour et Notes</sys:String>
@@ -85,7 +85,7 @@
     <sys:String x:Key="Str_LiveLogTitle">Journal d'événements en direct</sys:String>
     <sys:String x:Key="Str_ClearLog">Effacer</sys:String>
 
-    <sys:String x:Key="Tray_ShowWindow">Afficher LoL Focus Guard</sys:String>
+    <sys:String x:Key="Tray_ShowWindow">Afficher LoL AFK2Ready</sys:String>
     <sys:String x:Key="Tray_FocusGuard">Focus Guard</sys:String>
     <sys:String x:Key="Tray_AutoAccept">Acceptation Auto</sys:String>
     <sys:String x:Key="Tray_Exit">Quitter</sys:String>
@@ -156,7 +156,7 @@
     <sys:String x:Key="Str_ModeRepeatShort">Rép. {0}ms</sys:String>
     <sys:String x:Key="Str_RepeatActiveStatus">Auto-Spam Actif [{0}] ({1}ms)</sys:String>
     <sys:String x:Key="Str_StopRepeat">Arrêter</sys:String>
-    <sys:String x:Key="Tray_AutoSpamActive">LoL Focus Guard [Auto-Spam : {0}]</sys:String>
+    <sys:String x:Key="Tray_AutoSpamActive">LoL AFK2Ready [Auto-Spam : {0}]</sys:String>
     <sys:String x:Key="Str_QuickChatMessageLabel">Message prédéfini</sys:String>
     <sys:String x:Key="Log_QuickChatSent">Chat Rapide [{0}] -> [{1}] : {2}</sys:String>
     <sys:String x:Key="Log_QuickChatRegFail">Échec raccourci [{0}] (Win32 {1}).</sys:String>
@@ -194,7 +194,7 @@
     <sys:String x:Key="Log_UpdateAutoFailed">Échec mise à jour auto ({0}) ; page ouverte dans le navigateur.</sys:String>
 
     <sys:String x:Key="Str_WhatsNewTitle">Nouveautés</sys:String>
-    <sys:String x:Key="Str_WhatsNewSubtitle">Merci d'avoir mis à jour LoL Focus Guard ! Voici les nouveautés :</sys:String>
+    <sys:String x:Key="Str_WhatsNewSubtitle">Merci d'avoir mis à jour LoL AFK2Ready ! Voici les nouveautés :</sys:String>
     <sys:String x:Key="Str_WhatsNewGotIt">Compris</sys:String>
     <sys:String x:Key="Str_WhatsNewBody" xml:space="preserve">• Sélecteur visuel de champions &amp; cache d'icônes : liste dédupliquée avec filtres par rôle et recherche en direct.
 

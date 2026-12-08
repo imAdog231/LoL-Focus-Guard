@@ -82,7 +82,7 @@ public sealed class TrayService : IDisposable
         }
 
         string mode = LocalizationService.Get(_isAdminMode ? "Str_ModeAdmin" : "Str_ModeStandard");
-        string full = $"LoL Focus Guard ({mode})";
+        string full = $"LoL AFK2Ready ({mode})";
         return full.Length > 63 ? full[..63] : full;
     }
 

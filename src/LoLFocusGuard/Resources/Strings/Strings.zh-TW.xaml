@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="Str_AppTitle">LoL Focus Guard</sys:String>
+    <sys:String x:Key="Str_AppTitle">LoL AFK2Ready</sys:String>
     <sys:String x:Key="Str_Subtitle">純外部防搶焦點與原圖層還原引擎，內建 LCU 自動接受與單中搶角輔助</sys:String>
     <sys:String x:Key="Str_ModeAdmin">管理員模式</sys:String>
     <sys:String x:Key="Str_ModeStandard">標準模式</sys:String>
@@ -85,7 +85,7 @@
     <sys:String x:Key="Str_LiveLogTitle">即時事件記錄</sys:String>
     <sys:String x:Key="Str_ClearLog">清除記錄</sys:String>
 
-    <sys:String x:Key="Tray_ShowWindow">顯示 LoL Focus Guard</sys:String>
+    <sys:String x:Key="Tray_ShowWindow">顯示 LoL AFK2Ready</sys:String>
     <sys:String x:Key="Tray_FocusGuard">防搶焦點（Focus Guard）</sys:String>
     <sys:String x:Key="Tray_AutoAccept">配對自動接受（Auto-Accept）</sys:String>
     <sys:String x:Key="Tray_Exit">結束程式</sys:String>
@@ -156,7 +156,7 @@
     <sys:String x:Key="Str_ModeRepeatShort">連發 {0}ms</sys:String>
     <sys:String x:Key="Str_RepeatActiveStatus">連發運行中 [{0}]（{1}ms）</sys:String>
     <sys:String x:Key="Str_StopRepeat">停止連發</sys:String>
-    <sys:String x:Key="Tray_AutoSpamActive">LoL Focus Guard [連發運行中：{0}]</sys:String>
+    <sys:String x:Key="Tray_AutoSpamActive">LoL AFK2Ready [連發運行中：{0}]</sys:String>
     <sys:String x:Key="Str_QuickChatMessageLabel">預設發話內容</sys:String>
     <sys:String x:Key="Log_QuickChatSent">一鍵摳字 [{0}] -> [{1}]：{2}</sys:String>
     <sys:String x:Key="Log_QuickChatRegFail">註冊熱鍵 [{0}] 失敗（Win32 錯誤碼 {1}）。</sys:String>
@@ -194,7 +194,7 @@
     <sys:String x:Key="Log_UpdateAutoFailed">自動更新失敗（{0}），已改為開啟瀏覽器下載頁。</sys:String>
 
     <sys:String x:Key="Str_WhatsNewTitle">更新日誌 (What's New)</sys:String>
-    <sys:String x:Key="Str_WhatsNewSubtitle">感謝更新 LoL Focus Guard！本次版本的主要新功能與優化：</sys:String>
+    <sys:String x:Key="Str_WhatsNewSubtitle">感謝更新 LoL AFK2Ready！本次版本的主要新功能與優化：</sys:String>
     <sys:String x:Key="Str_WhatsNewGotIt">我知道了</sys:String>
     <sys:String x:Key="Str_WhatsNewBody" xml:space="preserve">• 視覺化英雄選擇器與圖示快取：嚴格過濾重複英雄，新增定位篩選膠囊＋頭像網格選擇器，並在 ARAM 願望清單與召喚師技能規則中顯示小圖示。
 

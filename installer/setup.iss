@@ -2,9 +2,9 @@
   #define MyAppVersion "2.3.0"
 #endif
 
-#define MyAppName "LoL Focus Guard"
-#define MyAppPublisher "LoL-Focus-Guard Contributors"
-#define MyAppURL "https://github.com/imAdog231/LoL-Focus-Guard"
+#define MyAppName "LoL AFK2Ready"
+#define MyAppPublisher "LoL AFK2Ready Contributors"
+#define MyAppURL "https://github.com/imAdog231/LoL-AFK2Ready"
 #define MyAppExeName "LoL-Focus-Guard.exe"
 
 [Setup]
@@ -15,7 +15,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}/releases
-DefaultDirName={autopf}\{#MyAppName}
+DefaultDirName={autopf}\LoL Focus Guard
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
@@ -47,8 +47,8 @@ english.TaskDesktopIcon=Create a desktop shortcut
 english.TaskStartMenuIcon=Create a Start Menu shortcut
 english.TaskAutoStart=Start automatically with Windows (minimized to system tray)
 english.TaskAdditional=Additional options:
-english.UninstallName=Uninstall LoL Focus Guard
-english.LaunchApp=Launch LoL Focus Guard
+english.UninstallName=Uninstall LoL AFK2Ready
+english.LaunchApp=Launch LoL AFK2Ready
 
 chinesetrad.EditionGroup=選擇安裝版本
 chinesetrad.EditionAdmin=Admin Mode（管理員版，預設推薦 — 相容高權限（UAC）遊戲與模擬器）
@@ -57,8 +57,8 @@ chinesetrad.TaskDesktopIcon=建立桌面捷徑
 chinesetrad.TaskStartMenuIcon=建立 Windows 開始選單捷徑
 chinesetrad.TaskAutoStart=隨 Windows 開機自動啟動（縮小至系統工作列）
 chinesetrad.TaskAdditional=其他選項：
-chinesetrad.UninstallName=解除安裝 LoL Focus Guard
-chinesetrad.LaunchApp=立即啟動 LoL Focus Guard
+chinesetrad.UninstallName=解除安裝 LoL AFK2Ready
+chinesetrad.LaunchApp=立即啟動 LoL AFK2Ready
 
 chinesesimp.EditionGroup=选择安装版本
 chinesesimp.EditionAdmin=Admin Mode（管理员版，默认推荐 — 兼容高权限（UAC）游戏与模拟器）
@@ -67,8 +67,8 @@ chinesesimp.TaskDesktopIcon=创建桌面快捷方式
 chinesesimp.TaskStartMenuIcon=创建 Windows 开始菜单快捷方式
 chinesesimp.TaskAutoStart=随 Windows 开机自动启动（最小化到系统托盘）
 chinesesimp.TaskAdditional=附加选项：
-chinesesimp.UninstallName=卸载 LoL Focus Guard
-chinesesimp.LaunchApp=立即启动 LoL Focus Guard
+chinesesimp.UninstallName=卸载 LoL AFK2Ready
+chinesesimp.LaunchApp=立即启动 LoL AFK2Ready
 
 [Types]
 Name: "custom"; Description: "Custom"; Flags: iscustom

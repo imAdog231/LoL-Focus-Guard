@@ -452,7 +452,7 @@ public partial class MainWindow : Window
     private void ApplyPrivilegeBadge()
     {
         string modeText = LocalizationService.Get(_isAdminMode ? "Str_ModeAdmin" : "Str_ModeStandard");
-        Title = $"LoL Focus Guard ({modeText})";
+        Title = $"LoL AFK2Ready ({modeText})";
         ModeBadgeText.Text = modeText;
 
         if (_isAdminMode)
@@ -2443,7 +2443,7 @@ public partial class MainWindow : Window
         {
             e.Cancel = true;
             Hide();
-            _trayService.ShowBalloon("LoL Focus Guard", LocalizationService.Get("Tray_BalloonBody"));
+            _trayService.ShowBalloon("LoL AFK2Ready", LocalizationService.Get("Tray_BalloonBody"));
             return;
         }
 

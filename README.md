@@ -3,22 +3,22 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="assets/logo-wordmark-light.svg" />
-  <img src="assets/logo-wordmark-dark.svg" alt="LoL Focus Guard" width="360" />
+  <img src="assets/logo-wordmark-dark.svg" alt="LoL AFK2Ready" width="360" />
 </picture>
 
 <br />
 
-**Keep League of Legends in the background.**
+**人在掛機也能秒就緒的英雄聯盟純外部對局輔助工具**
 <br />
-Block focus stealing, preserve your window layers, and automate queue checks — locally.
-
-<br />
-
-[Features](#features) · [**Download**](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest) · [How It Works](#how-it-works) · [Editions](#editions) · [Security](#security) · [License](#license)
+**防 LOL 強制彈窗與背景搶焦點** · **配對自動接受** · **單中／峽谷自動選角與技能配置**
 
 <br />
 
-[![Download](https://img.shields.io/github/v/release/imAdog231/LoL-Focus-Guard?style=flat-square&label=Download&labelColor=1E293B&color=0D9488)](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)
+[核心功能](#features) · [**立即下載**](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest) · [運作原理](#how-it-works) · [版本比較](#editions) · [安全性與合規](#security) · [授權條款](#license)
+
+<br />
+
+[![Download](https://img.shields.io/github/v/release/imAdog231/LoL-AFK2Ready?style=flat-square&label=Download&labelColor=1E293B&color=0D9488)](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-334155?style=flat-square&labelColor=1E293B)
 ![.NET 8 WPF](https://img.shields.io/badge/.NET%208-WPF-512BD4?style=flat-square&labelColor=1E293B)
 ![Vanguard Safe](https://img.shields.io/badge/Vanguard-Safe-2E7D32?style=flat-square&labelColor=1E293B)
@@ -26,22 +26,21 @@ Block focus stealing, preserve your window layers, and automate queue checks —
 
 <br />
 
-<a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe">
-  <img src="assets/btn-download-en.svg" alt="Download Latest Setup (.exe)" width="310" />
+<a href="https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/LoL-Focus-Guard-Setup.exe">
+  <img src="assets/btn-download-zh-tw.svg" alt="下載最新安裝程式 (.exe)" width="310" />
 </a>
 <br />
 <sub>
-  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe">Portable Admin</a> ·
-  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Standard.exe">Portable Standard</a>
+  <a href="https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/LoL-Focus-Guard-Admin.exe">可攜版 Admin</a> ·
+  <a href="https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/LoL-Focus-Guard-Standard.exe">可攜版 Standard</a>
 </sub>
 <br />
-<sub>Admin Mode supports UAC games & emulators · Standard Mode requires no UAC</sub>
+<sub>Admin 模式支援高權限（UAC）遊戲與模擬器 · Standard 模式免 UAC 提權</sub>
 
 <br /><br />
 
 <sub>
-  <strong>English</strong> ·
-  <a href="docs/i18n/README.zh-TW.md">繁體中文</a> ·
+  <strong>繁體中文</strong> ·
   <a href="docs/i18n/README.zh-CN.md">简体中文</a> ·
   <a href="docs/i18n/README.ja.md">日本語</a> ·
   <a href="docs/i18n/README.ko.md">한국어</a> ·
@@ -54,107 +53,106 @@ Block focus stealing, preserve your window layers, and automate queue checks —
 
 ---
 
-**Lightweight, clean, source-available.** Waiting in queue shouldn't mean getting yanked out of your messages, browser, or mobile game every time the League client decides to jump to the front.
+**輕量、乾淨、原始碼公開。** 列隊等待或掛機滑手機、看影片、打其他遊戲時，不該因為英雄聯盟客戶端突然跳出配對或進入選角就被強制拉回桌面。**LoL AFK2Ready** 讓你在背景安心做自己的事，配對自動接受、單中與召喚峽谷自動 Ban／選／配技能一氣呵成。
 
 <p align="left">
-  <img src="https://img.shields.io/badge/Lightweight%20Utility-1E293B?style=flat-square" alt="Lightweight Utility" />
-  <img src="https://img.shields.io/badge/Low%20Memory-1E293B?style=flat-square" alt="Low Memory" />
-  <img src="https://img.shields.io/badge/Zero--Config-1E293B?style=flat-square" alt="Zero-Config" />
-  <img src="https://img.shields.io/badge/Tray%20Resident-1E293B?style=flat-square" alt="Tray Resident" />
+  <img src="https://img.shields.io/badge/純外部工具-1E293B?style=flat-square" alt="純外部工具" />
+  <img src="https://img.shields.io/badge/零記憶體讀寫-1E293B?style=flat-square" alt="零記憶體讀寫" />
+  <img src="https://img.shields.io/badge/Vanguard%20相容-1E293B?style=flat-square" alt="Vanguard 相容" />
+  <img src="https://img.shields.io/badge/系統匣常駐-1E293B?style=flat-square" alt="系統匣常駐" />
 </p>
 
 <p align="center">
-  <img src="docs/assets/preview.png" alt="LoL Focus Guard UI" width="820" />
+  <img src="docs/assets/preview.png" alt="LoL AFK2Ready 介面預覽" width="820" />
 </p>
 
 <a id="features"></a>
-## Features
+## 核心功能一覽（v2.3.0）
 
-- **Non-invasive Z-order focus guard**: When queue pops or champ select transitions push LoL to the front, it puts LoL straight back behind whatever window was above it (`Other Game -> Notepad -> LoL` stays behind Notepad) without minimizing. Manual clicks on LoL and `Alt+Tab` switches pass right through with click-unlock protection, and post-game screens auto-allow cleanly (default `8s`, configurable).
-- **LCU auto-accept & champ-select utilities**: Communicates strictly over local `127.0.0.1` HTTPS for Ready-Check auto-accept (adjustable delay), ARAM bench priority sniper with a visual champion/role picker, and per-champion D/F summoner spell rules across All Modes, ARAM, or Summoner's Rift.
-- **9 built-in themes & 8-language live UI**: Switch live without restarting between 4 minimalist themes (Dark, Gray, Light, Glass) and 5 League universe themes (Shadow Isles, Hextech, Noxus, Freljord, Ionia), across English, Traditional Chinese, Simplified Chinese, Japanese, Korean, Spanish, German, and French.
-- **Flexible startup, verified updates & privacy-masked diagnostics**: Supports Start with Windows, Auto-launch with LoL Client (`--watch-lol`), and Minimize to System Tray. Includes SHA-256 verified auto-updates, What's New dialog, and a built-in Feedback & Bug Report dialog with privacy-masked diagnostics.
-- **Quick Chat (Experimental, default OFF)**: Isolated under the Experimental section. Uses `RegisterHotKey` and hardware-scancode `SendInput` exclusively while `League of Legends.exe` is in the foreground, supporting both Single Send and Toggle Repeat (`≥300ms`) with live status indicators.
+### 1. 防 LOL 強制彈窗與視窗保護
+- **非侵入式 Z-Order 防搶焦點**：當配對跳出或選角階段切換導致 `LeagueClientUx.exe` 強制搶佔前景時，自動將 LOL 退回原本視窗圖層後方（例如 `其他遊戲 -> 記事本 -> LoL` 仍保持在記事本後方），不最小化視窗、不中斷目前操作。
+- **雙攔截模式切換**：支援「**僅對戰中攔截**」與「**全程攔截（含大廳與選角）**」兩種保護策略，並可獨立設定配對彈窗、選角切換與其他背景彈窗的攔截行為。
+- **智慧放行與結算保護**：手動點擊 LOL 視窗或使用 `Alt+Tab` 切換時立即放行；對戰結束自動暫停保護並放行結算畫面（預設 `8` 秒，支援 `5`～`120` 秒自訂）。
+- **一鍵重啟客戶端介面（Restart UX）**：程式頂部提供快捷按鈕，遇到 LOL 客戶端大廳卡頓或黑屏時一鍵重啟前端介面，無須整套重登。
 
-<details>
-<summary>Theme presets, startup modes & settings persistence</summary>
+### 2. 自動接受配對（Auto Ready-Check）
+- 偵測到對戰配對跳出即透過本地 LCU API 自動點擊接受，支援 **`0.0`～`5.0` 秒**自訂接受延遲，掛機倒水、回訊息也不怕漏接或進入懲罰。
 
-- **Themes**: `Dark`, `Gray`, `Light`, `Glass` (Windows 11/10 Acrylic frosted glass), `Shadow` (Shadow Isles), `Hextech`, `Noxus`, `Freljord`, and `Ionia`.
-- **Startup Modes**: Choose between **Start with Windows** (`--minimized`) and **Auto-launch with LoL Client** (`--watch-lol`, wakes automatically when `LeagueClientUx.exe` starts).
-- **Persistence**: All preferences are stored locally in `%LocalAppData%\LoL-Focus-Guard\settings.json`.
-- **Release Channels**: Supports 3-tier progressive channels (`stable`, `beta`, `dev`) with `--channel <stable|beta|dev>` CLI override and isolated `settings.beta.json` / `settings.dev.json`.
+### 3. ARAM 單中與召喚峽谷分區自動選角
+- **單中區（ARAM）**：
+  - **願望清單秒搶與板凳交換**：依順位搶下心儀英雄，支援選角板凳即時交換搶角。
+  - **ARAM 專屬 D / F 召喚師技能**：支援單中英雄個別規則與預設雙技能配置，並自動過濾單中無效技能（如重擊、傳送）。
+- **召喚峽谷區（Summoner's Rift）**：
+  - **自動 Ban 角**：依順位自動預選禁角，並可開啟「倒數結束前自動確認 Ban」（自動避開隊友預選角與重複設定）。
+  - **自動亮角與倒數鎖定**：輪到自己選角時自動亮出喜好英雄，並可設定剩餘秒數門檻自動鎖定（Lock-In）。
+  - **召喚峽谷專屬 D / F 召喚師技能**：依英雄獨立配置閃現、點燃、傳送、重擊等召喚師技能組合。
 
-</details>
+### 4. 選角大廳與結算自動化
+- **一鍵多人戰績速查（OP.GG / U.GG）**：進入選角大廳後可一鍵或透過快捷鍵開啟同隊隊友的 OP.GG / U.GG 戰績總覽。
+- **選角大廳自動發話** *(Beta 搶先體驗)*：進房自動發送預設喊路或溝通訊息，支援自訂延遲毫秒與單場防重複送出。
+- **結算自動按讚（Auto Honor）** *(Beta 搶先體驗)*：對戰結束自動依策略按讚隊友（支援指定玩家／隨機隊友／優先預組隊友）。
+- **結算自動再來一局與自動列隊**：結算完成後自動點擊「再來一局」，回到房間大廳後自動開始尋找下一場對戰。
+
+### 5. 實用輔助與個人化體驗
+- **獨立「繁簡切換」工具（僅支援 Windows 預設輸入法）**：位於左側「功能導覽」獨立分頁，支援遊戲中無焦點干擾一鍵切換微軟注音「繁體／簡體中文」輸出模式；**注意：此功能僅支援 Windows 預設輸入法，不支援第三方輸入法**。
+- **快捷發話與發送前自動轉簡體** *(預設關閉，隔離於實驗性功能)*：支援「常用按鍵下拉快選」與「互動式組合鍵／特殊鍵位錄製」（支援 `Ctrl`／`Alt`／`Shift`／`Win`、`F1`～`F24`、數字小鍵盤與特殊鍵），提供單次發送、切換連發與隨機語錄池 *(Beta)*，中文介面下可開啟發話前離線自動轉為簡體中文。
+- **9 套英雄聯盟城邦主題與 8 國語言**：即時切換無須重啟，包含 `黑（Dark）`、`灰（Gray）`、`白（Light）`、`玻璃（Glass）`、`暗影島（Shadow）`、`海克斯（Hextech）`、`諾克薩斯（Noxus）`、`極地（Freljord）`、`愛歐尼亞（Ionia）`，支援繁體中文、簡體中文、English、日本語、한국어、Español、Deutsch、Français。
+- **模組化設定檔匯出／匯入與雙通道更新**：提供樹狀勾選與覆蓋／合併匯入設定檔；支援 **一般版（Stable）** 與 **搶先體驗版（Beta）** 雙通道線上檢查更新（含 SHA-256 校驗與 Beta 免 UAC Zip 一鍵更新）。
 
 <a id="how-it-works"></a>
-## How It Works
+## 技術合規與運作原理
 
 <div align="center">
-  <img src="docs/architecture.svg" alt="LoL Focus Guard Architecture" width="880" />
+  <img src="docs/architecture.svg" alt="LoL AFK2Ready 系統架構" width="880" />
 </div>
 
 <br />
 
-LoL Focus Guard watches foreground window changes via Windows hooks, restores focus to your active window when `LeagueClientUx.exe` steals focus unprompted, and places LoL back behind its previous Z-order anchor without minimizing.
+**LoL AFK2Ready** 採用 **純外部視窗 Z-Order 還原引擎 ＋ 本地 LCU HTTPS API 整合**：
 
-<details>
-<summary>Technical details: Z-order anchoring, intent detection & LCU integration</summary>
-
-- **Z-Order Anchoring**: Tracks valid non-topmost windows above `LeagueClientUx.exe` (`SetWinEventHook` + `SetWindowPos` + `AttachThreadInput`).
-- **Intent Detection**: Distinguishes real user clicks (`GetAsyncKeyState` + `WindowFromPoint`) and `Alt+Tab` / taskbar switches from automated client popups.
-- **Local LCU HTTPS API**: Connects strictly to `127.0.0.1` using `LeagueClientUx.exe` arguments or `lockfile` for ready-check accept, post-game phase detection, and optional champ-select actions.
-
-</details>
+- **Z-Order 視窗圖層引擎**：透過 Windows 事件勾點與原生 API（`SetWinEventHook` + `SetWindowPos` + `AttachThreadInput`）追蹤前景視窗與圖層錨點，搭配真實滑鼠／鍵盤意圖偵測（`GetAsyncKeyState` + `WindowFromPoint`），精準區分手動點擊切換與客戶端未經允許的背景彈窗。
+- **本地 LCU HTTPS API（`127.0.0.1`）**：僅透過讀取 `LeagueClientUx.exe` 啟動參數或 `lockfile` 與本地英雄聯盟客戶端通訊，執行配對接受、Ban／選角、召喚師技能設定、戰績查詢與結算流程控制。
+- **零侵入設計**：**零記憶體讀寫、零 DLL 注入、零修改任何遊戲檔案**，完整相容 **Riot Vanguard** 反作弊系統。
 
 <a id="editions"></a>
-## Editions
+## 版本比較（Admin vs Standard）
 
-| Edition | UAC Elevation | Standard Apps | Elevated Games / Emulators | Best For |
+| 版本 | UAC 權限 | 一般視窗／瀏覽器 | 高權限（UAC）遊戲與模擬器 | 適用情境 |
 | :--- | :---: | :---: | :---: | :--- |
-| **Admin Mode** *(Recommended)* | `requireAdministrator` | Supported | **Supported** | **Compatible with UAC-elevated games & emulators** |
-| **Standard Mode** | `asInvoker` (No UAC) | Supported | Blocked (`Win32 Error 5`) | **Does not support some UAC-elevated games / emulators** |
+| **Admin Mode** *(推薦)* | `requireAdministrator` | 支援 | **完整支援** | **遊玩高權限遊戲或使用 Android 模擬器時必選** |
+| **Standard Mode** | `asInvoker`（免提權） | 支援 | 無法攔截（`Win32 Error 5`） | 僅搭配一般權限視窗且不希望跳出 UAC 提示 |
 
 > [!TIP]
-> **Installer & Auto-Launch:** Run `LoL-Focus-Guard-Setup.exe` to pick **Admin** or **Standard** mode and optionally create Desktop / Start Menu shortcuts or enable **Start with Windows**. Inside System Settings, you can also enable **Auto-launch with LoL Client** (`--watch-lol`).
+> **安裝與自動啟動：** 執行 `LoL-Focus-Guard-Setup.exe` 可選擇安裝 **Admin** 或 **Standard** 版本，並於系統設定啟用「**隨 Windows 開機自動啟動**」或「**隨英雄聯盟客戶端自動啟動**（`--watch-lol`）」。所有設定皆儲存於本機 `%LocalAppData%\LoL-Focus-Guard\settings.json`。
 
 > [!NOTE]
-> **Windows SmartScreen:** Because this source-available project does not use a commercial code-signing certificate, Windows may show a SmartScreen prompt on first launch. Click **More info → Run anyway** to proceed.
+> **Windows SmartScreen 提示：** 本專案為免費開源軟體，未購買商業程式碼簽章憑證，首次執行時 Windows 可能顯示 SmartScreen 警告，點擊「**詳細資訊 → 仍要執行**」即可。
 
 <a id="security"></a>
-## Security, Verification & Antivirus
+## 安全性、驗證與防毒說明
 
-- **Transparent CI Builds & Checksums:** Every release binary is compiled directly from public source by **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** and includes [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt), **VirusTotal** links in **[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**, and **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)** attestations.
-- **Core Features (Riot Vanguard Safe):** Focus Guard and LCU utilities are 100% external — zero DLL injection, zero game memory reading or writing, zero modification of game files, and zero in-game input simulation.
-- **Experimental Features (Default OFF):** Quick Chat (`RegisterHotKey` + hardware-scancode `SendInput`) is isolated in the **Experimental** section and disabled by default, activating only while `League of Legends.exe` is in the foreground.
-
-<details>
-<summary>Why VirusTotal may show 1/68 heuristic false positives (e.g. Bkav Pro) & how to verify</summary>
-
-- This is free, source-available software without a paid commercial code-signing certificate.
-- Because the portable builds use **.NET 8 single-file packaging** and standard **Win32 window APIs** (`SetWinEventHook`, `GetAsyncKeyState`, `SetWindowPos`), an occasional obscure antivirus engine on VirusTotal (such as **Bkav Pro**, `1/68`) may trigger a generic heuristic false positive, while all mainstream Tier-1 antivirus engines pass cleanly.
-- You can verify file hashes locally with `Get-FileHash <file> -Algorithm SHA256`, inspect the VirusTotal links on **[GitHub Releases](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)**, or compile from source yourself using `.\build.ps1`.
-
-</details>
+- **公開透明的 CI 建置與雜湊驗證**：所有發行版本皆由 **[GitHub Actions](https://github.com/imAdog231/LoL-AFK2Ready/actions)** 直接從公開原始碼自動編譯，隨附 [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/SHA256SUMS.txt)、**[Release Notes](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest)** 內的 VirusTotal 掃描連結，以及 **[GitHub Build Provenance](https://github.com/imAdog231/LoL-AFK2Ready/attestations)** 來源證明。
+- **核心與實驗性功能邊界**：防搶焦點與 LCU 輔助皆為 100% 純外部操作；遊戲內快捷發話預設關閉並嚴格限制僅於 `League of Legends.exe` 位於前景時觸發。
+- **關於偶發防毒誤報**：因可攜版採用 **.NET 8 單一執行檔封裝**且呼叫標準 **Win32 視窗控制 API**（`SetWinEventHook`、`GetAsyncKeyState`、`SetWindowPos`），少數冷門防毒引擎偶爾可能觸發啟發式誤報；使用者可自行以 `Get-FileHash <檔案> -Algorithm SHA256` 核對雜湊或從原始碼自行編譯。
 
 <a id="license"></a>
-## License & Commercial Use
+## 授權條款與商業使用
 
-- Licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** for personal, free, and educational use.
-- **Commercial Use Prohibited:** Without explicit written permission from the author, any commercial use — including selling, reselling, paid bundling, embedding into commercial products, or any profit-making activity — is strictly prohibited.
-- **Commercial Partnerships:** Interested in commercial licensing or custom integration? Reach out via [GitHub Issues](https://github.com/imAdog231/LoL-Focus-Guard/issues).
+- 本專案採用 **[PolyForm Noncommercial License 1.0.0](LICENSE)** 授權條款，僅供個人免費與教育研究使用。
+- **嚴禁任何商業用途**：未經作者明確書面許可，禁止任何形式的販售、轉售、付費搭售、整合至商業軟體或營利行為。
+- 如有商業授權或客製化合作需求，請透過 [GitHub Issues](https://github.com/imAdog231/LoL-AFK2Ready/issues) 聯繫。
 
 <a id="build"></a>
-## Build from Source
+## 從原始碼建置
 
 <details>
-<summary>Local build instructions (.NET 8 SDK)</summary>
+<summary>本機建置指令（需 Windows x64 + .NET 8.0 SDK）</summary>
 
 ```powershell
-# Requires Windows x64 + .NET 8.0 SDK
 .\build.ps1
 ```
 
-Outputs are generated in `dist/`:
+建置產物將輸出至 `dist/` 目錄：
 - `dist/LoL-Focus-Guard-Standard.exe`
 - `dist/LoL-Focus-Guard-Admin.exe`
 

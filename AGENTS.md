@@ -1,4 +1,9 @@
-# LoL-Focus-Guard — Agent & Release Rules
+# LoL AFK2Ready — Agent & Release Rules
+
+## Brand & Compatibility Note
+
+- **Display Brand**: **`LoL AFK2Ready`** (GitHub Repository: `LoL-AFK2Ready`) — 人在掛機也能秒就緒的英雄聯盟純外部對局輔助工具（主打防 LOL 強制彈窗、自動選角、自動接受）。
+- **Backward Compatibility**: Preserve existing C# namespaces (`LoLFocusGuard.*`), assembly/executable names (`LoL-Focus-Guard*.exe`), scheduled task names, and local settings/install paths (`%LocalAppData%\LoL-Focus-Guard`, `%ProgramFiles%\LoL Focus Guard`) so in-place updates and user settings remain 100% compatible.
 
 ## Release & Versioning Rules
 

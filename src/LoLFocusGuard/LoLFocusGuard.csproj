@@ -14,8 +14,9 @@
     <Version>2.3.0</Version>
     <AssemblyVersion>2.3.0.0</AssemblyVersion>
     <FileVersion>2.3.0.0</FileVersion>
-    <Authors>LoL-Focus-Guard Contributors</Authors>
-    <Description>Prevent League of Legends client from stealing focus while preserving window Z-order, with LCU Auto-Accept.</Description>
+    <Product>LoL AFK2Ready</Product>
+    <Authors>LoL AFK2Ready Contributors</Authors>
+    <Description>LoL AFK2Ready — External League of Legends focus guard, auto ready-check, and ARAM/SR champ-select assistant.</Description>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <PublishReadyToRun>false</PublishReadyToRun>
   </PropertyGroup>
