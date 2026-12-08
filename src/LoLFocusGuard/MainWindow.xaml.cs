@@ -204,7 +204,7 @@ public partial class MainWindow : Window
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
         AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
-        AutoReportSingleMatchCheck.IsChecked = _settings.AutoReportSingleMatchOnly;
+        SelectComboBoxByTag(AutoReportScopeComboBox, _settings.GetEffectiveAutoReportScope().ToString());
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
 
@@ -467,6 +467,14 @@ public partial class MainWindow : Window
             ModeBadge.SetResourceReference(Border.BorderBrushProperty, "BadgeStdBorder");
             ModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "BadgeStdText");
         }
+    }
+
+    private void OnChampSpellsSectionChanged(object sender, RoutedEventArgs e)
+    {
+        if (AramSectionPanel == null || SrSectionPanel == null) return;
+        bool isAram = ChampSectionAramRadio.IsChecked == true;
+        AramSectionPanel.Visibility = isAram ? Visibility.Visible : Visibility.Collapsed;
+        SrSectionPanel.Visibility = isAram ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OnNavTabChanged(object sender, RoutedEventArgs e)
@@ -1607,7 +1615,7 @@ public partial class MainWindow : Window
         _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
         _lcuService.AutoReportChampionIds = _settings.AutoReportChampionIds.ToList();
         _lcuService.AutoReportAllEnemies = _settings.AutoReportAllEnemies;
-        _lcuService.AutoReportSingleMatchOnly = _settings.AutoReportSingleMatchOnly;
+        _lcuService.AutoReportSingleMatchOnly = _settings.GetEffectiveAutoReportScope() == AutoReportScopeMode.SingleMatchOnly;
         _lcuService.AutoReportCategory = string.IsNullOrWhiteSpace(_settings.AutoReportCategory) ? "NEGATIVE_ATTITUDE" : _settings.AutoReportCategory;
         _lcuService.AutoReportComment = _settings.AutoReportComment ?? string.Empty;
     }
@@ -1665,7 +1673,12 @@ public partial class MainWindow : Window
         _settings.AutoReportEnabled = AutoReportToggle.IsChecked ?? false;
         _settings.AutoReportTargetNames = AutoReportTargetBox.Text?.Trim() ?? string.Empty;
         _settings.AutoReportAllEnemies = AutoReportAllEnemiesToggle.IsChecked ?? false;
-        _settings.AutoReportSingleMatchOnly = AutoReportSingleMatchCheck.IsChecked ?? true;
+        string scopeTag = (AutoReportScopeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "SingleMatchOnly";
+        AutoReportScopeMode parsedScope = Enum.TryParse<AutoReportScopeMode>(scopeTag, out AutoReportScopeMode scopeVal)
+            ? scopeVal
+            : AutoReportScopeMode.SingleMatchOnly;
+        _settings.AutoReportScope = parsedScope;
+        _settings.AutoReportSingleMatchOnly = parsedScope == AutoReportScopeMode.SingleMatchOnly;
         _settings.AutoReportCategory = (AutoReportCategoryComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "NEGATIVE_ATTITUDE";
         _settings.AutoReportComment = AutoReportCommentBox.Text?.Trim() ?? string.Empty;
 
@@ -2348,7 +2361,7 @@ public partial class MainWindow : Window
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
         AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
-        AutoReportSingleMatchCheck.IsChecked = _settings.AutoReportSingleMatchOnly;
+        SelectComboBoxByTag(AutoReportScopeComboBox, _settings.GetEffectiveAutoReportScope().ToString());
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
         SelectComboBoxByTag(AutoTransferFallbackStrategyComboBox, _settings.AutoTransferOwnerFallbackStrategy.ToString());

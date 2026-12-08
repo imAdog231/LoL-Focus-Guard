@@ -311,7 +311,7 @@
     <sys:String x:Key="Str_RandomPoolPlaceholder">Saisissez une phrase pour le tirage aléatoire...</sys:String>
 
     <sys:String x:Key="Str_MultiSearchTitle">Multi-Recherche de Salon (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MultiSearchDesc">Lit les Riot IDs de vos alliés via LCU en sélection et ouvre la recherche dans votre navigateur.</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">Lit les Riot IDs de vos alliés en ARAM ou Faille de l'invocateur via LCU et ouvre la recherche dans votre navigateur.</sys:String>
     <sys:String x:Key="Str_MultiSearchProviderLabel">Site</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionLabel">Région</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionAuto">Auto</sys:String>
@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Choisir champion...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Signaler tous les ennemis de cette partie</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Partie unique (réinitialiser après le signalement)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeLabel">Portée du signalement :</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeEveryMatch">Chaque partie (conserver les règles)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeSingleMatch">Partie unique (effacer ensuite)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeHint">« Chaque partie » conserve vos champions, invocateurs et l'option tous les ennemis actifs pour les parties suivantes jusqu'à désactivation manuelle.</sys:String>
     <sys:String x:Key="Str_HotkeyHybridTooltip">Cliquer pour enregistrer (Échap annuler, Retour arrière réinitialiser) ou ▼ pour sélection rapide</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Réinitialiser le raccourci par défaut</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Sélection rapide des touches</sys:String>

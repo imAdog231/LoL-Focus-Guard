@@ -311,7 +311,7 @@
     <sys:String x:Key="Str_RandomPoolPlaceholder">랜덤 풀에 추가할 문구를 입력하세요...</sys:String>
 
     <sys:String x:Key="Str_MultiSearchTitle">픽창 멀티서치 (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MultiSearchDesc">챔피언 선택 중 LCU로 아군 Riot ID를 읽어 브라우저에서 팀 전적을 한 번에 조회합니다.</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">칼바람 나락(ARAM) 또는 소환사의 협곡 챔피언 선택 중 LCU로 아군 Riot ID를 읽어 브라우저에서 전적을 일괄 조회합니다.</sys:String>
     <sys:String x:Key="Str_MultiSearchProviderLabel">사이트</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionLabel">서버</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionAuto">자동 감지</sys:String>
@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">챔피언 선택...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">이번 게임의 모든 적 플레이어 자동 신고</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">단판 적용 (신고 후 지정 챔피언 및 전체 적 신고 자동 초기화)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeLabel">신고 적용 방식:</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeEveryMatch">매 경기 적용 (설정 유지)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeSingleMatch">단판 적용 (종료 후 자동 초기화)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeHint">'매 경기 적용'은 수동으로 끄거나 지울 때까지 이후 모든 경기에서 규칙을 유지합니다. '단판 적용'은 신고 후 지정 챔피언과 전체 적 옵션을 자동 초기화합니다.</sys:String>
     <sys:String x:Key="Str_HotkeyHybridTooltip">클릭하여 조합 키 녹화 (Esc 취소, Backspace 초기화) 또는 ▼ 눌러 기본 목록에서 빠른 선택</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">기본 단축키로 초기화</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">기본 단축키 목록에서 선택</sys:String>

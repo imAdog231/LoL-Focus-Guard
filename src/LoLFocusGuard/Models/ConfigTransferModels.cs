@@ -133,6 +133,7 @@ public sealed class FocusQueueSection
     public List<int>? AutoReportChampionIds { get; set; }
     public bool? AutoReportAllEnemies { get; set; }
     public bool? AutoReportSingleMatchOnly { get; set; }
+    public AutoReportScopeMode? AutoReportScope { get; set; }
     public string? AutoReportCategory { get; set; }
     public string? AutoReportComment { get; set; }
 }

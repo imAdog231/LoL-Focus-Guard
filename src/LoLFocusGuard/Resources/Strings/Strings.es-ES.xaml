@@ -311,7 +311,7 @@
     <sys:String x:Key="Str_RandomPoolPlaceholder">Escribe una frase para el grupo aleatorio...</sys:String>
 
     <sys:String x:Key="Str_MultiSearchTitle">Multibúsqueda de Sala (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MultiSearchDesc">Lee los Riot IDs de tus compañeros en selección mediante LCU y abre el historial del equipo en tu navegador.</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">Lee los Riot IDs de tus compañeros en ARAM o Grieta del Invocador mediante LCU y abre el historial en tu navegador.</sys:String>
     <sys:String x:Key="Str_MultiSearchProviderLabel">Sitio</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionLabel">Región</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionAuto">Auto</sys:String>
@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Elegir campeón...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Auto-reportar a todos los enemigos de esta partida</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Solo esta partida (limpiar automáticamente tras reportar)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeLabel">Modo de aplicación:</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeEveryMatch">Cada partida (mantener reglas)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeSingleMatch">Solo esta partida (limpiar luego)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeHint">«Cada partida» mantiene los campeones, invocadores y la opción de todos los enemigos activos hasta que los desactives manualmente.</sys:String>
     <sys:String x:Key="Str_HotkeyHybridTooltip">Clic para grabar combinación (Esc cancelar, Backspace restablecer) o ▼ para selección rápida</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Restablecer atajo predeterminado</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Selección rápida de teclas</sys:String>

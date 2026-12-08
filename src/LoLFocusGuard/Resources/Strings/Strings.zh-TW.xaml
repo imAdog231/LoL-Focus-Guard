@@ -311,7 +311,7 @@
     <sys:String x:Key="Str_RandomPoolPlaceholder">輸入要加入隨機語錄池的句子...</sys:String>
 
     <sys:String x:Key="Str_MultiSearchTitle">選角大廳一鍵多人戰績速查（OP.GG / U.GG）</sys:String>
-    <sys:String x:Key="Str_MultiSearchDesc">於選角階段透過 LCU 讀取我方隊友 Riot ID，開啟瀏覽器一次查詢全員戰績（純外部網頁查詢）。</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">於單中（ARAM）或召喚峽谷選角階段透過 LCU 讀取隊友 Riot ID，一鍵開啟瀏覽器查詢全員戰績（純外部網頁查詢）。</sys:String>
     <sys:String x:Key="Str_MultiSearchProviderLabel">查詢網站</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionLabel">伺服器</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionAuto">自動偵測</sys:String>
@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">選擇舉報英雄...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">自動檢舉本場所有配對到的敵方玩家</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">單場生效（結算執行舉報後自動清空指定英雄與全敵方開關）</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeLabel">舉報生效模式：</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeEveryMatch">每場生效（持續保留設定）</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeSingleMatch">單場生效（結算後自動清空）</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeHint">「每場生效」將於後續每場對戰結算持續執行並保留規則，直到您手動關閉或清除；「單場生效」於結算舉報後自動清空指定英雄與全敵方開關。</sys:String>
     <sys:String x:Key="Str_HotkeyHybridTooltip">點擊輸入區錄製自訂組合鍵（Esc 取消、Backspace 重設），或點擊右側 ▼ 從常用清單快選</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">重設為預設快捷鍵</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">從常用快捷鍵清單快速選取</sys:String>

@@ -311,7 +311,7 @@
     <sys:String x:Key="Str_RandomPoolPlaceholder">Text für den Zufallspool eingeben...</sys:String>
 
     <sys:String x:Key="Str_MultiSearchTitle">Lobby Multi-Search (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MultiSearchDesc">Liest Riot IDs deines Teams im Champion-Select per LCU aus und öffnet die Suche im Browser.</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">Liest Riot IDs deines Teams im ARAM- oder Kluft-Champion-Select per LCU aus und öffnet die Suche im Browser.</sys:String>
     <sys:String x:Key="Str_MultiSearchProviderLabel">Anbieter</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionLabel">Region</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionAuto">Auto</sys:String>
@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Champion wählen...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Alle gegnerischen Spieler dieses Spiels melden</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Nur für dieses Spiel (danach automatisch zurücksetzen)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeLabel">Geltungsbereich:</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeEveryMatch">Jedes Spiel (Regeln behalten)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeSingleMatch">Nur dieses Spiel (danach leeren)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeHint">„Jedes Spiel“ behält Ziel-Champions, Beschwörer und die Alle-Gegner-Regel für alle folgenden Spiele bei, bis Sie sie manuell deaktivieren.</sys:String>
     <sys:String x:Key="Str_HotkeyHybridTooltip">Klicken zum Aufnehmen (Esc Abbrechen, Backspace Zurücksetzen) oder ▼ für Schnellauswahl</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Auf Standard zurücksetzen</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Schnellauswahl aus Standardtasten</sys:String>

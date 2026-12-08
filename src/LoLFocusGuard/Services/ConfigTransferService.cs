@@ -301,7 +301,9 @@ public static class ConfigTransferService
                 fq.AutoReportTargetNames = settings.AutoReportTargetNames;
                 fq.AutoReportChampionIds = settings.AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList();
                 fq.AutoReportAllEnemies = settings.AutoReportAllEnemies;
-                fq.AutoReportSingleMatchOnly = settings.AutoReportSingleMatchOnly;
+                AutoReportScopeMode scope = settings.GetEffectiveAutoReportScope();
+                fq.AutoReportScope = scope;
+                fq.AutoReportSingleMatchOnly = scope == AutoReportScopeMode.SingleMatchOnly;
                 fq.AutoReportCategory = settings.AutoReportCategory;
                 fq.AutoReportComment = settings.AutoReportComment;
             }
@@ -673,8 +675,18 @@ public static class ConfigTransferService
                     target.AutoReportChampionIds = bundle.FocusQueue.AutoReportChampionIds.Where(id => id > 0).Distinct().ToList();
                 if (bundle.FocusQueue.AutoReportAllEnemies.HasValue)
                     target.AutoReportAllEnemies = bundle.FocusQueue.AutoReportAllEnemies.Value;
-                if (bundle.FocusQueue.AutoReportSingleMatchOnly.HasValue)
+                if (bundle.FocusQueue.AutoReportScope.HasValue)
+                {
+                    target.AutoReportScope = bundle.FocusQueue.AutoReportScope.Value;
+                    target.AutoReportSingleMatchOnly = bundle.FocusQueue.AutoReportScope.Value == AutoReportScopeMode.SingleMatchOnly;
+                }
+                else if (bundle.FocusQueue.AutoReportSingleMatchOnly.HasValue)
+                {
                     target.AutoReportSingleMatchOnly = bundle.FocusQueue.AutoReportSingleMatchOnly.Value;
+                    target.AutoReportScope = bundle.FocusQueue.AutoReportSingleMatchOnly.Value
+                        ? AutoReportScopeMode.SingleMatchOnly
+                        : AutoReportScopeMode.EveryMatch;
+                }
                 if (!string.IsNullOrWhiteSpace(bundle.FocusQueue.AutoReportCategory))
                     target.AutoReportCategory = bundle.FocusQueue.AutoReportCategory.Trim();
                 if (bundle.FocusQueue.AutoReportComment != null)

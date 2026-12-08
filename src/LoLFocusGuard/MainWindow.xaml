@@ -4,10 +4,10 @@
         xmlns:controls="clr-namespace:LoLFocusGuard.Controls"
         Title="LoL AFK2Ready"
         Icon="pack://application:,,,/Resources/app.ico"
-        Width="1120"
-        Height="720"
-        MinWidth="1020"
-        MinHeight="640"
+        Width="1380"
+        Height="880"
+        MinWidth="1100"
+        MinHeight="720"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgWindow}"
         Foreground="{DynamicResource TextPrimary}"
@@ -813,7 +813,38 @@
                             </Grid>
                         </Border>
 
+                        <!-- ARAM / Summoner's Rift Section Switcher -->
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="6"
+                                Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton x:Name="ChampSectionAramRadio"
+                                             Grid.Column="0"
+                                             GroupName="ChampSpellsSection"
+                                             Content="{DynamicResource Str_SectionAramHeader}"
+                                             Style="{StaticResource SidebarNavStyle}"
+                                             HorizontalContentAlignment="Center"
+                                             Margin="0"
+                                             IsChecked="True"
+                                             Checked="OnChampSpellsSectionChanged" />
+                                <RadioButton x:Name="ChampSectionSrRadio"
+                                             Grid.Column="2"
+                                             GroupName="ChampSpellsSection"
+                                             Content="{DynamicResource Str_SectionSrHeader}"
+                                             Style="{StaticResource SidebarNavStyle}"
+                                             HorizontalContentAlignment="Center"
+                                             Margin="0"
+                                             Checked="OnChampSpellsSectionChanged" />
+                            </Grid>
+                        </Border>
+
                         <!-- Section 1: ARAM -->
+                        <StackPanel x:Name="AramSectionPanel" Visibility="Visible">
                         <StackPanel Orientation="Horizontal" Margin="2,2,0,8">
                             <Border Width="3" Height="15" CornerRadius="1.5" Background="{DynamicResource AccentTeal}" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Text="{DynamicResource Str_SectionAramHeader}"
@@ -1151,8 +1182,10 @@
                                 </Grid>
                             </StackPanel>
                         </Border>
+                        </StackPanel>
 
                         <!-- Section 2: Summoner's Rift -->
+                        <StackPanel x:Name="SrSectionPanel" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Margin="2,6,0,8">
                             <Border Width="3" Height="15" CornerRadius="1.5" Background="{DynamicResource AccentGold}" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Text="{DynamicResource Str_SectionSrHeader}"
@@ -1576,6 +1609,7 @@
                                 </Grid>
                             </StackPanel>
                         </Border>
+                        </StackPanel>
 
                         <!-- Friend-Only: Lobby Multi-Search (OP.GG / U.GG) -->
                         <Border x:Name="FriendMultiSearchCard"
@@ -2320,13 +2354,23 @@
                                               Unchecked="OnHonorReportConfigChanged" />
                                 </Grid>
 
-                                <CheckBox x:Name="AutoReportSingleMatchCheck"
-                                          Content="{DynamicResource Str_AutoReportSingleMatchOnly}"
-                                          Foreground="{DynamicResource TextPrimary}"
-                                          FontSize="12"
-                                          Margin="0,0,0,10"
-                                          Checked="OnHonorReportConfigChanged"
-                                          Unchecked="OnHonorReportConfigChanged" />
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="260" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_AutoReportScopeLabel}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="AutoReportScopeComboBox" Grid.Column="2" Height="32" SelectedIndex="1" SelectionChanged="OnHonorReportConfigChanged">
+                                        <ComboBoxItem Content="{DynamicResource Str_AutoReportScopeEveryMatch}" Tag="EveryMatch" />
+                                        <ComboBoxItem Content="{DynamicResource Str_AutoReportScopeSingleMatch}" Tag="SingleMatchOnly" />
+                                    </ComboBox>
+                                </Grid>
+                                <TextBlock Text="{DynamicResource Str_AutoReportScopeHint}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,10" />
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>

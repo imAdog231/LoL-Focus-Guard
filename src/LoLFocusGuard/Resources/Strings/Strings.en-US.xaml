@@ -311,7 +311,7 @@
     <sys:String x:Key="Str_RandomPoolPlaceholder">Enter a message to add to the random quote pool...</sys:String>
 
     <sys:String x:Key="Str_MultiSearchTitle">Lobby Multi-Search (OP.GG / U.GG)</sys:String>
-    <sys:String x:Key="Str_MultiSearchDesc">Reads your champ-select teammates' Riot IDs via LCU and opens a browser multi-search lookup.</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">Reads your ARAM or Summoner's Rift champ-select teammates' Riot IDs via LCU and opens a browser multi-search lookup.</sys:String>
     <sys:String x:Key="Str_MultiSearchProviderLabel">Provider</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionLabel">Region</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionAuto">Auto Detect</sys:String>
@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">Pick Champion...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">Auto-Report All Matched Enemy Players in Current Game</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">Single-match only (auto-clear target champions &amp; all-enemy toggle after report)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeLabel">Report Scope:</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeEveryMatch">Every Match (keep rules active)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeSingleMatch">Single Match Only (auto-clear after report)</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeHint">"Every Match" keeps your target champions, summoners, and all-enemy rules active across subsequent matches until turned off manually; "Single Match Only" clears target champions and the all-enemy toggle after reporting.</sys:String>
     <sys:String x:Key="Str_HotkeyHybridTooltip">Click to record custom combo (Esc to cancel, Backspace to reset), or click ▼ for quick-pick presets</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Reset to default hotkey</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Quick-pick from preset keys</sys:String>

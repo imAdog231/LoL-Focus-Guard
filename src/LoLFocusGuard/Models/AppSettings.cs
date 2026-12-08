@@ -121,6 +121,16 @@ public sealed class AppSettings
     public List<int> AutoReportChampionIds { get; set; } = new();
     public bool AutoReportAllEnemies { get; set; } = false;
     public bool AutoReportSingleMatchOnly { get; set; } = true;
+    public AutoReportScopeMode? AutoReportScope { get; set; }
     public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
     public string AutoReportComment { get; set; } = string.Empty;
+
+    public AutoReportScopeMode GetEffectiveAutoReportScope() =>
+        AutoReportScope ?? (AutoReportSingleMatchOnly ? AutoReportScopeMode.SingleMatchOnly : AutoReportScopeMode.EveryMatch);
+}
+
+public enum AutoReportScopeMode
+{
+    SingleMatchOnly = 0,
+    EveryMatch = 1
 }

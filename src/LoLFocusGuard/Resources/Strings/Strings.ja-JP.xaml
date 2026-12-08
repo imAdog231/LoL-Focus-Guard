@@ -311,7 +311,7 @@
     <sys:String x:Key="Str_RandomPoolPlaceholder">ランダム送信リストに追加するテキストを入力...</sys:String>
 
     <sys:String x:Key="Str_MultiSearchTitle">ピック画面マルチサーチ（OP.GG / U.GG）</sys:String>
-    <sys:String x:Key="Str_MultiSearchDesc">ピック中に LCU から味方の Riot ID を取得し、ブラウザで戦績を一括検索します。</sys:String>
+    <sys:String x:Key="Str_MultiSearchDesc">ARAM またはサモナーズリフトのピック中に LCU から味方の Riot ID を取得し、ブラウザで戦績を一括検索します。</sys:String>
     <sys:String x:Key="Str_MultiSearchProviderLabel">検索サイト</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionLabel">サーバー</sys:String>
     <sys:String x:Key="Str_MultiSearchRegionAuto">自動検出</sys:String>
@@ -450,6 +450,10 @@
     <sys:String x:Key="Str_AutoReportPickChampBtn">チャンピオン選択...</sys:String>
     <sys:String x:Key="Str_AutoReportAllEnemiesTitle">この試合の敵プレイヤー全員を自動通報する</sys:String>
     <sys:String x:Key="Str_AutoReportSingleMatchOnly">1試合のみ有効（通報後に指定チャンピオンと全敵通報を自動クリア）</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeLabel">通報の適用範囲：</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeEveryMatch">毎試合有効（設定を継続保持）</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeSingleMatch">1試合のみ有効（試合後に自動クリア）</sys:String>
+    <sys:String x:Key="Str_AutoReportScopeHint">「毎試合有効」は手動でオフにするまで今後の試合でも設定を保持して適用します。「1試合のみ有効」は通報実行後に指定チャンピオンと全敵通報を自動クリアします。</sys:String>
     <sys:String x:Key="Str_HotkeyHybridTooltip">クリックでカスタムキー記録（Esc でキャンセル、Backspace でリセット）、右の ▼ から定番キーを選択可能</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">デフォルトキーにリセット</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">定番キー一覧から選択</sys:String>
