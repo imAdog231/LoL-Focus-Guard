@@ -65,7 +65,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
 ### FeatureFlags 通道功能分配規範
 - **`stable`（一般版）**：核心功能（防搶焦點、自動接受、結算放行／再來一局／自動列隊；「搶角與技能」明確劃分為「單中區 ARAM 搶角與專屬 D / F 召喚師技能（含預設規則與 ARAM 技能過濾）」與「召喚峽谷區自動 Ban 角／自動選喜好英雄與倒數鎖定／召喚峽谷 D / F 召喚師技能自動切換」；選角大廳一鍵多人戰績速查 OP.GG / U.GG；左側「功能導覽」獨立分頁「繁簡切換（僅支援 Windows 預設輸入法）」；一鍵摳字／熱鍵發話及中文介面下之「發送前自動轉為簡體中文」；頂部「重啟客戶端介面（Restart UX）」）。
 - **`beta`（測試版，包含全部 `stable` 功能）**：
-  - `beta.early-access`：搶先體驗與純 C# 免 UAC Zip 一鍵自動更新。
+  - `beta.early-access`：搶先體驗與純 C# 原地 Rename-and-Swap 免 UAC Zip 一鍵自動更新（若目前位於 `Program Files` 等受保護目錄，自動遷移至 `%LocalAppData%\LoL-AFK2Ready-Beta` 或 `%LocalAppData%\LoL-AFK2Ready-Dev` 並接續完成更新，無外部 `.bat`／`.cmd`／PowerShell 腳本）。
   - `beta.random-quote-pool`：一鍵摳字隨機語錄池。
   - `beta.champselect-auto-chat`：選角大廳自動發話（支援延遲毫秒與防重複送出）。
   - `beta.postgame-honor-report`：左側導覽列「功能導覽」分組獨立分頁「自動按讚與自動舉報」（結算自動按讚策略，以及支援指定召喚師／指定敵方英雄單場生效／一鍵檢舉所有敵方玩家之自動舉報）。

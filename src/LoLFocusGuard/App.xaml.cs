@@ -22,8 +22,24 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        bool isPostUpdate = e.Args.Any(arg =>
+            string.Equals(arg, "--updated", StringComparison.OrdinalIgnoreCase));
+
+        WaitForPreviousProcessIfRequested(e.Args);
+
         bool createdNew;
         _instanceMutex = new Mutex(true, MutexName, out createdNew);
+
+        if (!createdNew && isPostUpdate)
+        {
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                _instanceMutex.Dispose();
+                Thread.Sleep(250);
+                _instanceMutex = new Mutex(true, MutexName, out createdNew);
+                if (createdNew) break;
+            }
+        }
 
         if (!createdNew)
         {
@@ -42,6 +58,15 @@ public partial class App : Application
             Shutdown();
             return;
         }
+
+        _ = Task.Run(async () =>
+        {
+            if (isPostUpdate)
+            {
+                await Task.Delay(1500);
+            }
+            UpdateCheckService.CleanupPostUpdateArtifacts();
+        });
 
         AppChannelService.ApplyCommandLineOverride(e.Args);
 
@@ -64,6 +89,29 @@ public partial class App : Application
         else
         {
             ShowOrCreateMainWindow(startMinimized: StartMinimized);
+        }
+    }
+
+    private static void WaitForPreviousProcessIfRequested(string[] args)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (!string.Equals(args[i], "--wait-pid", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (int.TryParse(args[i + 1], out int pid) && pid > 0 && pid != Environment.ProcessId)
+            {
+                try
+                {
+                    using Process oldProc = Process.GetProcessById(pid);
+                    oldProc.WaitForExit(8000);
+                }
+                catch
+                {
+                    // Process already exited
+                }
+            }
+            break;
         }
     }
 

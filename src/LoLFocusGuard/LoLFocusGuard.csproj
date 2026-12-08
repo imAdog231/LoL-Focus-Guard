@@ -14,9 +14,13 @@
     <Version>2.3.0</Version>
     <AssemblyVersion>2.3.0.0</AssemblyVersion>
     <FileVersion>2.3.0.0</FileVersion>
+    <AssemblyTitle>LoL AFK2Ready</AssemblyTitle>
     <Product>LoL AFK2Ready</Product>
+    <Company>LoL AFK2Ready Contributors</Company>
     <Authors>LoL AFK2Ready Contributors</Authors>
+    <Copyright>Copyright (c) 2026 LoL AFK2Ready Contributors. Licensed under PolyForm Noncommercial License 1.0.0.</Copyright>
     <Description>LoL AFK2Ready — External League of Legends focus guard, auto ready-check, and ARAM/SR champ-select assistant.</Description>
+    <NeutralLanguage>en-US</NeutralLanguage>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <PublishReadyToRun>false</PublishReadyToRun>
   </PropertyGroup>

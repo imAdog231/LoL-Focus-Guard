@@ -54,7 +54,6 @@ public sealed class UpdateCheckService
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases/latest";
     private const string ReleasesListApiUrl = "https://api.github.com/repos/imAdog231/LoL-Focus-Guard/releases?per_page=25";
     private const string ChannelManifestBaseUrl = "https://raw.githubusercontent.com/imAdog231/LoL-Focus-Guard/main/channels";
-    private const string UpdaterExeName = "LoLFocusGuard.Updater.exe";
 
     private sealed class ChannelManifestDto
     {
@@ -720,6 +719,8 @@ public sealed class UpdateCheckService
             if (string.IsNullOrWhiteSpace(expectedHash))
             {
                 SafeDeleteFile(destPath);
+                SafeDeleteFile(checksumPath);
+                SafeDeleteDirectory(stagedDir);
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Warn,
                     LocalizationService.Format("Log_UpdateHashMismatch", "unavailable", "aborted")));
@@ -741,6 +742,8 @@ public sealed class UpdateCheckService
             if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
             {
                 SafeDeleteFile(destPath);
+                SafeDeleteFile(checksumPath);
+                SafeDeleteDirectory(stagedDir);
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Warn,
                     LocalizationService.Format("Log_UpdateHashMismatch", expectedHash, actualHash)));
@@ -778,6 +781,8 @@ public sealed class UpdateCheckService
         catch (Exception ex)
         {
             SafeDeleteFile(destPath);
+            SafeDeleteFile(checksumPath);
+            SafeDeleteDirectory(stagedDir);
             return new UpdateDownloadResult { Success = false, ErrorMessage = ex.Message };
         }
     }
@@ -863,17 +868,53 @@ public sealed class UpdateCheckService
         }
     }
 
+    private static void SafeDeleteDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+        }
+        catch
+        {
+            // Ignore cleanup failure
+        }
+    }
+
+    public static void CleanupPostUpdateArtifacts()
+    {
+        try
+        {
+            string baseDir = AppContext.BaseDirectory;
+            if (!string.IsNullOrWhiteSpace(baseDir) && Directory.Exists(baseDir))
+            {
+                foreach (string oldFile in Directory.EnumerateFiles(baseDir, "*.old", SearchOption.AllDirectories))
+                {
+                    SafeDeleteFile(oldFile);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore cleanup errors
+        }
+
+        SafeDeleteDirectory(Path.Combine(Path.GetTempPath(), "LoL-Focus-Guard-Update"));
+    }
+
     public static bool LaunchUpdate(UpdateCheckResult update, UpdateDownloadResult download, out string? error)
     {
         if (update.PackageType == UpdatePackageType.Zip)
         {
-            return LaunchZipUpdater(download.StagedDirectoryPath, download.InstallerPath, out error);
+            return ApplyZipUpdateInPlace(download.StagedDirectoryPath, out error);
         }
 
         return LaunchInstaller(download.InstallerPath ?? string.Empty, out error);
     }
 
-    private static bool LaunchZipUpdater(string? stagedDir, string? zipPath, out string? error)
+    private static bool ApplyZipUpdateInPlace(string? stagedDir, out string? error)
     {
         error = null;
         try
@@ -884,52 +925,79 @@ public sealed class UpdateCheckService
                 return false;
             }
 
-            string targetDir = Path.GetFullPath(AppContext.BaseDirectory)
+            string contentRoot = ResolveStagedContentRoot(stagedDir);
+            string currentDir = Path.GetFullPath(AppContext.BaseDirectory)
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
-            if (IsProtectedSystemDirectory(targetDir))
+            string targetDir;
+            if (IsProtectedSystemDirectory(currentDir) || !HasDirectoryWriteAccess(currentDir))
             {
-                error = $"Refused to update protected system directory: {targetDir}. Please install {AppChannelService.ChannelName} edition in {AppChannelService.GetDefaultChannelInstallDir(AppChannelService.CurrentChannel)}";
+                // Auto-migrate out of protected directories (e.g., Program Files) to UAC-free channel folder
+                targetDir = AppChannelService.GetDefaultChannelInstallDir(AppChannelService.CurrentChannel);
+                Directory.CreateDirectory(targetDir);
+                if (!HasDirectoryWriteAccess(targetDir))
+                {
+                    error = $"Target channel directory is not writable: {targetDir}";
+                    return false;
+                }
+            }
+            else
+            {
+                targetDir = currentDir;
+            }
+
+            // Best-effort cleanup of any leftover *.old files before swapping
+            try
+            {
+                foreach (string staleOld in Directory.EnumerateFiles(targetDir, "*.old", SearchOption.AllDirectories))
+                {
+                    SafeDeleteFile(staleOld);
+                }
+            }
+            catch
+            {
+                // Non-fatal
+            }
+
+            foreach (string srcFile in Directory.EnumerateFiles(contentRoot, "*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetRelativePath(contentRoot, srcFile);
+                string destFile = Path.Combine(targetDir, rel);
+                string? destParent = Path.GetDirectoryName(destFile);
+                if (!string.IsNullOrEmpty(destParent))
+                {
+                    Directory.CreateDirectory(destParent);
+                }
+
+                CopyWithRenameSwap(srcFile, destFile);
+            }
+
+            string currentExeName = Path.GetFileName(Environment.ProcessPath ?? "LoL-Focus-Guard.exe");
+            string? targetExe = ResolveTargetExecutable(targetDir, currentExeName);
+            if (string.IsNullOrWhiteSpace(targetExe) || !File.Exists(targetExe))
+            {
+                error = "Updated executable not found in target directory.";
                 return false;
             }
 
-            if (!HasDirectoryWriteAccess(targetDir))
+            var args = new List<string>
             {
-                error = $"Directory is not writable without UAC: {targetDir}. Please move {AppChannelService.ChannelName} edition to {AppChannelService.GetDefaultChannelInstallDir(AppChannelService.CurrentChannel)}";
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath))
-            {
-                error = "Verified update zip package not found.";
-                return false;
-            }
-
-            string updaterPath = Path.Combine(stagedDir, UpdaterExeName);
-            if (!File.Exists(updaterPath))
-            {
-                error = $"Updater helper not found: {UpdaterExeName}";
-                return false;
-            }
-
-            string currentExe = Path.GetFileName(Environment.ProcessPath ?? "LoL-Focus-Guard.exe");
-
-            var psi = new ProcessStartInfo(updaterPath)
-            {
-                UseShellExecute = false,
-                WorkingDirectory = stagedDir
+                "--updated",
+                "--wait-pid",
+                Environment.ProcessId.ToString()
             };
-            psi.ArgumentList.Add("--pid");
-            psi.ArgumentList.Add(Environment.ProcessId.ToString());
-            psi.ArgumentList.Add("--zip");
-            psi.ArgumentList.Add(zipPath);
-            psi.ArgumentList.Add("--source");
-            psi.ArgumentList.Add(stagedDir);
-            psi.ArgumentList.Add("--target");
-            psi.ArgumentList.Add(targetDir);
-            psi.ArgumentList.Add("--exe");
-            psi.ArgumentList.Add(currentExe);
+            if (AppChannelService.HasCliOverride)
+            {
+                args.Add("--channel");
+                args.Add(AppChannelService.ChannelName);
+            }
 
+            var psi = new ProcessStartInfo(targetExe)
+            {
+                Arguments = string.Join(" ", args),
+                UseShellExecute = true,
+                WorkingDirectory = targetDir
+            };
             Process.Start(psi);
             return true;
         }
@@ -938,6 +1006,68 @@ public sealed class UpdateCheckService
             error = ex.Message;
             return false;
         }
+    }
+
+    private static string ResolveStagedContentRoot(string stagedDir)
+    {
+        string[] topFiles = Directory.GetFiles(stagedDir);
+        string[] topDirs = Directory.GetDirectories(stagedDir);
+        if (topFiles.Length == 0 && topDirs.Length == 1)
+        {
+            return topDirs[0];
+        }
+        return stagedDir;
+    }
+
+    private static void CopyWithRenameSwap(string srcFile, string destFile)
+    {
+        if (!File.Exists(destFile))
+        {
+            File.Copy(srcFile, destFile, overwrite: true);
+            return;
+        }
+
+        try
+        {
+            File.Copy(srcFile, destFile, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            // Windows allows renaming a running .exe/.dll even when overwriting it is locked
+            string backupPath = destFile + ".old";
+            SafeDeleteFile(backupPath);
+            if (File.Exists(backupPath))
+            {
+                backupPath = $"{destFile}.{Environment.ProcessId}.old";
+            }
+
+            File.Move(destFile, backupPath);
+            File.Copy(srcFile, destFile, overwrite: true);
+        }
+    }
+
+    private static string? ResolveTargetExecutable(string targetDir, string preferredExeName)
+    {
+        string[] candidates =
+        {
+            preferredExeName,
+            "LoL-Focus-Guard.exe",
+            "LoL-Focus-Guard-Admin.exe",
+            "LoL-Focus-Guard-Standard.exe"
+        };
+
+        foreach (string name in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            string full = Path.Combine(targetDir, name);
+            if (File.Exists(full))
+            {
+                return full;
+            }
+        }
+
+        return Directory.EnumerateFiles(targetDir, "LoL-Focus-Guard*.exe", SearchOption.TopDirectoryOnly)
+            .FirstOrDefault();
     }
 
     private static bool HasDirectoryWriteAccess(string dirPath)

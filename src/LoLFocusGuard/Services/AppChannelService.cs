@@ -125,8 +125,8 @@ public static class AppChannelService
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         return channel switch
         {
-            AppChannel.Dev => Path.Combine(localAppData, "LoL-Focus-Guard-Dev"),
-            AppChannel.Beta => Path.Combine(localAppData, "LoL-Focus-Guard-Beta"),
+            AppChannel.Dev => Path.Combine(localAppData, "LoL-AFK2Ready-Dev"),
+            AppChannel.Beta => Path.Combine(localAppData, "LoL-AFK2Ready-Beta"),
             _ => Path.Combine(localAppData, "LoL-Focus-Guard-Standard")
         };
     }
