@@ -10,7 +10,12 @@
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgWindow}"
         Foreground="{DynamicResource TextPrimary}"
-        FontFamily="Segoe UI, Microsoft JhengHei UI, sans-serif">
+        FontFamily="Segoe UI, Microsoft JhengHei UI, sans-serif"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        RenderOptions.ClearTypeHint="Enabled"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

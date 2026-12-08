@@ -14,16 +14,7 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Effect">
-                    <Setter.Value>
-                        <DropShadowEffect BlurRadius="18"
-                                          ShadowDepth="4"
-                                          Direction="270"
-                                          Color="#040814"
-                                          RenderingBias="Performance"
-                                          Opacity="0.22" />
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="SnapsToDevicePixels" Value="True" />
             </Style>
 
             <!-- Dark ScrollBar (Global) -->
