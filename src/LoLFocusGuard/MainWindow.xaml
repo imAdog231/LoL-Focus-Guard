@@ -277,11 +277,6 @@
                                      Content="{DynamicResource Str_NavAramSpells}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
-                        <RadioButton x:Name="NavLogTab"
-                                     GroupName="MainNav"
-                                     Content="{DynamicResource Str_NavLiveLog}"
-                                     Style="{StaticResource SidebarNavStyle}"
-                                     Checked="OnNavTabChanged" />
                         <RadioButton x:Name="NavZhuyinTab"
                                      Visibility="Collapsed"
                                      GroupName="MainNav"
@@ -291,6 +286,11 @@
                         <RadioButton x:Name="NavHonorReportTab"
                                      GroupName="MainNav"
                                      Content="{DynamicResource Str_NavAutoHonor}"
+                                     Style="{StaticResource SidebarNavStyle}"
+                                     Checked="OnNavTabChanged" />
+                        <RadioButton x:Name="NavLogTab"
+                                     GroupName="MainNav"
+                                     Content="{DynamicResource Str_NavLiveLog}"
                                      Style="{StaticResource SidebarNavStyle}"
                                      Checked="OnNavTabChanged" />
 
