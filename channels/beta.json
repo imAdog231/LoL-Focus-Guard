@@ -1,18 +1,20 @@
 {
   "channel": "beta",
   "version": "2.3.0",
-  "tag": "v2.3.0-beta",
-  "publishedAtUtc": "2026-12-08T00:00:00Z",
-  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases",
-  "zipDownloadUrl": "",
-  "sha256": "",
-  "releaseNotes": "Beta test channel baseline.",
+  "tag": "v2.3.0-beta.1",
+  "publishedAtUtc": "2026-12-08T17:24:32Z",
+  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.3.0-beta.1",
+  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.3.0-beta.1/LoL-Focus-Guard-Beta-v2.3.0-beta.1-Admin.zip",
+  "sha256": "87944f36896e74d7e34e914cf970345b975be3a05eefa07a3241ed782bbb2994",
+  "releaseNotes": "v2.3.0 Beta pre-release with standalone Trad/Simp IME tab, dual-mode hotkey recorder, Auto Honor/Report, and Auto Ban/Lock-In.",
   "enabledFeatures": [
     "beta.early-access",
     "beta.random-quote-pool",
     "beta.lobby-multi-search",
     "beta.zhuyin-toggle",
-    "beta.quickchat-auto-simplified"
+    "beta.quickchat-auto-simplified",
+    "beta.champselect-auto-chat",
+    "beta.postgame-honor-report"
   ],
   "channelHighlights": [
     "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
