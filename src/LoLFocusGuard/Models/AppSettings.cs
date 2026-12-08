@@ -49,6 +49,7 @@ public sealed class AppSettings
     // In-Game Quick Chat (experimental, disabled by default)
     public bool QuickChatEnabled { get; set; } = false;
     public List<QuickChatRule> QuickChatRules { get; set; } = new();
+    public bool BetaDefaultF12LoopSeeded { get; set; } = false;
 
     // Cached remote channel feature flags
     public List<string> CachedRemoteEnabledFeatures { get; set; } = new();

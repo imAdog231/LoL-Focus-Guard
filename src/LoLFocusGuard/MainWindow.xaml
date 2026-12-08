@@ -1767,6 +1767,20 @@
                                                TextWrapping="Wrap" />
                                 </Border>
 
+                                <Border x:Name="BetaF12LoopHintBanner"
+                                        Visibility="Collapsed"
+                                        Background="{DynamicResource UpdateBannerBg}"
+                                        BorderBrush="{DynamicResource UpdateBannerBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="10,7"
+                                        Margin="0,0,0,12">
+                                    <TextBlock Text="{DynamicResource Str_BetaF12LoopHint}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource UpdateBannerText}"
+                                               TextWrapping="Wrap" />
+                                </Border>
+
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />

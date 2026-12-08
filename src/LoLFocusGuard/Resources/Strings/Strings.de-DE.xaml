@@ -436,4 +436,6 @@
     <sys:String x:Key="Log_AutoReportFailed">Auto-Melden für [{0}] fehlgeschlagen (HTTP {1}).</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">Auto-Chat in Champion-Auswahl</sys:String>
     <sys:String x:Key="Str_MatrixFeatHonorReport">Auto-Ehrung &amp; Auto-Melden</sys:String>
+    <sys:String x:Key="Str_BetaF12LoopHint">Pre-Release-Standard: Im Spiel F12 drücken, um endlos "?" zu senden; erneut F12 zum Pausieren (300ms Intervall).</sys:String>
+    <sys:String x:Key="Str_SummaryChatRepeating">Quick-Chat: Aktiv [{0}]</sys:String>
 </ResourceDictionary>

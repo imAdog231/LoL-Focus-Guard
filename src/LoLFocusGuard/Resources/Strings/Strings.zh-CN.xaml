@@ -436,4 +436,6 @@
     <sys:String x:Key="Log_AutoReportFailed">自动举报 [{0}] 失败（HTTP {1}）。</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">选人阶段自动喊话</sys:String>
     <sys:String x:Key="Str_MatrixFeatHonorReport">结算自动点赞与自动举报</sys:String>
+    <sys:String x:Key="Str_BetaF12LoopHint">测试通道默认连发：开启主开关后，在游戏内按下 F12 即可一键切换“无限连发 ?”，再按一下 F12 立即暂停（间隔 300ms）。</sys:String>
+    <sys:String x:Key="Str_SummaryChatRepeating">快捷喊话：连发中 [{0}]</sys:String>
 </ResourceDictionary>

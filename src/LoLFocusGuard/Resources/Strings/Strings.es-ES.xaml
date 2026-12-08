@@ -436,4 +436,6 @@
     <sys:String x:Key="Log_AutoReportFailed">Error al reportar a [{0}] (HTTP {1}).</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">Auto-Chat en Selección</sys:String>
     <sys:String x:Key="Str_MatrixFeatHonorReport">Auto-Honor y Auto-Reporte</sys:String>
+    <sys:String x:Key="Str_BetaF12LoopHint">Bucle por defecto: En partida, pulsa F12 para alternar envío infinito de "?" y vuelve a pulsar F12 para pausar (300ms).</sys:String>
+    <sys:String x:Key="Str_SummaryChatRepeating">Chat Rápido: Bucle [{0}]</sys:String>
 </ResourceDictionary>

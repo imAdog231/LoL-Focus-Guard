@@ -63,6 +63,7 @@ Non-Chinese locales (`en-US`, `ja-JP`, `ko-KR`, `es-ES`, `de-DE`, `fr-FR`) must 
   - `beta.zhuyin-toggle`：微軟注音繁簡一鍵切換（**雙重門檻**：需處於 `beta` 或 `dev` 通道，且介面語言為 `zh-TW` 或 `zh-CN`）。
   - `beta.champselect-auto-chat`：選角大廳自動發話（支援延遲毫秒與防重複送出）。
   - `beta.postgame-honor-report`：左側導覽列獨立分頁「自動按讚與自動舉報」（結算自動按讚策略與防呆保護之指定對象自動舉報）。
+  - 預設 `F12` 一鍵切換無限連發 `?`（`ToggleRepeat`、`300ms` 間隔，按一下啟動、再按一下暫停）。
 - **`dev`（開發版，包含全部 `stable` + `beta` 功能）**：
   - `dev.sandbox`：Dev 通道實驗沙盒。
   - `dev.channel-matrix`：「系統設定」內的各版本通道功能對照面板（`stable` 隱藏；`beta` 僅顯示 `Stable` / `Beta` 兩欄並嚴格過濾隱藏所有 `Dev` 欄位、徽章與專屬功能；`dev` 完整顯示 `Stable` / `Beta` / `Dev` 三欄與全部項目）。

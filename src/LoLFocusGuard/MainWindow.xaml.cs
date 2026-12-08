@@ -486,9 +486,18 @@ public partial class MainWindow : Window
         SidebarAramSummary.Text = LocalizationService.Format("Str_SummaryAram", _settings.AramBenchSniperEnabled ? on : off);
         bool anySpellsOn = _settings.AutoSummonerSpellsEnabled || _settings.AramAutoSummonerSpellsEnabled;
         SidebarSpellSummary.Text = LocalizationService.Format("Str_SummarySpell", anySpellsOn ? on : off);
-        SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChat", _settings.QuickChatEnabled ? on : off);
-        SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, _settings.QuickChatEnabled ? "ExpStatusOn" : "ExpStatusOff");
-        SidebarChatSummary.FontWeight = _settings.QuickChatEnabled ? FontWeights.Bold : FontWeights.Normal;
+        if (_quickChatService != null && _quickChatService.IsRepeating && _quickChatService.ActiveRepeatRule != null)
+        {
+            SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChatRepeating", _quickChatService.ActiveRepeatRule.KeyName);
+            SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, "ExpStatusOn");
+            SidebarChatSummary.FontWeight = FontWeights.Bold;
+        }
+        else
+        {
+            SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChat", _settings.QuickChatEnabled ? on : off);
+            SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, _settings.QuickChatEnabled ? "ExpStatusOn" : "ExpStatusOff");
+            SidebarChatSummary.FontWeight = _settings.QuickChatEnabled ? FontWeights.Bold : FontWeights.Normal;
+        }
     }
 
     private void ActivatePostGameExemption(string trigger)
@@ -1217,6 +1226,7 @@ public partial class MainWindow : Window
             TopRepeatBadge.Visibility = Visibility.Collapsed;
             _trayService.SetAutoSpamStatus(false, null);
         }
+        RefreshSidebarSummary();
     }
 
     private void OnDeleteQuickChatRuleClick(object sender, RoutedEventArgs e)
@@ -1533,12 +1543,44 @@ public partial class MainWindow : Window
             NavFocusTab.IsChecked = true;
         }
 
+        BetaF12LoopHintBanner.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
+        if (isPreRelease)
+        {
+            EnsureBetaDefaultF12LoopRule();
+        }
+
         RefreshZhuyinStateUi();
         RefreshChannelMatrixUi();
         SyncLcuAutoTransferSettings();
         SyncLcuHonorReportSettings();
 
         ApplyFriendHotkeyServices();
+    }
+
+    private void EnsureBetaDefaultF12LoopRule()
+    {
+        if (_settings.BetaDefaultF12LoopSeeded) return;
+        _settings.BetaDefaultF12LoopSeeded = true;
+
+        bool hasF12 = _settings.QuickChatRules.Any(r =>
+            string.Equals(r.KeyName, "F12", StringComparison.OrdinalIgnoreCase));
+        if (!hasF12)
+        {
+            _settings.QuickChatRules.Add(new QuickChatRule
+            {
+                KeyName = "F12",
+                Modifiers = HotkeyModifiers.None,
+                VirtualKey = 0x7B,
+                Channel = QuickChatChannel.All,
+                SendMode = QuickChatSendMode.ToggleRepeat,
+                RepeatIntervalMs = 300,
+                Message = "?"
+            });
+            RefreshQuickChatRulesUi();
+            _quickChatService?.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        }
+
+        _settingsService.Save(_settings);
     }
 
     private void SyncLcuHonorReportSettings()
