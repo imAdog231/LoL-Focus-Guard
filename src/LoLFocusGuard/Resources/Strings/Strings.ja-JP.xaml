@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">残り {1} 秒で [{0}] を自動 BAN 確定しました。</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">サモナーズリフト選択設定</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">自動 BAN 設定・リスト、お気に入りピック（ホバー＆自動ロック）を含みます。</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">自動添付される環境情報（個人情報や機密パスは含みません）：</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">チャンネル</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">バージョン</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">権限モード</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">表示言語</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">管理者版</sys:String>
+    <sys:String x:Key="Str_EditionStandard">標準版</sys:String>
 </ResourceDictionary>

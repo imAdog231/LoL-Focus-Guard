@@ -9,10 +9,20 @@ namespace LoLFocusGuard.Views;
 
 public partial class FeedbackDialog : Window
 {
-    public FeedbackDialog(string initialDiagnostics)
+    private readonly bool _isAdminMode;
+
+    public FeedbackDialog(string initialDiagnostics, bool isAdminMode = false)
     {
         InitializeComponent();
         SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
+
+        _isAdminMode = isAdminMode;
+        string displayVersion = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
+        string editionLabel = LocalizationService.Get(isAdminMode ? "Str_EditionAdmin" : "Str_EditionStandard");
+        EnvChannelText.Text = $"{LocalizationService.Get("Str_FeedbackEnvChannel")}: {AppChannelService.ChannelName}";
+        EnvVersionText.Text = $"{LocalizationService.Get("Str_FeedbackEnvVersion")}: {displayVersion}";
+        EnvEditionText.Text = $"{LocalizationService.Get("Str_FeedbackEnvEdition")}: {editionLabel}";
+        EnvLanguageText.Text = $"{LocalizationService.Get("Str_FeedbackEnvLanguage")}: {LocalizationService.CurrentLanguage}";
 
         DiagnosticsTextBox.Text = initialDiagnostics;
         UpdateDiagnosticsPreviewState();
@@ -41,7 +51,8 @@ public partial class FeedbackDialog : Window
             isBug,
             DescriptionTextBox.Text,
             DiagnosticsTextBox.Text,
-            includeDiag);
+            includeDiag,
+            _isAdminMode);
     }
 
     private void ShowStatus(string message)
@@ -85,7 +96,8 @@ public partial class FeedbackDialog : Window
             DescriptionTextBox.Text,
             DiagnosticsTextBox.Text,
             includeDiag,
-            out bool truncatedForClipboard);
+            out bool truncatedForClipboard,
+            _isAdminMode);
 
         if (truncatedForClipboard && includeDiag && !string.IsNullOrWhiteSpace(DiagnosticsTextBox.Text))
         {

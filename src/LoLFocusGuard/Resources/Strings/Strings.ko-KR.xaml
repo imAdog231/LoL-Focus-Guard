@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">남은 시간 {1}초에 [{0}] 자동 밴 확정.</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">소환사의 협곡 픽/밴 설정</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">자동 밴 설정/목록, 선호 챔피언(호버 및 자동 락인) 목록을 포함합니다.</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">자동 첨부되는 환경 정보 (민감한 경로 및 개인정보 제외):</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">채널</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">버전</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">실행 모드</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">언어</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">관리자 버전</sys:String>
+    <sys:String x:Key="Str_EditionStandard">일반 버전</sys:String>
 </ResourceDictionary>

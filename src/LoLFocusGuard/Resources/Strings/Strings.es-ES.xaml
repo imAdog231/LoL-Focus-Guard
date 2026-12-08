@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">Ban confirmado automáticamente [{0}] con {1}s restantes.</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">Selección de Grieta del Invocador</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">Objetivos de Auto-Ban, Selecciones preferidas y temporizador de bloqueo.</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">Información del entorno adjunta automáticamente (sin rutas ni datos personales):</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">Canal</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">Versión</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">Edición</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">Idioma</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">Administrador</sys:String>
+    <sys:String x:Key="Str_EditionStandard">Estándar</sys:String>
 </ResourceDictionary>

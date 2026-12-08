@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">Ban confirmé automatiquement [{0}] à {1}s restantes.</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">Sélection Faille de l'invocateur</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">Cibles Auto Ban, Choix favoris (Hover &amp; verrouillage) et minuterie.</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">Informations d'environnement jointes automatiquement (sans données sensibles) :</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">Canal</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">Version</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">Édition</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">Langue</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">Admin</sys:String>
+    <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
 </ResourceDictionary>

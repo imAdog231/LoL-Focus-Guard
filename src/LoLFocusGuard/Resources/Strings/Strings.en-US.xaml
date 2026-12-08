@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">Auto-confirmed ban [{0}] with {1}s remaining.</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">Summoner's Rift Selection</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">Auto Ban targets, Preferred Picks (Auto Hover &amp; Lock-in), and countdown settings.</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">Auto-Attached Environment Info (No sensitive local paths or personal data):</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">Channel</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">Version</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">Edition</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">Language</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">Admin</sys:String>
+    <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
 </ResourceDictionary>

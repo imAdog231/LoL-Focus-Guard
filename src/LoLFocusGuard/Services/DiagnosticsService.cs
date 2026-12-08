@@ -28,7 +28,7 @@ public static class DiagnosticsService
         sb.AppendLine($"Channel        : {AppChannelService.ChannelName}");
         sb.AppendLine($"Feature Flags  : {(FeatureFlags.GetActiveFlags().Count == 0 ? "None" : string.Join(", ", FeatureFlags.GetActiveFlags()))}");
         sb.AppendLine($"Run Mode       : {(isAdminMode ? "Admin" : "Standard")}");
-        sb.AppendLine($"Language       : {settings.Language}");
+        sb.AppendLine($"Language       : {LocalizationService.CurrentLanguage}");
         sb.AppendLine($"Theme          : {settings.Theme}");
         sb.AppendLine();
         sb.AppendLine("--- Environment ---");
@@ -49,6 +49,8 @@ public static class DiagnosticsService
         sb.AppendLine($"StartWithWindowsEnabled        : {settings.StartWithWindowsEnabled}");
         sb.AppendLine($"AutoLaunchWithLolEnabled       : {settings.AutoLaunchWithLolEnabled}");
         sb.AppendLine($"AramBenchSniperEnabled         : {settings.AramBenchSniperEnabled} (WishlistCount={settings.AramWishlistChampionIds.Count})");
+        sb.AppendLine($"AutoBanEnabled                 : {settings.AutoBanEnabled} (BanCount={settings.AutoBanChampionIds.Count})");
+        sb.AppendLine($"AutoHoverEnabled               : {settings.AutoHoverEnabled} (HoverCount={settings.AutoHoverChampionIds.Count}, AutoLock={settings.AutoLockInEnabled})");
         sb.AppendLine($"AutoSummonerSpellsEnabled      : {settings.AutoSummonerSpellsEnabled} (RuleCount={settings.ChampionSpellRules.Count})");
         sb.AppendLine($"QuickChatEnabled               : {settings.QuickChatEnabled} (RuleCount={settings.QuickChatRules.Count})");
         sb.AppendLine();
@@ -115,14 +117,31 @@ public static class DiagnosticsService
         return result;
     }
 
+    public static string BuildEnvironmentHeader(bool isAdminMode)
+    {
+        string version = AppChannelService.GetDisplayVersion(UpdateCheckService.GetCurrentVersionString());
+        string channel = AppChannelService.ChannelName;
+        string edition = isAdminMode ? "Admin" : "Standard";
+        string language = LocalizationService.CurrentLanguage;
+
+        return $"- **Channel**: `{channel}`\n" +
+               $"- **Version**: `{version}`\n" +
+               $"- **Edition**: `{edition}`\n" +
+               $"- **Language**: `{language}`";
+    }
+
     public static string BuildFullReportText(
         bool isBugReport,
         string? description,
         string? diagnosticsText,
-        bool includeDiagnostics)
+        bool includeDiagnostics,
+        bool isAdminMode = false)
     {
         var sb = new StringBuilder();
         sb.AppendLine(isBugReport ? "## Bug Report" : "## Feature Request");
+        sb.AppendLine();
+        sb.AppendLine("### Environment");
+        sb.AppendLine(BuildEnvironmentHeader(isAdminMode));
         sb.AppendLine();
         sb.AppendLine("### Description");
         sb.AppendLine(string.IsNullOrWhiteSpace(description)
@@ -146,7 +165,8 @@ public static class DiagnosticsService
         string? description,
         string? diagnosticsText,
         bool includeDiagnostics,
-        out bool truncatedForClipboard)
+        out bool truncatedForClipboard,
+        bool isAdminMode = false)
     {
         truncatedForClipboard = false;
 
@@ -163,7 +183,7 @@ public static class DiagnosticsService
             : titlePrefix + firstLine;
 
         var label = isBugReport ? "bug" : "enhancement";
-        var fullBody = BuildFullReportText(isBugReport, description, diagnosticsText, includeDiagnostics);
+        var fullBody = BuildFullReportText(isBugReport, description, diagnosticsText, includeDiagnostics, isAdminMode);
         var fullUrl = ComposeIssueUrl(title, label, fullBody);
 
         if (fullUrl.Length <= MaxGitHubUrlLength || !includeDiagnostics || string.IsNullOrWhiteSpace(diagnosticsText))
@@ -174,7 +194,8 @@ public static class DiagnosticsService
             isBugReport,
             description,
             "Diagnostics copied to clipboard — press Ctrl+V here to paste.",
-            includeDiagnostics: true);
+            includeDiagnostics: true,
+            isAdminMode);
 
         return ComposeIssueUrl(title, label, placeholderBody);
     }

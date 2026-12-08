@@ -1644,7 +1644,7 @@ public partial class MainWindow : Window
             _lcuConnected,
             _lcuPhase,
             _logs);
-        FeedbackDialog dialog = new(diagnostics) { Owner = this };
+        FeedbackDialog dialog = new(diagnostics, _isAdminMode) { Owner = this };
         dialog.ShowDialog();
     }
 

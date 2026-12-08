@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">已於倒數 {1} 秒自動確認 Ban：[{0}]。</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">召喚峽谷（Summoner's Rift）選角設定</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">包含自動 Ban 角設定與清單、自動選喜好英雄與倒數鎖定清單。</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">自動附加的環境資訊（不含本機敏感路徑或個人隱私）：</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">通道</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">版本</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">權限模式</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">介面語言</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">管理員版</sys:String>
+    <sys:String x:Key="Str_EditionStandard">標準版</sys:String>
 </ResourceDictionary>

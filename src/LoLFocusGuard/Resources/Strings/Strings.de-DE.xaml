@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">Bann [{0}] bei {1}s Restzeit automatisch bestätigt.</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">Kluft der Beschwörer Auswahl</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">Auto-Ban-Ziele, Wunsch-Picks (Auto-Hover &amp; Lock-in) und Timer.</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">Automatisch angehängte Umgebungsdaten (keine sensiblen Pfade/Daten):</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">Kanal</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">Version</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">Edition</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">Sprache</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">Admin</sys:String>
+    <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
 </ResourceDictionary>

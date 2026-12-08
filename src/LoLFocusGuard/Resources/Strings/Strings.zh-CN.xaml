@@ -367,4 +367,11 @@
     <sys:String x:Key="Log_AutoBanConfirmed">已于倒计时 {1} 秒自动确认禁用：[{0}]。</sys:String>
     <sys:String x:Key="Str_TransferModSrTitle">召唤师峡谷（Summoner's Rift）选人设置</sys:String>
     <sys:String x:Key="Str_TransferModSrDesc">包含自动禁用设置与列表、自动选喜好英雄与倒计时锁定列表。</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLabel">自动附加的环境信息（不含本地敏感路径或个人隐私）：</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvChannel">通道</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvVersion">版本</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvEdition">权限模式</sys:String>
+    <sys:String x:Key="Str_FeedbackEnvLanguage">界面语言</sys:String>
+    <sys:String x:Key="Str_EditionAdmin">管理员版</sys:String>
+    <sys:String x:Key="Str_EditionStandard">标准版</sys:String>
 </ResourceDictionary>
