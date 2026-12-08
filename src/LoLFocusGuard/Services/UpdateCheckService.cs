@@ -853,16 +853,29 @@ public sealed class UpdateCheckService
 
     internal static bool IsNewerVersion(string latest, string current)
     {
-        if (!TryParseVersionWithSuffix(latest, out Version? latestVer, out int latestChannelRank, out int latestFriendBuild))
+        if (!TryParseVersionWithSuffix(latest, out Version? latestVer, out _, out int latestFriendBuild))
             return false;
-        if (!TryParseVersionWithSuffix(current, out Version? currentVer, out int currentChannelRank, out int currentFriendBuild))
+        if (!TryParseVersionWithSuffix(current, out Version? currentVer, out _, out int currentFriendBuild))
             return false;
 
         if (latestVer! > currentVer!) return true;
         if (latestVer < currentVer) return false;
-        if (latestChannelRank != currentChannelRank) return latestChannelRank > currentChannelRank;
 
-        return latestFriendBuild > currentFriendBuild;
+        // Same core version (e.g. 2.4.5 vs 2.4.5-dev / 2.4.5-beta / 2.4.5-beta.1):
+        // Do not re-prompt for stable or -beta.1 when the installed binary already has the same core version,
+        // unless both carry explicit pre-release build numbers and latest > current.
+        return latestFriendBuild > 0 && currentFriendBuild > 0 && latestFriendBuild > currentFriendBuild;
+    }
+
+    public static bool HasSameCoreVersion(string? a, string? b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b))
+            return false;
+        if (!TryParseVersionWithSuffix(a, out Version? verA, out _, out _))
+            return false;
+        if (!TryParseVersionWithSuffix(b, out Version? verB, out _, out _))
+            return false;
+        return verA == verB;
     }
 
     private static bool TryParseVersionWithSuffix(string raw, out Version? version, out int channelRank, out int friendBuild)
@@ -1167,20 +1180,28 @@ public sealed class UpdateCheckService
 
     public static void CleanupPostUpdateArtifacts()
     {
-        try
+        var dirsToClean = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrWhiteSpace(AppContext.BaseDirectory))
         {
-            string baseDir = AppContext.BaseDirectory;
-            if (!string.IsNullOrWhiteSpace(baseDir) && Directory.Exists(baseDir))
+            dirsToClean.Add(AppContext.BaseDirectory);
+        }
+        dirsToClean.Add(AppChannelService.GetDefaultChannelInstallDir(AppChannel.Beta));
+        dirsToClean.Add(AppChannelService.GetDefaultChannelInstallDir(AppChannel.Dev));
+
+        foreach (string dir in dirsToClean)
+        {
+            try
             {
-                foreach (string oldFile in Directory.EnumerateFiles(baseDir, "*.old", SearchOption.AllDirectories))
+                if (!Directory.Exists(dir)) continue;
+                foreach (string oldFile in Directory.EnumerateFiles(dir, "*.old", SearchOption.AllDirectories))
                 {
                     SafeDeleteFile(oldFile);
                 }
             }
-        }
-        catch
-        {
-            // Ignore cleanup errors
+            catch
+            {
+                // Ignore cleanup errors
+            }
         }
 
         SafeDeleteDirectory(Path.Combine(Path.GetTempPath(), "LoL-Focus-Guard-Update"));
@@ -1190,13 +1211,13 @@ public sealed class UpdateCheckService
     {
         if (update.PackageType == UpdatePackageType.Zip)
         {
-            return ApplyZipUpdateInPlace(download.StagedDirectoryPath, out error);
+            return ApplyZipUpdateInPlace(download.StagedDirectoryPath, download.InstallerPath, out error);
         }
 
         return LaunchInstaller(download.InstallerPath ?? string.Empty, out error);
     }
 
-    private static bool ApplyZipUpdateInPlace(string? stagedDir, out string? error)
+    private static bool ApplyZipUpdateInPlace(string? stagedDir, string? zipPath, out string? error)
     {
         error = null;
         try
@@ -1260,6 +1281,11 @@ public sealed class UpdateCheckService
             {
                 error = "Updated executable not found in target directory.";
                 return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(zipPath))
+            {
+                SafeDeleteFile(zipPath);
             }
 
             var args = new List<string>

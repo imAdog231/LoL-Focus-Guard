@@ -20,6 +20,7 @@ public sealed class AppSettings
     public string? Language { get; set; } = "en-US";
     public string Theme { get; set; } = "Dark";
     public string? SkippedUpdateVersion { get; set; }
+    public string LastAppliedUpdateVersion { get; set; } = string.Empty;
     public string? LastSeenWhatsNewVersion { get; set; }
     public bool FocusGuardEnabled { get; set; } = true;
     public bool SrBlockReadyCheckPopup { get; set; } = true;

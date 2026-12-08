@@ -1517,8 +1517,11 @@ public partial class MainWindow : Window
         SyncRemoteFeatureFlags(result);
         if (!result.UpdateAvailable) return;
 
-        if (!string.IsNullOrEmpty(_settings.SkippedUpdateVersion) &&
-            string.Equals(_settings.SkippedUpdateVersion, result.LatestVersion, StringComparison.OrdinalIgnoreCase))
+        string normalizedLatest = (result.LatestVersion ?? string.Empty).Trim().TrimStart('v', 'V');
+        if ((!string.IsNullOrEmpty(_settings.SkippedUpdateVersion) &&
+             string.Equals(_settings.SkippedUpdateVersion.Trim().TrimStart('v', 'V'), normalizedLatest, StringComparison.OrdinalIgnoreCase)) ||
+            (!string.IsNullOrEmpty(_settings.LastAppliedUpdateVersion) &&
+             string.Equals(_settings.LastAppliedUpdateVersion.Trim().TrimStart('v', 'V'), normalizedLatest, StringComparison.OrdinalIgnoreCase)))
         {
             return;
         }
@@ -1534,6 +1537,8 @@ public partial class MainWindow : Window
             dialog.ShowDialog();
             if (dialog.ShouldExitApp)
             {
+                _settings.LastAppliedUpdateVersion = normalizedLatest;
+                _settingsService.Save(_settings);
                 ExitApplication();
             }
         });
@@ -1560,7 +1565,13 @@ public partial class MainWindow : Window
 
         SyncRemoteFeatureFlags(result);
 
-        if (result.UpdateAvailable)
+        string normalizedLatest = (result.LatestVersion ?? string.Empty).Trim().TrimStart('v', 'V');
+        string normalizedApplied = (_settings.LastAppliedUpdateVersion ?? string.Empty).Trim().TrimStart('v', 'V');
+        bool alreadyAppliedSameCore = !string.IsNullOrEmpty(normalizedApplied) &&
+            string.Equals(normalizedLatest, normalizedApplied, StringComparison.OrdinalIgnoreCase) &&
+            UpdateCheckService.HasSameCoreVersion(normalizedLatest, UpdateCheckService.GetCurrentVersionString());
+
+        if (result.UpdateAvailable && !alreadyAppliedSameCore)
         {
             UpdateStatusText.Visibility = Visibility.Collapsed;
             _pendingUpdate = result;
@@ -1571,6 +1582,8 @@ public partial class MainWindow : Window
             dialog.ShowDialog();
             if (dialog.ShouldExitApp)
             {
+                _settings.LastAppliedUpdateVersion = normalizedLatest;
+                _settingsService.Save(_settings);
                 ExitApplication();
             }
         }
@@ -2261,6 +2274,8 @@ public partial class MainWindow : Window
         dialog.ShowDialog();
         if (dialog.ShouldExitApp)
         {
+            _settings.LastAppliedUpdateVersion = (_pendingUpdate.LatestVersion ?? string.Empty).Trim().TrimStart('v', 'V');
+            _settingsService.Save(_settings);
             ExitApplication();
         }
     }

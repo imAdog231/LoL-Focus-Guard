@@ -64,6 +64,8 @@ public partial class App : Application
             if (isPostUpdate)
             {
                 await Task.Delay(1500);
+                UpdateCheckService.CleanupPostUpdateArtifacts();
+                await Task.Delay(3500);
             }
             UpdateCheckService.CleanupPostUpdateArtifacts();
         });
