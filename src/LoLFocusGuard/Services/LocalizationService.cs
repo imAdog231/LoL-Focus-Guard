@@ -19,7 +19,14 @@ public static class LocalizationService
     private static string _currentLanguage = English;
 
     public static string CurrentLanguage => _currentLanguage;
+    public static bool IsCurrentLanguageChinese => IsChineseLanguage(_currentLanguage);
     public static event Action? LanguageChanged;
+
+    public static bool IsChineseLanguage(string? code)
+    {
+        return string.Equals(code, TraditionalChinese, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(code, SimplifiedChinese, StringComparison.OrdinalIgnoreCase);
+    }
 
     public static string DetectSystemLanguage()
     {
@@ -48,7 +55,7 @@ public static class LocalizationService
 
     public static string NormalizeLanguage(string? code)
     {
-        if (string.IsNullOrWhiteSpace(code)) return DetectSystemLanguage();
+        if (string.IsNullOrWhiteSpace(code)) return English;
         if (code.Equals(TraditionalChinese, StringComparison.OrdinalIgnoreCase)) return TraditionalChinese;
         if (code.Equals(SimplifiedChinese, StringComparison.OrdinalIgnoreCase)) return SimplifiedChinese;
         if (code.Equals(Japanese, StringComparison.OrdinalIgnoreCase) || code.Equals("ja", StringComparison.OrdinalIgnoreCase)) return Japanese;

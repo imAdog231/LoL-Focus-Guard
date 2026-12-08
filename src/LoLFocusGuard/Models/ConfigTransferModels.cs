@@ -70,6 +70,10 @@ public sealed class QuickChatSection
     public QuickChatChannel? QuickChatRandomPoolChannel { get; set; }
     public bool? QuickChatRandomAvoidRepeat { get; set; }
     public List<string>? QuickChatRandomQuotes { get; set; }
+    public bool? QuickChatAutoConvertSimplified { get; set; }
+    public bool? ZhuyinToggleEnabled { get; set; }
+    public string? ZhuyinToggleHotkey { get; set; }
+    public bool? ZhuyinToggleOnlyInLol { get; set; }
 }
 
 public sealed class AppearanceSystemSection

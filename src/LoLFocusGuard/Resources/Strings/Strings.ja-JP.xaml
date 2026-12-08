@@ -310,4 +310,19 @@
     <sys:String x:Key="Log_MultiSearchLcuNotConnected">戦績検索失敗：LCU に接続されていません。</sys:String>
     <sys:String x:Key="Log_MultiSearchNotInChampSelect">戦績検索失敗：チャンピオン選択中ではありません。</sys:String>
     <sys:String x:Key="Log_MultiSearchNoPlayers">戦績検索失敗：味方の ID が取得できませんでした。</sys:String>
+
+    <sys:String x:Key="Str_DevBadge">Dev</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpTitle">送信前に簡体字中国語へ自動変換</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpDesc">単発・連続・ランダム語録プール送信前にオフラインで変換します。</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleTitle">Microsoft 注音 繁体/簡体ワンキー切替</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">フォーカスを奪わずに Microsoft 注音の繁体字/簡体字出力を切り替えます。</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeTraditional">繁体字</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeSimplified">簡体字</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeUnknown">未検出</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleNowBtn">今すぐ切替</sys:String>
+    <sys:String x:Key="Str_ZhuyinOnlyInLol">LoL クライアントまたはゲームが前面の時のみ反応</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggled">Microsoft 注音出力を [{0}] に切り替えました。</sys:String>
+    <sys:String x:Key="Log_ZhuyinRegFail">注音ホットキー [{0}] の登録に失敗しました（Win32 エラー {1}）。</sys:String>
+    <sys:String x:Key="Log_ZhuyinNotConfigured">互換性のある Microsoft 注音設定が見つかりません。設定で一度手動切替してください。</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggleFailed">注音モード切替に失敗しました：{0}</sys:String>
 </ResourceDictionary>

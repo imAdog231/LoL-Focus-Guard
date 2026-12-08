@@ -310,4 +310,19 @@
     <sys:String x:Key="Log_MultiSearchLcuNotConnected">Multi-Search fehlgeschlagen: LCU nicht verbunden.</sys:String>
     <sys:String x:Key="Log_MultiSearchNotInChampSelect">Multi-Search fehlgeschlagen: Nicht im Champion-Select.</sys:String>
     <sys:String x:Key="Log_MultiSearchNoPlayers">Multi-Search fehlgeschlagen: Keine Team-IDs gefunden.</sys:String>
+
+    <sys:String x:Key="Str_DevBadge">Dev</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpTitle">Vor dem Senden in vereinfachtes Chinesisch umwandeln</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpDesc">Gilt offline für Einzel-, Wiederholungs- und Zufallssprüche.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleTitle">Microsoft Bopomofo Trad./Vereinf. Umschalter</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">Wechselt Microsoft Bopomofo ohne dauerhaften Fokusverlust.</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeTraditional">Traditionell</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeSimplified">Vereinfacht</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeUnknown">Nicht erkannt</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleNowBtn">Jetzt umschalten</sys:String>
+    <sys:String x:Key="Str_ZhuyinOnlyInLol">Nur auslösen, wenn LoL im Vordergrund ist</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggled">Bopomofo-Ausgabe auf [{0}] umgeschaltet.</sys:String>
+    <sys:String x:Key="Log_ZhuyinRegFail">Hotkey [{0}] konnte nicht registriert werden (Win32 {1}).</sys:String>
+    <sys:String x:Key="Log_ZhuyinNotConfigured">Keine kompatible Bopomofo-Einstellung gefunden.</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggleFailed">Bopomofo-Umschaltung fehlgeschlagen: {0}</sys:String>
 </ResourceDictionary>

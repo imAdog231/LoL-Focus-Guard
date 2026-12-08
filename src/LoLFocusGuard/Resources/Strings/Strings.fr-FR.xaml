@@ -310,4 +310,19 @@
     <sys:String x:Key="Log_MultiSearchLcuNotConnected">Échec : LCU non connecté.</sys:String>
     <sys:String x:Key="Log_MultiSearchNotInChampSelect">Échec : Pas en sélection des champions.</sys:String>
     <sys:String x:Key="Log_MultiSearchNoPlayers">Échec : Aucun joueur trouvé.</sys:String>
+
+    <sys:String x:Key="Str_DevBadge">Dev</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpTitle">Convertir en chinois simplifié avant l'envoi</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpDesc">S'applique hors ligne aux envois simples, répétés et aléatoires.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleTitle">Bascule Trad./Simp. Microsoft Bopomofo</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">Bascule la sortie Bopomofo sans voler le focus du jeu.</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeTraditional">Chinois traditionnel</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeSimplified">Chinois simplifié</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeUnknown">Non détecté</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleNowBtn">Basculer</sys:String>
+    <sys:String x:Key="Str_ZhuyinOnlyInLol">Déclencher uniquement si LoL est au premier plan</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggled">Sortie Bopomofo basculée vers [{0}].</sys:String>
+    <sys:String x:Key="Log_ZhuyinRegFail">Échec d'enregistrement du raccourci [{0}] (Win32 {1}).</sys:String>
+    <sys:String x:Key="Log_ZhuyinNotConfigured">Paramètre Bopomofo compatible introuvable.</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggleFailed">Échec du basculement Bopomofo : {0}</sys:String>
 </ResourceDictionary>

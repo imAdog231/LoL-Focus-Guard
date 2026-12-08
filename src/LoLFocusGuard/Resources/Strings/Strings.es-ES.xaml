@@ -310,4 +310,19 @@
     <sys:String x:Key="Log_MultiSearchLcuNotConnected">Error de búsqueda: LCU no conectado.</sys:String>
     <sys:String x:Key="Log_MultiSearchNotInChampSelect">Error de búsqueda: No estás en selección de campeones.</sys:String>
     <sys:String x:Key="Log_MultiSearchNoPlayers">Error de búsqueda: No se encontraron jugadores.</sys:String>
+
+    <sys:String x:Key="Str_DevBadge">Dev</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpTitle">Convertir a chino simplificado antes de enviar</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpDesc">Convierte sin conexión antes de enviar mensajes individuales, repetidos o aleatorios.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleTitle">Cambio rápido Tradicional/Simplificado (Bopomofo)</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">Alterna la salida de Microsoft Bopomofo sin robar el foco del juego.</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeTraditional">Chino tradicional</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeSimplified">Chino simplificado</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeUnknown">No detectado</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleNowBtn">Cambiar ahora</sys:String>
+    <sys:String x:Key="Str_ZhuyinOnlyInLol">Solo activar cuando LoL esté en primer plano</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggled">Salida de Bopomofo cambiada a [{0}].</sys:String>
+    <sys:String x:Key="Log_ZhuyinRegFail">Error al registrar la tecla [{0}] (Win32 {1}).</sys:String>
+    <sys:String x:Key="Log_ZhuyinNotConfigured">No se encontró configuración compatible de Bopomofo.</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggleFailed">Error al cambiar Bopomofo: {0}</sys:String>
 </ResourceDictionary>

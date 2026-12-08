@@ -101,7 +101,11 @@ public static class ConfigTransferService
                     .Where(q => !string.IsNullOrWhiteSpace(q))
                     .Select(q => q.Trim())
                     .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToList() ?? new List<string>()
+                    .ToList() ?? new List<string>(),
+                QuickChatAutoConvertSimplified = settings.QuickChatAutoConvertSimplified,
+                ZhuyinToggleEnabled = settings.ZhuyinToggleEnabled,
+                ZhuyinToggleHotkey = settings.ZhuyinToggleHotkey,
+                ZhuyinToggleOnlyInLol = settings.ZhuyinToggleOnlyInLol
             };
         }
 
@@ -420,6 +424,15 @@ public static class ConfigTransferService
                     }
                 }
             }
+
+            if (bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue)
+                target.QuickChatAutoConvertSimplified = bundle.QuickChat.QuickChatAutoConvertSimplified.Value;
+            if (bundle.QuickChat.ZhuyinToggleEnabled.HasValue)
+                target.ZhuyinToggleEnabled = bundle.QuickChat.ZhuyinToggleEnabled.Value;
+            if (!string.IsNullOrWhiteSpace(bundle.QuickChat.ZhuyinToggleHotkey))
+                target.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(bundle.QuickChat.ZhuyinToggleHotkey);
+            if (bundle.QuickChat.ZhuyinToggleOnlyInLol.HasValue)
+                target.ZhuyinToggleOnlyInLol = bundle.QuickChat.ZhuyinToggleOnlyInLol.Value;
 
             summary.AppliedModules |= ConfigModules.QuickChat;
         }

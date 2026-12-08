@@ -11,6 +11,8 @@
     "beta.early-access",
     "beta.random-quote-pool",
     "beta.lobby-multi-search",
-    "dev.sandbox"
+    "dev.sandbox",
+    "dev.zhuyin-toggle",
+    "dev.quickchat-auto-simplified"
   ]
 }

@@ -1,0 +1,58 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace LoLFocusGuard.Services;
+
+public static class ChineseConverter
+{
+    private const uint LCMAP_SIMPLIFIED_CHINESE = 0x02000000;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int LCMapStringEx(
+        string lpLocaleName,
+        uint dwMapFlags,
+        string lpSrcStr,
+        int cchSrc,
+        [Out] char[]? lpDestStr,
+        int cchDest,
+        IntPtr lpVersionInformation,
+        IntPtr lpReserved,
+        IntPtr sortHandle);
+
+    /// <summary>
+    /// Converts Traditional Chinese text to Simplified Chinese locally using Windows NLS LCMapStringEx.
+    /// </summary>
+    public static string ToSimplified(string? input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return input ?? string.Empty;
+
+        int required = LCMapStringEx(
+            "zh-CN",
+            LCMAP_SIMPLIFIED_CHINESE,
+            input,
+            input.Length,
+            null,
+            0,
+            IntPtr.Zero,
+            IntPtr.Zero,
+            IntPtr.Zero);
+
+        if (required <= 0)
+            return input;
+
+        char[] buffer = new char[required];
+        int written = LCMapStringEx(
+            "zh-CN",
+            LCMAP_SIMPLIFIED_CHINESE,
+            input,
+            input.Length,
+            buffer,
+            buffer.Length,
+            IntPtr.Zero,
+            IntPtr.Zero,
+            IntPtr.Zero);
+
+        return written > 0 ? new string(buffer, 0, written) : input;
+    }
+}

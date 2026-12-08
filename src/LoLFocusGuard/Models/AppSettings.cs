@@ -4,7 +4,7 @@ namespace LoLFocusGuard.Models;
 
 public sealed class AppSettings
 {
-    public string? Language { get; set; }
+    public string? Language { get; set; } = "en-US";
     public string Theme { get; set; } = "Dark";
     public string? SkippedUpdateVersion { get; set; }
     public string? LastSeenWhatsNewVersion { get; set; }
@@ -58,4 +58,10 @@ public sealed class AppSettings
     public string MultiSearchProvider { get; set; } = "OPGG";
     public string MultiSearchRegion { get; set; } = "auto";
     public string MultiSearchHotkey { get; set; } = "None";
+
+    // Dev-only Chinese features (Zhuyin Trad/Simp toggle & Quick Chat auto-convert to Simplified)
+    public bool ZhuyinToggleEnabled { get; set; } = false;
+    public string ZhuyinToggleHotkey { get; set; } = "Ctrl+Alt+T";
+    public bool ZhuyinToggleOnlyInLol { get; set; } = true;
+    public bool QuickChatAutoConvertSimplified { get; set; } = false;
 }

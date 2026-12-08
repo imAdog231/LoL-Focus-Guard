@@ -310,4 +310,19 @@
     <sys:String x:Key="Log_MultiSearchLcuNotConnected">無法查詢戰績：LCU 尚未連線。</sys:String>
     <sys:String x:Key="Log_MultiSearchNotInChampSelect">無法查詢戰績：目前未處於選角大廳。</sys:String>
     <sys:String x:Key="Log_MultiSearchNoPlayers">無法查詢戰績：找不到隊友資料。</sys:String>
+
+    <sys:String x:Key="Str_DevBadge">Dev</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpTitle">發送前自動轉為簡體中文</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpDesc">離線本地轉換，適用於一鍵摳字的單發、連發與隨機語錄池。</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleTitle">微軟注音繁簡一鍵切換</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">無焦點干擾快速切換微軟注音「繁體／簡體中文」輸出模式，遊戲中亦不搶奪永久焦點。</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeTraditional">繁體中文</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeSimplified">簡體中文</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeUnknown">未偵測</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleNowBtn">立即切換</sys:String>
+    <sys:String x:Key="Str_ZhuyinOnlyInLol">僅在英雄聯盟客戶端或遊戲視窗於前景時觸發</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggled">已切換微軟注音輸出為：[{0}]。</sys:String>
+    <sys:String x:Key="Log_ZhuyinRegFail">註冊注音繁簡熱鍵 [{0}] 失敗（Win32 錯誤 {1}）。</sys:String>
+    <sys:String x:Key="Log_ZhuyinNotConfigured">找不到相容的微軟注音設定，請先於微軟注音「一般」設定手動切換一次繁簡。</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggleFailed">切換注音繁簡失敗：{0}</sys:String>
 </ResourceDictionary>

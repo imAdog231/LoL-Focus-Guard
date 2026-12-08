@@ -10,6 +10,8 @@ public static class FeatureFlagKeys
     public const string RandomQuotePool = "beta.random-quote-pool";
     public const string LobbyMultiSearch = "beta.lobby-multi-search";
     public const string DevSandbox = "dev.sandbox";
+    public const string ZhuyinTradSimpToggle = "dev.zhuyin-toggle";
+    public const string QuickChatAutoSimplified = "dev.quickchat-auto-simplified";
 }
 
 public static class FeatureFlags
@@ -19,7 +21,9 @@ public static class FeatureFlags
         [FeatureFlagKeys.BetaEarlyAccess] = AppChannel.Beta,
         [FeatureFlagKeys.RandomQuotePool] = AppChannel.Beta,
         [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Beta,
-        [FeatureFlagKeys.DevSandbox] = AppChannel.Dev
+        [FeatureFlagKeys.DevSandbox] = AppChannel.Dev,
+        [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Dev,
+        [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Dev
     };
 
     private static readonly object SyncLock = new();

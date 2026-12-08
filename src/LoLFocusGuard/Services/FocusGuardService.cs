@@ -44,6 +44,7 @@ public sealed class FocusGuardService : IDisposable
 
     public bool IsEnabled { get; set; } = true;
     public Func<bool>? IsPostGameExempt { get; set; }
+    public Func<bool>? IsInternalFocusRefreshActive { get; set; }
 
     public event Action<LogEntry>? LogEmitted;
     public event Action<bool>? LolClientStatusChanged;
@@ -444,7 +445,7 @@ public sealed class FocusGuardService : IDisposable
             _lolHwnd = root;
             UpdateLolDetectedState(true);
 
-            if (!IsEnabled)
+            if (!IsEnabled || IsInternalFocusRefreshActive?.Invoke() == true)
             {
                 _lastFgClass = cls;
                 _lastFgTick = now;
@@ -519,6 +520,13 @@ public sealed class FocusGuardService : IDisposable
         }
         else
         {
+            if (IsInternalFocusRefreshActive?.Invoke() == true)
+            {
+                _lastFgClass = cls;
+                _lastFgTick = now;
+                return;
+            }
+
             if (!IsTaskbarClass(cls) && !IsSwitcherClass(cls))
             {
                 _lastNormalHwnd = root;

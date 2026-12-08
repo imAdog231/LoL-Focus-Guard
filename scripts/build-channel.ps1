@@ -49,7 +49,7 @@ if ([string]::IsNullOrWhiteSpace($DotnetPath)) {
 
 if ($EnabledFeatures.Count -eq 0) {
     if ($Channel -eq "dev") {
-        $EnabledFeatures = @("beta.early-access", "beta.random-quote-pool", "beta.lobby-multi-search", "dev.sandbox")
+        $EnabledFeatures = @("beta.early-access", "beta.random-quote-pool", "beta.lobby-multi-search", "dev.sandbox", "dev.zhuyin-toggle", "dev.quickchat-auto-simplified")
     } else {
         $EnabledFeatures = @("beta.early-access", "beta.random-quote-pool", "beta.lobby-multi-search")
     }

@@ -310,4 +310,19 @@
     <sys:String x:Key="Log_MultiSearchLcuNotConnected">Multi-Search failed: LCU is not connected.</sys:String>
     <sys:String x:Key="Log_MultiSearchNotInChampSelect">Multi-Search failed: Not currently in Champ Select.</sys:String>
     <sys:String x:Key="Log_MultiSearchNoPlayers">Multi-Search failed: No teammate IDs found.</sys:String>
+
+    <sys:String x:Key="Str_DevBadge">Dev</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpTitle">Auto-convert to Simplified Chinese before sending</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpDesc">Applies locally offline to Single Send, Toggle Repeat, and Random Quote Pool before pasting into chat.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleTitle">Microsoft Bopomofo Trad/Simp One-Key Toggle</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">Non-intrusive focus-safe toggle for Microsoft Bopomofo Traditional/Simplified Chinese output.</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeTraditional">Traditional Chinese</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeSimplified">Simplified Chinese</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeUnknown">Not Detected</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleNowBtn">Toggle Now</sys:String>
+    <sys:String x:Key="Str_ZhuyinOnlyInLol">Only trigger when League client or game window is in foreground</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggled">Switched Microsoft Bopomofo output to [{0}].</sys:String>
+    <sys:String x:Key="Log_ZhuyinRegFail">Failed to register Bopomofo hotkey [{0}] (Win32 error {1}).</sys:String>
+    <sys:String x:Key="Log_ZhuyinNotConfigured">Compatible Microsoft Bopomofo setting not found. Toggle Trad/Simp manually once in Bopomofo settings first.</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggleFailed">Failed to toggle Bopomofo Trad/Simp mode: {0}</sys:String>
 </ResourceDictionary>

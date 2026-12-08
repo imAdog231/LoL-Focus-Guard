@@ -310,4 +310,19 @@
     <sys:String x:Key="Log_MultiSearchLcuNotConnected">멀티서치 실패: LCU에 연결되지 않았습니다.</sys:String>
     <sys:String x:Key="Log_MultiSearchNotInChampSelect">멀티서치 실패: 현재 챔피언 선택 중이 아닙니다.</sys:String>
     <sys:String x:Key="Log_MultiSearchNoPlayers">멀티서치 실패: 아군 ID를 찾을 수 없습니다.</sys:String>
+
+    <sys:String x:Key="Str_DevBadge">Dev</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpTitle">전송 전 중국어 간체로 자동 변환</sys:String>
+    <sys:String x:Key="Str_QuickChatAutoSimpDesc">단일, 반복 및 랜덤 문구 전송 전에 오프라인으로 변환합니다.</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleTitle">Microsoft 병음/주음 번체/간체 원키 전환</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleDesc">포커스를 빼앗지 않고 Microsoft 주음 입력기의 번체/간체 출력을 전환합니다.</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeTraditional">번체 중국어</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeSimplified">간체 중국어</sys:String>
+    <sys:String x:Key="Str_ZhuyinModeUnknown">감지 안 됨</sys:String>
+    <sys:String x:Key="Str_ZhuyinToggleNowBtn">지금 전환</sys:String>
+    <sys:String x:Key="Str_ZhuyinOnlyInLol">LoL 클라이언트 또는 게임 창이 포그라운드일 때만 트리거</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggled">Microsoft 주음 출력을 [{0}](으)로 전환했습니다.</sys:String>
+    <sys:String x:Key="Log_ZhuyinRegFail">주음 단축키 [{0}] 등록 실패 (Win32 오류 {1}).</sys:String>
+    <sys:String x:Key="Log_ZhuyinNotConfigured">호환되는 Microsoft 주음 설정을 찾을 수 없습니다. 설정에서 수동으로 한 번 전환하세요.</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggleFailed">주음 번체/간체 전환 실패: {0}</sys:String>
 </ResourceDictionary>

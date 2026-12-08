@@ -68,6 +68,7 @@ public partial class MainWindow : Window
     private readonly LcuService _lcuService;
     private readonly GameProcessMonitor _gameMonitor;
     private readonly QuickChatService _quickChatService;
+    private readonly ZhuyinTraditionalSimplifiedService _zhuyinService;
     private readonly UpdateCheckService _updateCheckService;
     private readonly TrayService _trayService;
     private readonly DispatcherTimer _postGameCountdownTimer;
@@ -173,6 +174,12 @@ public partial class MainWindow : Window
         SelectComboBoxByTag(MultiSearchProviderComboBox, _settings.MultiSearchProvider);
         SelectComboBoxByTag(MultiSearchRegionComboBox, _settings.MultiSearchRegion);
 
+        QuickChatAutoSimplifiedToggle.IsChecked = _settings.QuickChatAutoConvertSimplified;
+        ZhuyinToggleSwitch.IsChecked = _settings.ZhuyinToggleEnabled;
+        ZhuyinHotkeyComboBox.ItemsSource = ZhuyinTraditionalSimplifiedService.SupportedHotkeys;
+        ZhuyinHotkeyComboBox.SelectedItem = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey);
+        ZhuyinOnlyInLolToggle.IsChecked = _settings.ZhuyinToggleOnlyInLol;
+
         _gameDataService = new GameDataService();
         _gameDataService.LogEmitted += OnLogReceived;
         _gameDataService.GameDataUpdated += () => Dispatcher.BeginInvoke(RefreshGameDataPickers);
@@ -202,10 +209,17 @@ public partial class MainWindow : Window
         _quickChatService.LogEmitted += OnLogReceived;
         _quickChatService.RepeatStateChanged += (active, rule) =>
             Dispatcher.BeginInvoke(() => UpdateRepeatStatusUi(active, rule));
+
+        _zhuyinService = new ZhuyinTraditionalSimplifiedService(Dispatcher);
+        _zhuyinService.LogEmitted += OnLogReceived;
+        _zhuyinService.StateChanged += isSimp =>
+            Dispatcher.BeginInvoke(() => UpdateZhuyinStateUi(isSimp));
+
         SourceInitialized += (_, _) =>
         {
             ThemeService.ApplyWindowChrome(this);
             _quickChatService.AttachToWindow(this);
+            _zhuyinService.AttachToWindow(this);
             _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
             ApplyFriendHotkeyServices();
         };
@@ -220,7 +234,8 @@ public partial class MainWindow : Window
             IsEnabled = _settings.FocusGuardEnabled,
             IsPostGameExempt = () =>
                 _settings.PostGameExemptionEnabled &&
-                DateTime.UtcNow < _postGameExemptUntilUtc
+                DateTime.UtcNow < _postGameExemptUntilUtc,
+            IsInternalFocusRefreshActive = () => _zhuyinService.IsFocusRefreshing
         };
         _focusGuard.LogEmitted += OnLogReceived;
         _focusGuard.LolClientStatusChanged += OnLolClientStatusChanged;
@@ -1109,8 +1124,15 @@ public partial class MainWindow : Window
 
         bool randomPoolUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool);
         bool multiSearchUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.LobbyMultiSearch);
+        bool isChineseUi = LocalizationService.IsCurrentLanguageChinese;
+        bool zhuyinUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle) && isChineseUi;
+        bool autoSimpUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.QuickChatAutoSimplified) && isChineseUi;
+
         FriendRandomQuotePoolCard.Visibility = randomPoolUnlocked ? Visibility.Visible : Visibility.Collapsed;
         FriendMultiSearchCard.Visibility = multiSearchUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        DevZhuyinToggleCard.Visibility = zhuyinUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        DevAutoSimplifiedPanel.Visibility = autoSimpUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        RefreshZhuyinStateUi();
 
         ApplyFriendHotkeyServices();
     }
@@ -1118,6 +1140,12 @@ public partial class MainWindow : Window
     private void ApplyFriendHotkeyServices()
     {
         if (_quickChatService == null) return;
+
+        bool isChineseUi = LocalizationService.IsCurrentLanguageChinese;
+        bool zhuyinAllowed = FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle) && isChineseUi;
+        bool autoSimpAllowed = FeatureFlags.IsEnabled(FeatureFlagKeys.QuickChatAutoSimplified) && isChineseUi;
+
+        _quickChatService.AutoConvertToSimplified = autoSimpAllowed && _settings.QuickChatAutoConvertSimplified;
 
         _quickChatService.ApplyRandomQuotePoolConfiguration(
             _settings.QuickChatEnabled,
@@ -1132,6 +1160,51 @@ public partial class MainWindow : Window
             FeatureFlags.IsEnabled(FeatureFlagKeys.LobbyMultiSearch),
             _settings.MultiSearchHotkey,
             () => _ = ExecuteLobbyMultiSearchAsync());
+
+        _zhuyinService?.ApplyConfiguration(
+            zhuyinAllowed,
+            _settings.ZhuyinToggleEnabled,
+            _settings.ZhuyinToggleHotkey,
+            _settings.ZhuyinToggleOnlyInLol);
+    }
+
+    private void RefreshZhuyinStateUi()
+    {
+        if (ZhuyinCurrentStateText == null) return;
+        if (ZhuyinTraditionalSimplifiedService.TryGetCurrentState(out bool isSimp))
+        {
+            UpdateZhuyinStateUi(isSimp);
+        }
+        else
+        {
+            ZhuyinCurrentStateText.Text = LocalizationService.Get("Str_ZhuyinModeUnknown");
+        }
+    }
+
+    private void UpdateZhuyinStateUi(bool isSimplified)
+    {
+        if (ZhuyinCurrentStateText == null) return;
+        ZhuyinCurrentStateText.Text = LocalizationService.Get(
+            isSimplified ? "Str_ZhuyinModeSimplified" : "Str_ZhuyinModeTraditional");
+    }
+
+    private void OnDevChineseConfigChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+
+        _settings.QuickChatAutoConvertSimplified = QuickChatAutoSimplifiedToggle.IsChecked ?? false;
+        _settings.ZhuyinToggleEnabled = ZhuyinToggleSwitch.IsChecked ?? false;
+        _settings.ZhuyinToggleHotkey = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(
+            ZhuyinHotkeyComboBox.SelectedItem as string);
+        _settings.ZhuyinToggleOnlyInLol = ZhuyinOnlyInLolToggle.IsChecked ?? true;
+
+        _settingsService.Save(_settings);
+        ApplyFriendHotkeyServices();
+    }
+
+    private void OnZhuyinToggleNowClick(object sender, RoutedEventArgs e)
+    {
+        _zhuyinService.ToggleNow(bypassForegroundCheck: true);
     }
 
     private void RefreshRandomQuotesUi()
@@ -1555,6 +1628,10 @@ public partial class MainWindow : Window
             : "F8";
         RandomPoolChannelComboBox.SelectedIndex = _settings.QuickChatRandomPoolChannel == QuickChatChannel.All ? 1 : 0;
         RandomPoolAvoidRepeatCheck.IsChecked = _settings.QuickChatRandomAvoidRepeat;
+        QuickChatAutoSimplifiedToggle.IsChecked = _settings.QuickChatAutoConvertSimplified;
+        ZhuyinToggleSwitch.IsChecked = _settings.ZhuyinToggleEnabled;
+        ZhuyinHotkeyComboBox.SelectedItem = ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey);
+        ZhuyinOnlyInLolToggle.IsChecked = _settings.ZhuyinToggleOnlyInLol;
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
         _isInitializing = false;
@@ -1566,7 +1643,7 @@ public partial class MainWindow : Window
         _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
         _champSelectService.UpdateSettings(_settings);
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
-        ApplyFriendHotkeyServices();
+        RefreshChannelUi();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
         _trayService.RefreshLocalization();
 
@@ -1651,6 +1728,7 @@ public partial class MainWindow : Window
         }
 
         _postGameCountdownTimer.Stop();
+        _zhuyinService.Dispose();
         _quickChatService.Dispose();
         _focusGuard.Dispose();
         _gameMonitor.Dispose();

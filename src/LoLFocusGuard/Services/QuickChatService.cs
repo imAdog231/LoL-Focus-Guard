@@ -60,6 +60,8 @@ public sealed class QuickChatService : IDisposable
 
     private bool _disposed;
 
+    public bool AutoConvertToSimplified { get; set; }
+
     public bool IsRepeating
     {
         get
@@ -531,9 +533,12 @@ public sealed class QuickChatService : IDisposable
 
     private async Task SendQuickChatOnceAsync(QuickChatRule rule, bool logEach, CancellationToken ct)
     {
-        string finalText = rule.Channel == QuickChatChannel.All
-            ? $"/all {rule.Message}"
+        string outgoingMessage = AutoConvertToSimplified
+            ? ChineseConverter.ToSimplified(rule.Message)
             : rule.Message;
+        string finalText = rule.Channel == QuickChatChannel.All
+            ? $"/all {outgoingMessage}"
+            : outgoingMessage;
 
         await _dispatcher.InvokeAsync(() =>
         {
@@ -569,7 +574,7 @@ public sealed class QuickChatService : IDisposable
                 rule.Channel == QuickChatChannel.All ? "Str_ChannelAll" : "Str_ChannelTeam");
             LogEmitted?.Invoke(new LogEntry(
                 LogCategory.Chat,
-                LocalizationService.Format("Log_QuickChatSent", rule.KeyName, channelName, rule.Message)));
+                LocalizationService.Format("Log_QuickChatSent", rule.KeyName, channelName, outgoingMessage)));
         }
     }
 
