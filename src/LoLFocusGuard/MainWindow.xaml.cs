@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Security.Principal;
 using System.Threading.Tasks;
@@ -13,6 +14,7 @@ using LoLFocusGuard.Helpers;
 using LoLFocusGuard.Models;
 using LoLFocusGuard.Services;
 using LoLFocusGuard.Views;
+using Microsoft.Win32;
 
 namespace LoLFocusGuard;
 
@@ -1056,6 +1058,186 @@ public partial class MainWindow : Window
             _logs);
         FeedbackDialog dialog = new(diagnostics) { Owner = this };
         dialog.ShowDialog();
+    }
+
+    private void OnExportProfileClick(object sender, RoutedEventArgs e)
+    {
+        OpenExportDialog(ConfigModules.All);
+    }
+
+    private void OnExportChampListsClick(object sender, RoutedEventArgs e)
+    {
+        OpenExportDialog(ConfigModules.AramWishlist | ConfigModules.SpellRules);
+    }
+
+    private void OpenExportDialog(ConfigModules initialSelection)
+    {
+        ProfileTransferDialog dialog = ProfileTransferDialog.CreateExportDialog(_settings, initialSelection);
+        dialog.Owner = this;
+
+        if (dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.ExportedFilePath))
+        {
+            string fileName = Path.GetFileName(dialog.ExportedFilePath);
+            string moduleNames = FormatModuleList(dialog.SelectedModules);
+            AppendLog(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Log_ProfileExported", fileName, moduleNames)));
+
+            MessageBox.Show(
+                this,
+                LocalizationService.Format("Str_TransferExportSuccessBody", fileName, moduleNames),
+                LocalizationService.Get("Str_TransferExportSuccessTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+    }
+
+    private void OnImportProfileClick(object sender, RoutedEventArgs e)
+    {
+        var openDialog = new OpenFileDialog
+        {
+            Title = LocalizationService.Get("Str_TransferImportTitle"),
+            Filter = "JSON Profile (*.json)|*.json|All files (*.*)|*.*",
+            DefaultExt = ".json"
+        };
+
+        if (openDialog.ShowDialog(this) != true)
+            return;
+
+        if (!ConfigTransferService.TryLoadFromFile(
+                openDialog.FileName,
+                out ConfigTransferBundle? bundle,
+                out ConfigModules availableModules,
+                out string? error) || bundle == null)
+        {
+            string errMsg = error ?? "Unknown error";
+            AppendLog(new LogEntry(
+                LogCategory.Warn,
+                LocalizationService.Format("Log_ProfileImportFailed", errMsg)));
+
+            MessageBox.Show(
+                this,
+                LocalizationService.Format("Str_TransferImportInvalidBody", errMsg),
+                LocalizationService.Get("Str_TransferErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        string fileName = Path.GetFileName(openDialog.FileName);
+        ProfileTransferDialog dialog = ProfileTransferDialog.CreateImportDialog(
+            _settings,
+            bundle,
+            availableModules,
+            fileName);
+        dialog.Owner = this;
+
+        if (dialog.ShowDialog() == true && dialog.SelectedModules != ConfigModules.None)
+        {
+            ApplyImportedProfile(bundle, dialog.SelectedModules, dialog.ConflictStrategy, fileName);
+        }
+    }
+
+    private void ApplyImportedProfile(
+        ConfigTransferBundle bundle,
+        ConfigModules selectedModules,
+        ListConflictStrategy strategy,
+        string sourceFileName)
+    {
+        ConfigImportSummary summary = ConfigTransferService.ApplyImport(
+            _settings,
+            bundle,
+            selectedModules,
+            strategy);
+
+        if (summary.AppliedModules.HasFlag(ConfigModules.AppearanceSystem))
+        {
+            ThemeService.ApplyTheme(_settings.Theme);
+            LocalizationService.ApplyLanguage(_settings.Language);
+
+            if (!AutoLaunchService.ApplyAutoLaunchWithLol(
+                    _settings.AutoLaunchWithLolEnabled,
+                    _isAdminMode,
+                    out string? autoLaunchErr))
+            {
+                _settings.AutoLaunchWithLolEnabled = AutoLaunchService.IsAutoLaunchWithLolRegistered(_isAdminMode);
+                AppendLog(new LogEntry(
+                    LogCategory.Warn,
+                    LocalizationService.Format("Log_AutoLaunchFailed", autoLaunchErr ?? "Unknown error")));
+            }
+        }
+
+        _settingsService.Save(_settings);
+
+        _isInitializing = true;
+        SelectThemeInCombo(_settings.Theme);
+        SelectLanguageInCombo(_settings.Language ?? LocalizationService.CurrentLanguage);
+        FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
+        AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
+        DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
+        DelayValueText.Text = $"{DelaySlider.Value:0.0}s";
+        PostGameToggle.IsChecked = _settings.PostGameExemptionEnabled;
+        PostGameDurationSlider.Value = Math.Clamp(_settings.PostGameExemptionDurationSeconds, 5, 120);
+        PostGameDurationText.Text = $"{_settings.PostGameExemptionDurationSeconds}s";
+        AramSniperToggle.IsChecked = _settings.AramBenchSniperEnabled;
+        AutoSpellsToggle.IsChecked = _settings.AutoSummonerSpellsEnabled;
+        QuickChatToggle.IsChecked = _settings.QuickChatEnabled;
+        MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
+        AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
+        _isInitializing = false;
+
+        _focusGuard.IsEnabled = _settings.FocusGuardEnabled;
+        _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
+        _lcuService.AutoAcceptDelaySeconds = _settings.AutoAcceptDelaySeconds;
+        _champSelectService.UpdateSettings(_settings);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
+        _trayService.RefreshLocalization();
+
+        ApplyPrivilegeBadge();
+        RefreshConnectionStatusTexts();
+        RefreshSidebarSummary();
+        RefreshAramWishlistUi();
+        RefreshSpellRulesUi();
+        RefreshQuickChatRulesUi();
+        UpdateSelectedSpellChampionPreview();
+        UpdatePostGameCountdownUi();
+        RefreshUpdateBannerText();
+        UpdateRepeatStatusUi(_quickChatService.IsRepeating, _quickChatService.ActiveRepeatRule);
+
+        string moduleNames = FormatModuleList(summary.AppliedModules);
+        string strategyLabel = LocalizationService.Get(
+            strategy == ListConflictStrategy.Merge
+                ? "Str_TransferConflictMergeShort"
+                : "Str_TransferConflictOverwriteShort");
+
+        AppendLog(new LogEntry(
+            LogCategory.Info,
+            LocalizationService.Format("Log_ProfileImported", sourceFileName, moduleNames, strategyLabel)));
+
+        MessageBox.Show(
+            this,
+            LocalizationService.Format("Str_TransferImportSuccessBody", sourceFileName, moduleNames, strategyLabel),
+            LocalizationService.Get("Str_TransferImportSuccessTitle"),
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
+    private static string FormatModuleList(ConfigModules modules)
+    {
+        var names = new List<string>();
+        if (modules.HasFlag(ConfigModules.FocusQueue))
+            names.Add(LocalizationService.Get("Str_TransferModFocusTitle"));
+        if (modules.HasFlag(ConfigModules.AramWishlist))
+            names.Add(LocalizationService.Get("Str_TransferModAramTitle"));
+        if (modules.HasFlag(ConfigModules.SpellRules))
+            names.Add(LocalizationService.Get("Str_TransferModSpellsTitle"));
+        if (modules.HasFlag(ConfigModules.QuickChat))
+            names.Add(LocalizationService.Get("Str_TransferModQuickChatTitle"));
+        if (modules.HasFlag(ConfigModules.AppearanceSystem))
+            names.Add(LocalizationService.Get("Str_TransferModSystemTitle"));
+
+        return string.Join(", ", names);
     }
 
     public void RestoreWindowFromExternalWake()
