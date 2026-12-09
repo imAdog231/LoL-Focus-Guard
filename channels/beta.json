@@ -1,23 +1,23 @@
 {
   "channel": "beta",
-  "version": "2.8.4",
-  "tag": "v2.8.4-beta",
-  "publishedAtUtc": "2026-12-09T21:24:00Z",
-  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.8.4",
-  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.8.4/LoL-Focus-Guard-Beta-v2.8.4-beta-Admin.zip",
-  "sha256": "f7926df2f1dfe88363bad27aeae3229bd4c29b548cdad76717d48959306f7fbe",
-  "releaseNotes": "v2.8.4 Beta release: Opened Post-Game Auto-Report and Persistent Blacklist to all channels, separated Auto-Report Simplified Chinese IDs into a standalone Beta/Dev card, added Nailoong (all channels) and Ni-loong eye-care dark (Beta/Dev) themes, unified Profile Export/Import with aligned sidebar module hierarchy, and added Auto-Apply Immediately After Setting Changes.",
+  "version": "2.9.0",
+  "tag": "v2.9.0-beta",
+  "publishedAtUtc": "2026-12-09T22:56:00Z",
+  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.9.0",
+  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.9.0/LoL-Focus-Guard-Beta-v2.9.0-beta-Admin.zip",
+  "sha256": "8ef2c29c3d8243594ea0359acc6263b580efda5fb22b79df0f8e9e867fe3f768",
+  "releaseNotes": "v2.9.0 Beta release: Reordered Experimental Features above Other Features in sidebar navigation, simplified Other Features label in Profile Export/Import, localized Traditional/Simplified Chinese app header title, opened Post-Game Auto-Report & Blacklist to all channels, added Nailoong and Ni-loong eye-care dark themes, and added Auto-Apply Immediately After Setting Changes.",
   "releaseNotesI18n": {
-    "zh-TW": "v2.8.4 Beta 更新：結算自動舉報與小黑屋全面開放一般版使用、「遇到簡體 ID 自動檢舉」獨立為 Beta/Dev 專屬卡片、新增「奶龍（Nailoong）」與「尼龍 (Ni-loong)」護眼暗色主題（Beta/Dev 限定）、小黑屋與廁所環節完整整合至「系統設定」匯出／匯入並對齊左側導覽階層，以及新增「變更設定後直接立即套用」開關。",
-    "zh-CN": "v2.8.4 Beta 更新：结算自动举报与小黑屋全面开放正式版使用、“遇到简体 ID 自动举报”独立为 Beta/Dev 专属卡片、新增“奶龙（Nailoong）”与“尼龙 (Ni-loong)”护眼暗色主题（Beta/Dev 限定）、小黑屋与厕所环节完整整合至“系统设置”导出／导入并对齐左侧导航层级，以及新增“变更设置后直接立即应用”开关。",
-    "en-US": "v2.8.4 Beta release: Opened Post-Game Auto-Report and Persistent Blacklist to all channels, separated Auto-Report Simplified Chinese IDs into a standalone Beta/Dev card, added Nailoong (all channels) and Ni-loong eye-care dark (Beta/Dev) themes, unified Profile Export/Import with aligned sidebar module hierarchy, and added Auto-Apply Immediately After Setting Changes.",
-    "ja-JP": "v2.8.4 Beta 更新：試合後自動通報とブラックリストを全チャンネルに開放、簡体字 ID 自動通報を独立カード（Beta/Dev 限定）に分離、「Nailoong」および目に優しい「Ni-loong」ダークテーマ（Beta/Dev 限定）を追加、設定エクスポート／インポートの階層を左ナビ順に整理してブラックリスト・離席再接続を統合、設定変更後の自動即時適用トグルを追加しました。",
-    "ko-KR": "v2.8.4 Beta 업데이트: 게임 종료 자동 신고 및 블랙리스트를 모든 채널에 개방하고 간체자 ID 자동 신고를 독립 카드(Beta/Dev)로 분리했으며, Nailoong 및 눈 보호 다크 테마 Ni-loong(Beta/Dev)을 추가하고 블랙리스트·화장실 타임을 포함한 프로필 내보내기/가져오기 계층 정렬 및 설정 변경 후 즉시 자동 적용 스위치를 도입했습니다.",
-    "es-ES": "Actualización v2.8.4 Beta: Auto-reporte pospartida y Lista negra abiertos a todos los canales, detección de IDs en chino simplificado en tarjeta independiente (Beta/Dev), nuevos temas Nailoong y Ni-loong oscuro (Beta/Dev), exportación/importación unificada alineada con la barra lateral y opción de Aplicar automáticamente al cambiar ajustes.",
-    "de-DE": "v2.8.4 Beta-Update: Auto-Melden und Blacklist für alle Kanäle geöffnet, Auto-Melden vereinfachter chinesischer IDs als eigene Beta/Dev-Karte, neue Themes Nailoong und augenschonendes Dunkel-Design Ni-loong (Beta/Dev), vereinheitlichter Profil-Export/-Import gemäß Seitenleisten-Hierarchie und Option zum sofortigen automatischen Anwenden.",
-    "fr-FR": "Mise à jour v2.8.4 Bêta : Signalement auto et Liste noire ouverts à tous les canaux, détection des IDs chinois simplifié en carte dédiée (Bêta/Dev), nouveaux thèmes Nailoong et Ni-loong sombre anti-éblouissement (Bêta/Dev), export/import unifié aligné sur la barre latérale et option d'application automatique après modification.",
-    "vi-VN": "Cập nhật v2.8.4 Beta: Mở Tự động tố cáo & Danh sách đen cho mọi kênh, tách Tự động tố cáo ID tiếng Trung giản thể thành thẻ riêng (Beta/Dev), thêm giao diện Nailoong & Ni-loong tối dịu mắt (Beta/Dev), hợp nhất Xuất/Nhập cấu hình theo đúng thứ tự thanh bên và thêm nút Tự động áp dụng ngay sau khi đổi cài đặt.",
-    "th-TH": "อัปเดต v2.8.4 Beta: เปิดระบบรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง แยกการรายงาน ID ภาษาจีนตัวย่อเป็นการ์ดอิสระ (Beta/Dev) เพิ่มธีม Nailoong และธีมมืดถนอมสายตา Ni-loong (Beta/Dev) รวมการส่งออก/นำเข้าโปรไฟล์ให้ตรงลำดับแถบข้าง และเพิ่มสวิตช์ปรับใช้ทันทีหลังเปลี่ยนการตั้งค่า"
+    "zh-TW": "v2.9.0 Beta 更新：左側導覽將「實驗性功能」調換至「其他功能」上方、精簡「匯出設定檔」的「其他功能」標題、繁體中文左上角標題更新為「聯盟小助手」、結算自動舉報與小黑屋全面開放一般版、新增「奶龍」與「尼龍 (Ni-loong)」主題（Beta/Dev 限定），以及新增「變更設定後直接立即套用」開關。",
+    "zh-CN": "v2.9.0 Beta 更新：左侧导航将“实验性功能”调换至“其他功能”上方、精简“导出配置文件”的“其他功能”标题、简体中文左上角标题更新为“联盟小助手”、结算自动举报与小黑屋全面开放正式版、新增“奶龙”与“尼龙 (Ni-loong)”主题（Beta/Dev 限定），以及新增“变更设置后直接立即应用”开关。",
+    "en-US": "v2.9.0 Beta release: Reordered Experimental Features above Other Features in sidebar navigation, simplified Other Features label in Profile Export/Import, localized Traditional/Simplified Chinese app header title, opened Post-Game Auto-Report & Blacklist to all channels, added Nailoong and Ni-loong eye-care dark themes, and added Auto-Apply Immediately After Setting Changes.",
+    "ja-JP": "v2.9.0 Beta 更新：左ナビで「実験的機能」を「その他の機能」の上に配置し、プロファイル出力の「その他の機能」表記を簡潔化、中国語ヘッダータイトルをローカライズし、自動通報・ブラックリストの全チャンネル開放、新テーマ「Nailoong」「Ni-loong」（Beta/Dev 限定）、設定変更後の即時自動適用スイッチを追加しました。",
+    "ko-KR": "v2.9.0 Beta 업데이트: 좌측 탐색에서 '실험적 기능'을 '기타 기능' 위로 배치하고 프로필 내보내기의 '기타 기능' 제목을 간소화했으며, 중국어 상단 제목 현지화, 자동 신고·블랙리스트 전체 채널 개방, 'Nailoong' 및 'Ni-loong' 테마(Beta/Dev 전용), 설정 변경 후 즉시 자동 적용 스위치를 추가했습니다.",
+    "es-ES": "Actualización v2.9.0 Beta: Funciones experimentales movidas encima de Otras funciones en la barra lateral, título simplificado en Exportar perfil, título localizado en chino, Auto-reporte y Lista negra abiertos a todos los canales, temas Nailoong y Ni-loong (Beta/Dev), y Aplicar automáticamente al cambiar ajustes.",
+    "de-DE": "v2.9.0 Beta-Update: Experimentelle Funktionen in der Seitenleiste über Weitere Funktionen platziert, Bezeichnung beim Profil-Export vereinfacht, chinesischer App-Titel lokalisiert, Auto-Melden & Blacklist für alle Kanäle geöffnet, Themes Nailoong & Ni-loong (Beta/Dev) sowie sofortiges automatisches Anwenden hinzugefügt.",
+    "fr-FR": "Mise à jour v2.9.0 Bêta : Fonctions expérimentales placées au-dessus d'Autres fonctions dans la barre latérale, libellé simplifié dans l'export de profil, titre chinois localisé, Signalement auto et Liste noire ouverts à tous les canaux, thèmes Nailoong et Ni-loong (Bêta/Dev) et application automatique après modification.",
+    "vi-VN": "Cập nhật v2.9.0 Beta: Đưa Tính năng thử nghiệm lên trên Tính năng khác ở thanh bên, rút gọn nhãn Tính năng khác khi xuất cấu hình, bản địa hóa tiêu đề tiếng Trung, mở Tự động tố cáo & Danh sách đen cho mọi kênh, thêm giao diện Nailoong & Ni-loong (Beta/Dev) và nút Tự động áp dụng ngay.",
+    "th-TH": "อัปเดต v2.9.0 Beta: ย้ายฟีเจอร์ทดลองขึ้นเหนือฟีเจอร์อื่นในแถบข้าง ย่อชื่อฟีเจอร์อื่นในการส่งออกโปรไฟล์ แปลชื่อหัวเรื่องภาษาจีน เปิดรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง เพิ่มธีม Nailoong และ Ni-loong (Beta/Dev) พร้อมสวิตช์ปรับใช้ทันที"
   },
   "enabledFeatures": [
     "beta.postgame-honor-report",
@@ -33,71 +33,71 @@
     "dev.channel-matrix"
   ],
   "channelHighlights": [
-    "Post-Game Auto-Report & Persistent Blacklist now available across all channels",
-    "Standalone Auto-Report Simplified Chinese IDs card (Beta/Dev) & Auto-Apply System Settings toggle",
-    "New Nailoong theme (all channels) & Ni-loong low-glare dark theme (Beta/Dev)",
-    "Unified Profile Export/Import with Blacklist, Bathroom Break, and sidebar-aligned tree"
+    "Sidebar navigation reordered (Experimental Features above Other Features) & Other Features label simplified",
+    "Top-left header localized to 聯盟小助手 (zh-TW) / 联盟小助手 (zh-CN) with full backward compatibility",
+    "Post-Game Auto-Report & Persistent Blacklist open to all channels; Simplified Chinese IDs in standalone Beta/Dev card",
+    "New Nailoong & Ni-loong (Beta/Dev) themes, Auto-Apply System Settings toggle, and unified Profile Export/Import"
   ],
   "channelHighlightsI18n": {
     "zh-TW": [
-      "「結算自動舉報」與「小黑屋」全面開放一般版使用，左下角實驗功能狀態改採高對比橘色並置底",
-      "「遇到簡體 ID 自動檢舉」獨立為 Beta/Dev 專屬卡片；系統設定新增「變更設定後直接立即套用」開關",
-      "新增「奶龍（Nailoong）」主題（全通道）與「尼龍 (Ni-loong)」低眩光黃黑護眼主題（Beta/Dev 限定）",
-      "小黑屋與廁所環節整合至「系統設定」匯出／匯入，並對齊左側功能導覽階層順序"
+      "左側導覽將「實驗性功能」調換至「其他功能」上方，並精簡匯出清單「其他功能」標題",
+      "繁體中文左上角標題更新為「聯盟小助手」（既有執行檔、路徑與設定維持完全相容）",
+      "「結算自動舉報」與「小黑屋」開放全通道使用；「遇到簡體 ID 自動檢舉」獨立為 Beta/Dev 卡片",
+      "新增「奶龍」與「尼龍 (Ni-loong)」主題（Beta/Dev 限定）、變更設定直接立即套用開關與對齊匯出階層"
     ],
     "zh-CN": [
-      "“结算自动举报”与“小黑屋”全面开放正式版使用，左下角实验功能状态改用高对比橙色并置底",
-      "“遇到简体 ID 自动举报”独立为 Beta/Dev 专属卡片；系统设置新增“变更设置后直接立即应用”开关",
-      "新增“奶龙（Nailoong）”主题（全通道）与“尼龙 (Ni-loong)”低眩光黄黑护眼主题（Beta/Dev 限定）",
-      "小黑屋与厕所环节整合至“系统设置”导出／导入，并对齐左侧功能导航层级顺序"
+      "左侧导航将“实验性功能”调换至“其他功能”上方，并精简导出清单“其他功能”标题",
+      "简体中文左上角标题更新为“联盟小助手”（既有可执行文件、路径与设置保持完全兼容）",
+      "“结算自动举报”与“小黑屋”开放全通道使用；“遇到简体 ID 自动举报”独立为 Beta/Dev 卡片",
+      "新增“奶龙”与“尼龙 (Ni-loong)”主题（Beta/Dev 限定）、变更设置直接立即应用开关与对齐导出层级"
     ],
     "en-US": [
-      "Post-Game Auto-Report & Persistent Blacklist now available across all channels",
-      "Standalone Auto-Report Simplified Chinese IDs card (Beta/Dev) & Auto-Apply System Settings toggle",
-      "New Nailoong theme (all channels) & Ni-loong low-glare dark theme (Beta/Dev)",
-      "Unified Profile Export/Import with Blacklist, Bathroom Break, and sidebar-aligned tree"
+      "Sidebar navigation reordered (Experimental Features above Other Features) & Other Features label simplified",
+      "Top-left header localized to 聯盟小助手 (zh-TW) / 联盟小助手 (zh-CN) with full backward compatibility",
+      "Post-Game Auto-Report & Persistent Blacklist open to all channels; Simplified Chinese IDs in standalone Beta/Dev card",
+      "New Nailoong & Ni-loong (Beta/Dev) themes, Auto-Apply System Settings toggle, and unified Profile Export/Import"
     ],
     "ja-JP": [
-      "試合後自動通報とブラックリストを全チャンネルに開放し、左下実験機能表示をオレンジ色＆末尾配置へ統一",
-      "簡体字 ID 自動通報を独立カード（Beta/Dev 限定）に分離し、設定変更後の自動即時適用スイッチを追加",
-      "新テーマ「Nailoong」（全チャンネル）と低グレア暗色「Ni-loong」（Beta/Dev 限定）を追加",
-      "ブラックリストと離席再接続をプロファイルのエクスポート／インポートへ統合し、左ナビ順へ整理"
+      "左ナビで「実験的機能」を「その他の機能」の上に配置し、エクスポート一覧の表記を簡潔化",
+      "中国語（繁/簡）UI の左上タイトルをローカライズ（既存パスや設定互換性は維持）",
+      "自動通報・ブラックリストを全チャンネルに開放、簡体字 ID 自動通報を独立カード（Beta/Dev 限定）へ分離",
+      "新テーマ「Nailoong」「Ni-loong」（Beta/Dev 限定）、即時自動適用トグル、統一プロファイル入出力を追加"
     ],
     "ko-KR": [
-      "게임 종료 자동 신고 및 블랙리스트를 모든 채널에 개방하고 좌측 하단 실험 기능 색상을 주황색 및 맨 아래로 정렬",
-      "간체자 ID 자동 신고를 독립 카드(Beta/Dev)로 분리하고 설정 변경 후 즉시 자동 적용 스위치 추가",
-      "새 테마 'Nailoong'(전체 채널) 및 저눈부심 다크 테마 'Ni-loong'(Beta/Dev 전용) 추가",
-      "블랙리스트와 화장실 타임을 프로필 내보내기/가져오기에 통합하고 좌측 탐색 순서와 일치시킴"
+      "좌측 탐색에서 '실험적 기능'을 '기타 기능' 위로 배치하고 내보내기 목록의 '기타 기능' 제목 간소화",
+      "중국어(번체/간체) UI 상단 제목 현지화 (기존 실행 파일 및 설정 호환성 유지)",
+      "자동 신고·블랙리스트 전체 채널 개방 및 간체자 ID 자동 신고 독립 카드(Beta/Dev 전용) 분리",
+      "'Nailoong' 및 'Ni-loong'(Beta/Dev) 테마, 설정 변경 즉시 자동 적용 스위치 및 통합 프로필 내보내기/가져오기"
     ],
     "es-ES": [
-      "Auto-reporte pospartida y Lista negra abiertos a todos los canales; estado experimental en naranja al final",
-      "Tarjeta independiente de IDs en chino simplificado (Beta/Dev) y botón Aplicar automáticamente al cambiar ajustes",
-      "Nuevos temas Nailoong (todos los canales) y Ni-loong oscuro de bajo deslumbramiento (Beta/Dev)",
-      "Exportación/importación unificada con Lista negra, Pausa al baño y jerarquía alineada con la barra lateral"
+      "Barra lateral reordenada (Funciones experimentales arriba de Otras funciones) y etiqueta simplificada",
+      "Título superior localizado en chino tradicional y simplificado manteniendo compatibilidad completa",
+      "Auto-reporte y Lista negra abiertos a todos los canales; IDs en chino simplificado en tarjeta Beta/Dev",
+      "Temas Nailoong y Ni-loong (Beta/Dev), Aplicar automáticamente al cambiar ajustes y exportación unificada"
     ],
     "de-DE": [
-      "Auto-Melden und Blacklist für alle Kanäle geöffnet; experimenteller Status unten links in Orange am Ende",
-      "Eigenständige Karte für vereinfachte chinesische IDs (Beta/Dev) & Option für sofortiges Auto-Anwenden",
-      "Neue Themes Nailoong (alle Kanäle) & augenschonendes Dunkel-Design Ni-loong (Beta/Dev)",
-      "Vereinheitlichter Profil-Export/-Import inkl. Blacklist, Toilettenpause und angepasster Seitenleisten-Struktur"
+      "Seitenleiste neu sortiert (Experimentelle über Weitere Funktionen) & Export-Titel vereinfacht",
+      "App-Titel oben links für Chinesisch lokalisiert bei voller Abwärtskompatibilität",
+      "Auto-Melden & Blacklist für alle Kanäle geöffnet; vereinfachte chinesische IDs als eigene Beta/Dev-Karte",
+      "Neue Themes Nailoong & Ni-loong (Beta/Dev), sofortiges Auto-Anwenden & vereinheitlichter Profil-Transfer"
     ],
     "fr-FR": [
-      "Signalement auto et Liste noire ouverts à tous les canaux ; statut expérimental en orange en fin de liste",
-      "Carte dédiée pour les IDs chinois simplifié (Bêta/Dev) & bouton d'application automatique des paramètres",
-      "Nouveaux thèmes Nailoong (tous canaux) & Ni-loong sombre anti-éblouissement (Bêta/Dev)",
-      "Export/import unifié incluant Liste noire, Pause toilettes et hiérarchie alignée sur la barre latérale"
+      "Barre latérale réorganisée (Fonctions expérimentales au-dessus d'Autres fonctions) et libellé simplifié",
+      "Titre supérieur localisé en chinois traditionnel/simplifié avec compatibilité complète conservée",
+      "Signalement auto et Liste noire ouverts à tous les canaux ; IDs chinois simplifié en carte dédiée Bêta/Dev",
+      "Thèmes Nailoong & Ni-loong (Bêta/Dev), application auto des paramètres et export/import de profil unifié"
     ],
     "vi-VN": [
-      "Mở Tự động tố cáo & Danh sách đen cho mọi kênh; trạng thái thử nghiệm chuyển màu cam ở cuối danh sách",
-      "Tách thẻ Tự động tố cáo ID tiếng Trung giản thể (Beta/Dev) & thêm nút Tự động áp dụng sau khi đổi cài đặt",
-      "Thêm giao diện Nailoong (mọi kênh) & giao diện tối dịu mắt Ni-loong (chỉ Beta/Dev)",
-      "Hợp nhất Xuất/Nhập Danh sách đen & Tạm rời đi vệ sinh vào Cài đặt hệ thống theo đúng cây điều hướng"
+      "Đưa Tính năng thử nghiệm lên trên Tính năng khác và rút gọn nhãn trong hộp thoại xuất cấu hình",
+      "Bản địa hóa tiêu đề góc trên bên trái cho tiếng Trung phồn/giản thể, giữ nguyên tương thích",
+      "Mở Tự động tố cáo & Danh sách đen cho mọi kênh; tách ID tiếng Trung giản thể thành thẻ Beta/Dev riêng",
+      "Thêm giao diện Nailoong & Ni-loong (Beta/Dev), nút Tự động áp dụng và Xuất/Nhập cấu hình thống nhất"
     ],
     "th-TH": [
-      "เปิดระบบรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง พร้อมจัดสีส้มและเรียงฟีเจอร์ทดลองไว้ท้ายสุด",
-      "แยกการ์ดรายงาน ID จีนตัวย่อ (Beta/Dev) และเพิ่มสวิตช์ปรับใช้ทันทีหลังเปลี่ยนการตั้งค่า",
-      "เพิ่มธีม Nailoong (ทุกช่องทาง) และธีมมืดถนอมสายตา Ni-loong (เฉพาะ Beta/Dev)",
-      "รวมการส่งออก/นำเข้าบัญชีดำและโหมดพักเข้าห้องน้ำไว้ในการตั้งค่าระบบตามลำดับแถบข้าง"
+      "ย้ายฟีเจอร์ทดลองขึ้นเหนือฟีเจอร์อื่นในแถบข้าง และย่อชื่อฟีเจอร์อื่นในหน้าส่งออกโปรไฟล์",
+      "แปลชื่อหัวเรื่องมุมซ้ายบนสำหรับภาษาจีนตัวเต็ม/ตัวย่อ โดยคงความเข้ากันได้เดิมทั้งหมด",
+      "เปิดรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง แยก ID จีนตัวย่อเป็นการ์ด Beta/Dev อิสระ",
+      "เพิ่มธีม Nailoong และ Ni-loong (Beta/Dev) สวิตช์ปรับใช้ทันที และการส่งออก/นำเข้าโปรไฟล์แบบรวม"
     ]
   }
 }

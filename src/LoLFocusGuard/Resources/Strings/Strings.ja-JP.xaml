@@ -613,7 +613,7 @@
     <sys:String x:Key="Str_BlacklistSelfTag">自分</sys:String>
     <sys:String x:Key="Log_BlacklistAdded">[{0}] をブラックリストに追加しました。</sys:String>
     <sys:String x:Key="Log_BlacklistUpdated">ブラックリスト [{0}] を更新しました。</sys:String>
-    <sys:String x:Key="Str_TransferModOtherTitle">その他の機能（トイレ休憩）</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">その他の機能</sys:String>
     <sys:String x:Key="Str_TransferModOtherDesc">トイレ休憩の有効化、再接続カウントダウン秒数、グローバルホットキー設定。</sys:String>
     <sys:String x:Key="Str_TransferBlacklistCount">{0} 件</sys:String>
     <sys:String x:Key="Str_TransferModHonorReportDesc">試合後の自動高評価設定、自動通報ルール（チーム／チャンピオン／簡体字ID）とブラックリスト。</sys:String>

@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <sys:String x:Key="Str_AppTitle">LoL AFK2Ready</sys:String>
+    <sys:String x:Key="Str_AppTitle">联盟小助手</sys:String>
     <sys:String x:Key="Str_Subtitle">纯外部防抢焦点与原图层还原引擎，内置 LCU 自动接受与大乱斗抢英雄辅助</sys:String>
     <sys:String x:Key="Str_ModeAdmin">管理员模式</sys:String>
     <sys:String x:Key="Str_ModeStandard">标准模式</sys:String>
@@ -613,7 +613,7 @@
     <sys:String x:Key="Str_BlacklistSelfTag">自己</sys:String>
     <sys:String x:Key="Log_BlacklistAdded">已将 [{0}] 加入小黑屋。</sys:String>
     <sys:String x:Key="Log_BlacklistUpdated">已更新小黑屋成员 [{0}] 的原因与备注。</sys:String>
-    <sys:String x:Key="Str_TransferModOtherTitle">其他功能（厕所环节）</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">其他功能</sys:String>
     <sys:String x:Key="Str_TransferModOtherDesc">厕所环节开关、重连倒计时秒数与全局快捷键绑定。</sys:String>
     <sys:String x:Key="Str_TransferBlacklistCount">共 {0} 笔</sys:String>
     <sys:String x:Key="Str_TransferModHonorReportDesc">结算自动点赞设置、自动举报规则（阵营／指定英雄／简体 ID）与小黑屋清单。</sys:String>

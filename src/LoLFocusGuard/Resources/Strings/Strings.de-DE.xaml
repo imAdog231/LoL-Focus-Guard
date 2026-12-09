@@ -613,7 +613,7 @@
     <sys:String x:Key="Str_BlacklistSelfTag">Ich</sys:String>
     <sys:String x:Key="Log_BlacklistAdded">[{0}] zur Blacklist hinzugefügt.</sys:String>
     <sys:String x:Key="Log_BlacklistUpdated">Blacklist-Eintrag für [{0}] aktualisiert.</sys:String>
-    <sys:String x:Key="Str_TransferModOtherTitle">Weitere Funktionen (Toilettenpause)</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">Weitere Funktionen</sys:String>
     <sys:String x:Key="Str_TransferModOtherDesc">Toilettenpause-Schalter, Reconnect-Countdown in Sekunden und globale Tastenkombination.</sys:String>
     <sys:String x:Key="Str_TransferBlacklistCount">{0} Einträge</sys:String>
     <sys:String x:Key="Str_TransferModHonorReportDesc">Auto-Ehrung nach dem Spiel, Auto-Melde-Regeln (Teams, Champions, vereinfachte chinesische IDs) und Blacklist.</sys:String>

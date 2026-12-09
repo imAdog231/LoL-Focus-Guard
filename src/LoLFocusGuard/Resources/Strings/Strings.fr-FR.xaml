@@ -613,7 +613,7 @@
     <sys:String x:Key="Str_BlacklistSelfTag">Moi</sys:String>
     <sys:String x:Key="Log_BlacklistAdded">[{0}] ajouté à la liste noire.</sys:String>
     <sys:String x:Key="Log_BlacklistUpdated">Entrée de liste noire mise à jour pour [{0}].</sys:String>
-    <sys:String x:Key="Str_TransferModOtherTitle">Autres fonctions (Pause toilettes)</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">Autres fonctions</sys:String>
     <sys:String x:Key="Str_TransferModOtherDesc">Activation Pause toilettes, délai de reconnexion en secondes et raccourci global.</sys:String>
     <sys:String x:Key="Str_TransferBlacklistCount">{0} entrées</sys:String>
     <sys:String x:Key="Str_TransferModHonorReportDesc">Paramètres d'auto-honneur, règles de signalement automatique (équipes, champions, IDs chinois simplifiés) et liste noire.</sys:String>

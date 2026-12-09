@@ -613,7 +613,7 @@
     <sys:String x:Key="Str_BlacklistSelfTag">Self</sys:String>
     <sys:String x:Key="Log_BlacklistAdded">Added [{0}] to Blacklist.</sys:String>
     <sys:String x:Key="Log_BlacklistUpdated">Updated Blacklist entry for [{0}].</sys:String>
-    <sys:String x:Key="Str_TransferModOtherTitle">Other Features (Bathroom Break)</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">Other Features</sys:String>
     <sys:String x:Key="Str_TransferModOtherDesc">Bathroom Break toggle, reconnect countdown seconds, and global hotkey binding.</sys:String>
     <sys:String x:Key="Str_TransferBlacklistCount">{0} entries</sys:String>
     <sys:String x:Key="Str_TransferModHonorReportDesc">Post-game auto-honor settings, auto-report rules (teams, champions, Simplified Chinese IDs), and Blacklist.</sys:String>

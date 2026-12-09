@@ -613,7 +613,7 @@
     <sys:String x:Key="Str_BlacklistSelfTag">본인</sys:String>
     <sys:String x:Key="Log_BlacklistAdded">[{0}]님을 블랙리스트에 추가했습니다.</sys:String>
     <sys:String x:Key="Log_BlacklistUpdated">블랙리스트 [{0}] 항목을 업데이트했습니다.</sys:String>
-    <sys:String x:Key="Str_TransferModOtherTitle">기타 기능 (화장실 타임)</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">기타 기능</sys:String>
     <sys:String x:Key="Str_TransferModOtherDesc">화장실 타임 켜기/끄기, 재접속 카운트다운 초 및 전역 단축키 설정.</sys:String>
     <sys:String x:Key="Str_TransferBlacklistCount">총 {0}명</sys:String>
     <sys:String x:Key="Str_TransferModHonorReportDesc">게임 종료 후 자동 칭찬 설정, 자동 신고 규칙(진영/지정 챔피언/간체자 ID) 및 블랙리스트.</sys:String>
