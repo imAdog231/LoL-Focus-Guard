@@ -88,6 +88,7 @@ internal static class Win32Api
     internal const uint MOD_NOREPEAT = 0x4000;
     internal const uint INPUT_KEYBOARD = 1;
     internal const uint KEYEVENTF_KEYUP = 0x0002;
+    internal const uint KEYEVENTF_UNICODE = 0x0004;
     internal const uint KEYEVENTF_SCANCODE = 0x0008;
 
     internal const ushort SC_ENTER = 0x1C;

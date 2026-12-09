@@ -629,13 +629,8 @@ public sealed class QuickChatService : IDisposable
             string finalText = BuildFinalChatText(rule, out _);
             bool clipboardReady = await SetClipboardTextAsync(finalText);
             if (!clipboardReady)
-            {
-                LogEmitted?.Invoke(new LogEntry(
-                    LogCategory.Warn,
-                    $"[QuickChat] Clipboard write failed before repeat loop [{rule.KeyName}]."));
-                StopRepeat("clipboard error");
-                return;
-            }
+                LogEmitted?.Invoke(new LogEntry(LogCategory.Warn,
+                    $"[QuickChat] Clipboard unavailable before repeat loop [{rule.KeyName}]; using Unicode input fallback."));
             await Task.Delay(15, ct);
 
             while (!ct.IsCancellationRequested)
@@ -651,7 +646,7 @@ public sealed class QuickChatService : IDisposable
                 {
                     try
                     {
-                        sentOk = await SendPreparedChatKeysAsync(target, ct);
+                        sentOk = await SendPreparedChatKeysAsync(target, finalText, clipboardReady, ct);
                     }
                     finally
                     {
@@ -1022,7 +1017,11 @@ public sealed class QuickChatService : IDisposable
         return true;
     }
 
-    private async Task<bool> SendPreparedChatKeysAsync(ForegroundGameInfo target, CancellationToken ct)
+    private async Task<bool> SendPreparedChatKeysAsync(
+        ForegroundGameInfo target,
+        string text,
+        bool clipboardReady,
+        CancellationToken ct)
     {
         bool chatAlreadyOpen = _inGameChatOpen && _lastTrackedGameHwnd == target.Hwnd;
 
@@ -1040,27 +1039,35 @@ public sealed class QuickChatService : IDisposable
             await Task.Delay(25, ct);
         }
 
-        // 2. Split Ctrl+V events with realistic hold/release timing
-        if (!SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: false) }, "Paste:CtrlDown", target))
-            return false;
-        await Task.Delay(25, ct);
-
-        if (!SendInputsChecked(new[] { CreateScanInput(SC_V, keyUp: false) }, "Paste:VDown", target))
+        // 2. Paste from the clipboard when available. Clipboard managers can keep
+        // the clipboard open indefinitely, so use Unicode keyboard input instead.
+        if (clipboardReady)
         {
-            SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target);
+            if (!SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: false) }, "Paste:CtrlDown", target))
+                return false;
+            await Task.Delay(25, ct);
+
+            if (!SendInputsChecked(new[] { CreateScanInput(SC_V, keyUp: false) }, "Paste:VDown", target))
+            {
+                SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target);
+                return false;
+            }
+            await Task.Delay(25, ct);
+
+            if (!SendInputsChecked(new[] { CreateScanInput(SC_V, keyUp: true) }, "Paste:VUp", target))
+            {
+                SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target);
+                return false;
+            }
+            await Task.Delay(25, ct);
+
+            if (!SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUp", target))
+                return false;
+        }
+        else if (!await SendUnicodeTextAsync(text, target, ct))
+        {
             return false;
         }
-        await Task.Delay(25, ct);
-
-        if (!SendInputsChecked(new[] { CreateScanInput(SC_V, keyUp: true) }, "Paste:VUp", target))
-        {
-            SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target);
-            return false;
-        }
-        await Task.Delay(25, ct);
-
-        if (!SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUp", target))
-            return false;
 
         await Task.Delay(100, ct);
 
@@ -1072,20 +1079,38 @@ public sealed class QuickChatService : IDisposable
         return true;
     }
 
+    private async Task<bool> SendUnicodeTextAsync(string text, ForegroundGameInfo target, CancellationToken ct)
+    {
+        foreach (char character in text)
+        {
+            if (character == '\r' || character == '\n')
+                continue;
+
+            INPUT[] inputs =
+            {
+                CreateUnicodeInput(character, keyUp: false),
+                CreateUnicodeInput(character, keyUp: true)
+            };
+
+            if (!SendInputsChecked(inputs, "UnicodeText", target))
+                return false;
+
+            await Task.Delay(4, ct);
+        }
+
+        return true;
+    }
+
     private async Task<bool> SendQuickChatOnceAsync(QuickChatRule rule, ForegroundGameInfo target, bool logEach, CancellationToken ct)
     {
         string finalText = BuildFinalChatText(rule, out string outgoingMessage);
         bool clipboardOk = await SetClipboardTextAsync(finalText);
         if (!clipboardOk)
-        {
-            LogEmitted?.Invoke(new LogEntry(
-                LogCategory.Warn,
-                $"[QuickChat] Clipboard write failed [{rule.KeyName}]."));
-            return false;
-        }
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn,
+                $"[QuickChat] Clipboard unavailable [{rule.KeyName}]; using Unicode input fallback."));
 
         await Task.Delay(15, ct);
-        bool sentOk = await SendPreparedChatKeysAsync(target, ct);
+        bool sentOk = await SendPreparedChatKeysAsync(target, finalText, clipboardOk, ct);
         if (!sentOk)
             return false;
 
@@ -1113,6 +1138,25 @@ public sealed class QuickChatService : IDisposable
                     wVk = 0,
                     wScan = scanCode,
                     dwFlags = KEYEVENTF_SCANCODE | (keyUp ? KEYEVENTF_KEYUP : 0),
+                    time = 0,
+                    dwExtraInfo = SelfInjectedExtraInfo
+                }
+            }
+        };
+    }
+
+    private static INPUT CreateUnicodeInput(char character, bool keyUp)
+    {
+        return new INPUT
+        {
+            type = INPUT_KEYBOARD,
+            U = new InputUnion
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = 0,
+                    wScan = character,
+                    dwFlags = KEYEVENTF_UNICODE | (keyUp ? KEYEVENTF_KEYUP : 0),
                     time = 0,
                     dwExtraInfo = SelfInjectedExtraInfo
                 }
