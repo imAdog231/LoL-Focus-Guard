@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,24 +12,55 @@ namespace LoLFocusGuard.Views;
 
 public partial class ChampionPickerDialog : Window
 {
-    private sealed class ChampionTileItem
+    private sealed class ChampionTileItem : INotifyPropertyChanged
     {
+        private bool _isSelected;
+
         public ChampionInfo Champion { get; init; } = new();
         public string Name => Champion.Name;
         public string Initials => string.IsNullOrWhiteSpace(Champion.Name)
             ? "?"
             : Champion.Name[..1].ToUpperInvariant();
         public ImageSource? Icon { get; init; }
+        public bool IsAlreadyAdded { get; init; }
+
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set
+            {
+                if (_isSelected == value) return;
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedBadgeVisibility)));
+            }
+        }
+
+        public Visibility SelectedBadgeVisibility => _isSelected ? Visibility.Visible : Visibility.Collapsed;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
     }
 
     private readonly GameDataService _gameDataService;
     private readonly IReadOnlyList<ChampionInfo> _allChampions;
     private readonly HashSet<int> _priorityChampionIds;
+    private readonly HashSet<int> _existingChampionIds;
+    private readonly bool _multiSelect;
+    private readonly int? _maxSelectionCount;
+    private readonly List<ChampionInfo> _selectedChampionsInOrder = new();
+    private readonly HashSet<int> _selectedChampionIds = new();
+    private readonly List<ChampionTileItem> _currentTiles = new();
     private string _selectedRole = "all";
 
     public ChampionInfo? SelectedChampion { get; private set; }
+    public IReadOnlyList<ChampionInfo> SelectedChampions => _selectedChampionsInOrder;
 
-    public ChampionPickerDialog(GameDataService gameDataService, IReadOnlyList<int>? priorityChampionIds = null)
+    public ChampionPickerDialog(
+        GameDataService gameDataService,
+        IReadOnlyList<int>? priorityChampionIds = null,
+        bool multiSelect = false,
+        IEnumerable<int>? existingChampionIds = null,
+        int? maxSelectionCount = null)
     {
         InitializeComponent();
         SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(this);
@@ -37,6 +69,17 @@ public partial class ChampionPickerDialog : Window
         _priorityChampionIds = priorityChampionIds != null
             ? new HashSet<int>(priorityChampionIds)
             : new HashSet<int>();
+        _multiSelect = multiSelect;
+        _existingChampionIds = existingChampionIds != null
+            ? new HashSet<int>(existingChampionIds)
+            : new HashSet<int>();
+        _maxSelectionCount = maxSelectionCount;
+
+        if (_multiSelect)
+        {
+            MultiSelectFooter.Visibility = Visibility.Visible;
+            RefreshMultiSelectFooter();
+        }
 
         Loaded += (_, _) => SearchBox.Focus();
         ApplyFilter();
@@ -84,26 +127,101 @@ public partial class ChampionPickerDialog : Window
             filtered = filtered.OrderByDescending(c => _priorityChampionIds.Contains(c.Id));
         }
 
-        List<ChampionTileItem> tiles = filtered
-            .Select(c => new ChampionTileItem
+        _currentTiles.Clear();
+        foreach (ChampionInfo c in filtered)
+        {
+            _currentTiles.Add(new ChampionTileItem
             {
                 Champion = c,
-                Icon = _gameDataService.GetChampionIcon(c.Id)
-            })
-            .ToList();
+                Icon = _gameDataService.GetChampionIcon(c.Id),
+                IsAlreadyAdded = _existingChampionIds.Contains(c.Id),
+                IsSelected = _selectedChampionIds.Contains(c.Id)
+            });
+        }
 
-        ChampionGrid.ItemsSource = tiles;
-        EmptyStateText.Visibility = tiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ChampionGrid.ItemsSource = null;
+        ChampionGrid.ItemsSource = _currentTiles;
+        EmptyStateText.Visibility = _currentTiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnChampionTileClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChampionInfo champ)
+        if (sender is not Button btn || btn.Tag is not ChampionTileItem tile)
+            return;
+
+        if (tile.IsAlreadyAdded)
         {
-            SelectedChampion = champ;
+            if (_multiSelect)
+            {
+                SelectionStatusText.Text = LocalizationService.Get("Str_ChampAlreadyInListHint");
+            }
+            return;
+        }
+
+        if (!_multiSelect)
+        {
+            SelectedChampion = tile.Champion;
             DialogResult = true;
             Close();
+            return;
         }
+
+        int champId = tile.Champion.Id;
+        if (_selectedChampionIds.Contains(champId))
+        {
+            _selectedChampionIds.Remove(champId);
+            _selectedChampionsInOrder.RemoveAll(c => c.Id == champId);
+            tile.IsSelected = false;
+        }
+        else
+        {
+            if (_maxSelectionCount.HasValue && _selectedChampionsInOrder.Count >= _maxSelectionCount.Value)
+            {
+                RefreshMultiSelectFooter();
+                return;
+            }
+
+            _selectedChampionIds.Add(champId);
+            _selectedChampionsInOrder.Add(tile.Champion);
+            tile.IsSelected = true;
+        }
+
+        RefreshMultiSelectFooter();
+    }
+
+    private void RefreshMultiSelectFooter()
+    {
+        if (!_multiSelect) return;
+
+        int count = _selectedChampionsInOrder.Count;
+        SelectionStatusText.Text = _maxSelectionCount.HasValue
+            ? LocalizationService.Format("Str_PickerSelectedCountMax", count, _maxSelectionCount.Value)
+            : LocalizationService.Format("Str_PickerSelectedCount", count);
+
+        ClearSelectionButton.IsEnabled = count > 0;
+        ConfirmAddButton.IsEnabled = count > 0;
+        ConfirmAddButton.Content = count > 0
+            ? LocalizationService.Format("Str_AddSelectedWithCount", count)
+            : LocalizationService.Get("Str_AddSelected");
+    }
+
+    private void OnClearSelectionClick(object sender, RoutedEventArgs e)
+    {
+        _selectedChampionIds.Clear();
+        _selectedChampionsInOrder.Clear();
+        foreach (ChampionTileItem tile in _currentTiles)
+        {
+            tile.IsSelected = false;
+        }
+        RefreshMultiSelectFooter();
+    }
+
+    private void OnConfirmMultiSelectClick(object sender, RoutedEventArgs e)
+    {
+        if (_selectedChampionsInOrder.Count == 0) return;
+        SelectedChampion = _selectedChampionsInOrder[0];
+        DialogResult = true;
+        Close();
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e)

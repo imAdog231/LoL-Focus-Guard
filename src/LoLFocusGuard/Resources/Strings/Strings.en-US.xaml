@@ -481,4 +481,12 @@
     <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Due to Windows UIPI privilege isolation, Standard mode may not intercept hotkeys or apply Trad/Simp switching inside an elevated League of Legends game window. Please run as Administrator (Admin edition).</sys:String>
     <sys:String x:Key="Log_ZhuyinToggledTarget">Microsoft Bopomofo output mode switched to: {0} (Target: {1})</sys:String>
 
+    <sys:String x:Key="Str_ChampAlreadyAdded">Added</sys:String>
+    <sys:String x:Key="Str_ChampAlreadyInListHint">This champion is already in the list</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCount">Selected: {0}</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCountMax">Selected: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_AddSelected">Add Selected</sys:String>
+    <sys:String x:Key="Str_AddSelectedWithCount">Add Selected ({0})</sys:String>
+    <sys:String x:Key="Str_ClearSelection">Clear Selection</sys:String>
+
 </ResourceDictionary>

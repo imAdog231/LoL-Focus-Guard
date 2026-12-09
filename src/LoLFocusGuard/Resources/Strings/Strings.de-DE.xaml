@@ -481,4 +481,12 @@
     <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Wegen der Windows-UIPI-Isolation kann der Standardmodus Hotkeys im erhöhten LoL-Spielfenster ggf. nicht abfangen. Bitte als Administrator ausführen (Admin-Edition).</sys:String>
     <sys:String x:Key="Log_ZhuyinToggledTarget">Microsoft Bopomofo-Ausgabemodus gewechselt zu: {0} (Ziel: {1})</sys:String>
 
+    <sys:String x:Key="Str_ChampAlreadyAdded">Hinzugefügt</sys:String>
+    <sys:String x:Key="Str_ChampAlreadyInListHint">Dieser Champion ist bereits in der Liste</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCount">Ausgewählt: {0}</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCountMax">Ausgewählt: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_AddSelected">Auswahl hinzufügen</sys:String>
+    <sys:String x:Key="Str_AddSelectedWithCount">Hinzufügen ({0})</sys:String>
+    <sys:String x:Key="Str_ClearSelection">Auswahl aufheben</sys:String>
+
 </ResourceDictionary>

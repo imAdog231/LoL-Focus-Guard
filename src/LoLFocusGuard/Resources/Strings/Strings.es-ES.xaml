@@ -481,4 +481,12 @@
     <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Por el aislamiento UIPI de Windows, el modo estándar puede no interceptar atajos dentro de la ventana de LoL con privilegios elevados. Ejecuta como administrador (edición Admin).</sys:String>
     <sys:String x:Key="Log_ZhuyinToggledTarget">Modo de salida Microsoft Bopomofo cambiado a: {0} (Destino: {1})</sys:String>
 
+    <sys:String x:Key="Str_ChampAlreadyAdded">Añadido</sys:String>
+    <sys:String x:Key="Str_ChampAlreadyInListHint">Este campeón ya está en la lista</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCount">Seleccionados: {0}</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCountMax">Seleccionados: {0} / {1}</sys:String>
+    <sys:String x:Key="Str_AddSelected">Añadir selección</sys:String>
+    <sys:String x:Key="Str_AddSelectedWithCount">Añadir ({0})</sys:String>
+    <sys:String x:Key="Str_ClearSelection">Limpiar selección</sys:String>
+
 </ResourceDictionary>

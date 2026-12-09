@@ -481,4 +481,12 @@
     <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Windows UIPI の制限により、標準権限では高権限で動作する LoL 試合ウィンドウ内でホットキーを検知・適用できない場合があります。管理者として実行（Admin 版）してください。</sys:String>
     <sys:String x:Key="Log_ZhuyinToggledTarget">Microsoft 注音入力モードを切り替えました：{0}（対象：{1}）</sys:String>
 
+    <sys:String x:Key="Str_ChampAlreadyAdded">追加済</sys:String>
+    <sys:String x:Key="Str_ChampAlreadyInListHint">このチャンピオンは既にリストにあります</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCount">{0} 体選択中</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCountMax">{0} / {1} 体選択中</sys:String>
+    <sys:String x:Key="Str_AddSelected">まとめて追加</sys:String>
+    <sys:String x:Key="Str_AddSelectedWithCount">まとめて追加（{0}）</sys:String>
+    <sys:String x:Key="Str_ClearSelection">選択解除</sys:String>
+
 </ResourceDictionary>

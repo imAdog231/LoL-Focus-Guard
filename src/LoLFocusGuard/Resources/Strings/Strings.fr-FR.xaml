@@ -481,4 +481,12 @@
     <sys:String x:Key="Str_ZhuyinAdminNoticeBody">En raison de l'isolation UIPI de Windows, le mode standard peut ne pas intercepter les raccourcis dans la fenêtre de jeu LoL élevée. Veuillez exécuter en tant qu'administrateur (édition Admin).</sys:String>
     <sys:String x:Key="Log_ZhuyinToggledTarget">Mode de sortie Microsoft Bopomofo basculé vers : {0} (Cible : {1})</sys:String>
 
+    <sys:String x:Key="Str_ChampAlreadyAdded">Ajouté</sys:String>
+    <sys:String x:Key="Str_ChampAlreadyInListHint">Ce champion est déjà dans la liste</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCount">Sélectionnés : {0}</sys:String>
+    <sys:String x:Key="Str_PickerSelectedCountMax">Sélectionnés : {0} / {1}</sys:String>
+    <sys:String x:Key="Str_AddSelected">Ajouter la sélection</sys:String>
+    <sys:String x:Key="Str_AddSelectedWithCount">Ajouter ({0})</sys:String>
+    <sys:String x:Key="Str_ClearSelection">Effacer la sélection</sys:String>
+
 </ResourceDictionary>

@@ -746,24 +746,45 @@ public partial class MainWindow : Window
     {
         if (_settings.AutoBanChampionIds.Count >= 3) return;
 
-        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
-        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        int remainingSlots = Math.Max(0, 3 - _settings.AutoBanChampionIds.Count);
+        ChampionPickerDialog picker = new(
+            _gameDataService,
+            multiSelect: true,
+            existingChampionIds: _settings.AutoBanChampionIds,
+            maxSelectionCount: remainingSlots)
+        { Owner = this };
+
+        if (picker.ShowDialog() == true && picker.SelectedChampions.Count > 0)
         {
-            int cid = picker.SelectedChampion.Id;
-            if (_settings.AutoHoverChampionIds.Contains(cid))
+            bool changed = false;
+            var conflictedNames = new List<string>();
+            foreach (ChampionInfo champ in picker.SelectedChampions)
+            {
+                if (_settings.AutoBanChampionIds.Count >= 3) break;
+                if (_settings.AutoHoverChampionIds.Contains(champ.Id))
+                {
+                    conflictedNames.Add(champ.Name);
+                    continue;
+                }
+                if (!_settings.AutoBanChampionIds.Contains(champ.Id))
+                {
+                    _settings.AutoBanChampionIds.Add(champ.Id);
+                    changed = true;
+                }
+            }
+
+            if (conflictedNames.Count > 0)
             {
                 MessageBox.Show(
                     this,
-                    LocalizationService.Format("Str_AutoBanConflictWithHover", picker.SelectedChampion.Name),
+                    LocalizationService.Format("Str_AutoBanConflictWithHover", string.Join(", ", conflictedNames)),
                     LocalizationService.Get("Str_AutoBanTitle"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
-                return;
             }
 
-            if (!_settings.AutoBanChampionIds.Contains(cid))
+            if (changed)
             {
-                _settings.AutoBanChampionIds.Add(cid);
                 SaveAndSyncAutomationSettings();
                 RefreshAutoBanUi();
             }
@@ -850,24 +871,45 @@ public partial class MainWindow : Window
     {
         if (_settings.AutoHoverChampionIds.Count >= 3) return;
 
-        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
-        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        int remainingSlots = Math.Max(0, 3 - _settings.AutoHoverChampionIds.Count);
+        ChampionPickerDialog picker = new(
+            _gameDataService,
+            multiSelect: true,
+            existingChampionIds: _settings.AutoHoverChampionIds,
+            maxSelectionCount: remainingSlots)
+        { Owner = this };
+
+        if (picker.ShowDialog() == true && picker.SelectedChampions.Count > 0)
         {
-            int cid = picker.SelectedChampion.Id;
-            if (_settings.AutoBanChampionIds.Contains(cid))
+            bool changed = false;
+            var conflictedNames = new List<string>();
+            foreach (ChampionInfo champ in picker.SelectedChampions)
+            {
+                if (_settings.AutoHoverChampionIds.Count >= 3) break;
+                if (_settings.AutoBanChampionIds.Contains(champ.Id))
+                {
+                    conflictedNames.Add(champ.Name);
+                    continue;
+                }
+                if (!_settings.AutoHoverChampionIds.Contains(champ.Id))
+                {
+                    _settings.AutoHoverChampionIds.Add(champ.Id);
+                    changed = true;
+                }
+            }
+
+            if (conflictedNames.Count > 0)
             {
                 MessageBox.Show(
                     this,
-                    LocalizationService.Format("Str_AutoHoverConflictWithBan", picker.SelectedChampion.Name),
+                    LocalizationService.Format("Str_AutoHoverConflictWithBan", string.Join(", ", conflictedNames)),
                     LocalizationService.Get("Str_AutoHoverTitle"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
-                return;
             }
 
-            if (!_settings.AutoHoverChampionIds.Contains(cid))
+            if (changed)
             {
-                _settings.AutoHoverChampionIds.Add(cid);
                 SaveAndSyncAutomationSettings();
                 RefreshAutoHoverUi();
             }
@@ -1012,12 +1054,26 @@ public partial class MainWindow : Window
 
     private void OnPickAramChampionClick(object sender, RoutedEventArgs e)
     {
-        ChampionPickerDialog picker = new(_gameDataService) { Owner = this };
-        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        ChampionPickerDialog picker = new(
+            _gameDataService,
+            multiSelect: true,
+            existingChampionIds: _settings.AramWishlistChampionIds)
+        { Owner = this };
+
+        if (picker.ShowDialog() == true && picker.SelectedChampions.Count > 0)
         {
-            if (!_settings.AramWishlistChampionIds.Contains(picker.SelectedChampion.Id))
+            bool changed = false;
+            foreach (ChampionInfo champ in picker.SelectedChampions)
             {
-                _settings.AramWishlistChampionIds.Add(picker.SelectedChampion.Id);
+                if (!_settings.AramWishlistChampionIds.Contains(champ.Id))
+                {
+                    _settings.AramWishlistChampionIds.Add(champ.Id);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
                 SaveAndSyncAutomationSettings();
                 RefreshAramWishlistUi();
             }
@@ -2017,12 +2073,27 @@ public partial class MainWindow : Window
     private async void OnPickAutoReportChampionClick(object sender, RoutedEventArgs e)
     {
         List<int> enemyIds = await _lcuService.FetchCurrentGameEnemyChampionsAsync();
-        ChampionPickerDialog picker = new(_gameDataService, enemyIds) { Owner = this };
-        if (picker.ShowDialog() == true && picker.SelectedChampion != null)
+        ChampionPickerDialog picker = new(
+            _gameDataService,
+            priorityChampionIds: enemyIds,
+            multiSelect: true,
+            existingChampionIds: _settings.AutoReportChampionIds)
+        { Owner = this };
+
+        if (picker.ShowDialog() == true && picker.SelectedChampions.Count > 0)
         {
-            if (!_settings.AutoReportChampionIds.Contains(picker.SelectedChampion.Id))
+            bool changed = false;
+            foreach (ChampionInfo champ in picker.SelectedChampions)
             {
-                _settings.AutoReportChampionIds.Add(picker.SelectedChampion.Id);
+                if (!_settings.AutoReportChampionIds.Contains(champ.Id))
+                {
+                    _settings.AutoReportChampionIds.Add(champ.Id);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
                 _settingsService.Save(_settings);
                 SyncLcuHonorReportSettings();
                 RefreshAutoReportChampionsUi();
