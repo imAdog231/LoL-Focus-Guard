@@ -45,6 +45,9 @@ public sealed class FocusGuardService : IDisposable
     private uint _lastCalmZCheckTick;
     private uint _lastFailLogTick;
     private uint _lastAllowLogTick;
+    private const uint BlockCooldownMs = 900;
+    private uint _blockCooldownUntilTick;
+    private IntPtr _blockCooldownHwnd = IntPtr.Zero;
 
     private bool _lastLolDetectedState;
     private bool _disposed;
@@ -234,6 +237,26 @@ public sealed class FocusGuardService : IDisposable
                unchecked((int)(_userClickGraceUntilTick - now)) > 0;
     }
 
+    private bool IsWithinBlockCooldown(IntPtr hwnd, uint now)
+    {
+        return hwnd != IntPtr.Zero &&
+               hwnd == _blockCooldownHwnd &&
+               _blockCooldownUntilTick != 0 &&
+               unchecked((int)(_blockCooldownUntilTick - now)) > 0;
+    }
+
+    private void StartBlockCooldown(IntPtr hwnd, uint now)
+    {
+        _blockCooldownHwnd = hwnd;
+        _blockCooldownUntilTick = unchecked(now + BlockCooldownMs);
+    }
+
+    private void ClearBlockCooldown()
+    {
+        _blockCooldownHwnd = IntPtr.Zero;
+        _blockCooldownUntilTick = 0;
+    }
+
     public void NotifyLcuTransition(string transitionLabel, int guardWindowMs = 1800)
     {
         if (_disposed) return;
@@ -308,6 +331,7 @@ public sealed class FocusGuardService : IDisposable
                     _userAllowedLol = true;
                     _userClickGraceUntilTick = unchecked(now + 1500);
                     _savedAnchorsAboveLol.Clear();
+                    ClearBlockCooldown();
                 }
             }
             catch
@@ -432,6 +456,7 @@ public sealed class FocusGuardService : IDisposable
                 _userAllowedLol = true;
                 _userClickGraceUntilTick = unchecked(now + 1500);
                 _savedAnchorsAboveLol.Clear();
+                ClearBlockCooldown();
             }
         }
 
@@ -566,9 +591,13 @@ public sealed class FocusGuardService : IDisposable
                 _userAllowedLol = true;
                 _userClickGraceUntilTick = unchecked(now + 1500);
                 _savedAnchorsAboveLol.Clear();
+                ClearBlockCooldown();
                 return;
             }
         }
+
+        if (IsWithinBlockCooldown(_lolHwnd, now))
+            return;
 
         IntPtr anchor = GetBestAnchorWindow();
         bool aboveAnchor = (anchor != IntPtr.Zero) && IsWindowAbove(_lolHwnd, anchor);
@@ -579,6 +608,10 @@ public sealed class FocusGuardService : IDisposable
         {
             bool restoreFocus = GetRootWindow(GetForegroundWindow()) == _lolHwnd;
             bool pushed = PushLolToOriginalLayer(_lolHwnd, restoreFocus, out IntPtr usedAnchor, out int err);
+            if (pushed)
+            {
+                StartBlockCooldown(_lolHwnd, now);
+            }
             if (unchecked(now - _lastZLogTick) >= 2000)
             {
                 _lastZLogTick = now;
@@ -681,19 +714,21 @@ public sealed class FocusGuardService : IDisposable
             {
                 _userAllowedLol = true;
                 _savedAnchorsAboveLol.Clear();
+                ClearBlockCooldown();
                 string reason = humanRetryUnlock ? "retry-click unlock"
                               : fromLolClick ? "direct click"
                               : fromTaskbar ? "taskbar click"
                               : "Alt+Tab/Win switch";
                 EmitLog(LogCategory.Allow, LocalizationService.Format("Log_UserAllow", reason));
             }
-            else
+            else if (!IsWithinBlockCooldown(root, now))
             {
                 _userAllowedLol = false;
                 _lastBlockTick = now;
                 bool pushed = PushLolToOriginalLayer(root, true, out IntPtr usedAnchor, out int err);
                 if (pushed)
                 {
+                    StartBlockCooldown(root, now);
                     string fgProc = GetProcessName(_lastNormalHwnd);
                     string anchorProc = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : fgProc;
                     string ctx = GetPopupPolicyContext?.Invoke() ?? string.Empty;
