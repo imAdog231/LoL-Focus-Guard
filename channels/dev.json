@@ -5,7 +5,7 @@
   "publishedAtUtc": "2026-12-09T20:43:00Z",
   "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.7.0-dev",
   "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.7.0-dev/LoL-Focus-Guard-Dev-v2.7.0-dev-Admin.zip",
-  "sha256": "0c2402a1410c486fd37b1610edbbc97e1da25ab5703992ca231639ed233bbaab",
+  "sha256": "b44b443e98b8e5db99375d329cfab1c06b458467b49662afbca9369c132ccfc9",
   "releaseNotes": "v2.7.0 Pre-release: Added Other Features tab & Bathroom Break timed reconnect (45s / F6 / Run Now), isolated settings under %AppData%\\LoL-AFK2Ready\\ with safe merge, and enhanced Auto-Report with Ally/Enemy filters, Select All, Random category, and Simplified Chinese ID auto-report.",
   "releaseNotesI18n": {
     "zh-TW": "v2.7.0 搶先體驗更新：新增「其他功能」分頁與「廁所環節」自動暫離／定時重連（預設 45 秒、F6 快捷鍵與立即執行按鈕）、設定檔獨立至 %AppData%\\LoL-AFK2Ready\\ 並採逐欄位安全合併，以及強化自動舉報（我方／敵方陣營過濾、全選與 Ctrl+A、隨機原因、遇到簡體 ID 自動檢舉）。",
