@@ -301,6 +301,10 @@ public sealed class LcuService : IDisposable
                     if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
                         mapMode = mGmEl.GetString() ?? string.Empty;
                 }
+                if (mapId == 0 && gd.TryGetProperty("mapId", out JsonElement gdMapEl))
+                    gdMapEl.TryGetInt32(out mapId);
+                if (mapId == 0 && gd.TryGetProperty("queue", out JsonElement qMapObj) && qMapObj.TryGetProperty("mapId", out JsonElement qMapEl))
+                    qMapEl.TryGetInt32(out mapId);
 
                 string gameDataMode = gd.TryGetProperty("gameMode", out JsonElement gdGmEl)
                     ? gdGmEl.GetString() ?? string.Empty

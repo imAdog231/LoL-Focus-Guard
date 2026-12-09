@@ -184,6 +184,32 @@
                             Margin="8,0,0,0"
                             FontSize="11.5"
                             Click="OnRestartUxClick" />
+
+                    <!-- Global Save & Apply Status + Action (Top Bar) -->
+                    <Border Background="{DynamicResource BgSurface}"
+                            BorderBrush="{DynamicResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="10,4"
+                            Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="ChampSyncStatusText"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0"
+                                       MaxWidth="150"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                            <Button x:Name="ChampSaveApplyButton"
+                                    Content="{DynamicResource Str_SaveAndApplyNow}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Padding="10,5"
+                                    FontSize="11.5"
+                                    Click="OnSaveAndApplyChampSettingsClick" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
@@ -891,39 +917,16 @@
                             </Grid>
                         </Border>
 
-                        <!-- Champ Select Local Yellow System Chat Notification + Save & Apply -->
+                        <!-- Champ Select Local Yellow System Chat Notification -->
                         <Border Style="{StaticResource GlassCardBorderStyle}"
                                 Padding="14,10"
                                 Margin="0,0,0,12">
-                            <StackPanel>
-                                <CheckBox x:Name="ChampSelectLocalChatNotifyToggle"
-                                          Content="{DynamicResource Str_ChampSelectLocalChatNotify}"
-                                          Foreground="{DynamicResource TextPrimary}"
-                                          FontSize="12.5"
-                                          Checked="OnSettingChanged"
-                                          Unchecked="OnSettingChanged" />
-                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,10,0,10" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="12" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="ChampSyncStatusText"
-                                               Grid.Column="0"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource TextSecondary}"
-                                               VerticalAlignment="Center"
-                                               TextWrapping="Wrap" />
-                                    <Button x:Name="ChampSaveApplyButton"
-                                            Grid.Column="2"
-                                            Content="{DynamicResource Str_SaveAndApplyNow}"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            MinWidth="140"
-                                            Click="OnSaveAndApplyChampSettingsClick" />
-                                </Grid>
-                            </StackPanel>
+                            <CheckBox x:Name="ChampSelectLocalChatNotifyToggle"
+                                      Content="{DynamicResource Str_ChampSelectLocalChatNotify}"
+                                      Foreground="{DynamicResource TextPrimary}"
+                                      FontSize="12.5"
+                                      Checked="OnSettingChanged"
+                                      Unchecked="OnSettingChanged" />
                         </Border>
 
                         <!-- Section 1: ARAM -->

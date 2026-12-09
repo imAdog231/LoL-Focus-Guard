@@ -304,11 +304,10 @@ public sealed class ChampSelectService
         }
 
         // 2. Champion -> Summoner Spells Auto-Switch (ARAM vs. Summoner's Rift)
-        bool isAramMode = (_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
-                          (string.IsNullOrEmpty(_sessionGameMode) && benchEnabled);
+        bool isAramMode = benchEnabled || (_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase);
         if (isAramMode)
         {
-            if (aramSpellsEnabled && myChampId > 0)
+            if (aramSpellsEnabled && (myChampId > 0 || aramDefaultEnabled))
             {
                 await TryApplyAramSummonerSpellsAsync(
                     client,
@@ -947,6 +946,10 @@ public sealed class ChampSelectService
                     if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
                         mapMode = mGmEl.GetString() ?? string.Empty;
                 }
+                if (mapId == 0 && gd.TryGetProperty("mapId", out JsonElement gdMapEl))
+                    gdMapEl.TryGetInt32(out mapId);
+                if (mapId == 0 && gd.TryGetProperty("queue", out JsonElement qMapObj) && qMapObj.TryGetProperty("mapId", out JsonElement qMapEl))
+                    qMapEl.TryGetInt32(out mapId);
 
                 string gameDataMode = gd.TryGetProperty("gameMode", out JsonElement gdGmEl)
                     ? gdGmEl.GetString() ?? string.Empty
@@ -967,7 +970,6 @@ public sealed class ChampSelectService
                 if (!string.IsNullOrWhiteSpace(queueMode)) return queueMode;
                 if (!string.IsNullOrWhiteSpace(mapMode)) return mapMode;
                 if (!string.IsNullOrWhiteSpace(gameDataMode)) return gameDataMode;
-                if (queueId == 0) return "CLASSIC";
             }
         }
         catch
@@ -1119,7 +1121,7 @@ public sealed class ChampSelectService
         if (_spellPatchRetryCount >= 3) return;
 
         DateTime now = DateTime.UtcNow;
-        if ((now - _lastSpellPatchUtc).TotalMilliseconds < 1200) return;
+        if ((now - _lastSpellPatchUtc).TotalMilliseconds < 800) return;
 
         _lastSpellPatchUtc = now;
         _spellPatchRetryCount++;
@@ -1133,7 +1135,7 @@ public sealed class ChampSelectService
         using StringContent content = new(payload, Encoding.UTF8, "application/json");
         using HttpResponseMessage patchResp = await client.PatchAsync("/lol-champ-select/v1/session/my-selection", content, ct);
 
-        string champName = _gameData.GetChampionName(myChampId);
+        string champName = myChampId > 0 ? _gameData.GetChampionName(myChampId) : "ARAM Default";
         string dName = _gameData.GetSpellName(targetSpell1);
         string fName = _gameData.GetSpellName(targetSpell2);
 
