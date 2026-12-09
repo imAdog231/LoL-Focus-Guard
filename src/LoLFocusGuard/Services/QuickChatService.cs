@@ -37,7 +37,7 @@ public sealed class QuickChatService : IDisposable
     private const int MultiSearchHotkeyId = 0x4C61;
     private static readonly IntPtr SelfInjectedExtraInfo = new(0x4C4F4C51);
 
-    public const int MinRepeatIntervalMs = 300;
+    public const int MinRepeatIntervalMs = 100;
     public const int MaxRepeatIntervalMs = 10000;
 
     private sealed class BoundHotkeyEntry

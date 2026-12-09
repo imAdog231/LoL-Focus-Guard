@@ -2109,7 +2109,7 @@
                                                      HorizontalContentAlignment="Center"
                                                      Text="500"
                                                      Style="{DynamicResource DarkTextBoxStyle}" />
-                                            <TextBlock Text="ms (≥300)" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                            <TextBlock Text="ms (≥100)" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="6,0,0,0" />
                                         </StackPanel>
                                     </WrapPanel>
 
