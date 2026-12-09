@@ -474,4 +474,7 @@
     <sys:String x:Key="ChatNotify_SpellUpdated">Beschwörerzauber für {0} auf [{1}] [{2}] aktualisiert</sys:String>
     <sys:String x:Key="Log_SpellFailedDetail">Zauberwechsel für {0} fehlgeschlagen (HTTP {1}): {2}</sys:String>
 
+    <sys:String x:Key="Str_RemoveWithCount">Entfernen ({0})</sys:String>
+    <sys:String x:Key="Str_DeleteRuleWithCount">Regeln löschen ({0})</sys:String>
+
 </ResourceDictionary>

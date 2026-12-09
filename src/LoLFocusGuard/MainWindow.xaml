@@ -949,16 +949,13 @@
                                     <ListBox x:Name="AramWishlistBox"
                                              Grid.Column="0"
                                              Height="155"
+                                             SelectionMode="Extended"
+                                             ItemContainerStyle="{StaticResource SelectableListItemStyle}"
+                                             SelectionChanged="OnChampListSelectionChanged"
                                              Background="{DynamicResource BgInput}"
                                              BorderBrush="{DynamicResource BorderSubtle}"
                                              BorderThickness="1"
                                              Foreground="{DynamicResource TextPrimary}">
-                                        <ListBox.ItemContainerStyle>
-                                            <Style TargetType="ListBoxItem">
-                                                <Setter Property="Padding" Value="8,5" />
-                                                <Setter Property="Margin" Value="2,1" />
-                                            </Style>
-                                        </ListBox.ItemContainerStyle>
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -989,9 +986,9 @@
 
                                     <StackPanel Grid.Column="2" VerticalAlignment="Top" MinWidth="128">
                                         <Button Content="{DynamicResource Str_PickChampion}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,8" Click="OnPickAramChampionClick" />
-                                        <Button Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramUpClick" />
-                                        <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramDownClick" />
-                                        <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAramClick" />
+                                        <Button x:Name="AramMoveUpButton" Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramUpClick" />
+                                        <Button x:Name="AramMoveDownButton" Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAramDownClick" />
+                                        <Button x:Name="AramRemoveButton" Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAramClick" />
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -1201,16 +1198,13 @@
                                     <ListBox x:Name="AramSpellRulesListBox"
                                              Grid.Column="0"
                                              Height="135"
+                                             SelectionMode="Extended"
+                                             ItemContainerStyle="{StaticResource SelectableListItemStyle}"
+                                             SelectionChanged="OnChampListSelectionChanged"
                                              Background="{DynamicResource BgInput}"
                                              BorderBrush="{DynamicResource BorderSubtle}"
                                              BorderThickness="1"
                                              Foreground="{DynamicResource TextPrimary}">
-                                        <ListBox.ItemContainerStyle>
-                                            <Style TargetType="ListBoxItem">
-                                                <Setter Property="Padding" Value="8,5" />
-                                                <Setter Property="Margin" Value="2,1" />
-                                            </Style>
-                                        </ListBox.ItemContainerStyle>
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <Grid>
@@ -1247,7 +1241,8 @@
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
-                                    <Button Grid.Column="2"
+                                    <Button x:Name="DeleteAramSpellRuleButton"
+                                            Grid.Column="2"
                                             Content="{DynamicResource Str_DeleteRule}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             MinWidth="128"
@@ -1305,16 +1300,13 @@
                                     <ListBox x:Name="AutoBanListBox"
                                              Grid.Column="0"
                                              Height="104"
+                                             SelectionMode="Extended"
+                                             ItemContainerStyle="{StaticResource SelectableListItemStyle}"
+                                             SelectionChanged="OnChampListSelectionChanged"
                                              Background="{DynamicResource BgInput}"
                                              BorderBrush="{DynamicResource BorderSubtle}"
                                              BorderThickness="1"
                                              Foreground="{DynamicResource TextPrimary}">
-                                        <ListBox.ItemContainerStyle>
-                                            <Style TargetType="ListBoxItem">
-                                                <Setter Property="Padding" Value="8,4" />
-                                                <Setter Property="Margin" Value="2,1" />
-                                            </Style>
-                                        </ListBox.ItemContainerStyle>
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1329,9 +1321,9 @@
                                     </ListBox>
                                     <StackPanel Grid.Column="2" VerticalAlignment="Top" MinWidth="128">
                                         <Button x:Name="AddAutoBanButton" Content="{DynamicResource Str_PickChampion}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" Click="OnPickAutoBanChampionClick" />
-                                        <Button Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoBanUpClick" />
-                                        <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoBanDownClick" />
-                                        <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoBanClick" />
+                                        <Button x:Name="AutoBanMoveUpButton" Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoBanUpClick" />
+                                        <Button x:Name="AutoBanMoveDownButton" Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoBanDownClick" />
+                                        <Button x:Name="AutoBanRemoveButton" Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoBanClick" />
                                     </StackPanel>
                                 </Grid>
 
@@ -1441,16 +1433,13 @@
                                     <ListBox x:Name="AutoHoverListBox"
                                              Grid.Column="0"
                                              Height="104"
+                                             SelectionMode="Extended"
+                                             ItemContainerStyle="{StaticResource SelectableListItemStyle}"
+                                             SelectionChanged="OnChampListSelectionChanged"
                                              Background="{DynamicResource BgInput}"
                                              BorderBrush="{DynamicResource BorderSubtle}"
                                              BorderThickness="1"
                                              Foreground="{DynamicResource TextPrimary}">
-                                        <ListBox.ItemContainerStyle>
-                                            <Style TargetType="ListBoxItem">
-                                                <Setter Property="Padding" Value="8,4" />
-                                                <Setter Property="Margin" Value="2,1" />
-                                            </Style>
-                                        </ListBox.ItemContainerStyle>
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1465,9 +1454,9 @@
                                     </ListBox>
                                     <StackPanel Grid.Column="2" VerticalAlignment="Top" MinWidth="128">
                                         <Button x:Name="AddAutoHoverButton" Content="{DynamicResource Str_PickChampion}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" Click="OnPickAutoHoverChampionClick" />
-                                        <Button Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoHoverUpClick" />
-                                        <Button Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoHoverDownClick" />
-                                        <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoHoverClick" />
+                                        <Button x:Name="AutoHoverMoveUpButton" Content="{DynamicResource Str_MoveUp}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoHoverUpClick" />
+                                        <Button x:Name="AutoHoverMoveDownButton" Content="{DynamicResource Str_MoveDown}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="OnMoveAutoHoverDownClick" />
+                                        <Button x:Name="AutoHoverRemoveButton" Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoHoverClick" />
                                     </StackPanel>
                                 </Grid>
 
@@ -1670,16 +1659,13 @@
                                     <ListBox x:Name="SpellRulesListBox"
                                              Grid.Column="0"
                                              Height="145"
+                                             SelectionMode="Extended"
+                                             ItemContainerStyle="{StaticResource SelectableListItemStyle}"
+                                             SelectionChanged="OnChampListSelectionChanged"
                                              Background="{DynamicResource BgInput}"
                                              BorderBrush="{DynamicResource BorderSubtle}"
                                              BorderThickness="1"
                                              Foreground="{DynamicResource TextPrimary}">
-                                        <ListBox.ItemContainerStyle>
-                                            <Style TargetType="ListBoxItem">
-                                                <Setter Property="Padding" Value="8,5" />
-                                                <Setter Property="Margin" Value="2,1" />
-                                            </Style>
-                                        </ListBox.ItemContainerStyle>
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <Grid>
@@ -1716,7 +1702,8 @@
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
-                                    <Button Grid.Column="2"
+                                    <Button x:Name="DeleteSpellRuleButton"
+                                            Grid.Column="2"
                                             Content="{DynamicResource Str_DeleteRule}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             MinWidth="128"

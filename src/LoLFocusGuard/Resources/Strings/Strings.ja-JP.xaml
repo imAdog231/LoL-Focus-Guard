@@ -474,4 +474,7 @@
     <sys:String x:Key="ChatNotify_SpellUpdated">{0} のサモナースペルを [{1}] [{2}] に更新しました</sys:String>
     <sys:String x:Key="Log_SpellFailedDetail">{0} のサモナースペル切替に失敗しました (HTTP {1})：{2}</sys:String>
 
+    <sys:String x:Key="Str_RemoveWithCount">削除（{0}）</sys:String>
+    <sys:String x:Key="Str_DeleteRuleWithCount">ルール削除（{0}）</sys:String>
+
 </ResourceDictionary>

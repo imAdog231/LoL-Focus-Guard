@@ -474,4 +474,7 @@
     <sys:String x:Key="ChatNotify_SpellUpdated">Hechizos de {0} actualizados a [{1}] [{2}]</sys:String>
     <sys:String x:Key="Log_SpellFailedDetail">Error al cambiar hechizos de {0} (HTTP {1}): {2}</sys:String>
 
+    <sys:String x:Key="Str_RemoveWithCount">Quitar ({0})</sys:String>
+    <sys:String x:Key="Str_DeleteRuleWithCount">Eliminar reglas ({0})</sys:String>
+
 </ResourceDictionary>

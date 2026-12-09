@@ -474,4 +474,7 @@
     <sys:String x:Key="ChatNotify_SpellUpdated">Sorts d'invocateur de {0} mis à jour vers [{1}] [{2}]</sys:String>
     <sys:String x:Key="Log_SpellFailedDetail">Échec du changement de sorts pour {0} (HTTP {1}) : {2}</sys:String>
 
+    <sys:String x:Key="Str_RemoveWithCount">Retirer ({0})</sys:String>
+    <sys:String x:Key="Str_DeleteRuleWithCount">Supprimer ({0})</sys:String>
+
 </ResourceDictionary>

@@ -474,4 +474,7 @@
     <sys:String x:Key="ChatNotify_SpellUpdated">{0} 的召唤师技能已更新为 [{1}] [{2}]</sys:String>
     <sys:String x:Key="Log_SpellFailedDetail">切换 {0} 的召唤师技能失败（HTTP {1}）：{2}</sys:String>
 
+    <sys:String x:Key="Str_RemoveWithCount">移除（{0}）</sys:String>
+    <sys:String x:Key="Str_DeleteRuleWithCount">删除规则（{0}）</sys:String>
+
 </ResourceDictionary>

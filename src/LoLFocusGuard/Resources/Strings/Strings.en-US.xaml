@@ -474,4 +474,7 @@
     <sys:String x:Key="ChatNotify_SpellUpdated">Summoner spells for {0} updated to [{1}] [{2}]</sys:String>
     <sys:String x:Key="Log_SpellFailedDetail">Failed to switch summoner spells for {0} (HTTP {1}): {2}</sys:String>
 
+    <sys:String x:Key="Str_RemoveWithCount">Remove ({0})</sys:String>
+    <sys:String x:Key="Str_DeleteRuleWithCount">Delete Rules ({0})</sys:String>
+
 </ResourceDictionary>

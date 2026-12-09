@@ -481,6 +481,7 @@ public partial class MainWindow : Window
         RefreshSidebarSummary();
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
+        RefreshChampListButtonStates();
         UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
         RefreshUpdateBannerText();
@@ -710,6 +711,7 @@ public partial class MainWindow : Window
             .ToList();
 
         AramWishlistBox.ItemsSource = items;
+        RefreshChampListButtonStates();
     }
 
     private void RefreshAutoBanUi()
@@ -733,6 +735,7 @@ public partial class MainWindow : Window
             AddAutoBanButton.IsEnabled = canAdd;
             AddAutoBanButton.Opacity = canAdd ? 1.0 : 0.45;
         }
+        RefreshChampListButtonStates();
     }
 
     private void OnPickAutoBanChampionClick(object sender, RoutedEventArgs e)
@@ -765,6 +768,7 @@ public partial class MainWindow : Window
 
     private void OnMoveAutoBanUpClick(object sender, RoutedEventArgs e)
     {
+        if (AutoBanListBox.SelectedItems.Count != 1) return;
         int idx = AutoBanListBox.SelectedIndex;
         if (idx <= 0 || idx >= _settings.AutoBanChampionIds.Count) return;
 
@@ -778,6 +782,7 @@ public partial class MainWindow : Window
 
     private void OnMoveAutoBanDownClick(object sender, RoutedEventArgs e)
     {
+        if (AutoBanListBox.SelectedItems.Count != 1) return;
         int idx = AutoBanListBox.SelectedIndex;
         if (idx < 0 || idx >= _settings.AutoBanChampionIds.Count - 1) return;
 
@@ -791,10 +796,14 @@ public partial class MainWindow : Window
 
     private void OnRemoveAutoBanClick(object sender, RoutedEventArgs e)
     {
-        int idx = AutoBanListBox.SelectedIndex;
-        if (idx < 0 || idx >= _settings.AutoBanChampionIds.Count) return;
+        List<int> selectedIds = AutoBanListBox.SelectedItems
+            .OfType<WishlistItemView>()
+            .Select(x => x.ChampionId)
+            .ToList();
+        if (selectedIds.Count == 0) return;
 
-        _settings.AutoBanChampionIds.RemoveAt(idx);
+        var removeSet = new HashSet<int>(selectedIds);
+        _settings.AutoBanChampionIds.RemoveAll(id => removeSet.Contains(id));
         SaveAndSyncAutomationSettings();
         RefreshAutoBanUi();
     }
@@ -830,6 +839,7 @@ public partial class MainWindow : Window
             AddAutoHoverButton.IsEnabled = canAdd;
             AddAutoHoverButton.Opacity = canAdd ? 1.0 : 0.45;
         }
+        RefreshChampListButtonStates();
     }
 
     private void OnPickAutoHoverChampionClick(object sender, RoutedEventArgs e)
@@ -862,6 +872,7 @@ public partial class MainWindow : Window
 
     private void OnMoveAutoHoverUpClick(object sender, RoutedEventArgs e)
     {
+        if (AutoHoverListBox.SelectedItems.Count != 1) return;
         int idx = AutoHoverListBox.SelectedIndex;
         if (idx <= 0 || idx >= _settings.AutoHoverChampionIds.Count) return;
 
@@ -875,6 +886,7 @@ public partial class MainWindow : Window
 
     private void OnMoveAutoHoverDownClick(object sender, RoutedEventArgs e)
     {
+        if (AutoHoverListBox.SelectedItems.Count != 1) return;
         int idx = AutoHoverListBox.SelectedIndex;
         if (idx < 0 || idx >= _settings.AutoHoverChampionIds.Count - 1) return;
 
@@ -888,10 +900,14 @@ public partial class MainWindow : Window
 
     private void OnRemoveAutoHoverClick(object sender, RoutedEventArgs e)
     {
-        int idx = AutoHoverListBox.SelectedIndex;
-        if (idx < 0 || idx >= _settings.AutoHoverChampionIds.Count) return;
+        List<int> selectedIds = AutoHoverListBox.SelectedItems
+            .OfType<WishlistItemView>()
+            .Select(x => x.ChampionId)
+            .ToList();
+        if (selectedIds.Count == 0) return;
 
-        _settings.AutoHoverChampionIds.RemoveAt(idx);
+        var removeSet = new HashSet<int>(selectedIds);
+        _settings.AutoHoverChampionIds.RemoveAll(id => removeSet.Contains(id));
         SaveAndSyncAutomationSettings();
         RefreshAutoHoverUi();
     }
@@ -949,6 +965,7 @@ public partial class MainWindow : Window
             .ToList();
 
         SpellRulesListBox.ItemsSource = items;
+        RefreshChampListButtonStates();
     }
 
     private void RefreshAramSpellRulesUi()
@@ -977,6 +994,7 @@ public partial class MainWindow : Window
             .ToList();
 
         AramSpellRulesListBox.ItemsSource = items;
+        RefreshChampListButtonStates();
     }
 
     private async void OnRefreshGameDataClick(object sender, RoutedEventArgs e)
@@ -1032,8 +1050,52 @@ public partial class MainWindow : Window
         SaveAndSyncAutomationSettings();
     }
 
+    private void OnChampListSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        RefreshChampListButtonStates();
+    }
+
+    private void RefreshChampListButtonStates()
+    {
+        UpdateWishlistActionButtons(AramWishlistBox, AramMoveUpButton, AramMoveDownButton, AramRemoveButton);
+        UpdateWishlistActionButtons(AutoBanListBox, AutoBanMoveUpButton, AutoBanMoveDownButton, AutoBanRemoveButton);
+        UpdateWishlistActionButtons(AutoHoverListBox, AutoHoverMoveUpButton, AutoHoverMoveDownButton, AutoHoverRemoveButton);
+        UpdateSpellRuleDeleteButton(AramSpellRulesListBox, DeleteAramSpellRuleButton);
+        UpdateSpellRuleDeleteButton(SpellRulesListBox, DeleteSpellRuleButton);
+    }
+
+    private static void UpdateWishlistActionButtons(ListBox? box, Button? moveUpBtn, Button? moveDownBtn, Button? removeBtn)
+    {
+        if (box == null) return;
+        int count = box.SelectedItems.Count;
+        int idx = box.SelectedIndex;
+
+        if (moveUpBtn != null)
+            moveUpBtn.IsEnabled = count == 1 && idx > 0;
+        if (moveDownBtn != null)
+            moveDownBtn.IsEnabled = count == 1 && idx >= 0 && idx < box.Items.Count - 1;
+        if (removeBtn != null)
+        {
+            removeBtn.IsEnabled = count > 0;
+            removeBtn.Content = count > 1
+                ? LocalizationService.Format("Str_RemoveWithCount", count)
+                : LocalizationService.Get("Str_Remove");
+        }
+    }
+
+    private static void UpdateSpellRuleDeleteButton(ListBox? box, Button? deleteBtn)
+    {
+        if (box == null || deleteBtn == null) return;
+        int count = box.SelectedItems.Count;
+        deleteBtn.IsEnabled = count > 0;
+        deleteBtn.Content = count > 1
+            ? LocalizationService.Format("Str_DeleteRuleWithCount", count)
+            : LocalizationService.Get("Str_DeleteRule");
+    }
+
     private void OnMoveAramUpClick(object sender, RoutedEventArgs e)
     {
+        if (AramWishlistBox.SelectedItems.Count != 1) return;
         int idx = AramWishlistBox.SelectedIndex;
         if (idx <= 0 || idx >= _settings.AramWishlistChampionIds.Count) return;
 
@@ -1047,6 +1109,7 @@ public partial class MainWindow : Window
 
     private void OnMoveAramDownClick(object sender, RoutedEventArgs e)
     {
+        if (AramWishlistBox.SelectedItems.Count != 1) return;
         int idx = AramWishlistBox.SelectedIndex;
         if (idx < 0 || idx >= _settings.AramWishlistChampionIds.Count - 1) return;
 
@@ -1060,10 +1123,14 @@ public partial class MainWindow : Window
 
     private void OnRemoveAramClick(object sender, RoutedEventArgs e)
     {
-        int idx = AramWishlistBox.SelectedIndex;
-        if (idx < 0 || idx >= _settings.AramWishlistChampionIds.Count) return;
+        List<int> selectedIds = AramWishlistBox.SelectedItems
+            .OfType<WishlistItemView>()
+            .Select(x => x.ChampionId)
+            .ToList();
+        if (selectedIds.Count == 0) return;
 
-        _settings.AramWishlistChampionIds.RemoveAt(idx);
+        var removeSet = new HashSet<int>(selectedIds);
+        _settings.AramWishlistChampionIds.RemoveAll(id => removeSet.Contains(id));
         SaveAndSyncAutomationSettings();
         RefreshAramWishlistUi();
     }
@@ -1104,8 +1171,16 @@ public partial class MainWindow : Window
 
     private void OnDeleteSpellRuleClick(object sender, RoutedEventArgs e)
     {
-        if (SpellRulesListBox.SelectedItem is not SpellRuleItemView item) return;
-        _settings.ChampionSpellRules.Remove(item.Rule);
+        List<ChampionSpellRule> selectedRules = SpellRulesListBox.SelectedItems
+            .OfType<SpellRuleItemView>()
+            .Select(x => x.Rule)
+            .ToList();
+        if (selectedRules.Count == 0) return;
+
+        foreach (ChampionSpellRule rule in selectedRules)
+        {
+            _settings.ChampionSpellRules.Remove(rule);
+        }
         SaveAndSyncAutomationSettings();
         RefreshSpellRulesUi();
     }
@@ -1144,8 +1219,16 @@ public partial class MainWindow : Window
 
     private void OnDeleteAramSpellRuleClick(object sender, RoutedEventArgs e)
     {
-        if (AramSpellRulesListBox.SelectedItem is not SpellRuleItemView item) return;
-        _settings.AramChampionSpellRules.Remove(item.Rule);
+        List<ChampionSpellRule> selectedRules = AramSpellRulesListBox.SelectedItems
+            .OfType<SpellRuleItemView>()
+            .Select(x => x.Rule)
+            .ToList();
+        if (selectedRules.Count == 0) return;
+
+        foreach (ChampionSpellRule rule in selectedRules)
+        {
+            _settings.AramChampionSpellRules.Remove(rule);
+        }
         SaveAndSyncAutomationSettings();
         RefreshAramSpellRulesUi();
     }

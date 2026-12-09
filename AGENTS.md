@@ -32,7 +32,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.5.0`**（`stable` 顯示 `v2.5.0`、`beta` 顯示 `v2.5.0-beta`、`dev` 顯示 `v2.5.0-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒；全域採用現代化深色 `Slider` / `CheckBox` 樣式與高對比 `ExpandToggleButtonStyle`）。
+   - **`v2.5.1`**（`stable` 顯示 `v2.5.1`、`beta` 顯示 `v2.5.1-beta`、`dev` 顯示 `v2.5.1-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒；全域採用現代化深色 `Slider` / `CheckBox` 樣式與高對比 `ExpandToggleButtonStyle`；單中／峽谷願望清單、Ban 清單與技能規則支援 `Ctrl`/`Shift` 多選與批次移除／刪除）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。
