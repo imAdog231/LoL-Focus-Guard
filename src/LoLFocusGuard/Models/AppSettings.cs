@@ -42,6 +42,7 @@ public sealed class AppSettings
     public bool AramAllowChampSelectPopup { get; set; } = true;
     public bool AramBlockOtherBackgroundPopup { get; set; } = true;
     public bool BlockGameLoadingScreenPopup { get; set; } = false;
+    public bool BlockPostGamePopup { get; set; } = false;
     public bool ChampSelectLocalChatNotifyEnabled { get; set; } = true;
 
     public bool GetEffectiveSrAllowIntentPopup() => SrAllowChampSelectIntentPopup ?? SrAllowChampSelectPopup;

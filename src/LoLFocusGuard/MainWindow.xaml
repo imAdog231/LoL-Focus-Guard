@@ -569,6 +569,14 @@
                                                   Checked="OnSettingChanged"
                                                   Unchecked="OnSettingChanged" />
 
+                                        <CheckBox x:Name="BlockPostGamePopupToggle"
+                                                  Content="{DynamicResource Str_PopupPhasePostGameBlock}"
+                                                  Foreground="{DynamicResource TextPrimary}"
+                                                  FontSize="12"
+                                                  Margin="0,6,0,0"
+                                                  Checked="OnSettingChanged"
+                                                  Unchecked="OnSettingChanged" />
+
                                         <TextBlock Text="{DynamicResource Str_FocusPopupPolicyHint}"
                                                    Foreground="{DynamicResource TextSecondary}"
                                                    FontSize="11.5"
@@ -1921,8 +1929,9 @@
                 </ScrollViewer>
 
                 <!-- TAB 3: Experimental Features -->
-                <ScrollViewer x:Name="ExperimentalTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,4,0">
+                <Grid x:Name="ExperimentalTabPanel" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,4,0">
                         <!-- Standard Privilege Warning Banner -->
                         <Border x:Name="QuickChatAdminNoticeBanner"
                                 Visibility="Collapsed"
@@ -2288,8 +2297,41 @@
                                 </Grid>
                             </StackPanel>
                         </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border x:Name="QuickChatPausedOverlay"
+                            Visibility="Collapsed"
+                            Background="#C80F172A"
+                            CornerRadius="10"
+                            IsHitTestVisible="True">
+                        <Border Background="{DynamicResource BgCard}"
+                                BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="28,22"
+                                MaxWidth="440"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="{DynamicResource Str_QuickChatPausedTitle}"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimary}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{DynamicResource Str_QuickChatPausedDesc}"
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Border>
+                </Grid>
 
                 <!-- TAB 3a: Microsoft Bopomofo Traditional/Simplified One-Key Toggle (Windows Default IME Only) -->
                 <ScrollViewer x:Name="ZhuyinTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">

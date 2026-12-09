@@ -564,4 +564,8 @@
     <sys:String x:Key="Log_AutoHonorNoMatchSkipped">指定／プリメイドの味方がいないため名誉をスキップしました。</sys:String>
     <sys:String x:Key="Log_AutoHonorBatchSuccess">{0} 人の味方に自動名誉を送信しました：{1}</sys:String>
 
+    <sys:String x:Key="Str_PopupPhasePostGameBlock">リザルト画面（Post-Game）：ポップアップをブロック（既定では無効）</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedTitle">テスト中のため一時停止中</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedDesc">この機能は現在安定性テスト中のため、一時的にご利用いただけません。</sys:String>
+
 </ResourceDictionary>

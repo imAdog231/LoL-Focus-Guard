@@ -564,4 +564,8 @@
     <sys:String x:Key="Log_AutoHonorNoMatchSkipped">Sin aliados objetivo o premade coincidentes; honor omitido.</sys:String>
     <sys:String x:Key="Log_AutoHonorBatchSuccess">Honor enviado automáticamente a {0} aliado(s): {1}</sys:String>
 
+    <sys:String x:Key="Str_PopupPhasePostGameBlock">Pantalla pospartida (Post-Game): Bloquear ventana emergente (desactivado por defecto)</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedTitle">Función en pruebas — Pausada temporalmente</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedDesc">Esta función se encuentra en pruebas de estabilidad y no está disponible temporalmente.</sys:String>
+
 </ResourceDictionary>

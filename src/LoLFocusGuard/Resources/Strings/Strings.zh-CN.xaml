@@ -564,4 +564,8 @@
     <sys:String x:Key="Log_AutoHonorNoMatchSkipped">本局无符合指定／开黑条件的队友，已跳过点赞。</sys:String>
     <sys:String x:Key="Log_AutoHonorBatchSuccess">已自动送出 {0} 个结算点赞：{1}</sys:String>
 
+    <sys:String x:Key="Str_PopupPhasePostGameBlock">阻挡结算画面（Post-Game）：拦截结算弹窗（默认不阻挡）</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedTitle">功能测试中暂停开放</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedDesc">此分页功能目前正在进行稳定性测试，暂时不开放操作。</sys:String>
+
 </ResourceDictionary>

@@ -32,7 +32,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.6.5`**（`stable` 顯示 `v2.6.5`、`beta` 顯示 `v2.6.5-beta`、`dev` 顯示 `v2.6.5-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；修復一鍵摳字改採低階鍵盤勾點以於遊戲內穩定觸發、支援選取規則直接修改按鍵、優化連發剪貼簿快取並恢復不搶焦點螢幕紅框提示；彈窗細項新增預設不攔截的「進遊戲讀取畫面」可選攔截開關；強化遊戲聊天框開啟時按 `F8` 繁簡切換即時生效，並將「發送前繁簡自動轉換」移至「繁簡切換」分頁支援繁轉簡與簡轉繁雙向切換）。
+   - **`v2.6.5`**（`stable` 顯示 `v2.6.5`、`beta` 顯示 `v2.6.5-beta`、`dev` 顯示 `v2.6.5-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；修復一鍵摳字改採低階鍵盤勾點與 `UnicodeDirect` 分階段送鍵診斷、支援選取規則直接修改按鍵、並採僅包圍 `League of Legends.exe` 遊戲視窗之單一不搶焦點紅框提示；彈窗細項新增預設不攔截的「進遊戲讀取畫面」與「阻擋結算畫面」可選攔截開關，且於主頁面／大廳／列隊階段放行不誤觸 `BLOCK`；強化遊戲聊天框開啟時按 `F8` 繁簡切換即時生效，並將「發送前繁簡自動轉換」移至「繁簡切換」分頁支援繁轉簡與簡轉繁雙向切換；`stable` 與 `beta` 通道之熱鍵發話／一鍵摳字分頁加上「功能測試中暫停開放」灰色遮罩）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。

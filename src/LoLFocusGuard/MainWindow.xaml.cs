@@ -222,6 +222,7 @@ public partial class MainWindow : Window
         AramBlockChampSelectToggle.IsChecked = !_settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         BlockLoadingScreenToggle.IsChecked = _settings.BlockGameLoadingScreenPopup;
+        BlockPostGamePopupToggle.IsChecked = _settings.BlockPostGamePopup;
         ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
@@ -353,7 +354,9 @@ public partial class MainWindow : Window
             ThemeService.ApplyWindowChrome(this);
             _quickChatService.AttachToWindow(this);
             _zhuyinService.AttachToWindow(this);
-            _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+            _quickChatService.ApplyConfiguration(
+            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
+            _settings.QuickChatRules);
             ApplyFriendHotkeyServices();
         };
 
@@ -367,6 +370,7 @@ public partial class MainWindow : Window
             IsEnabled = _settings.FocusGuardEnabled,
             BlockLoadingScreenPopup = _settings.BlockGameLoadingScreenPopup,
             IsPostGameExempt = () =>
+                !_settings.BlockPostGamePopup &&
                 _settings.PostGameExemptionEnabled &&
                 DateTime.UtcNow < _postGameExemptUntilUtc,
             IsPopupAllowedNow = ShouldAllowPopupForCurrentPhase,
@@ -1458,7 +1462,9 @@ public partial class MainWindow : Window
         item.Rule.VirtualKey = (int)newVk;
 
         _settingsService.Save(_settings);
-        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(
+            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
+            _settings.QuickChatRules);
         RefreshQuickChatRulesUi();
         QuickChatRulesListBox.SelectedItem = (QuickChatRulesListBox.ItemsSource as IEnumerable<QuickChatRuleItemView>)
             ?.FirstOrDefault(v => ReferenceEquals(v.Rule, item.Rule));
@@ -1521,7 +1527,9 @@ public partial class MainWindow : Window
         }
 
         _settingsService.Save(_settings);
-        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(
+            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
+            _settings.QuickChatRules);
         RefreshQuickChatRulesUi();
     }
 
@@ -1585,7 +1593,9 @@ public partial class MainWindow : Window
         if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
         _settings.QuickChatRules.Remove(item.Rule);
         _settingsService.Save(_settings);
-        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(
+            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
+            _settings.QuickChatRules);
         RefreshQuickChatRulesUi();
     }
 
@@ -1754,6 +1764,13 @@ public partial class MainWindow : Window
         if (IsGameLoadingPhaseNow())
             return "GameLoading";
 
+        if (phase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
+            phase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase) ||
+            phase.Equals("WaitingForStats", StringComparison.OrdinalIgnoreCase))
+        {
+            return "PostGame";
+        }
+
         if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
         {
             return _champSelectService.IsInEntryGuardWindow
@@ -1832,6 +1849,13 @@ public partial class MainWindow : Window
             return !_settings.BlockGameLoadingScreenPopup;
         }
 
+        if (phase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
+            phase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase) ||
+            phase.Equals("WaitingForStats", StringComparison.OrdinalIgnoreCase))
+        {
+            return !_settings.BlockPostGamePopup;
+        }
+
         // Home (None), Lobby, Matchmaking, InProgress (active game), and post-game phases must never trigger BLOCK.
         return true;
     }
@@ -1885,6 +1909,7 @@ public partial class MainWindow : Window
         _settings.AramAllowChampSelectPopup = !aramBlockChampSelect;
         _settings.AramBlockOtherBackgroundPopup = AramBlockOtherBgToggle.IsChecked ?? true;
         _settings.BlockGameLoadingScreenPopup = BlockLoadingScreenToggle.IsChecked ?? false;
+        _settings.BlockPostGamePopup = BlockPostGamePopupToggle.IsChecked ?? false;
         _focusGuard.BlockLoadingScreenPopup = _settings.BlockGameLoadingScreenPopup;
         _settings.ChampSelectLocalChatNotifyEnabled = ChampSelectLocalChatNotifyToggle.IsChecked ?? true;
         _settings.AutoAcceptEnabled = AutoAcceptToggle.IsChecked ?? false;
@@ -1907,7 +1932,9 @@ public partial class MainWindow : Window
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
         _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
         _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
-        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(
+            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
+            _settings.QuickChatRules);
         ApplyFriendHotkeyServices();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
 
@@ -2234,6 +2261,19 @@ public partial class MainWindow : Window
             EnsureBetaDefaultF12LoopRule();
         }
 
+        bool quickChatDevAvailable = currentChannel == AppChannel.Dev;
+        if (QuickChatPausedOverlay != null)
+        {
+            QuickChatPausedOverlay.Visibility = quickChatDevAvailable ? Visibility.Collapsed : Visibility.Visible;
+        }
+        if (!quickChatDevAvailable)
+        {
+            _quickChatService?.StopRepeat("channel paused");
+        }
+        _quickChatService?.ApplyConfiguration(
+            quickChatDevAvailable && _settings.QuickChatEnabled,
+            _settings.QuickChatRules);
+
         RefreshZhuyinStateUi();
         RefreshChannelMatrixUi();
         SyncLcuAutoTransferSettings();
@@ -2528,7 +2568,7 @@ public partial class MainWindow : Window
             : QuickChatChineseConvertMode.Off;
 
         _quickChatService.ApplyRandomQuotePoolConfiguration(
-            _settings.QuickChatEnabled,
+            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
             FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool),
             _settings.QuickChatRandomPoolEnabled,
             _settings.QuickChatRandomPoolKey,
@@ -3390,6 +3430,7 @@ public partial class MainWindow : Window
         AramBlockChampSelectToggle.IsChecked = !_settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         BlockLoadingScreenToggle.IsChecked = _settings.BlockGameLoadingScreenPopup;
+        BlockPostGamePopupToggle.IsChecked = _settings.BlockPostGamePopup;
         ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
@@ -3469,7 +3510,9 @@ public partial class MainWindow : Window
             _champSelectService.ForceReevaluateNow();
             _ = _lcuService.TriggerImmediateChampSelectPollAsync();
         }
-        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(
+            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
+            _settings.QuickChatRules);
         ApplyFriendHotkeyServices();
         RefreshChannelUi();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);

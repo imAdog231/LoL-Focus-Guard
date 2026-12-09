@@ -564,4 +564,8 @@
     <sys:String x:Key="Log_AutoHonorNoMatchSkipped">지정 / 사전 구성 팀원이 없어 칭찬을 건너뛰었습니다.</sys:String>
     <sys:String x:Key="Log_AutoHonorBatchSuccess">팀원 {0}명에게 자동 칭찬을 보냈습니다: {1}</sys:String>
 
+    <sys:String x:Key="Str_PopupPhasePostGameBlock">결과 화면(Post-Game): 팝업 차단(기본값 꺼짐)</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedTitle">기능 테스트 중으로 일시 중지됨</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedDesc">이 기능은 현재 안정성 테스트 중이므로 일시적으로 사용할 수 없습니다.</sys:String>
+
 </ResourceDictionary>

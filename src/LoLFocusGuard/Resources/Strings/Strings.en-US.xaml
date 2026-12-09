@@ -564,4 +564,8 @@
     <sys:String x:Key="Log_AutoHonorNoMatchSkipped">No matching target or premade teammates found; skipped honor.</sys:String>
     <sys:String x:Key="Log_AutoHonorBatchSuccess">Auto-honored {0} teammate(s): {1}</sys:String>
 
+    <sys:String x:Key="Str_PopupPhasePostGameBlock">Post-Game Screen: Block post-game popup (off by default)</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedTitle">Feature Under Testing — Temporarily Paused</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedDesc">This feature is currently undergoing stability testing and is temporarily unavailable.</sys:String>
+
 </ResourceDictionary>

@@ -564,4 +564,8 @@
     <sys:String x:Key="Log_AutoHonorNoMatchSkipped">Aucun coéquipier cible ou premade trouvé ; honneur ignoré.</sys:String>
     <sys:String x:Key="Log_AutoHonorBatchSuccess">{0} coéquipier(s) honoré(s) automatiquement : {1}</sys:String>
 
+    <sys:String x:Key="Str_PopupPhasePostGameBlock">Écran d'après-partie (Post-Game) : Bloquer la fenêtre (désactivé par défaut)</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedTitle">Fonction en test — Temporairement suspendue</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedDesc">Cette fonctionnalité est actuellement en test de stabilité et est temporairement indisponible.</sys:String>
+
 </ResourceDictionary>

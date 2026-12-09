@@ -564,4 +564,8 @@
     <sys:String x:Key="Log_AutoHonorNoMatchSkipped">本場無符合指定／預組條件的隊友，已略過按讚。</sys:String>
     <sys:String x:Key="Log_AutoHonorBatchSuccess">已自動送出 {0} 個結算按讚：{1}</sys:String>
 
+    <sys:String x:Key="Str_PopupPhasePostGameBlock">阻擋結算畫面（Post-Game）：攔截結算彈窗（預設不格擋）</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedTitle">功能測試中暫停開放</sys:String>
+    <sys:String x:Key="Str_QuickChatPausedDesc">此分頁功能目前正在進行穩定性測試，暫時不開放操作。</sys:String>
+
 </ResourceDictionary>

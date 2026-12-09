@@ -138,6 +138,7 @@ public sealed class FocusQueueSection
     public bool? AramAllowChampSelectPopup { get; set; }
     public bool? AramBlockOtherBackgroundPopup { get; set; }
     public bool? BlockGameLoadingScreenPopup { get; set; }
+    public bool? BlockPostGamePopup { get; set; }
     public bool? AutoAcceptEnabled { get; set; }
     public double? AutoAcceptDelaySeconds { get; set; }
     public bool? PostGameExemptionEnabled { get; set; }

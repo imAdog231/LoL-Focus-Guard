@@ -280,6 +280,7 @@ public static class ConfigTransferService
                 fq.AramAllowChampSelectPopup = settings.AramAllowChampSelectPopup;
                 fq.AramBlockOtherBackgroundPopup = settings.AramBlockOtherBackgroundPopup;
                 fq.BlockGameLoadingScreenPopup = settings.BlockGameLoadingScreenPopup;
+                fq.BlockPostGamePopup = settings.BlockPostGamePopup;
             }
             if (selection.AutoAccept)
             {
@@ -648,6 +649,8 @@ public static class ConfigTransferService
                     target.AramBlockOtherBackgroundPopup = bundle.FocusQueue.AramBlockOtherBackgroundPopup.Value;
                 if (bundle.FocusQueue.BlockGameLoadingScreenPopup.HasValue)
                     target.BlockGameLoadingScreenPopup = bundle.FocusQueue.BlockGameLoadingScreenPopup.Value;
+                if (bundle.FocusQueue.BlockPostGamePopup.HasValue)
+                    target.BlockPostGamePopup = bundle.FocusQueue.BlockPostGamePopup.Value;
             }
             if (selection.AutoAccept)
             {
