@@ -497,6 +497,8 @@
 
     <sys:String x:Key="Str_ChampAlreadyAdded">Añadido</sys:String>
     <sys:String x:Key="Str_ChampAlreadyInListHint">Este campeón ya está en la lista</sys:String>
+    <sys:String x:Key="Str_ListMultiSelectHint">Consejo: Mantén Ctrl para selección múltiple o Shift para un rango antes de ordenar o eliminar.</sys:String>
+    <sys:String x:Key="Str_PickerMultiSelectHint">Consejo: Haz clic o mantén Ctrl para elegir varios, o Shift para seleccionar un rango antes de Añadir seleccionados.</sys:String>
     <sys:String x:Key="Str_PickerSelectedCount">Seleccionados: {0}</sys:String>
     <sys:String x:Key="Str_PickerSelectedCountMax">Seleccionados: {0} / {1}</sys:String>
     <sys:String x:Key="Str_AddSelected">Añadir selección</sys:String>

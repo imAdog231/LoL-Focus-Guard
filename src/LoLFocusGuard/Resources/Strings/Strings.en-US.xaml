@@ -497,6 +497,8 @@
 
     <sys:String x:Key="Str_ChampAlreadyAdded">Added</sys:String>
     <sys:String x:Key="Str_ChampAlreadyInListHint">This champion is already in the list</sys:String>
+    <sys:String x:Key="Str_ListMultiSelectHint">Tip: Hold Ctrl to multi-select or Shift to select a range before reordering or removing.</sys:String>
+    <sys:String x:Key="Str_PickerMultiSelectHint">Tip: Click or hold Ctrl to toggle multiple champions, or hold Shift to select a range, then click Add Selected.</sys:String>
     <sys:String x:Key="Str_PickerSelectedCount">Selected: {0}</sys:String>
     <sys:String x:Key="Str_PickerSelectedCountMax">Selected: {0} / {1}</sys:String>
     <sys:String x:Key="Str_AddSelected">Add Selected</sys:String>

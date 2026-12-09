@@ -497,6 +497,8 @@
 
     <sys:String x:Key="Str_ChampAlreadyAdded">追加済</sys:String>
     <sys:String x:Key="Str_ChampAlreadyInListHint">このチャンピオンは既にリストにあります</sys:String>
+    <sys:String x:Key="Str_ListMultiSelectHint">ヒント：Ctrl を押しながら個別選択、または Shift を押しながら範囲選択して並び替え・一括削除できます。</sys:String>
+    <sys:String x:Key="Str_PickerMultiSelectHint">ヒント：クリックまたは Ctrl で複数選択、Shift で連続選択して「まとめて追加」できます。</sys:String>
     <sys:String x:Key="Str_PickerSelectedCount">{0} 体選択中</sys:String>
     <sys:String x:Key="Str_PickerSelectedCountMax">{0} / {1} 体選択中</sys:String>
     <sys:String x:Key="Str_AddSelected">まとめて追加</sys:String>

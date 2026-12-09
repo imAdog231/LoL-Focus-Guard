@@ -51,6 +51,7 @@ public partial class ChampionPickerDialog : Window
     private readonly HashSet<int> _selectedChampionIds = new();
     private readonly List<ChampionTileItem> _currentTiles = new();
     private string _selectedRole = "all";
+    private int _lastClickedTileIndex = -1;
 
     public ChampionInfo? SelectedChampion { get; private set; }
     public IReadOnlyList<ChampionInfo> SelectedChampions => _selectedChampionsInOrder;
@@ -139,6 +140,7 @@ public partial class ChampionPickerDialog : Window
             });
         }
 
+        _lastClickedTileIndex = -1;
         ChampionGrid.ItemsSource = null;
         ChampionGrid.ItemsSource = _currentTiles;
         EmptyStateText.Visibility = _currentTiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -166,6 +168,30 @@ public partial class ChampionPickerDialog : Window
             return;
         }
 
+        int clickedIndex = _currentTiles.IndexOf(tile);
+        bool shiftHeld = (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0;
+
+        if (shiftHeld && _lastClickedTileIndex >= 0 && clickedIndex >= 0)
+        {
+            int start = Math.Min(_lastClickedTileIndex, clickedIndex);
+            int end = Math.Max(_lastClickedTileIndex, clickedIndex);
+            for (int i = start; i <= end; i++)
+            {
+                ChampionTileItem rangeTile = _currentTiles[i];
+                if (rangeTile.IsAlreadyAdded || _selectedChampionIds.Contains(rangeTile.Champion.Id))
+                    continue;
+                if (_maxSelectionCount.HasValue && _selectedChampionsInOrder.Count >= _maxSelectionCount.Value)
+                    break;
+
+                _selectedChampionIds.Add(rangeTile.Champion.Id);
+                _selectedChampionsInOrder.Add(rangeTile.Champion);
+                rangeTile.IsSelected = true;
+            }
+            _lastClickedTileIndex = clickedIndex;
+            RefreshMultiSelectFooter();
+            return;
+        }
+
         int champId = tile.Champion.Id;
         if (_selectedChampionIds.Contains(champId))
         {
@@ -186,6 +212,7 @@ public partial class ChampionPickerDialog : Window
             tile.IsSelected = true;
         }
 
+        _lastClickedTileIndex = clickedIndex;
         RefreshMultiSelectFooter();
     }
 
@@ -209,6 +236,7 @@ public partial class ChampionPickerDialog : Window
     {
         _selectedChampionIds.Clear();
         _selectedChampionsInOrder.Clear();
+        _lastClickedTileIndex = -1;
         foreach (ChampionTileItem tile in _currentTiles)
         {
             tile.IsSelected = false;

@@ -497,6 +497,8 @@
 
     <sys:String x:Key="Str_ChampAlreadyAdded">已加入</sys:String>
     <sys:String x:Key="Str_ChampAlreadyInListHint">該英雄已在清單中，無需重複加入</sys:String>
+    <sys:String x:Key="Str_ListMultiSelectHint">提示：可按住 Ctrl 點選多筆，或按住 Shift 連續複選後再進行排序／批次移除。</sys:String>
+    <sys:String x:Key="Str_PickerMultiSelectHint">提示：點選或按住 Ctrl 可多選，按住 Shift 可連續複選後點擊「一次加入」。</sys:String>
     <sys:String x:Key="Str_PickerSelectedCount">已選取 {0} 位英雄</sys:String>
     <sys:String x:Key="Str_PickerSelectedCountMax">已選取 {0} / {1} 位英雄</sys:String>
     <sys:String x:Key="Str_AddSelected">一次加入</sys:String>

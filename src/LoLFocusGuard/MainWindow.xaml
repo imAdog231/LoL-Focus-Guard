@@ -1025,6 +1025,12 @@
                                         <Button x:Name="AramRemoveButton" Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAramClick" />
                                     </StackPanel>
                                 </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_ListMultiSelectHint}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
 
@@ -1283,6 +1289,12 @@
                                             VerticalAlignment="Top"
                                             Click="OnDeleteAramSpellRuleClick" />
                                 </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_ListMultiSelectHint}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
                         </StackPanel>
@@ -1360,6 +1372,12 @@
                                         <Button x:Name="AutoBanRemoveButton" Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoBanClick" />
                                     </StackPanel>
                                 </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_ListMultiSelectHint}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
 
                                 <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
 
@@ -1493,6 +1511,12 @@
                                         <Button x:Name="AutoHoverRemoveButton" Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoHoverClick" />
                                     </StackPanel>
                                 </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_ListMultiSelectHint}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
 
                                 <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
 
@@ -1744,6 +1768,12 @@
                                             VerticalAlignment="Top"
                                             Click="OnDeleteSpellRuleClick" />
                                 </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_ListMultiSelectHint}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
                         </StackPanel>

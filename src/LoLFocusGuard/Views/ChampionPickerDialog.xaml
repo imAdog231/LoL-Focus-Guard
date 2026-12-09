@@ -239,13 +239,18 @@
                     <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="SelectionStatusText"
-                           Grid.Column="0"
-                           FontSize="12.5"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource AccentSelectedText}"
-                           VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock x:Name="SelectionStatusText"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentSelectedText}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{DynamicResource Str_PickerMultiSelectHint}"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextSecondary}"
+                               TextWrapping="Wrap"
+                               Margin="0,2,0,0" />
+                </StackPanel>
                 <Button x:Name="ClearSelectionButton"
                         Grid.Column="1"
                         Content="{DynamicResource Str_ClearSelection}"
