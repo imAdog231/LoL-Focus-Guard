@@ -18,6 +18,7 @@ public partial class HotkeyRecorderBox : UserControl
     private HotkeyModifiers _savedModifiers = HotkeyModifiers.None;
     private uint _savedVirtualKey = 0x78;
 
+    public bool AllowNone { get; set; }
     public string DefaultHotkey { get; set; } = "F9";
     public string HotkeyText { get; private set; } = "F9";
     public HotkeyModifiers Modifiers { get; private set; } = HotkeyModifiers.None;
@@ -55,7 +56,13 @@ public partial class HotkeyRecorderBox : UserControl
 
     public void SetHotkey(string? keyName, HotkeyModifiers modifiers = HotkeyModifiers.None, uint virtualKey = 0)
     {
-        if (virtualKey > 0 && !HotkeyHelper.IsForbiddenHotkey(modifiers, virtualKey))
+        if (AllowNone && (string.IsNullOrWhiteSpace(keyName) || keyName.Trim().Equals("None", StringComparison.OrdinalIgnoreCase)) && virtualKey == 0)
+        {
+            Modifiers = HotkeyModifiers.None;
+            VirtualKey = 0;
+            HotkeyText = "None";
+        }
+        else if (virtualKey > 0 && !HotkeyHelper.IsForbiddenHotkey(modifiers, virtualKey))
         {
             Modifiers = modifiers;
             VirtualKey = virtualKey;
@@ -66,6 +73,12 @@ public partial class HotkeyRecorderBox : UserControl
             Modifiers = parsedMods;
             VirtualKey = parsedVk;
             HotkeyText = canonical;
+        }
+        else if (AllowNone && DefaultHotkey.Trim().Equals("None", StringComparison.OrdinalIgnoreCase))
+        {
+            Modifiers = HotkeyModifiers.None;
+            VirtualKey = 0;
+            HotkeyText = "None";
         }
         else if (HotkeyHelper.TryParse(DefaultHotkey, out HotkeyModifiers defMods, out uint defVk, out string defCanonical))
         {
@@ -129,6 +142,13 @@ public partial class HotkeyRecorderBox : UserControl
         QuickPickPopup.IsOpen = false;
         if (_isRecording)
         {
+            if (AllowNone && DefaultHotkey.Trim().Equals("None", StringComparison.OrdinalIgnoreCase))
+            {
+                EndRecording(commit: false);
+                SetHotkey("None");
+                HotkeyChanged?.Invoke();
+                return;
+            }
             if (HotkeyHelper.TryParse(DefaultHotkey, out HotkeyModifiers defMods, out uint defVk, out string defName))
             {
                 EndRecording(commit: true, defMods, defVk, defName);
@@ -192,6 +212,11 @@ public partial class HotkeyRecorderBox : UserControl
     private void UpdateDisplay()
     {
         if (_isRecording) return;
+        if (AllowNone && (string.IsNullOrWhiteSpace(HotkeyText) || HotkeyText.Equals("None", StringComparison.OrdinalIgnoreCase)))
+        {
+            DisplayText.Text = LocalizationService.Get("Str_None");
+            return;
+        }
         DisplayText.Text = string.IsNullOrWhiteSpace(HotkeyText)
             ? LocalizationService.Get("Str_HotkeyClickToRecord")
             : HotkeyText;

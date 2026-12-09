@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">テスト中のため一時停止中</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">この機能は現在安定性テスト中のため、一時的にご利用いただけません。</sys:String>
 
+    <sys:String x:Key="Str_None">なし</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">その他機能</sys:String>
+    <sys:String x:Key="Str_NavOther">その他機能</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">離席再接続: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">トイレタイム（自動離席＆タイマー再接続）</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">試合ロード中（InProgress かつ League of Legends.exe 起動後）のみゲーム本体を終了し（ロビーは維持）、カウントダウン後に LCU 再接続を実行します。</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">再接続カウントダウン</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">ホットキーでいつでもオン／オフを切り替えられます（✕ で解除）。</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">保存して適用</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">離席再接続を発動：ゲームを終了しました。{0} 秒後に再接続します...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">カウントダウン終了、LCU 再接続を呼び出しています...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">自動再接続に成功しました（{0} 回目）。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">自動再接続に失敗しました（HTTP {0}: {1}）。手動で再接続してください。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">離席再接続をオフにし、カウントダウンを中止しました。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">ホットキー [{0}] の登録に失敗しました。他アプリで使用中の可能性があります。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">ホットキーで離席再接続を切り替えました：{0}</sys:String>
 </ResourceDictionary>

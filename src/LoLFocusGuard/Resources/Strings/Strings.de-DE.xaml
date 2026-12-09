@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">Funktion im Test — Vorübergehend pausiert</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">Diese Funktion befindet sich derzeit im Stabilitätstest und ist vorübergehend nicht verfügbar.</sys:String>
 
+    <sys:String x:Key="Str_None">Keine</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">WEITERE FUNKTIONEN</sys:String>
+    <sys:String x:Key="Str_NavOther">Weitere Funktionen</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">Toilettenpause: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">Toilettenpause (Beenden &amp; Wiederverbinden)</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">Wird nur beim Laden (InProgress nach Start von League of Legends.exe) ausgelöst: beendet das Spiel, behält LeagueClient offen und verbindet nach Countdown via LCU neu.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">Countdown-Sekunden</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">Hotkey jederzeit zum Umschalten drücken (✕ zum Zurücksetzen).</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">Speichern &amp; Anwenden</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">Toilettenpause ausgelöst: Spiel beendet, Neuverbindung in {0}s...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">Countdown abgelaufen, LCU-Wiederverbindung wird aufgerufen...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">Automatische Wiederverbindung erfolgreich (Versuch {0}).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">Wiederverbindung fehlgeschlagen (HTTP {0}: {1}). Bitte manuell verbinden.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">Toilettenpause deaktiviert; laufender Countdown abgebrochen.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Hotkey [{0}] konnte nicht registriert werden (evtl. belegt).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">Toilettenpause per Hotkey umgeschaltet: {0}</sys:String>
 </ResourceDictionary>

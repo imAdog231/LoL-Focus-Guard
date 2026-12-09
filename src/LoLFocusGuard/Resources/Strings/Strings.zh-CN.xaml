@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">功能测试中暂停开放</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">此分页功能目前正在进行稳定性测试，暂时不开放操作。</sys:String>
 
+    <sys:String x:Key="Str_None">无</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">其他功能</sys:String>
+    <sys:String x:Key="Str_NavOther">其他功能</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">厕所环节: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">厕所环节（自动暂离并定时重连）</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">仅于对战加载阶段（InProgress 且游戏主程序启动后）自动结束 League of Legends.exe（保留大厅客户端），并于倒数结束后调用 LCU 自动重连，避免选角秒退惩罚。</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">重连倒数秒数</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">按下快捷键可随时切换“厕所环节”开启／关闭状态（按下 ✕ 可清除绑定）</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">保存并立即应用</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">厕所环节已触发：已结束游戏窗口，将于 {0} 秒后自动重连...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">厕所环节倒数结束，正在调用 LCU 自动重连...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">厕所环节自动重连成功（第 {0} 次尝试）。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">厕所环节自动重连失败（HTTP {0}：{1}），请手动点击客户端重连按钮。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">已关闭厕所环节，取消进行中的自动重连倒数。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">厕所环节全局快捷键 [{0}] 注册失败，可能已被其他程序占用。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">已通过快捷键将“厕所环节”切换为：{0}</sys:String>
 </ResourceDictionary>

@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">功能測試中暫停開放</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">此分頁功能目前正在進行穩定性測試，暫時不開放操作。</sys:String>
 
+    <sys:String x:Key="Str_None">無</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">其他功能</sys:String>
+    <sys:String x:Key="Str_NavOther">其他功能</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">廁所環節: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">廁所環節（自動暫離並定時重連）</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">僅於對戰載入階段（InProgress 且遊戲主程式啟動後）自動結束 League of Legends.exe（保留大廳客戶端），並於倒數結束後呼叫 LCU 自動重連，避免選角跳 Game 懲罰。</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">重連倒數秒數</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">按下快捷鍵可隨時切換「廁所環節」開啟／關閉狀態（按下 ✕ 可清除綁定）</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">儲存並立即套用</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">廁所環節已觸發：已結束遊戲視窗，將於 {0} 秒後自動重連...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">廁所環節倒數結束，正在呼叫 LCU 自動重連...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">廁所環節自動重連成功（第 {0} 次嘗試）。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">廁所環節自動重連失敗（HTTP {0}：{1}），請手動點擊客戶端重連按鈕。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">已關閉廁所環節，取消進行中的自動重連倒數。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">廁所環節全域快捷鍵 [{0}] 註冊失敗，可能已被其他程式佔用。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">已透過快捷鍵將「廁所環節」切換為：{0}</sys:String>
 </ResourceDictionary>

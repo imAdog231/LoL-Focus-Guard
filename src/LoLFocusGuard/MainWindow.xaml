@@ -340,6 +340,19 @@
 
                         <Separator Background="{DynamicResource BorderSubtle}" Margin="4,8,4,10" />
 
+                        <TextBlock Text="{DynamicResource Str_NavOtherHeader}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentSelectedText}"
+                                   Margin="6,2,0,10" />
+                        <RadioButton x:Name="NavOtherTab"
+                                     GroupName="MainNav"
+                                     Content="{DynamicResource Str_NavOther}"
+                                     Style="{StaticResource SidebarNavStyle}"
+                                     Checked="OnNavTabChanged" />
+
+                        <Separator Background="{DynamicResource BorderSubtle}" Margin="4,8,4,10" />
+
                         <TextBlock Text="{DynamicResource Str_NavExperimental}"
                                    FontSize="11"
                                    FontWeight="Bold"
@@ -378,7 +391,8 @@
                                 <TextBlock x:Name="SidebarQueueSummary" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,2" />
                                 <TextBlock x:Name="SidebarAramSummary" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,2" />
                                 <TextBlock x:Name="SidebarSpellSummary" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,2" />
-                                <TextBlock x:Name="SidebarChatSummary" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                <TextBlock x:Name="SidebarChatSummary" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,2" />
+                                <TextBlock x:Name="SidebarBathroomSummary" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                             </StackPanel>
                         </Border>
 
@@ -2669,6 +2683,101 @@
                                                  LostFocus="OnHonorReportConfigChanged" />
                                     </StackPanel>
                                 </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- TAB 3c: Other Features (Bathroom Break) -->
+                <ScrollViewer x:Name="OtherTabPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{StaticResource GlassCardBorderStyle}"
+                                Padding="16,14"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_BathroomBreakTitle}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Str_BathroomBreakDesc}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,3,12,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="BathroomBreakToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource ToggleSwitchStyle}"
+                                              VerticalAlignment="Center"
+                                              Checked="OnBathroomBreakConfigChanged"
+                                              Unchecked="OnBathroomBreakConfigChanged" />
+                                </Grid>
+
+                                <Separator Background="{DynamicResource BorderSubtle}" Margin="0,12,0,12" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{DynamicResource Str_BathroomBreakSecondsLabel}"
+                                               FontSize="12.5"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBox x:Name="BathroomBreakSecondsBox"
+                                                 Width="68"
+                                                 Height="30"
+                                                 Text="60"
+                                                 TextAlignment="Right"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="6,2"
+                                                 FontWeight="SemiBold"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 LostFocus="OnBathroomBreakSecondsLostFocus"
+                                                 KeyDown="OnBathroomBreakSecondsKeyDown" />
+                                        <TextBlock Text="s (10–300)"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="6,0,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
+                                        <TextBlock Text="{DynamicResource Str_HotkeyLabel}"
+                                                   FontSize="12.5"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,8,0" />
+                                        <controls:HotkeyRecorderBox x:Name="BathroomBreakHotkeyRecorder"
+                                                                    Width="195"
+                                                                    Height="32"
+                                                                    AllowNone="True"
+                                                                    DefaultHotkey="None"
+                                                                    RecordingStarted="OnHotkeyRecordingStarted"
+                                                                    RecordingEnded="OnHotkeyRecordingEnded"
+                                                                    HotkeyChanged="OnBathroomBreakHotkeyChanged" />
+                                    </StackPanel>
+                                    <Button Content="{DynamicResource Str_BathroomBreakSaveApply}"
+                                            Height="32"
+                                            Padding="12,4"
+                                            Margin="0,0,0,4"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Click="OnSaveBathroomBreakClick" />
+                                </WrapPanel>
+                                <TextBlock Text="{DynamicResource Str_BathroomBreakHotkeyHint}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

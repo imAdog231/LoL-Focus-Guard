@@ -85,6 +85,7 @@ public partial class MainWindow : Window
     private readonly GameProcessMonitor _gameMonitor;
     private readonly QuickChatService _quickChatService;
     private readonly ZhuyinTraditionalSimplifiedService _zhuyinService;
+    private readonly BathroomBreakService _bathroomBreakService;
     private readonly UpdateCheckService _updateCheckService;
     private readonly TrayService _trayService;
     private readonly DispatcherTimer _postGameCountdownTimer;
@@ -95,6 +96,7 @@ public partial class MainWindow : Window
     private ChampionInfo? _selectedAramSpellChampion;
     private DateTime _postGameExemptUntilUtc = DateTime.MinValue;
     private DateTime _gameLoadingEnteredUtc = DateTime.MinValue;
+    private DateTime _bathroomBreakReconnectAllowUntilUtc = DateTime.MinValue;
     private bool _wasPostGameExemptActive;
     private RepeatOverlayWindow? _repeatOverlayWindow;
     private bool _lolDetected;
@@ -308,6 +310,13 @@ public partial class MainWindow : Window
         ZhuyinHotkeyRecorder.SetQuickPickKeys(ZhuyinTraditionalSimplifiedService.SupportedHotkeys);
         ZhuyinHotkeyRecorder.SetHotkey(ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey));
         ZhuyinOnlyInLolToggle.IsChecked = _settings.ZhuyinToggleOnlyInLol;
+        BathroomBreakToggle.IsChecked = _settings.BathroomBreakEnabled;
+        _settings.BathroomBreakReconnectSeconds = Math.Clamp(
+            _settings.BathroomBreakReconnectSeconds,
+            BathroomBreakService.MinReconnectSeconds,
+            BathroomBreakService.MaxReconnectSeconds);
+        BathroomBreakSecondsBox.Text = _settings.BathroomBreakReconnectSeconds.ToString();
+        BathroomBreakHotkeyRecorder.SetHotkey(string.IsNullOrWhiteSpace(_settings.BathroomBreakHotkey) ? "None" : _settings.BathroomBreakHotkey);
 
         _gameDataService = new GameDataService();
         _gameDataService.LogEmitted += OnLogReceived;
@@ -333,6 +342,24 @@ public partial class MainWindow : Window
         _lcuService.AutoReportSingleMatchConsumed += () =>
             Dispatcher.BeginInvoke(OnAutoReportSingleMatchConsumed);
 
+        _bathroomBreakService = new BathroomBreakService(ct => _lcuService.PostReconnectAsync(ct));
+        _bathroomBreakService.LogEmitted += OnLogReceived;
+        _bathroomBreakService.ReconnectInitiated += () =>
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                _bathroomBreakReconnectAllowUntilUtc = DateTime.UtcNow.AddSeconds(15);
+                _focusGuard?.NotifyLcuTransition("BathroomBreakReconnect", 15000);
+            });
+        };
+        _bathroomBreakService.HotkeyTriggered += () =>
+            Dispatcher.BeginInvoke(ToggleBathroomBreakByHotkey);
+        _lcuService.GameflowPhasePolled += phase => _bathroomBreakService.OnLcuPhasePolled(phase);
+        _lcuService.ConnectionStateChanged += (connected, _, _) =>
+        {
+            if (!connected) _bathroomBreakService.OnDisconnected();
+        };
+
         _gameMonitor = new GameProcessMonitor(Dispatcher);
         _gameMonitor.GameProcessExited += () =>
             ActivatePostGameExemption("League of Legends.exe exited");
@@ -354,6 +381,7 @@ public partial class MainWindow : Window
             ThemeService.ApplyWindowChrome(this);
             _quickChatService.AttachToWindow(this);
             _zhuyinService.AttachToWindow(this);
+            _bathroomBreakService.AttachToWindow(this);
             _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
             ApplyFriendHotkeyServices();
         };
@@ -598,6 +626,7 @@ public partial class MainWindow : Window
         ExperimentalTabPanel.Visibility = NavQuickChatTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ZhuyinTabPanel.Visibility = NavZhuyinTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         HonorReportTabPanel.Visibility = NavHonorReportTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        OtherTabPanel.Visibility = NavOtherTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         LogTabPanel.Visibility = NavLogTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SystemTabPanel.Visibility = NavSystemTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -624,6 +653,9 @@ public partial class MainWindow : Window
             SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, _settings.QuickChatEnabled ? "ExpStatusOn" : "ExpStatusOff");
             SidebarChatSummary.FontWeight = _settings.QuickChatEnabled ? FontWeights.Bold : FontWeights.Normal;
         }
+        SidebarBathroomSummary.Text = LocalizationService.Format(
+            "Str_SummaryBathroomBreak",
+            _settings.BathroomBreakEnabled ? on : off);
     }
 
     private void ActivatePostGameExemption(string trigger)
@@ -1372,12 +1404,14 @@ public partial class MainWindow : Window
     {
         _quickChatService.SetRecordingPaused(true);
         _zhuyinService?.SetRecordingPaused(true);
+        _bathroomBreakService?.SetRecordingPaused(true);
     }
 
     private void OnHotkeyRecordingEnded()
     {
         _quickChatService.SetRecordingPaused(false);
         _zhuyinService?.SetRecordingPaused(false);
+        _bathroomBreakService?.SetRecordingPaused(false);
         ApplyFriendHotkeyServices();
     }
 
@@ -1812,6 +1846,9 @@ public partial class MainWindow : Window
 
     private bool ShouldAllowPopupForCurrentPhase()
     {
+        if (DateTime.UtcNow < _bathroomBreakReconnectAllowUntilUtc)
+            return true;
+
         string phase = _lcuService.CurrentPhase;
         bool isAram = _lcuService.CurrentGameMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
                       _lcuService.CurrentMapId == 12;
@@ -2563,6 +2600,74 @@ public partial class MainWindow : Window
             _settings.ZhuyinToggleEnabled,
             _settings.ZhuyinToggleHotkey,
             _settings.ZhuyinToggleOnlyInLol);
+
+        _bathroomBreakService?.ApplyConfiguration(
+            _settings.BathroomBreakEnabled,
+            _settings.BathroomBreakReconnectSeconds,
+            _settings.BathroomBreakHotkey);
+    }
+
+    private void ToggleBathroomBreakByHotkey()
+    {
+        bool next = !_settings.BathroomBreakEnabled;
+        BathroomBreakToggle.IsChecked = next;
+        string stateLabel = LocalizationService.Get(next ? "Str_On" : "Str_Off");
+        AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Format("Log_BathroomBreakToggled", stateLabel)));
+    }
+
+    private void OnBathroomBreakConfigChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        CommitBathroomBreakSettings();
+    }
+
+    private void OnBathroomBreakHotkeyChanged()
+    {
+        if (_isInitializing) return;
+        CommitBathroomBreakSettings();
+    }
+
+    private void OnBathroomBreakSecondsLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        CommitBathroomBreakSettings();
+    }
+
+    private void OnBathroomBreakSecondsKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            CommitBathroomBreakSettings();
+            Keyboard.ClearFocus();
+        }
+    }
+
+    private void OnSaveBathroomBreakClick(object sender, RoutedEventArgs e)
+    {
+        CommitBathroomBreakSettings();
+    }
+
+    private void CommitBathroomBreakSettings()
+    {
+        _settings.BathroomBreakEnabled = BathroomBreakToggle.IsChecked ?? false;
+        if (int.TryParse(BathroomBreakSecondsBox.Text?.Trim(), out int sec))
+        {
+            _settings.BathroomBreakReconnectSeconds = Math.Clamp(
+                sec,
+                BathroomBreakService.MinReconnectSeconds,
+                BathroomBreakService.MaxReconnectSeconds);
+        }
+        BathroomBreakSecondsBox.Text = _settings.BathroomBreakReconnectSeconds.ToString();
+        _settings.BathroomBreakHotkey = string.IsNullOrWhiteSpace(BathroomBreakHotkeyRecorder.HotkeyText)
+            ? "None"
+            : BathroomBreakHotkeyRecorder.HotkeyText;
+
+        _settingsService.Save(_settings);
+        _bathroomBreakService?.ApplyConfiguration(
+            _settings.BathroomBreakEnabled,
+            _settings.BathroomBreakReconnectSeconds,
+            _settings.BathroomBreakHotkey);
+        RefreshSidebarSummary();
     }
 
     private void RefreshZhuyinStateUi()
@@ -3479,6 +3584,13 @@ public partial class MainWindow : Window
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
         SelectComboBoxByTag(AutoTransferFallbackStrategyComboBox, _settings.AutoTransferOwnerFallbackStrategy.ToString());
+        BathroomBreakToggle.IsChecked = _settings.BathroomBreakEnabled;
+        _settings.BathroomBreakReconnectSeconds = Math.Clamp(
+            _settings.BathroomBreakReconnectSeconds,
+            BathroomBreakService.MinReconnectSeconds,
+            BathroomBreakService.MaxReconnectSeconds);
+        BathroomBreakSecondsBox.Text = _settings.BathroomBreakReconnectSeconds.ToString();
+        BathroomBreakHotkeyRecorder.SetHotkey(string.IsNullOrWhiteSpace(_settings.BathroomBreakHotkey) ? "None" : _settings.BathroomBreakHotkey);
         SyncLcuHonorReportSettings();
         RefreshAutoReportChampionsUi();
         _champSelectService.UpdateSettings(_settings);
@@ -3579,6 +3691,7 @@ public partial class MainWindow : Window
         {
             // Ignore overlay close errors
         }
+        _bathroomBreakService.Dispose();
         _zhuyinService.Dispose();
         _quickChatService.Dispose();
         _focusGuard.Dispose();

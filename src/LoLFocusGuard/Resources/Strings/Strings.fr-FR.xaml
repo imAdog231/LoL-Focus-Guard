@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">Fonction en test — Temporairement suspendue</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">Cette fonctionnalité est actuellement en test de stabilité et est temporairement indisponible.</sys:String>
 
+    <sys:String x:Key="Str_None">Aucune</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">AUTRES FONCTIONS</sys:String>
+    <sys:String x:Key="Str_NavOther">Autres fonctions</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">Pause toilettes: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">Pause toilettes (Quitter &amp; Reconnexion)</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">Déclenché uniquement au chargement (InProgress après lancement de League of Legends.exe) : ferme le jeu en gardant LeagueClient ouvert, puis reconnecte via LCU après le compte à rebours.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">Compte à rebours</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">Appuyez sur le raccourci pour activer/désactiver à tout moment (✕ pour effacer).</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">Enregistrer et appliquer</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">Pause toilettes déclenchée : jeu fermé, reconnexion dans {0}s...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">Compte à rebours terminé, reconnexion LCU en cours...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">Reconnexion automatique réussie (tentative {0}).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">Échec de reconnexion (HTTP {0} : {1}). Veuillez cliquer manuellement.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">Pause toilettes désactivée ; compte à rebours annulé.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Échec d'enregistrement du raccourci [{0}] (peut être déjà utilisé).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">Pause toilettes basculée par raccourci : {0}</sys:String>
 </ResourceDictionary>

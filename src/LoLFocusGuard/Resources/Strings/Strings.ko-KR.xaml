@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">기능 테스트 중으로 일시 중지됨</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">이 기능은 현재 안정성 테스트 중이므로 일시적으로 사용할 수 없습니다.</sys:String>
 
+    <sys:String x:Key="Str_None">없음</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">기타 기능</sys:String>
+    <sys:String x:Key="Str_NavOther">기타 기능</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">화장실 타임: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">화장실 타임 (자동 이탈 및 예약 재접속)</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">로딩 단계(InProgress 및 League of Legends.exe 실행 후)에서만 게임 프로세스를 종료하고(로비 클라이언트 유지), 카운트다운 후 LCU 재접속을 호출합니다.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">재접속 카운트다운</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">단축키로 언제든 켜기/끄기를 전환할 수 있습니다 (✕ 로 초기화).</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">저장 및 적용</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">화장실 타임 실행: 게임 창 종료됨, {0}초 후 자동 재접속...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">카운트다운 종료, LCU 재접속 호출 중...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">자동 재접속 성공 ({0}회차 시도).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">자동 재접속 실패 (HTTP {0}: {1}). 수동으로 재접속해 주세요.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">화장실 타임이 꺼져 진행 중인 재접속 카운트다운을 취소했습니다.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">전역 단축키 [{0}] 등록 실패 (다른 프로그램에서 사용 중일 수 있음).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">단축키로 화장실 타임 전환: {0}</sys:String>
 </ResourceDictionary>

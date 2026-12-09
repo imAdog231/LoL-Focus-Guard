@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">Función en pruebas — Pausada temporalmente</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">Esta función se encuentra en pruebas de estabilidad y no está disponible temporalmente.</sys:String>
 
+    <sys:String x:Key="Str_None">Ninguna</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">OTRAS FUNCIONES</sys:String>
+    <sys:String x:Key="Str_NavOther">Otras funciones</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">Pausa baño: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">Pausa de baño (Salir y reconectar)</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">Solo se activa en la carga (InProgress tras iniciar League of Legends.exe): cierra el juego manteniendo LeagueClient activo y reconecta vía LCU al terminar la cuenta atrás.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">Cuenta atrás</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">Pulsa el atajo para activar/desactivar en cualquier momento (✕ para borrar).</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">Guardar y aplicar</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">Pausa de baño activada: juego cerrado, reconexión automática en {0}s...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">Cuenta atrás finalizada, llamando a reconexión LCU...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">Reconexión automática exitosa (intento {0}).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">Fallo al reconectar (HTTP {0}: {1}). Reconecta manualmente.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">Pausa de baño desactivada; cuenta atrás cancelada.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Error al registrar el atajo [{0}]; puede estar en uso.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">Pausa de baño cambiada con atajo: {0}</sys:String>
 </ResourceDictionary>

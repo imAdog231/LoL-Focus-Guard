@@ -569,4 +569,20 @@
     <sys:String x:Key="Str_QuickChatPausedTitle">Feature Under Testing — Temporarily Paused</sys:String>
     <sys:String x:Key="Str_QuickChatPausedDesc">This feature is currently undergoing stability testing and is temporarily unavailable.</sys:String>
 
+    <sys:String x:Key="Str_None">None</sys:String>
+    <sys:String x:Key="Str_NavOtherHeader">OTHER FEATURES</sys:String>
+    <sys:String x:Key="Str_NavOther">Other Features</sys:String>
+    <sys:String x:Key="Str_SummaryBathroomBreak">Bathroom Break: {0}</sys:String>
+    <sys:String x:Key="Str_BathroomBreakTitle">Bathroom Break (Auto-Leave &amp; Timed Reconnect)</sys:String>
+    <sys:String x:Key="Str_BathroomBreakDesc">Only triggers during match loading (InProgress after League of Legends.exe starts): closes the game process while keeping LeagueClient running, then calls LCU reconnect after the countdown to avoid champ-select dodge penalties.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSecondsLabel">Reconnect Countdown</sys:String>
+    <sys:String x:Key="Str_BathroomBreakHotkeyHint">Press the hotkey anytime to toggle Bathroom Break ON/OFF (click ✕ to clear).</sys:String>
+    <sys:String x:Key="Str_BathroomBreakSaveApply">Save &amp; Apply</sys:String>
+    <sys:String x:Key="Log_BathroomBreakStarted">Bathroom Break triggered: closed game window, auto-reconnecting in {0}s...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnecting">Bathroom Break countdown finished, calling LCU reconnect...</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnected">Bathroom Break reconnect succeeded (attempt {0}).</sys:String>
+    <sys:String x:Key="Log_BathroomBreakReconnectFailed">Bathroom Break reconnect failed (HTTP {0}: {1}). Please click Reconnect manually.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakCancelled">Bathroom Break disabled; cancelled active reconnect countdown.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Failed to register Bathroom Break hotkey [{0}]; it may be in use.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakToggled">Toggled Bathroom Break via hotkey: {0}</sys:String>
 </ResourceDictionary>

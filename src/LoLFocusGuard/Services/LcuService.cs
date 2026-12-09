@@ -73,6 +73,7 @@ public sealed class LcuService : IDisposable
     public string AutoReportComment { get; set; } = string.Empty;
 
     public event Action? AutoReportSingleMatchConsumed;
+    public event Action<string>? GameflowPhasePolled;
 
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
@@ -386,6 +387,8 @@ public sealed class LcuService : IDisposable
             ConnectionStateChanged?.Invoke(true, _port, _currentPhase);
         }
 
+        GameflowPhasePolled?.Invoke(_currentPhase);
+
         if ((_currentPhase.Equals("Lobby", StringComparison.OrdinalIgnoreCase) ||
              _currentPhase.Equals("Matchmaking", StringComparison.OrdinalIgnoreCase) ||
              _currentPhase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ||
@@ -545,6 +548,27 @@ public sealed class LcuService : IDisposable
                 _readyCheckAccepted = true;
                 EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoAccepted", delay));
             }
+        }
+    }
+
+    public async Task<(bool Success, int StatusCode, string Error)> PostReconnectAsync(CancellationToken ct)
+    {
+        HttpClient? client = _httpClient;
+        if (client == null)
+            return (false, 0, "LCU not connected");
+
+        try
+        {
+            using HttpResponseMessage resp = await client.PostAsync("/lol-gameflow/v1/reconnect", null, ct);
+            if (resp.IsSuccessStatusCode)
+                return (true, (int)resp.StatusCode, string.Empty);
+
+            string body = await resp.Content.ReadAsStringAsync(ct);
+            return (false, (int)resp.StatusCode, body);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return (false, 0, ex.Message);
         }
     }
 

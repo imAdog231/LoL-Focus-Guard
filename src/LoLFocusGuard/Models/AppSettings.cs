@@ -155,6 +155,11 @@ public sealed class AppSettings
     public AutoReportScopeMode GetEffectiveAutoReportScope() =>
         AutoReportScope ?? (AutoReportSingleMatchOnly ? AutoReportScopeMode.SingleMatchOnly : AutoReportScopeMode.EveryMatch);
 
+    // Other Features: Bathroom Break (Auto-leave & timed reconnect)
+    public bool BathroomBreakEnabled { get; set; } = false;
+    public int BathroomBreakReconnectSeconds { get; set; } = 60;
+    public string BathroomBreakHotkey { get; set; } = "None";
+
     // Multi-profile management
     public string ActiveProfileId { get; set; } = string.Empty;
     public List<NamedProfile> Profiles { get; set; } = new();
