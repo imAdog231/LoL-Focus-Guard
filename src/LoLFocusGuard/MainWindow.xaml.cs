@@ -1823,11 +1823,17 @@ public partial class MainWindow : Window
                 ChampSelectSubPhase.Banning => _settings.GetEffectiveSrAllowBanPopup(),
                 ChampSelectSubPhase.Picking => _settings.GetEffectiveSrAllowPickPopup(),
                 ChampSelectSubPhase.Finalization => _settings.GetEffectiveSrAllowPickPopup(),
-                _ => false
+                _ => !_settings.SrBlockOtherBackgroundPopup
             };
         }
 
-        return isAram ? !_settings.AramBlockOtherBackgroundPopup : !_settings.SrBlockOtherBackgroundPopup;
+        if (IsGameLoadingPhaseNow())
+        {
+            return !_settings.BlockGameLoadingScreenPopup;
+        }
+
+        // Home (None), Lobby, Matchmaking, InProgress (active game), and post-game phases must never trigger BLOCK.
+        return true;
     }
 
     private string FormatCurrentPopupPolicyContext()
