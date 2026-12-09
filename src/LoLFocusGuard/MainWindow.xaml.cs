@@ -208,12 +208,12 @@ public partial class MainWindow : Window
 
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
         SrBlockReadyCheckToggle.IsChecked = _settings.SrBlockReadyCheckPopup;
-        SrAllowIntentToggle.IsChecked = _settings.GetEffectiveSrAllowIntentPopup();
-        SrAllowBanToggle.IsChecked = _settings.GetEffectiveSrAllowBanPopup();
-        SrAllowPickToggle.IsChecked = _settings.GetEffectiveSrAllowPickPopup();
+        SrBlockIntentToggle.IsChecked = !_settings.GetEffectiveSrAllowIntentPopup();
+        SrBlockBanToggle.IsChecked = !_settings.GetEffectiveSrAllowBanPopup();
+        SrBlockPickToggle.IsChecked = !_settings.GetEffectiveSrAllowPickPopup();
         SrBlockOtherBgToggle.IsChecked = _settings.SrBlockOtherBackgroundPopup;
         AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
-        AramAllowChampSelectToggle.IsChecked = _settings.AramAllowChampSelectPopup;
+        AramBlockChampSelectToggle.IsChecked = !_settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
@@ -1656,13 +1656,17 @@ public partial class MainWindow : Window
 
         _settings.FocusGuardEnabled = FocusGuardToggle.IsChecked ?? true;
         _settings.SrBlockReadyCheckPopup = SrBlockReadyCheckToggle.IsChecked ?? true;
-        _settings.SrAllowChampSelectIntentPopup = SrAllowIntentToggle.IsChecked ?? true;
-        _settings.SrAllowChampSelectBanPopup = SrAllowBanToggle.IsChecked ?? true;
-        _settings.SrAllowChampSelectPickPopup = SrAllowPickToggle.IsChecked ?? true;
-        _settings.SrAllowChampSelectPopup = _settings.GetEffectiveSrAllowPickPopup();
+        bool srBlockIntent = SrBlockIntentToggle.IsChecked ?? false;
+        bool srBlockBan = SrBlockBanToggle.IsChecked ?? false;
+        bool srBlockPick = SrBlockPickToggle.IsChecked ?? false;
+        bool aramBlockChampSelect = AramBlockChampSelectToggle.IsChecked ?? false;
+        _settings.SrAllowChampSelectIntentPopup = !srBlockIntent;
+        _settings.SrAllowChampSelectBanPopup = !srBlockBan;
+        _settings.SrAllowChampSelectPickPopup = !srBlockPick;
+        _settings.SrAllowChampSelectPopup = !srBlockPick;
         _settings.SrBlockOtherBackgroundPopup = SrBlockOtherBgToggle.IsChecked ?? true;
         _settings.AramBlockReadyCheckPopup = AramBlockReadyCheckToggle.IsChecked ?? true;
-        _settings.AramAllowChampSelectPopup = AramAllowChampSelectToggle.IsChecked ?? true;
+        _settings.AramAllowChampSelectPopup = !aramBlockChampSelect;
         _settings.AramBlockOtherBackgroundPopup = AramBlockOtherBgToggle.IsChecked ?? true;
         _settings.ChampSelectLocalChatNotifyEnabled = ChampSelectLocalChatNotifyToggle.IsChecked ?? true;
         _settings.AutoAcceptEnabled = AutoAcceptToggle.IsChecked ?? false;
@@ -2790,12 +2794,12 @@ public partial class MainWindow : Window
         SelectLanguageInCombo(_settings.Language ?? LocalizationService.CurrentLanguage);
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
         SrBlockReadyCheckToggle.IsChecked = _settings.SrBlockReadyCheckPopup;
-        SrAllowIntentToggle.IsChecked = _settings.GetEffectiveSrAllowIntentPopup();
-        SrAllowBanToggle.IsChecked = _settings.GetEffectiveSrAllowBanPopup();
-        SrAllowPickToggle.IsChecked = _settings.GetEffectiveSrAllowPickPopup();
+        SrBlockIntentToggle.IsChecked = !_settings.GetEffectiveSrAllowIntentPopup();
+        SrBlockBanToggle.IsChecked = !_settings.GetEffectiveSrAllowBanPopup();
+        SrBlockPickToggle.IsChecked = !_settings.GetEffectiveSrAllowPickPopup();
         SrBlockOtherBgToggle.IsChecked = _settings.SrBlockOtherBackgroundPopup;
         AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
-        AramAllowChampSelectToggle.IsChecked = _settings.AramAllowChampSelectPopup;
+        AramBlockChampSelectToggle.IsChecked = !_settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
         ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;

@@ -118,6 +118,8 @@
     <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] Aktuell [{1}] (#{2}) hat höhere/gleiche Priorität wie Bank [{3}] (#{4}); behalte aktuellen.</sys:String>
     <sys:String x:Key="Log_AramSwappedMode">[{0}] [{1}] -> [{2}] automatisch getauscht (Priorität #{3}).</sys:String>
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Banktausch für [{1}] fehlgeschlagen: HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_AramCardPicked">[{0}] Auswahlkarte in Wunschliste gefunden: [{1}] (#{2}) automatisch gewählt &amp; bestätigt.</sys:String>
+    <sys:String x:Key="Log_AramCardPickFailed">[{0}] Kartenauswahl für [{1}] fehlgeschlagen: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_SpellApplied">Zauber für [{0}] gesetzt: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Zauber für [{0}] fehlgeschlagen (HTTP {1}).</sys:String>
 
@@ -406,7 +408,7 @@
     <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
     <sys:String x:Key="Str_FocusPopupDetailsToggle">Popup-Regeln nach Modus &amp; Phase (Kluft / ARAM)</sys:String>
     <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">Bereitschaftscheck: Popups blockieren</sys:String>
-    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Champion-Auswahl: Popup erlauben</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectBlock">Champion-Auswahl: Popups blockieren</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">Sonstiger Hintergrund: Popups blockieren</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">SR / ARAM Popup-Regeln nach Phase</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">Lobby-Leitung automatisch übertragen</sys:String>
@@ -470,9 +472,9 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">Klicken zum Aufnehmen (Esc Abbrechen, Backspace Zurücksetzen) oder ▼ für Schnellauswahl</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Auf Standard zurücksetzen</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Schnellauswahl aus Standardtasten</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">Vorauswahl-Phase (Intent): Popup erlauben</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Bann-Phase: Popup erlauben</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrPickAllow">Pick- / Lock-In-Phase: Popup erlauben</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentBlock">Vorauswahl-Phase (Intent): Popups blockieren</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanBlock">Bann-Phase: Popups blockieren</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickBlock">Pick- / Lock-In-Phase: Popups blockieren</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">Gelben lokalen Systemhinweis im Championauswahl-Chat bei Auto-Pick/-Tausch oder Zauberwechsel anzeigen</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">Hinweis: Der automatische Zauberwechsel ist derzeit AUS. Aktiviere oben den Hauptschalter, um Regeln anzuwenden.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Standardmodus — Schnellchat im Spiel erfordert Administratorrechte</sys:String>

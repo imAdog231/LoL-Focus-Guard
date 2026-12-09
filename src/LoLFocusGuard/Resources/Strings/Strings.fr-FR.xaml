@@ -118,6 +118,8 @@
     <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] Actuel [{1}] (#{2}) est prioritaire ou égal au banc [{3}] (#{4}) ; champion conservé.</sys:String>
     <sys:String x:Key="Log_AramSwappedMode">[{0}] Échangé [{1}] -> [{2}] (priorité #{3}).</sys:String>
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Échec de l'échange pour [{1}] : HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_AramCardPicked">[{0}] Carte candidate dans la liste : [{1}] (#{2}) sélectionné et verrouillé automatiquement.</sys:String>
+    <sys:String x:Key="Log_AramCardPickFailed">[{0}] Échec de sélection de la carte [{1}] : HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_SpellApplied">Sorts appliqués pour [{0}] : D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Échec des sorts pour [{0}] (HTTP {1}).</sys:String>
 
@@ -406,7 +408,7 @@
     <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
     <sys:String x:Key="Str_FocusPopupDetailsToggle">Règles par mode et phase (Faille / ARAM)</sys:String>
     <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">Confirmation de partie : bloquer les pop-ups</sys:String>
-    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Sélection des champions : autoriser le pop-up</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectBlock">Sélection des champions : bloquer les pop-ups</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">Autre arrière-plan : bloquer les pop-ups</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">Règles de pop-up par phase (Faille / ARAM)</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">Transfert automatique du chef de salon</sys:String>
@@ -470,9 +472,9 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">Cliquer pour enregistrer (Échap annuler, Retour arrière réinitialiser) ou ▼ pour sélection rapide</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Réinitialiser le raccourci par défaut</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Sélection rapide des touches</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">Phase de pré-sélection : Autoriser la fenêtre</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Phase de bannissement : Autoriser la fenêtre</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrPickAllow">Phase de sélection / verrouillage : Autoriser la fenêtre</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentBlock">Phase de pré-sélection : bloquer les pop-ups</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanBlock">Phase de bannissement : bloquer les pop-ups</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickBlock">Phase de sélection / verrouillage : bloquer les pop-ups</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">Afficher une notification système jaune locale dans le chat lors d'un choix/échange ou changement de sort</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">Rappel : Le changement automatique des sorts est désactivé. Activez l'interrupteur ci-dessus pour appliquer les règles.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Mode standard — Le chat rapide en jeu nécessite les droits administrateur</sys:String>

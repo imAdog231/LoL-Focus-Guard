@@ -118,6 +118,8 @@
     <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] 現在 [{1}]（優先 #{2}）がベンチ [{3}]（優先 #{4}）より高優先または同等のため維持します。</sys:String>
     <sys:String x:Key="Log_AramSwappedMode">[{0}] [{1}] から [{2}]（リスト #{3}）へ自動交換しました。</sys:String>
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] [{1}] との交換に失敗: HTTP {2}（{3}）。</sys:String>
+    <sys:String x:Key="Log_AramCardPicked">[{0}] 候補カードがリストに一致：[{1}]（優先 #{2}）を自動選択・確定しました。</sys:String>
+    <sys:String x:Key="Log_AramCardPickFailed">[{0}] 候補カード [{1}] の自動選択に失敗: HTTP {2}（{3}）。</sys:String>
     <sys:String x:Key="Log_SpellApplied">[{0}] にスペルを適用：D={1}、F={2}。</sys:String>
     <sys:String x:Key="Log_SpellFailed">[{0}] のスペル設定に失敗（HTTP {1}）。</sys:String>
 
@@ -406,7 +408,7 @@
     <sys:String x:Key="Str_EditionStandard">標準版</sys:String>
     <sys:String x:Key="Str_FocusPopupDetailsToggle">モード＆フェーズ別ポップアップ設定（SR / ARAM）</sys:String>
     <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">マッチ確認：強制ポップアップをブロック</sys:String>
-    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">チャンピオン選択：前面表示を許可</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectBlock">チャンピオン選択：強制ポップアップをブロック</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">その他のバックグラウンド：強制割り込みをブロック</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">SR / ARAM フェーズ別ポップアップ設定</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">ホスト権限の自動譲渡</sys:String>
@@ -470,9 +472,9 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">クリックでカスタムキー記録（Esc でキャンセル、Backspace でリセット）、右の ▼ から定番キーを選択可能</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">デフォルトキーにリセット</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">定番キー一覧から選択</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">プリピック／希望選択フェーズ：ポップアップを許可</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrBanAllow">BANフェーズ：ポップアップを許可</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrPickAllow">ピック／確定フェーズ：ポップアップを許可</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentBlock">プリピック／希望選択フェーズ：強制ポップアップをブロック</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanBlock">BANフェーズ：強制ポップアップをブロック</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickBlock">ピック／確定フェーズ：強制ポップアップをブロック</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">自動ピック／交換やスペル切替時にピックチャット欄へローカル黄色通知を表示</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">お知らせ：サモナースペル自動切替のマスタースイッチがオフです。適用するには上のスイッチをオンにしてください。</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">標準権限モードで実行中 — 試合内チャット送信には管理者権限が必要です</sys:String>

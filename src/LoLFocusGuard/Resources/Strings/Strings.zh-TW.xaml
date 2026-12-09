@@ -118,6 +118,8 @@
     <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] 目前英雄 [{1}]（順位 #{2}）優先權已高於或等於板凳 [{3}]（順位 #{4}），維持目前英雄。</sys:String>
     <sys:String x:Key="Log_AramSwappedMode">[{0}] 已將 [{1}] 自動換入 [{2}]（願望清單第 #{3} 順位）。</sys:String>
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] 換角 [{1}] 失敗：HTTP {2}（{3}）。</sys:String>
+    <sys:String x:Key="Log_AramCardPicked">[{0}] 候選卡片命中願望清單，已自動選取並鎖定 [{1}]（第 #{2} 順位）。</sys:String>
+    <sys:String x:Key="Log_AramCardPickFailed">[{0}] 候選卡片自動選取 [{1}] 失敗：HTTP {2}（{3}）。</sys:String>
     <sys:String x:Key="Log_SpellApplied">已為 [{0}] 套用召喚師技能：D={1}、F={2}。</sys:String>
     <sys:String x:Key="Log_SpellFailed">為 [{0}] 套用技能失敗（HTTP {1}）。</sys:String>
 
@@ -406,7 +408,7 @@
     <sys:String x:Key="Str_EditionStandard">標準版</sys:String>
     <sys:String x:Key="Str_FocusPopupDetailsToggle">各模式與階段彈窗細項設定（召喚峽谷 / 單中）</sys:String>
     <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">配對確認階段：攔截強制彈窗</sys:String>
-    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">選角階段：允許彈出／拉回前景</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectBlock">選角階段：攔截強制彈窗</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">其他背景強制彈窗：攔截搶焦點</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">召喚峽谷 / 單中各階段彈窗規則</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">自動轉交房主</sys:String>
@@ -470,9 +472,9 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">點擊輸入區錄製自訂組合鍵（Esc 取消、Backspace 重設），或點擊右側 ▼ 從常用清單快選</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">重設為預設快捷鍵</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">從常用快捷鍵清單快速選取</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">預選／想玩角色階段：允許彈出 / 拉回前景</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Ban 角階段：允許彈出 / 拉回前景</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrPickAllow">選角鎖定階段：允許彈出 / 拉回前景</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentBlock">預選／想玩角色階段：攔截強制彈窗</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanBlock">Ban 角階段：攔截強制彈窗</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickBlock">選角鎖定階段：攔截強制彈窗</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">觸發自動搶角／選角或自動換技能時，於選角聊天欄顯示本地黃色系統通知</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">提醒：目前「自動切換召喚師技能」總開關為關閉狀態，請開啟上方開關才會於選角時自動套用。</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">目前為一般權限模式 — 遊戲對戰內發話可能無法送出</sys:String>

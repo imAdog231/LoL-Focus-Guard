@@ -118,6 +118,8 @@
     <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] Current [{1}] (priority #{2}) is higher/equal to bench [{3}] (priority #{4}); keeping current.</sys:String>
     <sys:String x:Key="Log_AramSwappedMode">[{0}] Swapped [{1}] -> [{2}] (wishlist priority #{3}).</sys:String>
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Bench swap for [{1}] failed: HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_AramCardPicked">[{0}] Candidate card matched wishlist; auto-selected &amp; locked [{1}] (priority #{2}).</sys:String>
+    <sys:String x:Key="Log_AramCardPickFailed">[{0}] Candidate card pick for [{1}] failed: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_SpellApplied">Applied spells for [{0}]: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Failed to set spells for [{0}] (HTTP {1}).</sys:String>
 
@@ -406,7 +408,7 @@
     <sys:String x:Key="Str_EditionStandard">Standard</sys:String>
     <sys:String x:Key="Str_FocusPopupDetailsToggle">Popup Rules by Mode &amp; Phase (Summoner's Rift / ARAM)</sys:String>
     <sys:String x:Key="Str_PopupPhaseReadyCheckBlock">Ready-Check: Block forced popups</sys:String>
-    <sys:String x:Key="Str_PopupPhaseChampSelectAllow">Champ Select: Allow client to pop up</sys:String>
+    <sys:String x:Key="Str_PopupPhaseChampSelectBlock">Champ Select: Block forced popups</sys:String>
     <sys:String x:Key="Str_PopupPhaseOtherBlock">Other Background: Block forced popups</sys:String>
     <sys:String x:Key="Str_TransferSubPopupPolicies">SR &amp; ARAM Per-Phase Popup Rules</sys:String>
     <sys:String x:Key="Str_MatrixFeatAutoTransferOwner">Auto Transfer Lobby Ownership</sys:String>
@@ -470,9 +472,9 @@
     <sys:String x:Key="Str_HotkeyHybridTooltip">Click to record custom combo (Esc to cancel, Backspace to reset), or click ▼ for quick-pick presets</sys:String>
     <sys:String x:Key="Str_HotkeyResetTooltip">Reset to default hotkey</sys:String>
     <sys:String x:Key="Str_HotkeyQuickPickTooltip">Quick-pick from preset keys</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrIntentAllow">Intent / Hover Phase: Allow popup / bring to front</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrBanAllow">Banning Phase: Allow popup / bring to front</sys:String>
-    <sys:String x:Key="Str_PopupPhaseSrPickAllow">Picking / Lock-in Phase: Allow popup / bring to front</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrIntentBlock">Intent / Hover Phase: Block forced popups</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrBanBlock">Banning Phase: Block forced popups</sys:String>
+    <sys:String x:Key="Str_PopupPhaseSrPickBlock">Picking / Lock-in Phase: Block forced popups</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">Show local yellow system notice in Champ Select chat on auto pick/swap or spell switch</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">Reminder: Auto-switch summoner spells is currently OFF. Enable the master toggle above to apply rules in Champ Select.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Running in Standard Mode — In-game Quick Chat requires Administrator privileges</sys:String>

@@ -310,11 +310,11 @@ public sealed class ChampSelectService
             _sessionGameMode = "ARAM";
         }
 
-        // 1. ARAM Bench Sniper
+        // 1. ARAM Bench Sniper & Candidate Card Auto-Select
         if (isAramMode && aramEnabled)
         {
             string aramModeLabel = _sessionIsCustom ? "Custom-ARAM" : "ARAM";
-            await EvaluateAramBenchAsync(client, aramModeLabel, myChampId, wishlist, benchEnabled, root, chatRoomId, ct);
+            await EvaluateAramBenchAsync(client, aramModeLabel, localCellId, myChampId, wishlist, benchEnabled, root, chatRoomId, ct);
         }
 
         // 2. Champion -> Summoner Spells Auto-Switch (ARAM vs. Summoner's Rift)
@@ -1021,9 +1021,82 @@ public sealed class ChampSelectService
         LogEmitted?.Invoke(new LogEntry(LogCategory.Aram, message));
     }
 
+    private static void CollectChampionIdsFromArray(JsonElement arr, List<int> target)
+    {
+        if (arr.ValueKind != JsonValueKind.Array) return;
+        foreach (JsonElement item in arr.EnumerateArray())
+        {
+            int cid = 0;
+            if (item.ValueKind == JsonValueKind.Number)
+            {
+                item.TryGetInt32(out cid);
+            }
+            else if (item.ValueKind == JsonValueKind.Object)
+            {
+                if (item.TryGetProperty("championId", out JsonElement cidEl))
+                    cidEl.TryGetInt32(out cid);
+                else if (item.TryGetProperty("id", out JsonElement idEl))
+                    idEl.TryGetInt32(out cid);
+            }
+
+            if (cid > 0 && !target.Contains(cid))
+            {
+                target.Add(cid);
+            }
+        }
+    }
+
+    private static async Task<List<int>> FetchAramCandidateCardIdsAsync(
+        HttpClient client,
+        bool hasActivePickAction,
+        CancellationToken ct)
+    {
+        var result = new List<int>();
+        try
+        {
+            using HttpResponseMessage subsetResp = await client.GetAsync("/lol-lobby-team-builder/champ-select/v1/subset-champion-list", ct);
+            if (subsetResp.IsSuccessStatusCode)
+            {
+                string subsetJson = await subsetResp.Content.ReadAsStringAsync(ct);
+                using JsonDocument subsetDoc = JsonDocument.Parse(subsetJson);
+                CollectChampionIdsFromArray(subsetDoc.RootElement, result);
+            }
+        }
+        catch
+        {
+            // Ignore transient subset-champion-list errors
+        }
+
+        if (result.Count > 0)
+            return result;
+
+        try
+        {
+            using HttpResponseMessage pickableResp = await client.GetAsync("/lol-champ-select/v1/pickable-champion-ids", ct);
+            if (pickableResp.IsSuccessStatusCode)
+            {
+                string pickableJson = await pickableResp.Content.ReadAsStringAsync(ct);
+                using JsonDocument pickableDoc = JsonDocument.Parse(pickableJson);
+                var pickableIds = new List<int>();
+                CollectChampionIdsFromArray(pickableDoc.RootElement, pickableIds);
+                if (hasActivePickAction || (pickableIds.Count > 0 && pickableIds.Count <= 12))
+                {
+                    result.AddRange(pickableIds);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore transient pickable-champion-ids errors
+        }
+
+        return result;
+    }
+
     private async Task EvaluateAramBenchAsync(
         HttpClient client,
         string modeLabel,
+        int localCellId,
         int myChampId,
         List<int> wishlist,
         bool benchEnabled,
@@ -1041,7 +1114,107 @@ public sealed class ChampSelectService
             return;
         }
 
-        if (!benchEnabled)
+        int activePickActionId = -1;
+        var unavailable = new HashSet<int>();
+        if (root.TryGetProperty("bans", out JsonElement bansEl) && bansEl.ValueKind == JsonValueKind.Object)
+        {
+            CollectIntArray(bansEl, "myTeamBans", unavailable);
+            CollectIntArray(bansEl, "theirTeamBans", unavailable);
+        }
+        CollectTeamPickedChampions(root, "myTeam", localCellId, unavailable);
+        CollectTeamPickedChampions(root, "theirTeam", -1, unavailable);
+
+        if (root.TryGetProperty("actions", out JsonElement actionsEl) && actionsEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement group in actionsEl.EnumerateArray())
+            {
+                if (group.ValueKind != JsonValueKind.Array) continue;
+                foreach (JsonElement action in group.EnumerateArray())
+                {
+                    string type = action.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                    int actorCellId = action.TryGetProperty("actorCellId", out JsonElement acEl) && acEl.TryGetInt32(out int ac) ? ac : -1;
+                    int champId = action.TryGetProperty("championId", out JsonElement chEl) && chEl.TryGetInt32(out int ch) ? ch : 0;
+                    bool completed = action.TryGetProperty("completed", out JsonElement coEl) && coEl.ValueKind == JsonValueKind.True;
+                    bool inProgress = action.TryGetProperty("isInProgress", out JsonElement ipEl) && ipEl.ValueKind == JsonValueKind.True;
+
+                    if (type.Equals("ban", StringComparison.OrdinalIgnoreCase) && completed && champId > 0)
+                    {
+                        unavailable.Add(champId);
+                    }
+                    else if (type.Equals("pick", StringComparison.OrdinalIgnoreCase) && actorCellId != localCellId && champId > 0)
+                    {
+                        unavailable.Add(champId);
+                    }
+
+                    if (type.Equals("pick", StringComparison.OrdinalIgnoreCase) &&
+                        actorCellId == localCellId &&
+                        !completed &&
+                        inProgress &&
+                        action.TryGetProperty("id", out JsonElement idEl) &&
+                        idEl.TryGetInt32(out int actionId))
+                    {
+                        activePickActionId = actionId;
+                    }
+                }
+            }
+        }
+
+        var benchChampIds = new List<int>();
+        if (root.TryGetProperty("benchChampions", out JsonElement benchEl))
+            CollectChampionIdsFromArray(benchEl, benchChampIds);
+        if (root.TryGetProperty("benchChampionIds", out JsonElement benchIdsEl))
+            CollectChampionIdsFromArray(benchIdsEl, benchChampIds);
+
+        var cardChampIds = new List<int>();
+        if (root.TryGetProperty("championCards", out JsonElement cardsEl))
+            CollectChampionIdsFromArray(cardsEl, cardChampIds);
+        if (root.TryGetProperty("cardChampionIds", out JsonElement cardIdsEl))
+            CollectChampionIdsFromArray(cardIdsEl, cardChampIds);
+        if (root.TryGetProperty("selectableChampionIds", out JsonElement selIdsEl))
+            CollectChampionIdsFromArray(selIdsEl, cardChampIds);
+
+        if (root.TryGetProperty("myTeam", out JsonElement myTeamEl) && myTeamEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement member in myTeamEl.EnumerateArray())
+            {
+                int cellId = member.TryGetProperty("cellId", out JsonElement mc) && mc.TryGetInt32(out int cVal) ? cVal : -1;
+                if (cellId != localCellId) continue;
+
+                if (member.TryGetProperty("championCards", out JsonElement mCardsEl))
+                    CollectChampionIdsFromArray(mCardsEl, cardChampIds);
+                if (member.TryGetProperty("cardChampionIds", out JsonElement mCardIdsEl))
+                    CollectChampionIdsFromArray(mCardIdsEl, cardChampIds);
+                if (member.TryGetProperty("selectableChampionIds", out JsonElement mSelIdsEl))
+                    CollectChampionIdsFromArray(mSelIdsEl, cardChampIds);
+                break;
+            }
+        }
+
+        if (cardChampIds.Count == 0)
+        {
+            List<int> fetchedCards = await FetchAramCandidateCardIdsAsync(client, activePickActionId >= 0, ct);
+            foreach (int cid in fetchedCards)
+            {
+                if (activePickActionId >= 0 && unavailable.Contains(cid))
+                    continue;
+                if (!cardChampIds.Contains(cid))
+                    cardChampIds.Add(cid);
+            }
+        }
+
+        var benchSet = new HashSet<int>(benchChampIds);
+        var cardSet = new HashSet<int>(cardChampIds);
+        var candidateIds = new List<int>();
+        foreach (int cid in benchChampIds)
+        {
+            if (!candidateIds.Contains(cid)) candidateIds.Add(cid);
+        }
+        foreach (int cid in cardChampIds)
+        {
+            if (!candidateIds.Contains(cid)) candidateIds.Add(cid);
+        }
+
+        if (!benchEnabled && activePickActionId < 0 && cardChampIds.Count == 0)
         {
             EmitAramBenchLogOnce(
                 $"bench-disabled|{modeLabel}|{myChampId}",
@@ -1049,7 +1222,7 @@ public sealed class ChampSelectService
             return;
         }
 
-        if (!root.TryGetProperty("benchChampions", out JsonElement benchEl) || benchEl.ValueKind != JsonValueKind.Array)
+        if (candidateIds.Count == 0 && activePickActionId < 0)
         {
             EmitAramBenchLogOnce(
                 $"bench-empty|{modeLabel}|{myChampId}",
@@ -1058,18 +1231,127 @@ public sealed class ChampSelectService
         }
 
         DateTime now = DateTime.UtcNow;
-        var benchChampIds = new List<int>();
+        int myPriority = wishlist.IndexOf(myChampId);
+
+        // 1A. ARAM active pick action (e.g., 2-pick / 3-pick Champion Cards or pick action)
+        if (activePickActionId >= 0)
+        {
+            var pickPool = new List<int>(candidateIds);
+            if (myChampId > 0 && !pickPool.Contains(myChampId))
+                pickPool.Add(myChampId);
+
+            int pickOverallChampId = 0;
+            int pickOverallPriority = int.MaxValue;
+            int pickReadyChampId = 0;
+            int pickReadyPriority = int.MaxValue;
+
+            foreach (int cid in pickPool)
+            {
+                int idx = wishlist.IndexOf(cid);
+                if (idx < 0) continue;
+
+                if (idx < pickOverallPriority)
+                {
+                    pickOverallPriority = idx;
+                    pickOverallChampId = cid;
+                }
+
+                if (_perChampSwapCooldown.TryGetValue(cid, out DateTime cdUntil) && now < cdUntil)
+                    continue;
+
+                if (idx < pickReadyPriority)
+                {
+                    pickReadyPriority = idx;
+                    pickReadyChampId = cid;
+                }
+            }
+
+            if (pickOverallChampId == 0)
+            {
+                if (pickPool.Count > 0)
+                {
+                    string poolNames = string.Join(", ", pickPool.Select(id => _gameData.GetChampionName(id)));
+                    EmitAramBenchLogOnce(
+                        $"no-match-pick|{modeLabel}|{myChampId}|{string.Join(",", pickPool)}",
+                        LocalizationService.Format("Log_AramBenchNoMatch", modeLabel, myChampName, poolNames));
+                }
+                return;
+            }
+
+            bool shouldPickOrLock = myChampId == 0 ||
+                                    myPriority < 0 ||
+                                    pickOverallPriority < myPriority ||
+                                    pickOverallChampId == myChampId;
+            if (!shouldPickOrLock)
+                return;
+
+            if (pickReadyChampId == 0 || (now - _lastSwapAttemptUtc).TotalMilliseconds < 1500)
+                return;
+
+            _lastSwapAttemptUtc = now;
+            _perChampSwapCooldown[pickReadyChampId] = now.AddMilliseconds(2500);
+            _lastAramBenchLogSignature = null;
+
+            string pickPayload = JsonSerializer.Serialize(new { championId = pickReadyChampId, completed = true });
+            using StringContent pickContent = new(pickPayload, Encoding.UTF8, "application/json");
+            using HttpResponseMessage pickResp = await client.PatchAsync(
+                $"/lol-champ-select/v1/session/actions/{activePickActionId}",
+                pickContent,
+                ct);
+
+            string targetPickName = _gameData.GetChampionName(pickReadyChampId);
+            if (pickResp.IsSuccessStatusCode)
+            {
+                ForceReapplySpells();
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Aram,
+                    LocalizationService.Format("Log_AramCardPicked", modeLabel, targetPickName, pickReadyPriority + 1)));
+                if (_localChatNotifyEnabled)
+                {
+                    await SendLocalChampSelectSystemMessageAsync(
+                        client,
+                        chatRoomId,
+                        $"[LoL AFK2Ready] {LocalizationService.Format("ChatNotify_ChampSelected", targetPickName)}",
+                        ct);
+                }
+            }
+            else
+            {
+                string respBody = string.Empty;
+                try
+                {
+                    respBody = (await pickResp.Content.ReadAsStringAsync(ct)).Trim();
+                    if (respBody.Length > 160) respBody = respBody[..160] + "...";
+                }
+                catch
+                {
+                    // Ignore body read failures
+                }
+
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    LocalizationService.Format("Log_AramCardPickFailed", modeLabel, targetPickName, (int)pickResp.StatusCode, respBody)));
+            }
+            return;
+        }
+
+        // 1B. Standard ARAM Bench / Candidate Cards Swap
+        var swapCandidates = candidateIds.Where(cid => cid != myChampId).ToList();
+        if (swapCandidates.Count == 0)
+        {
+            EmitAramBenchLogOnce(
+                $"bench-empty|{modeLabel}|{myChampId}",
+                LocalizationService.Format("Log_AramBenchEmpty", modeLabel, myChampName));
+            return;
+        }
+
         int bestOverallChampId = 0;
         int bestOverallPriority = int.MaxValue;
         int bestReadyChampId = 0;
         int bestReadyPriority = int.MaxValue;
 
-        foreach (JsonElement benchItem in benchEl.EnumerateArray())
+        foreach (int cid in swapCandidates)
         {
-            int cid = benchItem.TryGetProperty("championId", out JsonElement cidEl) && cidEl.TryGetInt32(out int v) ? v : 0;
-            if (cid <= 0) continue;
-            benchChampIds.Add(cid);
-
             int idx = wishlist.IndexOf(cid);
             if (idx < 0) continue;
 
@@ -1089,23 +1371,13 @@ public sealed class ChampSelectService
             }
         }
 
-        if (benchChampIds.Count == 0)
-        {
-            EmitAramBenchLogOnce(
-                $"bench-empty|{modeLabel}|{myChampId}",
-                LocalizationService.Format("Log_AramBenchEmpty", modeLabel, myChampName));
-            return;
-        }
-
-        string benchKey = string.Join(",", benchChampIds);
-        int myPriority = wishlist.IndexOf(myChampId);
-
+        string candidateKey = string.Join(",", swapCandidates);
         if (bestOverallChampId == 0)
         {
-            string benchNames = string.Join(", ", benchChampIds.Select(id => _gameData.GetChampionName(id)));
+            string candidateNames = string.Join(", ", swapCandidates.Select(id => _gameData.GetChampionName(id)));
             EmitAramBenchLogOnce(
-                $"no-match|{modeLabel}|{myChampId}|{benchKey}",
-                LocalizationService.Format("Log_AramBenchNoMatch", modeLabel, myChampName, benchNames));
+                $"no-match|{modeLabel}|{myChampId}|{candidateKey}",
+                LocalizationService.Format("Log_AramBenchNoMatch", modeLabel, myChampName, candidateNames));
             return;
         }
 
@@ -1140,9 +1412,11 @@ public sealed class ChampSelectService
         if (swapResp.IsSuccessStatusCode)
         {
             ForceReapplySpells();
-            LogEmitted?.Invoke(new LogEntry(
-                LogCategory.Aram,
-                LocalizationService.Format("Log_AramSwappedMode", modeLabel, myChampName, targetName, bestReadyPriority + 1)));
+            bool isCardOnly = cardSet.Contains(bestReadyChampId) && !benchSet.Contains(bestReadyChampId);
+            string logMsg = isCardOnly
+                ? LocalizationService.Format("Log_AramCardPicked", modeLabel, targetName, bestReadyPriority + 1)
+                : LocalizationService.Format("Log_AramSwappedMode", modeLabel, myChampName, targetName, bestReadyPriority + 1);
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Aram, logMsg));
             if (_localChatNotifyEnabled)
             {
                 await SendLocalChampSelectSystemMessageAsync(
