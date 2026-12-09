@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics;
-using System.Text;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -12,6 +12,12 @@ namespace LoLFocusGuard.Views;
 
 public sealed class RepeatOverlayWindow : Window
 {
+    private const int WM_MOUSEACTIVATE = 0x0021;
+    private const int MA_NOACTIVATE = 3;
+
+    private static readonly int SelfPid = Environment.ProcessId;
+    private static RepeatOverlayWindow? _activeInstance;
+
     private readonly DispatcherTimer _trackTimer;
 
     public RepeatOverlayWindow()
@@ -25,6 +31,8 @@ public sealed class RepeatOverlayWindow : Window
         Focusable = false;
         IsHitTestVisible = false;
         ResizeMode = ResizeMode.NoResize;
+        Width = 0;
+        Height = 0;
 
         Content = new Border
         {
@@ -52,11 +60,15 @@ public sealed class RepeatOverlayWindow : Window
             RefreshBounds();
         };
         Loaded += (_, _) => RefreshBounds();
-        Closed += (_, _) => _trackTimer.Stop();
+        Closed += (_, _) =>
+        {
+            _trackTimer.Stop();
+            if (ReferenceEquals(_activeInstance, this))
+            {
+                _activeInstance = null;
+            }
+        };
     }
-
-    private const int WM_MOUSEACTIVATE = 0x0021;
-    private const int MA_NOACTIVATE = 3;
 
     private void ApplyClickThroughStyle()
     {
@@ -80,6 +92,8 @@ public sealed class RepeatOverlayWindow : Window
 
     public void ShowOverlay()
     {
+        EnsureSingleOverlayInstance();
+
         if (!RefreshBounds())
         {
             HideOverlay();
@@ -104,6 +118,43 @@ public sealed class RepeatOverlayWindow : Window
         {
             Hide();
         }
+    }
+
+    private void EnsureSingleOverlayInstance()
+    {
+        if (_activeInstance != null && !ReferenceEquals(_activeInstance, this))
+        {
+            try
+            {
+                _activeInstance.HideOverlay();
+                _activeInstance.Close();
+            }
+            catch
+            {
+                // Ignore cleanup issues on stale overlay
+            }
+        }
+
+        if (Application.Current != null)
+        {
+            foreach (RepeatOverlayWindow other in Application.Current.Windows.OfType<RepeatOverlayWindow>().ToList())
+            {
+                if (!ReferenceEquals(other, this))
+                {
+                    try
+                    {
+                        other.HideOverlay();
+                        other.Close();
+                    }
+                    catch
+                    {
+                        // Ignore cleanup issues on stale overlay
+                    }
+                }
+            }
+        }
+
+        _activeInstance = this;
     }
 
     public bool RefreshBounds()
@@ -137,29 +188,17 @@ public sealed class RepeatOverlayWindow : Window
         return true;
     }
 
-    private bool TryGetLeagueGameWindowRect(out RECT rect)
+    private static bool TryGetLeagueGameWindowRect(out RECT rect)
     {
         rect = default;
         IntPtr fg = GetForegroundWindow();
-        IntPtr targetHwnd = IntPtr.Zero;
-
-        if (fg != IntPtr.Zero && IsLeagueGameWindow(fg))
-        {
-            targetHwnd = fg;
-        }
-        else
-        {
-            IntPtr selfHwnd = new WindowInteropHelper(this).Handle;
-            if (fg != IntPtr.Zero && fg == selfHwnd)
-            {
-                targetHwnd = FindLeagueGameProcessWindow();
-            }
-        }
-
-        if (targetHwnd == IntPtr.Zero || !IsWindow(targetHwnd) || IsIconic(targetHwnd))
+        if (fg == IntPtr.Zero || !IsLeagueGameWindow(fg))
             return false;
 
-        if (!GetWindowRect(targetHwnd, out rect))
+        if (!IsWindow(fg) || IsIconic(fg))
+            return false;
+
+        if (!GetWindowRect(fg, out rect))
             return false;
 
         return rect.Right > rect.Left && rect.Bottom > rect.Top;
@@ -167,13 +206,8 @@ public sealed class RepeatOverlayWindow : Window
 
     private static bool IsLeagueGameWindow(IntPtr hwnd)
     {
-        var clsSb = new StringBuilder(64);
-        GetClassName(hwnd, clsSb, clsSb.Capacity);
-        if (clsSb.ToString().Equals("RiotWindowClass", StringComparison.OrdinalIgnoreCase))
-            return true;
-
         GetWindowThreadProcessId(hwnd, out uint pid);
-        if (pid == 0) return false;
+        if (pid == 0 || pid == (uint)SelfPid) return false;
 
         try
         {
@@ -184,25 +218,5 @@ public sealed class RepeatOverlayWindow : Window
         {
             return false;
         }
-    }
-
-    private static IntPtr FindLeagueGameProcessWindow()
-    {
-        try
-        {
-            foreach (Process proc in Process.GetProcessesByName("League of Legends"))
-            {
-                using (proc)
-                {
-                    if (proc.MainWindowHandle != IntPtr.Zero && IsWindow(proc.MainWindowHandle))
-                        return proc.MainWindowHandle;
-                }
-            }
-        }
-        catch
-        {
-            // Ignore process enumeration issues
-        }
-        return IntPtr.Zero;
     }
 }
