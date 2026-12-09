@@ -27,8 +27,8 @@ public sealed class BathroomBreakService : IDisposable
     private bool _hotkeyRegistered;
     private bool _recordingPaused;
     private bool _enabled;
-    private int _reconnectSeconds = 60;
-    private string _hotkeyText = "None";
+    private int _reconnectSeconds = 45;
+    private string _hotkeyText = "F6";
 
     private bool _triggeredForCurrentMatch;
     private CancellationTokenSource? _countdownCts;

@@ -157,8 +157,8 @@ public sealed class AppSettings
 
     // Other Features: Bathroom Break (Auto-leave & timed reconnect)
     public bool BathroomBreakEnabled { get; set; } = false;
-    public int BathroomBreakReconnectSeconds { get; set; } = 60;
-    public string BathroomBreakHotkey { get; set; } = "None";
+    public int BathroomBreakReconnectSeconds { get; set; } = 45;
+    public string BathroomBreakHotkey { get; set; } = "F6";
 
     // Multi-profile management
     public string ActiveProfileId { get; set; } = string.Empty;

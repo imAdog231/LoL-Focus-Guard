@@ -2735,7 +2735,7 @@
                                         <TextBox x:Name="BathroomBreakSecondsBox"
                                                  Width="68"
                                                  Height="30"
-                                                 Text="60"
+                                                 Text="45"
                                                  TextAlignment="Right"
                                                  VerticalContentAlignment="Center"
                                                  Padding="6,2"

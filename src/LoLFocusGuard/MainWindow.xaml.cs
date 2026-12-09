@@ -316,7 +316,7 @@ public partial class MainWindow : Window
             BathroomBreakService.MinReconnectSeconds,
             BathroomBreakService.MaxReconnectSeconds);
         BathroomBreakSecondsBox.Text = _settings.BathroomBreakReconnectSeconds.ToString();
-        BathroomBreakHotkeyRecorder.SetHotkey(string.IsNullOrWhiteSpace(_settings.BathroomBreakHotkey) ? "None" : _settings.BathroomBreakHotkey);
+        BathroomBreakHotkeyRecorder.SetHotkey(string.IsNullOrWhiteSpace(_settings.BathroomBreakHotkey) ? "F6" : _settings.BathroomBreakHotkey);
 
         _gameDataService = new GameDataService();
         _gameDataService.LogEmitted += OnLogReceived;
@@ -3590,7 +3590,7 @@ public partial class MainWindow : Window
             BathroomBreakService.MinReconnectSeconds,
             BathroomBreakService.MaxReconnectSeconds);
         BathroomBreakSecondsBox.Text = _settings.BathroomBreakReconnectSeconds.ToString();
-        BathroomBreakHotkeyRecorder.SetHotkey(string.IsNullOrWhiteSpace(_settings.BathroomBreakHotkey) ? "None" : _settings.BathroomBreakHotkey);
+        BathroomBreakHotkeyRecorder.SetHotkey(string.IsNullOrWhiteSpace(_settings.BathroomBreakHotkey) ? "F6" : _settings.BathroomBreakHotkey);
         SyncLcuHonorReportSettings();
         RefreshAutoReportChampionsUi();
         _champSelectService.UpdateSettings(_settings);
