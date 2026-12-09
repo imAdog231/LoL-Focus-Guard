@@ -55,6 +55,9 @@ public sealed class RepeatOverlayWindow : Window
         Closed += (_, _) => _trackTimer.Stop();
     }
 
+    private const int WM_MOUSEACTIVATE = 0x0021;
+    private const int MA_NOACTIVATE = 3;
+
     private void ApplyClickThroughStyle()
     {
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
@@ -62,6 +65,17 @@ public sealed class RepeatOverlayWindow : Window
 
         int exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
         SetWindowLong(hwnd, GWL_EXSTYLE, exStyle | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
+        HwndSource.FromHwnd(hwnd)?.AddHook(OverlayWndProc);
+    }
+
+    private static IntPtr OverlayWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_MOUSEACTIVATE)
+        {
+            handled = true;
+            return new IntPtr(MA_NOACTIVATE);
+        }
+        return IntPtr.Zero;
     }
 
     public void ShowOverlay()

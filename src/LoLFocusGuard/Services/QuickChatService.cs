@@ -74,6 +74,7 @@ public sealed class QuickChatService : IDisposable
     private readonly object _repeatLock = new();
     private volatile bool _inGameChatOpen;
     private IntPtr _lastTrackedGameHwnd = IntPtr.Zero;
+    private DateTime _inGameChatStateUtc = DateTime.MinValue;
 
     private bool _randomPoolRegistered;
     private HotkeyModifiers _randomPoolModifiers;
@@ -461,10 +462,10 @@ public sealed class QuickChatService : IDisposable
 
     private void TrackInGameChatState(uint vkCode, HotkeyModifiers currentMods)
     {
-        if (vkCode is not (0x0D or 0x1B)) return; // VK_RETURN or VK_ESCAPE
-
         IntPtr fg = GetForegroundWindow();
-        if (fg == IntPtr.Zero || !IsLeagueGameWindowHwnd(fg, out _))
+        if (fg == IntPtr.Zero) return;
+
+        if (!IsLeagueGameWindowHwnd(fg, out _))
         {
             _inGameChatOpen = false;
             _lastTrackedGameHwnd = IntPtr.Zero;
@@ -480,10 +481,19 @@ public sealed class QuickChatService : IDisposable
         if (vkCode == 0x1B) // Esc closes chat
         {
             _inGameChatOpen = false;
+            return;
         }
-        else if (vkCode == 0x0D && currentMods == HotkeyModifiers.None) // Enter toggles chat
+
+        if (vkCode == 0x0D && currentMods == HotkeyModifiers.None) // Enter toggles chat
         {
             _inGameChatOpen = !_inGameChatOpen;
+            _inGameChatStateUtc = DateTime.UtcNow;
+            return;
+        }
+
+        if (_inGameChatOpen)
+        {
+            _inGameChatStateUtc = DateTime.UtcNow;
         }
     }
 
@@ -978,21 +988,39 @@ public sealed class QuickChatService : IDisposable
         return $"clipboardOwner=0x{owner.ToInt64():X} class={clsSb} pid={pid} proc={procName}";
     }
 
-    private bool VerifyTargetForeground(ForegroundGameInfo target, string stage)
+    private async Task<bool> VerifyTargetForegroundAsync(ForegroundGameInfo target, string stage, CancellationToken ct)
     {
-        IntPtr fg = GetForegroundWindow();
-        if (fg == target.Hwnd && IsLeagueGameWindowHwnd(fg, out uint pid) && pid == target.Pid)
-            return true;
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            IntPtr fg = GetForegroundWindow();
+            if (fg != IntPtr.Zero)
+            {
+                if (fg == target.Hwnd)
+                    return true;
+                if (IsLeagueGameWindowHwnd(fg, out uint pid) && pid == target.Pid)
+                    return true;
+
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    $"[QuickChat] Focus changed before {stage}; expected hwnd=0x{target.Hwnd.ToInt64():X} pid={target.Pid}, actual {DescribeForegroundWindow()}"));
+                return false;
+            }
+
+            if (attempt < 2)
+            {
+                await Task.Delay(15, ct);
+            }
+        }
 
         LogEmitted?.Invoke(new LogEntry(
             LogCategory.Warn,
-            $"[QuickChat] Focus changed before {stage}; expected hwnd=0x{target.Hwnd.ToInt64():X} pid={target.Pid}, actual {DescribeForegroundWindow()}"));
+            $"[QuickChat] Focus changed before {stage}; expected hwnd=0x{target.Hwnd.ToInt64():X} pid={target.Pid}, actual hwnd=0x0"));
         return false;
     }
 
-    private bool SendInputsChecked(INPUT[] inputs, string stage, ForegroundGameInfo target)
+    private async Task<bool> SendInputsCheckedAsync(INPUT[] inputs, string stage, ForegroundGameInfo target, CancellationToken ct)
     {
-        if (!VerifyTargetForeground(target, stage))
+        if (!await VerifyTargetForegroundAsync(target, stage, ct))
             return false;
 
         int cbSize = Marshal.SizeOf<INPUT>();
@@ -1007,12 +1035,12 @@ public sealed class QuickChatService : IDisposable
         return false;
     }
 
-    private async Task<bool> SendScanKeyWithHoldAsync(ushort scanCode, string stage, ForegroundGameInfo target, CancellationToken ct)
+    private async Task<bool> SendScanKeyWithHoldAsync(ushort scanCode, string stage, ForegroundGameInfo target, CancellationToken ct, int holdMs = 35)
     {
-        if (!SendInputsChecked(new[] { CreateScanInput(scanCode, keyUp: false) }, $"{stage}:Down", target))
+        if (!await SendInputsCheckedAsync(new[] { CreateScanInput(scanCode, keyUp: false) }, $"{stage}:Down", target, ct))
             return false;
-        await Task.Delay(25, ct);
-        if (!SendInputsChecked(new[] { CreateScanInput(scanCode, keyUp: true) }, $"{stage}:Up", target))
+        await Task.Delay(holdMs, ct);
+        if (!await SendInputsCheckedAsync(new[] { CreateScanInput(scanCode, keyUp: true) }, $"{stage}:Up", target, ct))
             return false;
         return true;
     }
@@ -1023,56 +1051,62 @@ public sealed class QuickChatService : IDisposable
         bool clipboardReady,
         CancellationToken ct)
     {
-        bool chatAlreadyOpen = _inGameChatOpen && _lastTrackedGameHwnd == target.Hwnd;
+        bool chatAlreadyOpen = _inGameChatOpen &&
+                               _lastTrackedGameHwnd == target.Hwnd &&
+                               (DateTime.UtcNow - _inGameChatStateUtc) <= TimeSpan.FromSeconds(15);
 
         // 1. Open chat box only when it is not already open
         if (!chatAlreadyOpen)
         {
-            if (!await SendScanKeyWithHoldAsync(SC_ENTER, "OpenChat", target, ct))
+            if (!await SendScanKeyWithHoldAsync(SC_ENTER, "OpenChat", target, ct, holdMs: 35))
                 return false;
             _lastTrackedGameHwnd = target.Hwnd;
             _inGameChatOpen = true;
-            await Task.Delay(95, ct);
+            _inGameChatStateUtc = DateTime.UtcNow;
+            await Task.Delay(150, ct);
         }
         else
         {
-            await Task.Delay(25, ct);
+            await Task.Delay(35, ct);
         }
 
         // 2. Paste from the clipboard when available. Clipboard managers can keep
         // the clipboard open indefinitely, so use Unicode keyboard input instead.
         if (clipboardReady)
         {
-            if (!SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: false) }, "Paste:CtrlDown", target))
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: false) }, "Paste:CtrlDown", target, ct))
                 return false;
             await Task.Delay(25, ct);
 
-            if (!SendInputsChecked(new[] { CreateScanInput(SC_V, keyUp: false) }, "Paste:VDown", target))
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_V, keyUp: false) }, "Paste:VDown", target, ct))
             {
-                SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target);
+                await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target, CancellationToken.None);
                 return false;
             }
             await Task.Delay(25, ct);
 
-            if (!SendInputsChecked(new[] { CreateScanInput(SC_V, keyUp: true) }, "Paste:VUp", target))
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_V, keyUp: true) }, "Paste:VUp", target, ct))
             {
-                SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target);
+                await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target, CancellationToken.None);
                 return false;
             }
             await Task.Delay(25, ct);
 
-            if (!SendInputsChecked(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUp", target))
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUp", target, ct))
                 return false;
+
+            await Task.Delay(120, ct);
         }
-        else if (!await SendUnicodeTextAsync(text, target, ct))
+        else
         {
-            return false;
-        }
+            if (!await SendUnicodeTextAsync(text, target, ct))
+                return false;
 
-        await Task.Delay(100, ct);
+            await Task.Delay(140, ct);
+        }
 
         // 3. Submit chat message (Enter)
-        if (!await SendScanKeyWithHoldAsync(SC_ENTER, "SubmitChat", target, ct))
+        if (!await SendScanKeyWithHoldAsync(SC_ENTER, "SubmitChat", target, ct, holdMs: 35))
             return false;
 
         _inGameChatOpen = false;
@@ -1086,16 +1120,13 @@ public sealed class QuickChatService : IDisposable
             if (character == '\r' || character == '\n')
                 continue;
 
-            INPUT[] inputs =
-            {
-                CreateUnicodeInput(character, keyUp: false),
-                CreateUnicodeInput(character, keyUp: true)
-            };
-
-            if (!SendInputsChecked(inputs, "UnicodeText", target))
+            if (!await SendInputsCheckedAsync(new[] { CreateUnicodeInput(character, keyUp: false) }, "UnicodeText:Down", target, ct))
                 return false;
+            await Task.Delay(12, ct);
 
-            await Task.Delay(4, ct);
+            if (!await SendInputsCheckedAsync(new[] { CreateUnicodeInput(character, keyUp: true) }, "UnicodeText:Up", target, ct))
+                return false;
+            await Task.Delay(12, ct);
         }
 
         return true;
