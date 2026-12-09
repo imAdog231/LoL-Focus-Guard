@@ -1533,11 +1533,7 @@ public partial class MainWindow : Window
             {
                 _repeatOverlayWindow = new RepeatOverlayWindow();
             }
-            _repeatOverlayWindow.RefreshBounds();
-            if (!_repeatOverlayWindow.IsVisible)
-            {
-                _repeatOverlayWindow.Show();
-            }
+            _repeatOverlayWindow.ShowOverlay();
         }
         catch
         {
@@ -1549,10 +1545,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (_repeatOverlayWindow != null && _repeatOverlayWindow.IsVisible)
-            {
-                _repeatOverlayWindow.Hide();
-            }
+            _repeatOverlayWindow?.HideOverlay();
         }
         catch
         {
