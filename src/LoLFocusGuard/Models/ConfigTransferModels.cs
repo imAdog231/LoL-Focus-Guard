@@ -137,6 +137,7 @@ public sealed class FocusQueueSection
     public bool? AramBlockReadyCheckPopup { get; set; }
     public bool? AramAllowChampSelectPopup { get; set; }
     public bool? AramBlockOtherBackgroundPopup { get; set; }
+    public bool? BlockGameLoadingScreenPopup { get; set; }
     public bool? AutoAcceptEnabled { get; set; }
     public double? AutoAcceptDelaySeconds { get; set; }
     public bool? PostGameExemptionEnabled { get; set; }
@@ -225,6 +226,7 @@ public sealed class QuickChatSection
     public bool? QuickChatRandomAvoidRepeat { get; set; }
     public List<string>? QuickChatRandomQuotes { get; set; }
     public bool? QuickChatAutoConvertSimplified { get; set; }
+    public QuickChatChineseConvertMode? QuickChatConvertMode { get; set; }
     public bool? ZhuyinToggleEnabled { get; set; }
     public string? ZhuyinToggleHotkey { get; set; }
     public bool? ZhuyinToggleOnlyInLol { get; set; }

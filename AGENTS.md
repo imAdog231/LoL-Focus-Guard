@@ -32,7 +32,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.6.4`**（`stable` 顯示 `v2.6.4`、`beta` 顯示 `v2.6.4-beta`、`dev` 顯示 `v2.6.4-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；放大「更新日誌 (What's New)」視窗尺寸至 `740x560`；新增多組自訂命名設定檔管理與頂部快速切換，並支援勾選特定設定檔批次匯出與匯入；結算自動放行持續時間預設為 `7` 秒；結算自動按讚支援 5 種策略與單場最大按讚數上限；「儲存並立即套用」狀態與按鈕固定於頂部 Header 列；防止 LOL 強制彈窗全階段細項統一為正向「打勾＝攔截」語意並附策略說明；單中 ARAM 支援 2 選 1／3 選 1 候選卡片與板凳命中願望清單時自動選取／鎖定；防搶焦點引擎以本機時間戳即時推算 LCU 真實剩餘秒數，僅於關鍵節點強化攔截且同階段成功攔截一次後即於該階段剩餘時間自動放行，平穩非關鍵時段自動放寬干擾並保留滑鼠低階勾點 1.5 秒主動點擊寬限期與前景還原重試機制；對戰內微軟注音繁簡切換同步注入硬體掃描碼 `Ctrl+Shift+F` 即時刷新已開啟的聊天框；自訂房間選角聊天欄黃色本地系統通知具待發送重試佇列）。
+   - **`v2.6.5`**（`stable` 顯示 `v2.6.5`、`beta` 顯示 `v2.6.5-beta`、`dev` 顯示 `v2.6.5-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；修復一鍵摳字改採低階鍵盤勾點以於遊戲內穩定觸發、支援選取規則直接修改按鍵、優化連發剪貼簿快取並恢復不搶焦點螢幕紅框提示；彈窗細項新增預設不攔截的「進遊戲讀取畫面」可選攔截開關；強化遊戲聊天框開啟時按 `F8` 繁簡切換即時生效，並將「發送前繁簡自動轉換」移至「繁簡切換」分頁支援繁轉簡與簡轉繁雙向切換）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。

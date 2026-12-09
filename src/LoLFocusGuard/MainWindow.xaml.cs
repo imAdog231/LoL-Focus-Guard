@@ -94,7 +94,9 @@ public partial class MainWindow : Window
     private ChampionInfo? _selectedSpellChampion;
     private ChampionInfo? _selectedAramSpellChampion;
     private DateTime _postGameExemptUntilUtc = DateTime.MinValue;
+    private DateTime _gameLoadingEnteredUtc = DateTime.MinValue;
     private bool _wasPostGameExemptActive;
+    private RepeatOverlayWindow? _repeatOverlayWindow;
     private bool _lolDetected;
     private bool _lcuConnected;
     private int _lcuPort;
@@ -219,6 +221,7 @@ public partial class MainWindow : Window
         AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
         AramBlockChampSelectToggle.IsChecked = !_settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
+        BlockLoadingScreenToggle.IsChecked = _settings.BlockGameLoadingScreenPopup;
         ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
@@ -291,7 +294,7 @@ public partial class MainWindow : Window
         SelectComboBoxByTag(MultiSearchProviderComboBox, _settings.MultiSearchProvider);
         SelectComboBoxByTag(MultiSearchRegionComboBox, _settings.MultiSearchRegion);
 
-        QuickChatAutoSimplifiedToggle.IsChecked = _settings.QuickChatAutoConvertSimplified;
+        SelectComboBoxByTag(QuickChatConvertModeComboBox, _settings.GetEffectiveQuickChatConvertMode().ToString());
         ZhuyinToggleSwitch.IsChecked = _settings.ZhuyinToggleEnabled;
         ZhuyinHotkeyRecorder.SetQuickPickKeys(ZhuyinTraditionalSimplifiedService.SupportedHotkeys);
         ZhuyinHotkeyRecorder.SetHotkey(ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey));
@@ -354,11 +357,13 @@ public partial class MainWindow : Window
         _focusGuard = new FocusGuardService(Dispatcher)
         {
             IsEnabled = _settings.FocusGuardEnabled,
+            BlockLoadingScreenPopup = _settings.BlockGameLoadingScreenPopup,
             IsPostGameExempt = () =>
                 _settings.PostGameExemptionEnabled &&
                 DateTime.UtcNow < _postGameExemptUntilUtc,
             IsPopupAllowedNow = ShouldAllowPopupForCurrentPhase,
             IsCriticalWindowNow = IsCriticalFocusWindowNow,
+            IsGameLoadingPhaseNow = IsGameLoadingPhaseNow,
             GetCurrentPhaseKey = GetCurrentFocusPhaseKey,
             IsRelaxedNonCriticalNow = IsRelaxedNonCriticalFocusWindowNow,
             GetPopupPolicyContext = FormatCurrentPopupPolicyContext,
@@ -1387,12 +1392,49 @@ public partial class MainWindow : Window
 
     private void OnQuickChatRuleSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
+        if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item)
+        {
+            ClearQuickChatSelectionButton.Visibility = Visibility.Collapsed;
+            return;
+        }
+        ClearQuickChatSelectionButton.Visibility = Visibility.Visible;
         QuickChatHotkeyRecorder.SetHotkey(item.Rule.KeyName, item.Rule.Modifiers, (uint)item.Rule.VirtualKey);
         QuickChatChannelComboBox.SelectedIndex = item.Rule.Channel == QuickChatChannel.All ? 1 : 0;
         QuickChatModeComboBox.SelectedIndex = item.Rule.SendMode == QuickChatSendMode.ToggleRepeat ? 1 : 0;
         QuickChatIntervalBox.Text = Math.Clamp(item.Rule.RepeatIntervalMs, QuickChatService.MinRepeatIntervalMs, QuickChatService.MaxRepeatIntervalMs).ToString();
         QuickChatMessageBox.Text = item.Rule.Message;
+    }
+
+    private void OnClearQuickChatSelectionClick(object sender, RoutedEventArgs e)
+    {
+        QuickChatRulesListBox.SelectedItem = null;
+        ClearQuickChatSelectionButton.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnQuickChatHotkeyChanged()
+    {
+        if (_isInitializing) return;
+        if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
+
+        string newKey = QuickChatHotkeyRecorder.HotkeyText;
+        HotkeyModifiers newMods = QuickChatHotkeyRecorder.Modifiers;
+        uint newVk = QuickChatHotkeyRecorder.VirtualKey;
+        if (string.IsNullOrWhiteSpace(newKey) || newVk == 0) return;
+
+        bool duplicate = _settings.QuickChatRules.Any(r =>
+            !ReferenceEquals(r, item.Rule) &&
+            string.Equals(r.KeyName, newKey, StringComparison.OrdinalIgnoreCase));
+        if (duplicate) return;
+
+        item.Rule.KeyName = newKey;
+        item.Rule.Modifiers = newMods;
+        item.Rule.VirtualKey = (int)newVk;
+
+        _settingsService.Save(_settings);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        RefreshQuickChatRulesUi();
+        QuickChatRulesListBox.SelectedItem = (QuickChatRulesListBox.ItemsSource as IEnumerable<QuickChatRuleItemView>)
+            ?.FirstOrDefault(v => ReferenceEquals(v.Rule, item.Rule));
     }
 
     private void OnAddQuickChatRuleClick(object sender, RoutedEventArgs e)
@@ -1420,11 +1462,15 @@ public partial class MainWindow : Window
         }
         QuickChatIntervalBox.Text = intervalMs.ToString();
 
-        QuickChatRule? existing = _settings.QuickChatRules
+        QuickChatRule? selectedRule = (QuickChatRulesListBox.SelectedItem as QuickChatRuleItemView)?.Rule;
+        QuickChatRule? existing = selectedRule ?? _settings.QuickChatRules
             .FirstOrDefault(r => string.Equals(r.KeyName, key, StringComparison.OrdinalIgnoreCase));
 
         if (existing != null)
         {
+            _settings.QuickChatRules.RemoveAll(r =>
+                !ReferenceEquals(r, existing) &&
+                string.Equals(r.KeyName, key, StringComparison.OrdinalIgnoreCase));
             existing.KeyName = key;
             existing.Modifiers = modifiers;
             existing.VirtualKey = (int)vk;
@@ -1467,14 +1513,51 @@ public partial class MainWindow : Window
             TopRepeatBadgeText.Text = msg;
             TopRepeatBadge.Visibility = Visibility.Visible;
             _trayService.SetAutoSpamStatus(true, rule.KeyName);
+            ShowRepeatBorderOverlay();
         }
         else
         {
             RepeatStatusBanner.Visibility = Visibility.Collapsed;
             TopRepeatBadge.Visibility = Visibility.Collapsed;
             _trayService.SetAutoSpamStatus(false, null);
+            HideRepeatBorderOverlay();
         }
         RefreshSidebarSummary();
+    }
+
+    private void ShowRepeatBorderOverlay()
+    {
+        try
+        {
+            if (_repeatOverlayWindow == null)
+            {
+                _repeatOverlayWindow = new RepeatOverlayWindow();
+            }
+            _repeatOverlayWindow.RefreshBounds();
+            if (!_repeatOverlayWindow.IsVisible)
+            {
+                _repeatOverlayWindow.Show();
+            }
+        }
+        catch
+        {
+            // Ignore overlay creation issues
+        }
+    }
+
+    private void HideRepeatBorderOverlay()
+    {
+        try
+        {
+            if (_repeatOverlayWindow != null && _repeatOverlayWindow.IsVisible)
+            {
+                _repeatOverlayWindow.Hide();
+            }
+        }
+        catch
+        {
+            // Ignore overlay hide issues
+        }
     }
 
     private void OnDeleteQuickChatRuleClick(object sender, RoutedEventArgs e)
@@ -1597,6 +1680,22 @@ public partial class MainWindow : Window
         _lcuPhase = phase;
         Dispatcher.BeginInvoke(RefreshConnectionStatusTexts);
 
+        if (connected && phaseChanged)
+        {
+            if (phase.Equals("GameStart", StringComparison.OrdinalIgnoreCase) ||
+                phase.Equals("InProgress", StringComparison.OrdinalIgnoreCase))
+            {
+                if (_gameLoadingEnteredUtc == DateTime.MinValue)
+                    _gameLoadingEnteredUtc = DateTime.UtcNow;
+                if (_settings.BlockGameLoadingScreenPopup)
+                    _focusGuard?.NotifyLcuTransition("GameLoading", 2500);
+            }
+            else
+            {
+                _gameLoadingEnteredUtc = DateTime.MinValue;
+            }
+        }
+
         if (connected && phaseChanged &&
             (phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ||
              phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase) ||
@@ -1612,11 +1711,28 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool IsGameLoadingPhaseNow()
+    {
+        string phase = _lcuService.CurrentPhase;
+        if (phase.Equals("GameStart", StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (phase.Equals("InProgress", StringComparison.OrdinalIgnoreCase) &&
+            _gameLoadingEnteredUtc != DateTime.MinValue &&
+            (DateTime.UtcNow - _gameLoadingEnteredUtc).TotalSeconds <= 60)
+        {
+            return true;
+        }
+        return false;
+    }
+
     private string GetCurrentFocusPhaseKey()
     {
         string phase = _lcuService.CurrentPhase;
         if (phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase))
             return "ReadyCheck";
+
+        if (IsGameLoadingPhaseNow())
+            return "GameLoading";
 
         if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
         {
@@ -1742,6 +1858,8 @@ public partial class MainWindow : Window
         _settings.AramBlockReadyCheckPopup = AramBlockReadyCheckToggle.IsChecked ?? true;
         _settings.AramAllowChampSelectPopup = !aramBlockChampSelect;
         _settings.AramBlockOtherBackgroundPopup = AramBlockOtherBgToggle.IsChecked ?? true;
+        _settings.BlockGameLoadingScreenPopup = BlockLoadingScreenToggle.IsChecked ?? false;
+        _focusGuard.BlockLoadingScreenPopup = _settings.BlockGameLoadingScreenPopup;
         _settings.ChampSelectLocalChatNotifyEnabled = ChampSelectLocalChatNotifyToggle.IsChecked ?? true;
         _settings.AutoAcceptEnabled = AutoAcceptToggle.IsChecked ?? false;
         _settings.PostGameExemptionEnabled = PostGameToggle.IsChecked ?? true;
@@ -1759,6 +1877,7 @@ public partial class MainWindow : Window
         _settings.QuickChatEnabled = QuickChatToggle.IsChecked ?? false;
 
         _focusGuard.IsEnabled = _settings.FocusGuardEnabled;
+        _focusGuard.BlockLoadingScreenPopup = _settings.BlockGameLoadingScreenPopup;
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
         _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
         _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
@@ -2069,7 +2188,7 @@ public partial class MainWindow : Window
         {
             NavFocusTab.IsChecked = true;
         }
-        DevAutoSimplifiedPanel.Visibility = autoSimpUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        QuickChatConvertCard.Visibility = autoSimpUnlocked ? Visibility.Visible : Visibility.Collapsed;
         DevChannelMatrixCard.Visibility = AppChannelService.IsPreReleaseChannel ? Visibility.Visible : Visibility.Collapsed;
         DevAutoTransferOwnerCard.Visibility = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner)
             ? Visibility.Visible
@@ -2378,7 +2497,9 @@ public partial class MainWindow : Window
         bool zhuyinAllowed = FeatureFlags.IsEnabled(FeatureFlagKeys.ZhuyinTradSimpToggle) && isChineseUi;
         bool autoSimpAllowed = FeatureFlags.IsEnabled(FeatureFlagKeys.QuickChatAutoSimplified) && isChineseUi;
 
-        _quickChatService.AutoConvertToSimplified = autoSimpAllowed && _settings.QuickChatAutoConvertSimplified;
+        _quickChatService.ChineseConvertMode = autoSimpAllowed
+            ? _settings.GetEffectiveQuickChatConvertMode()
+            : QuickChatChineseConvertMode.Off;
 
         _quickChatService.ApplyRandomQuotePoolConfiguration(
             _settings.QuickChatEnabled,
@@ -2421,12 +2542,16 @@ public partial class MainWindow : Window
             isSimplified ? "Str_ZhuyinModeSimplified" : "Str_ZhuyinModeTraditional");
     }
 
-    private void OnDevChineseConfigChanged(object sender, RoutedEventArgs e)
+    private void OnQuickChatConvertModeChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
+        string tag = (QuickChatConvertModeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Off";
+        QuickChatChineseConvertMode mode = Enum.TryParse<QuickChatChineseConvertMode>(tag, out var parsed)
+            ? parsed
+            : QuickChatChineseConvertMode.Off;
 
-        _settings.QuickChatAutoConvertSimplified = QuickChatAutoSimplifiedToggle.IsChecked ?? false;
-
+        _settings.QuickChatConvertMode = mode;
+        _settings.QuickChatAutoConvertSimplified = mode == QuickChatChineseConvertMode.ToSimplified;
         _settingsService.Save(_settings);
         ApplyFriendHotkeyServices();
     }
@@ -3238,6 +3363,7 @@ public partial class MainWindow : Window
         AramBlockReadyCheckToggle.IsChecked = _settings.AramBlockReadyCheckPopup;
         AramBlockChampSelectToggle.IsChecked = !_settings.AramAllowChampSelectPopup;
         AramBlockOtherBgToggle.IsChecked = _settings.AramBlockOtherBackgroundPopup;
+        BlockLoadingScreenToggle.IsChecked = _settings.BlockGameLoadingScreenPopup;
         ChampSelectLocalChatNotifyToggle.IsChecked = _settings.ChampSelectLocalChatNotifyEnabled;
         AutoAcceptToggle.IsChecked = _settings.AutoAcceptEnabled;
         DelaySlider.Value = Math.Clamp(_settings.AutoAcceptDelaySeconds, 0.0, 5.0);
@@ -3275,7 +3401,7 @@ public partial class MainWindow : Window
             string.IsNullOrWhiteSpace(_settings.QuickChatRandomPoolKey) ? "F8" : _settings.QuickChatRandomPoolKey);
         RandomPoolChannelComboBox.SelectedIndex = _settings.QuickChatRandomPoolChannel == QuickChatChannel.All ? 1 : 0;
         RandomPoolAvoidRepeatCheck.IsChecked = _settings.QuickChatRandomAvoidRepeat;
-        QuickChatAutoSimplifiedToggle.IsChecked = _settings.QuickChatAutoConvertSimplified;
+        SelectComboBoxByTag(QuickChatConvertModeComboBox, _settings.GetEffectiveQuickChatConvertMode().ToString());
         ZhuyinToggleSwitch.IsChecked = _settings.ZhuyinToggleEnabled;
         ZhuyinHotkeyRecorder.SetHotkey(ZhuyinTraditionalSimplifiedService.NormalizeHotkey(_settings.ZhuyinToggleHotkey));
         ZhuyinOnlyInLolToggle.IsChecked = _settings.ZhuyinToggleOnlyInLol;
@@ -3289,6 +3415,7 @@ public partial class MainWindow : Window
         _isInitializing = false;
 
         _focusGuard.IsEnabled = _settings.FocusGuardEnabled;
+        _focusGuard.BlockLoadingScreenPopup = _settings.BlockGameLoadingScreenPopup;
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
         _lcuService.AutoAcceptDelaySeconds = _settings.AutoAcceptDelaySeconds;
         _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
@@ -3395,6 +3522,15 @@ public partial class MainWindow : Window
         }
 
         _postGameCountdownTimer.Stop();
+        try
+        {
+            _repeatOverlayWindow?.Close();
+            _repeatOverlayWindow = null;
+        }
+        catch
+        {
+            // Ignore overlay close errors
+        }
         _zhuyinService.Dispose();
         _quickChatService.Dispose();
         _focusGuard.Dispose();

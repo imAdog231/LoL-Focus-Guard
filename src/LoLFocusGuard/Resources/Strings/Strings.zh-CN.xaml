@@ -356,6 +356,14 @@
     <sys:String x:Key="Str_ZhuyinModeUnknown">未检测</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleNowBtn">立即切换</sys:String>
     <sys:String x:Key="Str_ZhuyinOnlyInLol">仅在英雄联盟客户端或游戏窗口处于前台时触发</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertTitle">发送前繁简自动转换（一键抠字）</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertDesc">在游戏内发送快捷发言或随机语录前，自动将消息内容转换为简体或繁体中文。</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertOff">关闭（不转换）</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToSimp">繁体转简体</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToTrad">简体转繁体</sys:String>
+    <sys:String x:Key="Str_QuickChatEditKeyHint">提示：选中下方规则后，可直接在上方快捷键框按下新按键即时修改绑定；或点击“取消选中／新增”新建规则。</sys:String>
+    <sys:String x:Key="Str_QuickChatNewRuleBtn">取消选中／新增</sys:String>
+    <sys:String x:Key="Str_PopupPhaseLoadingScreenBlock">进游戏加载画面（Loading Screen）：拦截强制弹窗（默认不拦截）</sys:String>
     <sys:String x:Key="Log_ZhuyinToggled">已切换微软注音输出为：[{0}]。</sys:String>
     <sys:String x:Key="Log_ZhuyinRegFail">注册注音繁简热键 [{0}] 失败（Win32 错误 {1}）。</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">找不到兼容的微软注音设置，请先在微软注音“常规”设置中手动切换一次繁简。</sys:String>

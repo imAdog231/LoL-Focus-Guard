@@ -37,7 +37,9 @@ internal static class Win32Api
     internal const uint GW_HWNDPREV = 3;
     internal const int GWL_EXSTYLE = -20;
     internal const int WS_EX_TOPMOST = 0x00000008;
+    internal const int WS_EX_TRANSPARENT = 0x00000020;
     internal const int WS_EX_TOOLWINDOW = 0x00000080;
+    internal const int WS_EX_NOACTIVATE = 0x08000000;
     internal const int DWMWA_CLOAKED = 14;
     internal const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     internal const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
@@ -93,6 +95,9 @@ internal static class Win32Api
     internal const ushort SC_LSHIFT = 0x2A;
     internal const ushort SC_F = 0x21;
     internal const ushort SC_V = 0x2F;
+    internal const ushort VK_LSHIFT = 0xA0;
+    internal const ushort VK_LCONTROL = 0xA2;
+    internal const ushort VK_F = 0x46;
 
     [StructLayout(LayoutKind.Sequential)]
     internal struct INPUT
@@ -194,11 +199,17 @@ internal static class Win32Api
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     internal static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    internal static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
     [DllImport("user32.dll")]
     internal static extern int GetWindowTextLength(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     internal static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll")]
+    internal static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 
     [DllImport("user32.dll")]
     internal static extern bool GetCursorPos(out POINT lpPoint);

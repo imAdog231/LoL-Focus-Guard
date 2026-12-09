@@ -55,8 +55,10 @@ public sealed class FocusGuardService : IDisposable
     private bool _disposed;
 
     public bool IsEnabled { get; set; } = true;
+    public bool BlockLoadingScreenPopup { get; set; } = false;
     public Func<bool>? IsPostGameExempt { get; set; }
     public Func<bool>? IsPopupAllowedNow { get; set; }
+    public Func<bool>? IsGameLoadingPhaseNow { get; set; }
     public Func<bool>? IsCriticalWindowNow { get; set; }
     public Func<string>? GetCurrentPhaseKey { get; set; }
     public Func<bool>? IsRelaxedNonCriticalNow { get; set; }
@@ -221,6 +223,35 @@ public sealed class FocusGuardService : IDisposable
     {
         string name = GetProcessName(hwnd);
         return name.StartsWith("LeagueClientUx", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetWindowTitleText(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return string.Empty;
+        StringBuilder sb = new(256);
+        GetWindowText(hwnd, sb, sb.Capacity);
+        return sb.ToString();
+    }
+
+    private static bool IsGameLoadingWindow(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return false;
+        string name = GetProcessName(hwnd);
+        bool isGameProc = name.Equals("League of Legends", StringComparison.OrdinalIgnoreCase) ||
+                          GetWinClass(hwnd).Equals("RiotWindowClass", StringComparison.OrdinalIgnoreCase);
+        if (!isGameProc) return false;
+
+        string title = GetWindowTitleText(hwnd);
+        return title.IndexOf("League of Legends (TM) Client", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               GetWinClass(hwnd).Equals("RiotWindowClass", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool IsBlockedTargetWindow(IntPtr hwnd)
+    {
+        if (IsLolProcess(hwnd)) return true;
+        return BlockLoadingScreenPopup &&
+               IsGameLoadingPhaseNow?.Invoke() == true &&
+               IsGameLoadingWindow(hwnd);
     }
 
     private static bool IsLolClientOrGameProcess(IntPtr hwnd)
@@ -682,10 +713,13 @@ public sealed class FocusGuardService : IDisposable
         uint now = unchecked((uint)Environment.TickCount);
         string cls = GetWinClass(root);
 
-        if (IsLolProcess(root))
+        if (IsBlockedTargetWindow(root))
         {
-            _lolHwnd = root;
-            UpdateLolDetectedState(true);
+            if (IsLolProcess(root))
+            {
+                _lolHwnd = root;
+                UpdateLolDetectedState(true);
+            }
 
             if (!IsEnabled || IsInternalFocusRefreshActive?.Invoke() == true)
             {

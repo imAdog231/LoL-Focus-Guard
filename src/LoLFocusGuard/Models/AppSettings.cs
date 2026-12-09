@@ -17,6 +17,13 @@ public enum AutoTransferFallbackStrategy
     RandomOtherMember
 }
 
+public enum QuickChatChineseConvertMode
+{
+    Off = 0,
+    ToSimplified = 1,
+    ToTraditional = 2
+}
+
 public sealed class AppSettings
 {
     public string? Language { get; set; } = "en-US";
@@ -34,6 +41,7 @@ public sealed class AppSettings
     public bool AramBlockReadyCheckPopup { get; set; } = true;
     public bool AramAllowChampSelectPopup { get; set; } = true;
     public bool AramBlockOtherBackgroundPopup { get; set; } = true;
+    public bool BlockGameLoadingScreenPopup { get; set; } = false;
     public bool ChampSelectLocalChatNotifyEnabled { get; set; } = true;
 
     public bool GetEffectiveSrAllowIntentPopup() => SrAllowChampSelectIntentPopup ?? SrAllowChampSelectPopup;
@@ -111,6 +119,10 @@ public sealed class AppSettings
     public string ZhuyinToggleHotkey { get; set; } = "F8";
     public bool ZhuyinToggleOnlyInLol { get; set; } = true;
     public bool QuickChatAutoConvertSimplified { get; set; } = false;
+    public QuickChatChineseConvertMode? QuickChatConvertMode { get; set; }
+
+    public QuickChatChineseConvertMode GetEffectiveQuickChatConvertMode() =>
+        QuickChatConvertMode ?? (QuickChatAutoConvertSimplified ? QuickChatChineseConvertMode.ToSimplified : QuickChatChineseConvertMode.Off);
 
     // Dev-only: Auto Transfer Lobby Ownership
     public bool AutoTransferOwnerEnabled { get; set; } = false;

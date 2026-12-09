@@ -356,6 +356,14 @@
     <sys:String x:Key="Str_ZhuyinModeUnknown">감지 안 됨</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleNowBtn">지금 전환</sys:String>
     <sys:String x:Key="Str_ZhuyinOnlyInLol">LoL 클라이언트 또는 게임 창이 포그라운드일 때만 트리거</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertTitle">전송 전 번체/간체 자동 변환 (빠른 채팅)</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertDesc">게임 내 빠른 채팅 전송 전 메시지를 간체 또는 번체 중국어로 자동 변환합니다.</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertOff">끄기 (변환 안 함)</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToSimp">번체 → 간체</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToTrad">간체 → 번체</sys:String>
+    <sys:String x:Key="Str_QuickChatEditKeyHint">팁: 아래 규칙을 선택한 뒤 위 단축키 입력란에 새 키를 누르면 즉시 키가 변경됩니다.</sys:String>
+    <sys:String x:Key="Str_QuickChatNewRuleBtn">선택 해제 / 새 규칙</sys:String>
+    <sys:String x:Key="Str_PopupPhaseLoadingScreenBlock">게임 로딩 화면 (Loading Screen): 강제 팝업 차단 (기본 꺼짐)</sys:String>
     <sys:String x:Key="Log_ZhuyinToggled">Microsoft 주음 출력을 [{0}](으)로 전환했습니다.</sys:String>
     <sys:String x:Key="Log_ZhuyinRegFail">주음 단축키 [{0}] 등록 실패 (Win32 오류 {1}).</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">호환되는 Microsoft 주음 설정을 찾을 수 없습니다. 설정에서 수동으로 한 번 전환하세요.</sys:String>

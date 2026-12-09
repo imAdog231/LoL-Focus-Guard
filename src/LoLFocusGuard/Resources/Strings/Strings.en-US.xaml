@@ -356,6 +356,14 @@
     <sys:String x:Key="Str_ZhuyinModeUnknown">Not Detected</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleNowBtn">Toggle Now</sys:String>
     <sys:String x:Key="Str_ZhuyinOnlyInLol">Only trigger when League client or game window is in foreground</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertTitle">Pre-Send Chinese Conversion (Quick Chat)</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertDesc">Automatically convert Quick Chat or Random Quote messages to Simplified or Traditional Chinese before sending.</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertOff">Off (No Conversion)</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToSimp">Traditional → Simplified</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToTrad">Simplified → Traditional</sys:String>
+    <sys:String x:Key="Str_QuickChatEditKeyHint">Tip: Select a rule below and press a new key in the recorder above to update its hotkey immediately, or click New Rule.</sys:String>
+    <sys:String x:Key="Str_QuickChatNewRuleBtn">New Rule</sys:String>
+    <sys:String x:Key="Str_PopupPhaseLoadingScreenBlock">Game Loading Screen: Block forced popups (unchecked by default)</sys:String>
     <sys:String x:Key="Log_ZhuyinToggled">Switched Microsoft Bopomofo output to [{0}].</sys:String>
     <sys:String x:Key="Log_ZhuyinRegFail">Failed to register Bopomofo hotkey [{0}] (Win32 error {1}).</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">Compatible Microsoft Bopomofo setting not found. Toggle Trad/Simp manually once in Bopomofo settings first.</sys:String>

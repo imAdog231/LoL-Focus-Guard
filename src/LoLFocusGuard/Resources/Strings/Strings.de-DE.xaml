@@ -356,6 +356,14 @@
     <sys:String x:Key="Str_ZhuyinModeUnknown">Nicht erkannt</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleNowBtn">Jetzt umschalten</sys:String>
     <sys:String x:Key="Str_ZhuyinOnlyInLol">Nur auslösen, wenn LoL im Vordergrund ist</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertTitle">Automatische Konvertierung vor Senden (Quick-Chat)</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertDesc">Wandelt Quick-Chat-Nachrichten vor dem Senden automatisch in Kurz- oder Langzeichen um.</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertOff">Aus (keine Konvertierung)</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToSimp">Traditionell → Vereinfacht</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToTrad">Vereinfacht → Traditionell</sys:String>
+    <sys:String x:Key="Str_QuickChatEditKeyHint">Tipp: Wähle unten eine Regel und drücke oben eine neue Taste, um den Hotkey direkt zu ändern.</sys:String>
+    <sys:String x:Key="Str_QuickChatNewRuleBtn">Neue Regel</sys:String>
+    <sys:String x:Key="Str_PopupPhaseLoadingScreenBlock">Spiel-Ladebildschirm (Loading Screen): Popups blockieren (Standard: Aus)</sys:String>
     <sys:String x:Key="Log_ZhuyinToggled">Bopomofo-Ausgabe auf [{0}] umgeschaltet.</sys:String>
     <sys:String x:Key="Log_ZhuyinRegFail">Hotkey [{0}] konnte nicht registriert werden (Win32 {1}).</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">Keine kompatible Bopomofo-Einstellung gefunden.</sys:String>

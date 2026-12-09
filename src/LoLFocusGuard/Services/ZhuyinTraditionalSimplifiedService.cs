@@ -264,8 +264,11 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         }
 
         IntPtr fgHwnd = GetForegroundWindow();
-        IntPtr targetFocusHwnd = ResolveFocusedWindow(fgHwnd);
-        RefreshTargetWindowIme(targetFocusHwnd);
+        if (!isGameWindow)
+        {
+            IntPtr targetFocusHwnd = ResolveFocusedWindow(fgHwnd);
+            RefreshTargetWindowIme(targetFocusHwnd);
+        }
 
         _pendingSimplifiedState = nextSimplified;
         _pendingTargetName = targetProcessName;
@@ -275,7 +278,7 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         {
             if (isGameWindow)
             {
-                InjectNativeZhuyinTradSimpShortcut();
+                _ = InjectNativeZhuyinTradSimpShortcutAsync();
             }
             EmitToggleSuccess(nextSimplified, targetProcessName);
             return true;
@@ -288,21 +291,30 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         return true;
     }
 
-    private void InjectNativeZhuyinTradSimpShortcut()
+    private async System.Threading.Tasks.Task InjectNativeZhuyinTradSimpShortcutAsync()
     {
         try
         {
+            await System.Threading.Tasks.Task.Delay(35);
             _isInjectingShortcut = true;
-            INPUT[] inputs = new INPUT[6];
 
-            inputs[0] = CreateScanCodeInput(SC_LCTRL, isKeyUp: false);
-            inputs[1] = CreateScanCodeInput(SC_LSHIFT, isKeyUp: false);
-            inputs[2] = CreateScanCodeInput(SC_F, isKeyUp: false);
-            inputs[3] = CreateScanCodeInput(SC_F, isKeyUp: true);
-            inputs[4] = CreateScanCodeInput(SC_LSHIFT, isKeyUp: true);
-            inputs[5] = CreateScanCodeInput(SC_LCTRL, isKeyUp: true);
+            INPUT[] downInputs =
+            {
+                CreateKeyInput(VK_LCONTROL, SC_LCTRL, isKeyUp: false),
+                CreateKeyInput(VK_LSHIFT, SC_LSHIFT, isKeyUp: false),
+                CreateKeyInput(VK_F, SC_F, isKeyUp: false)
+            };
+            SendInput((uint)downInputs.Length, downInputs, Marshal.SizeOf<INPUT>());
 
-            SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
+            await System.Threading.Tasks.Task.Delay(25);
+
+            INPUT[] upInputs =
+            {
+                CreateKeyInput(VK_F, SC_F, isKeyUp: true),
+                CreateKeyInput(VK_LSHIFT, SC_LSHIFT, isKeyUp: true),
+                CreateKeyInput(VK_LCONTROL, SC_LCTRL, isKeyUp: true)
+            };
+            SendInput((uint)upInputs.Length, upInputs, Marshal.SizeOf<INPUT>());
         }
         catch
         {
@@ -314,7 +326,7 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         }
     }
 
-    private static INPUT CreateScanCodeInput(ushort scanCode, bool isKeyUp)
+    private static INPUT CreateKeyInput(ushort vk, ushort scanCode, bool isKeyUp)
     {
         return new INPUT
         {
@@ -323,9 +335,9 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
             {
                 ki = new KEYBDINPUT
                 {
-                    wVk = 0,
+                    wVk = vk,
                     wScan = scanCode,
-                    dwFlags = isKeyUp ? (KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP) : KEYEVENTF_SCANCODE,
+                    dwFlags = KEYEVENTF_SCANCODE | (isKeyUp ? KEYEVENTF_KEYUP : 0),
                     time = 0,
                     dwExtraInfo = SelfInjectedExtraInfo
                 }

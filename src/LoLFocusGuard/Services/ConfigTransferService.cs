@@ -205,7 +205,8 @@ public static class ConfigTransferService
         {
             sel.QuickChatMainFlag = bundle.QuickChat.QuickChatEnabled.HasValue ||
                                     bundle.QuickChat.QuickChatRandomPoolEnabled.HasValue ||
-                                    bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue;
+                                    bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue ||
+                                    bundle.QuickChat.QuickChatConvertMode.HasValue;
             sel.ChampSelectAutoChatSettings = bundle.QuickChat.ChampSelectAutoChatEnabled.HasValue ||
                                               bundle.QuickChat.ChampSelectAutoChatMessage != null ||
                                               bundle.QuickChat.ChampSelectAutoChatDelayMs.HasValue;
@@ -278,6 +279,7 @@ public static class ConfigTransferService
                 fq.AramBlockReadyCheckPopup = settings.AramBlockReadyCheckPopup;
                 fq.AramAllowChampSelectPopup = settings.AramAllowChampSelectPopup;
                 fq.AramBlockOtherBackgroundPopup = settings.AramBlockOtherBackgroundPopup;
+                fq.BlockGameLoadingScreenPopup = settings.BlockGameLoadingScreenPopup;
             }
             if (selection.AutoAccept)
             {
@@ -442,7 +444,8 @@ public static class ConfigTransferService
                 qc.QuickChatRandomPoolKey = settings.QuickChatRandomPoolKey;
                 qc.QuickChatRandomPoolChannel = settings.QuickChatRandomPoolChannel;
                 qc.QuickChatRandomAvoidRepeat = settings.QuickChatRandomAvoidRepeat;
-                qc.QuickChatAutoConvertSimplified = settings.QuickChatAutoConvertSimplified;
+                qc.QuickChatAutoConvertSimplified = settings.GetEffectiveQuickChatConvertMode() == QuickChatChineseConvertMode.ToSimplified;
+                qc.QuickChatConvertMode = settings.GetEffectiveQuickChatConvertMode();
             }
             if (selection.SelectedQuickChatRuleKeys.Count > 0)
             {
@@ -643,6 +646,8 @@ public static class ConfigTransferService
                     target.AramAllowChampSelectPopup = bundle.FocusQueue.AramAllowChampSelectPopup.Value;
                 if (bundle.FocusQueue.AramBlockOtherBackgroundPopup.HasValue)
                     target.AramBlockOtherBackgroundPopup = bundle.FocusQueue.AramBlockOtherBackgroundPopup.Value;
+                if (bundle.FocusQueue.BlockGameLoadingScreenPopup.HasValue)
+                    target.BlockGameLoadingScreenPopup = bundle.FocusQueue.BlockGameLoadingScreenPopup.Value;
             }
             if (selection.AutoAccept)
             {
@@ -1055,8 +1060,18 @@ public static class ConfigTransferService
                     target.QuickChatRandomPoolChannel = bundle.QuickChat.QuickChatRandomPoolChannel.Value;
                 if (bundle.QuickChat.QuickChatRandomAvoidRepeat.HasValue)
                     target.QuickChatRandomAvoidRepeat = bundle.QuickChat.QuickChatRandomAvoidRepeat.Value;
-                if (bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue)
+                if (bundle.QuickChat.QuickChatConvertMode.HasValue && Enum.IsDefined(typeof(QuickChatChineseConvertMode), bundle.QuickChat.QuickChatConvertMode.Value))
+                {
+                    target.QuickChatConvertMode = bundle.QuickChat.QuickChatConvertMode.Value;
+                    target.QuickChatAutoConvertSimplified = bundle.QuickChat.QuickChatConvertMode.Value == QuickChatChineseConvertMode.ToSimplified;
+                }
+                else if (bundle.QuickChat.QuickChatAutoConvertSimplified.HasValue)
+                {
                     target.QuickChatAutoConvertSimplified = bundle.QuickChat.QuickChatAutoConvertSimplified.Value;
+                    target.QuickChatConvertMode = bundle.QuickChat.QuickChatAutoConvertSimplified.Value
+                        ? QuickChatChineseConvertMode.ToSimplified
+                        : QuickChatChineseConvertMode.Off;
+                }
             }
 
             if (selection.SelectedQuickChatRuleKeys.Count > 0 && bundle.QuickChat.QuickChatRules != null)

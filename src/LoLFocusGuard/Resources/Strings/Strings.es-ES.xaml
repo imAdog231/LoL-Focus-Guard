@@ -356,6 +356,14 @@
     <sys:String x:Key="Str_ZhuyinModeUnknown">No detectado</sys:String>
     <sys:String x:Key="Str_ZhuyinToggleNowBtn">Cambiar ahora</sys:String>
     <sys:String x:Key="Str_ZhuyinOnlyInLol">Solo activar cuando LoL esté en primer plano</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertTitle">Conversión automática antes de enviar (Chat rápido)</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertDesc">Convierte automáticamente los mensajes a chino simplificado o tradicional antes de enviarlos en partida.</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertOff">Desactivado</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToSimp">Tradicional → Simplificado</sys:String>
+    <sys:String x:Key="Str_QuickChatConvertToTrad">Simplificado → Tradicional</sys:String>
+    <sys:String x:Key="Str_QuickChatEditKeyHint">Consejo: Selecciona una regla abajo y pulsa una nueva tecla arriba para cambiarla al instante.</sys:String>
+    <sys:String x:Key="Str_QuickChatNewRuleBtn">Nueva regla</sys:String>
+    <sys:String x:Key="Str_PopupPhaseLoadingScreenBlock">Pantalla de carga del juego: bloquear ventanas (desactivado por defecto)</sys:String>
     <sys:String x:Key="Log_ZhuyinToggled">Salida de Bopomofo cambiada a [{0}].</sys:String>
     <sys:String x:Key="Log_ZhuyinRegFail">Error al registrar la tecla [{0}] (Win32 {1}).</sys:String>
     <sys:String x:Key="Log_ZhuyinNotConfigured">No se encontró configuración compatible de Bopomofo.</sys:String>

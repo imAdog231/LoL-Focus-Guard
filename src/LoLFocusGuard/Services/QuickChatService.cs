@@ -33,19 +33,31 @@ public sealed class QuickChatService : IDisposable
     private const int HotkeyIdBase = 0x4C46; // 'LF'
     private const int RandomPoolHotkeyId = 0x4C60;
     private const int MultiSearchHotkeyId = 0x4C61;
+    private static readonly IntPtr SelfInjectedExtraInfo = new(0x4C4F4C51);
 
     public const int MinRepeatIntervalMs = 300;
     public const int MaxRepeatIntervalMs = 10000;
 
+    private sealed class BoundHotkeyEntry
+    {
+        public HotkeyModifiers Modifiers { get; init; }
+        public uint VirtualKey { get; init; }
+        public QuickChatRule Rule { get; init; } = new();
+    }
+
     private readonly Dispatcher _dispatcher;
+    private readonly LowLevelKeyboardProc _hookProc;
     private readonly Dictionary<int, QuickChatRule> _activeHotkeys = new();
+    private readonly List<BoundHotkeyEntry> _boundRules = new();
     private readonly List<string> _failedHotkeys = new();
     private readonly Random _rng = new();
+    private readonly object _hookLock = new();
     private bool _recordingPaused;
     private bool _lastEnabled;
     private List<QuickChatRule> _lastRules = new();
     private HwndSource? _hwndSource;
     private IntPtr _hwnd = IntPtr.Zero;
+    private IntPtr _hookHandle = IntPtr.Zero;
     private DateTime _lastTriggerUtc = DateTime.MinValue;
     private int _isSending;
     private CancellationTokenSource? _repeatCts;
@@ -53,6 +65,8 @@ public sealed class QuickChatService : IDisposable
     private readonly object _repeatLock = new();
 
     private bool _randomPoolRegistered;
+    private HotkeyModifiers _randomPoolModifiers;
+    private uint _randomPoolVk;
     private QuickChatChannel _randomPoolChannel = QuickChatChannel.Team;
     private string _randomPoolKey = "F8";
     private bool _randomPoolAvoidRepeat = true;
@@ -60,11 +74,13 @@ public sealed class QuickChatService : IDisposable
     private int _lastRandomQuoteIndex = -1;
 
     private bool _multiSearchRegistered;
+    private HotkeyModifiers _multiSearchModifiers;
+    private uint _multiSearchVk;
     private Action? _multiSearchCallback;
 
     private bool _disposed;
 
-    public bool AutoConvertToSimplified { get; set; }
+    public QuickChatChineseConvertMode ChineseConvertMode { get; set; } = QuickChatChineseConvertMode.Off;
 
     public bool IsRepeating
     {
@@ -97,6 +113,7 @@ public sealed class QuickChatService : IDisposable
     public QuickChatService(Dispatcher dispatcher)
     {
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+        _hookProc = HookCallback;
     }
 
     public void AttachToWindow(Window window)
@@ -107,6 +124,39 @@ public sealed class QuickChatService : IDisposable
 
         _hwndSource = HwndSource.FromHwnd(_hwnd);
         _hwndSource?.AddHook(WndProc);
+        EnsureKeyboardHookInstalled();
+    }
+
+    private void EnsureKeyboardHookInstalled()
+    {
+        if (_disposed || _recordingPaused) return;
+        bool needHook;
+        lock (_hookLock)
+        {
+            needHook = _boundRules.Count > 0 || _randomPoolRegistered || _multiSearchRegistered;
+        }
+
+        if (!needHook)
+        {
+            UninstallKeyboardHook();
+            return;
+        }
+
+        if (_hookHandle != IntPtr.Zero) return;
+
+        using Process curProc = Process.GetCurrentProcess();
+        using ProcessModule? curModule = curProc.MainModule;
+        IntPtr hMod = GetModuleHandle(curModule?.ModuleName);
+        _hookHandle = SetWindowsHookEx(WH_KEYBOARD_LL, _hookProc, hMod, 0);
+    }
+
+    private void UninstallKeyboardHook()
+    {
+        if (_hookHandle != IntPtr.Zero)
+        {
+            UnhookWindowsHookEx(_hookHandle);
+            _hookHandle = IntPtr.Zero;
+        }
     }
 
     public void SetRecordingPaused(bool paused)
@@ -135,42 +185,59 @@ public sealed class QuickChatService : IDisposable
         UnregisterQuickChatRules();
         _failedHotkeys.Clear();
 
-        if (_recordingPaused || !enabled || _hwnd == IntPtr.Zero || rules == null)
+        if (_recordingPaused || !enabled || rules == null)
         {
+            EnsureKeyboardHookInstalled();
             HotkeyConflictsChanged?.Invoke(Array.Empty<string>());
             return;
         }
 
         int index = 0;
+        var nextEntries = new List<BoundHotkeyEntry>();
         foreach (QuickChatRule rule in rules)
         {
             if (string.IsNullOrWhiteSpace(rule.Message)) continue;
             if (!HotkeyHelper.TryResolveRule(rule, out HotkeyModifiers mods, out uint vk, out string canonicalName))
                 continue;
 
+            var clonedRule = new QuickChatRule
+            {
+                KeyName = canonicalName,
+                Modifiers = mods,
+                VirtualKey = (int)vk,
+                Channel = rule.Channel,
+                SendMode = rule.SendMode,
+                RepeatIntervalMs = Math.Clamp(rule.RepeatIntervalMs, MinRepeatIntervalMs, MaxRepeatIntervalMs),
+                Message = rule.Message
+            };
+
             int id = HotkeyIdBase + index;
             index++;
+            _activeHotkeys[id] = clonedRule;
+            nextEntries.Add(new BoundHotkeyEntry
+            {
+                Modifiers = mods,
+                VirtualKey = vk,
+                Rule = clonedRule
+            });
+        }
 
-            if (RegisterHotKey(_hwnd, id, (uint)mods | MOD_NOREPEAT, vk))
+        lock (_hookLock)
+        {
+            _boundRules.Clear();
+            _boundRules.AddRange(nextEntries);
+        }
+
+        EnsureKeyboardHookInstalled();
+        if (_hookHandle == IntPtr.Zero && nextEntries.Count > 0)
+        {
+            int err = Marshal.GetLastWin32Error();
+            foreach (BoundHotkeyEntry entry in nextEntries)
             {
-                _activeHotkeys[id] = new QuickChatRule
-                {
-                    KeyName = canonicalName,
-                    Modifiers = mods,
-                    VirtualKey = (int)vk,
-                    Channel = rule.Channel,
-                    SendMode = rule.SendMode,
-                    RepeatIntervalMs = Math.Clamp(rule.RepeatIntervalMs, MinRepeatIntervalMs, MaxRepeatIntervalMs),
-                    Message = rule.Message
-                };
-            }
-            else
-            {
-                int err = Marshal.GetLastWin32Error();
-                _failedHotkeys.Add(canonicalName);
+                _failedHotkeys.Add(entry.Rule.KeyName);
                 LogEmitted?.Invoke(new LogEntry(
                     LogCategory.Warn,
-                    LocalizationService.Format("Log_QuickChatRegFail", canonicalName, err)));
+                    LocalizationService.Format("Log_QuickChatRegFail", entry.Rule.KeyName, err)));
             }
         }
 
@@ -235,28 +302,22 @@ public sealed class QuickChatService : IDisposable
             .ToList();
         _lastRandomQuoteIndex = -1;
 
-        if (_recordingPaused || !quickChatEnabled || !featureUnlocked || !poolEnabled || _hwnd == IntPtr.Zero || _randomQuotes.Count == 0)
-            return;
-
-        if (!HotkeyHelper.TryParse(_randomPoolKey, out HotkeyModifiers mods, out uint vk, out string canonicalName))
-            return;
-
-        if (RegisterHotKey(_hwnd, RandomPoolHotkeyId, (uint)mods | MOD_NOREPEAT, vk))
+        if (_recordingPaused || !quickChatEnabled || !featureUnlocked || !poolEnabled || _randomQuotes.Count == 0)
         {
+            EnsureKeyboardHookInstalled();
+            return;
+        }
+
+        if (!HotkeyHelper.TryParse(_randomPoolKey, out HotkeyModifiers mods, out uint vk, out _))
+            return;
+
+        lock (_hookLock)
+        {
+            _randomPoolModifiers = mods;
+            _randomPoolVk = vk;
             _randomPoolRegistered = true;
         }
-        else
-        {
-            int err = Marshal.GetLastWin32Error();
-            if (!_failedHotkeys.Contains(canonicalName, StringComparer.OrdinalIgnoreCase))
-            {
-                _failedHotkeys.Add(canonicalName);
-                HotkeyConflictsChanged?.Invoke(_failedHotkeys.ToList());
-            }
-            LogEmitted?.Invoke(new LogEntry(
-                LogCategory.Warn,
-                LocalizationService.Format("Log_QuickChatRegFail", canonicalName, err)));
-        }
+        EnsureKeyboardHookInstalled();
     }
 
     public void ApplyMultiSearchHotkey(bool featureUnlocked, string keyName, Action? callback)
@@ -266,81 +327,128 @@ public sealed class QuickChatService : IDisposable
 
         if (_recordingPaused ||
             !featureUnlocked ||
-            _hwnd == IntPtr.Zero ||
             callback == null ||
             string.IsNullOrWhiteSpace(keyName) ||
             string.Equals(keyName.Trim(), "None", StringComparison.OrdinalIgnoreCase))
         {
+            EnsureKeyboardHookInstalled();
             return;
         }
 
-        if (!HotkeyHelper.TryParse(keyName.Trim(), out HotkeyModifiers mods, out uint vk, out string canonicalName))
+        if (!HotkeyHelper.TryParse(keyName.Trim(), out HotkeyModifiers mods, out uint vk, out _))
             return;
 
-        if (RegisterHotKey(_hwnd, MultiSearchHotkeyId, (uint)mods | MOD_NOREPEAT, vk))
+        lock (_hookLock)
         {
+            _multiSearchModifiers = mods;
+            _multiSearchVk = vk;
             _multiSearchRegistered = true;
         }
-        else
-        {
-            int err = Marshal.GetLastWin32Error();
-            LogEmitted?.Invoke(new LogEntry(
-                LogCategory.Warn,
-                LocalizationService.Format("Log_QuickChatRegFail", canonicalName, err)));
-        }
+        EnsureKeyboardHookInstalled();
     }
 
     private void UnregisterQuickChatRules()
     {
-        if (_hwnd != IntPtr.Zero)
+        lock (_hookLock)
         {
-            foreach (int id in _activeHotkeys.Keys)
-            {
-                UnregisterHotKey(_hwnd, id);
-            }
+            _boundRules.Clear();
         }
         _activeHotkeys.Clear();
+        EnsureKeyboardHookInstalled();
     }
 
     private void UnregisterRandomPoolHotkey()
     {
-        if (_randomPoolRegistered && _hwnd != IntPtr.Zero)
+        lock (_hookLock)
         {
-            UnregisterHotKey(_hwnd, RandomPoolHotkeyId);
+            _randomPoolRegistered = false;
+            _randomPoolVk = 0;
+            _randomPoolModifiers = HotkeyModifiers.None;
         }
-        _randomPoolRegistered = false;
+        EnsureKeyboardHookInstalled();
     }
 
     private void UnregisterMultiSearchHotkey()
     {
-        if (_multiSearchRegistered && _hwnd != IntPtr.Zero)
+        lock (_hookLock)
         {
-            UnregisterHotKey(_hwnd, MultiSearchHotkeyId);
+            _multiSearchRegistered = false;
+            _multiSearchVk = 0;
+            _multiSearchModifiers = HotkeyModifiers.None;
         }
-        _multiSearchRegistered = false;
+        EnsureKeyboardHookInstalled();
+    }
+
+    private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0 && !_recordingPaused)
+        {
+            int msg = wParam.ToInt32();
+            if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN)
+            {
+                KBDLLHOOKSTRUCT kb = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
+                if (kb.dwExtraInfo != SelfInjectedExtraInfo)
+                {
+                    HotkeyModifiers currentMods = GetCurrentModifiers();
+                    QuickChatRule? matchedRule = null;
+                    bool matchedRandom = false;
+                    bool matchedMultiSearch = false;
+
+                    lock (_hookLock)
+                    {
+                        foreach (BoundHotkeyEntry entry in _boundRules)
+                        {
+                            if (entry.VirtualKey == kb.vkCode && entry.Modifiers == currentMods)
+                            {
+                                matchedRule = entry.Rule;
+                                break;
+                            }
+                        }
+
+                        if (matchedRule == null && _randomPoolRegistered &&
+                            _randomPoolVk == kb.vkCode && _randomPoolModifiers == currentMods)
+                        {
+                            matchedRandom = true;
+                        }
+                        else if (matchedRule == null && !matchedRandom && _multiSearchRegistered &&
+                                 _multiSearchVk == kb.vkCode && _multiSearchModifiers == currentMods)
+                        {
+                            matchedMultiSearch = true;
+                        }
+                    }
+
+                    if (matchedRule != null)
+                    {
+                        QuickChatRule capturedRule = matchedRule;
+                        _dispatcher.BeginInvoke(() => HandleHotkeyTriggered(capturedRule));
+                    }
+                    else if (matchedRandom)
+                    {
+                        _dispatcher.BeginInvoke(HandleRandomQuoteTriggered);
+                    }
+                    else if (matchedMultiSearch)
+                    {
+                        _dispatcher.BeginInvoke(() => _multiSearchCallback?.Invoke());
+                    }
+                }
+            }
+        }
+
+        return CallNextHookEx(_hookHandle, nCode, wParam, lParam);
+    }
+
+    private static HotkeyModifiers GetCurrentModifiers()
+    {
+        HotkeyModifiers mods = HotkeyModifiers.None;
+        if ((GetAsyncKeyState(0x11) & 0x8000) != 0) mods |= HotkeyModifiers.Control;
+        if ((GetAsyncKeyState(0x12) & 0x8000) != 0) mods |= HotkeyModifiers.Alt;
+        if ((GetAsyncKeyState(0x10) & 0x8000) != 0) mods |= HotkeyModifiers.Shift;
+        if ((GetAsyncKeyState(0x5B) & 0x8000) != 0 || (GetAsyncKeyState(0x5C) & 0x8000) != 0) mods |= HotkeyModifiers.Win;
+        return mods;
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WM_HOTKEY)
-        {
-            int id = wParam.ToInt32();
-            if (id == RandomPoolHotkeyId && _randomPoolRegistered)
-            {
-                handled = true;
-                HandleRandomQuoteTriggered();
-            }
-            else if (id == MultiSearchHotkeyId && _multiSearchRegistered)
-            {
-                handled = true;
-                _dispatcher.BeginInvoke(() => _multiSearchCallback?.Invoke());
-            }
-            else if (_activeHotkeys.TryGetValue(id, out QuickChatRule? rule))
-            {
-                handled = true;
-                HandleHotkeyTriggered(rule);
-            }
-        }
         return IntPtr.Zero;
     }
 
@@ -467,6 +575,9 @@ public sealed class QuickChatService : IDisposable
             hadClipboardText = prev != null;
         });
 
+        string finalText = BuildFinalChatText(rule, out _);
+        await SetClipboardTextAsync(finalText);
+
         try
         {
             while (!ct.IsCancellationRequested)
@@ -481,7 +592,7 @@ public sealed class QuickChatService : IDisposable
                 {
                     try
                     {
-                        await SendQuickChatOnceAsync(rule, logEach: false, ct);
+                        await SendPreparedChatKeysAsync(ct);
                     }
                     finally
                     {
@@ -562,6 +673,11 @@ public sealed class QuickChatService : IDisposable
         IntPtr fg = GetForegroundWindow();
         if (fg == IntPtr.Zero) return false;
 
+        var clsSb = new System.Text.StringBuilder(64);
+        GetClassName(fg, clsSb, clsSb.Capacity);
+        if (clsSb.ToString().Equals("RiotWindowClass", StringComparison.OrdinalIgnoreCase))
+            return true;
+
         GetWindowThreadProcessId(fg, out uint pid);
         if (pid == 0) return false;
 
@@ -576,42 +692,61 @@ public sealed class QuickChatService : IDisposable
         }
     }
 
-    private async Task SendQuickChatOnceAsync(QuickChatRule rule, bool logEach, CancellationToken ct)
+    private string BuildFinalChatText(QuickChatRule rule, out string outgoingMessage)
     {
-        string outgoingMessage = AutoConvertToSimplified
-            ? ChineseConverter.ToSimplified(rule.Message)
-            : rule.Message;
-        string finalText = rule.Channel == QuickChatChannel.All
+        outgoingMessage = ChineseConvertMode switch
+        {
+            QuickChatChineseConvertMode.ToSimplified => ChineseConverter.ToSimplified(rule.Message),
+            QuickChatChineseConvertMode.ToTraditional => ChineseConverter.ToTraditional(rule.Message),
+            _ => rule.Message
+        };
+
+        return rule.Channel == QuickChatChannel.All
             ? $"/all {outgoingMessage}"
             : outgoingMessage;
+    }
 
+    private async Task SetClipboardTextAsync(string text)
+    {
         await _dispatcher.InvokeAsync(() =>
         {
             try
             {
-                Clipboard.SetText(finalText, TextDataFormat.UnicodeText);
+                Clipboard.SetText(text, TextDataFormat.UnicodeText);
             }
             catch
             {
                 // Ignore transient clipboard lock errors
             }
         });
+    }
 
+    private static async Task SendPreparedChatKeysAsync(CancellationToken ct)
+    {
         // 1. Open chat box (Enter)
-        SendScanKey(SC_ENTER, keyUp: false);
-        SendScanKey(SC_ENTER, keyUp: true);
-        await Task.Delay(45, ct);
+        SendScanInputPair(SC_ENTER);
+        await Task.Delay(30, ct);
 
         // 2. Paste Unicode text (Ctrl + V)
-        SendScanKey(SC_LCTRL, keyUp: false);
-        SendScanKey(SC_V, keyUp: false);
-        SendScanKey(SC_V, keyUp: true);
-        SendScanKey(SC_LCTRL, keyUp: true);
-        await Task.Delay(35, ct);
+        INPUT[] pasteInputs =
+        {
+            CreateScanInput(SC_LCTRL, keyUp: false),
+            CreateScanInput(SC_V, keyUp: false),
+            CreateScanInput(SC_V, keyUp: true),
+            CreateScanInput(SC_LCTRL, keyUp: true)
+        };
+        SendInput((uint)pasteInputs.Length, pasteInputs, Marshal.SizeOf<INPUT>());
+        await Task.Delay(25, ct);
 
         // 3. Submit chat message (Enter)
-        SendScanKey(SC_ENTER, keyUp: false);
-        SendScanKey(SC_ENTER, keyUp: true);
+        SendScanInputPair(SC_ENTER);
+    }
+
+    private async Task SendQuickChatOnceAsync(QuickChatRule rule, bool logEach, CancellationToken ct)
+    {
+        string finalText = BuildFinalChatText(rule, out string outgoingMessage);
+        await SetClipboardTextAsync(finalText);
+        await SendPreparedChatKeysAsync(ct);
 
         if (logEach)
         {
@@ -623,19 +758,33 @@ public sealed class QuickChatService : IDisposable
         }
     }
 
-    private static void SendScanKey(ushort scanCode, bool keyUp)
+    private static void SendScanInputPair(ushort scanCode)
     {
-        INPUT[] inputs = new INPUT[1];
-        inputs[0].type = INPUT_KEYBOARD;
-        inputs[0].U.ki = new KEYBDINPUT
+        INPUT[] inputs =
         {
-            wVk = 0,
-            wScan = scanCode,
-            dwFlags = KEYEVENTF_SCANCODE | (keyUp ? KEYEVENTF_KEYUP : 0),
-            time = 0,
-            dwExtraInfo = IntPtr.Zero
+            CreateScanInput(scanCode, keyUp: false),
+            CreateScanInput(scanCode, keyUp: true)
         };
-        SendInput(1, inputs, Marshal.SizeOf<INPUT>());
+        SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
+    }
+
+    private static INPUT CreateScanInput(ushort scanCode, bool keyUp)
+    {
+        return new INPUT
+        {
+            type = INPUT_KEYBOARD,
+            U = new InputUnion
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = 0,
+                    wScan = scanCode,
+                    dwFlags = KEYEVENTF_SCANCODE | (keyUp ? KEYEVENTF_KEYUP : 0),
+                    time = 0,
+                    dwExtraInfo = SelfInjectedExtraInfo
+                }
+            }
+        };
     }
 
     public void Dispose()
@@ -647,6 +796,7 @@ public sealed class QuickChatService : IDisposable
         UnregisterQuickChatRules();
         UnregisterRandomPoolHotkey();
         UnregisterMultiSearchHotkey();
+        UninstallKeyboardHook();
         _hwndSource?.RemoveHook(WndProc);
         _hwndSource = null;
         _hwnd = IntPtr.Zero;
