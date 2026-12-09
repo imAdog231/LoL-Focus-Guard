@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -15,39 +17,149 @@ public sealed class SettingsService
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
+    private readonly string _settingsDir;
     private readonly string _settingsPath;
 
     public string SettingsFilePath => _settingsPath;
 
     public SettingsService()
     {
-        string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string dir = Path.Combine(appData, "LoL-Focus-Guard");
-        Directory.CreateDirectory(dir);
-        _settingsPath = Path.Combine(dir, AppChannelService.GetSettingsFileName());
+        string roamingAppData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        _settingsDir = Path.Combine(roamingAppData, "LoL-AFK2Ready");
+        Directory.CreateDirectory(_settingsDir);
+
+        string settingsFileName = AppChannelService.GetSettingsFileName();
+        _settingsPath = Path.Combine(_settingsDir, settingsFileName);
+        MigrateLegacySettingsIfNeeded(settingsFileName);
+    }
+
+    private void MigrateLegacySettingsIfNeeded(string targetFileName)
+    {
+        try
+        {
+            if (File.Exists(_settingsPath))
+                return;
+
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string legacyLocalDir = Path.Combine(localAppData, "LoL-Focus-Guard");
+            string baseDir = AppContext.BaseDirectory;
+
+            var candidates = new List<string>();
+            if (!targetFileName.Equals("settings.json", StringComparison.OrdinalIgnoreCase))
+            {
+                candidates.Add(Path.Combine(_settingsDir, "settings.json"));
+            }
+
+            if (!string.IsNullOrWhiteSpace(baseDir))
+            {
+                candidates.Add(Path.Combine(baseDir, targetFileName));
+                if (!targetFileName.Equals("settings.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    candidates.Add(Path.Combine(baseDir, "settings.json"));
+                }
+            }
+
+            candidates.Add(Path.Combine(legacyLocalDir, targetFileName));
+            if (!targetFileName.Equals("settings.json", StringComparison.OrdinalIgnoreCase))
+            {
+                candidates.Add(Path.Combine(legacyLocalDir, "settings.json"));
+            }
+            else
+            {
+                candidates.Add(Path.Combine(_settingsDir, "settings.dev.json"));
+                candidates.Add(Path.Combine(_settingsDir, "settings.beta.json"));
+                candidates.Add(Path.Combine(legacyLocalDir, "settings.dev.json"));
+                candidates.Add(Path.Combine(legacyLocalDir, "settings.beta.json"));
+            }
+
+            foreach (string candidate in candidates)
+            {
+                if (string.IsNullOrWhiteSpace(candidate) || !File.Exists(candidate))
+                    continue;
+
+                var info = new FileInfo(candidate);
+                if (info.Length <= 2)
+                    continue;
+
+                File.Copy(candidate, _settingsPath, overwrite: false);
+                return;
+            }
+        }
+        catch
+        {
+            // Ignore migration errors and fall back cleanly
+        }
     }
 
     public AppSettings Load()
     {
+        var merged = new AppSettings();
         try
         {
             if (File.Exists(_settingsPath))
             {
                 string json = File.ReadAllText(_settingsPath, Encoding.UTF8);
-                AppSettings? loaded = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
-                if (loaded != null)
+                if (!string.IsNullOrWhiteSpace(json))
                 {
-                    MigrateLegacySpellRules(loaded);
-                    return loaded;
+                    MergeJsonIntoSettings(json, merged);
+                    MigrateLegacySpellRules(merged);
                 }
             }
         }
         catch
         {
-            // Return defaults if config is unreadable or malformed
+            // Preserve defaults if config is unreadable or malformed
         }
 
-        return new AppSettings();
+        return merged;
+    }
+
+    private static void MergeJsonIntoSettings(string json, AppSettings target)
+    {
+        using JsonDocument doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object)
+            return;
+
+        PropertyInfo[] props = typeof(AppSettings).GetProperties(BindingFlags.Public | BindingFlags.Instance);
+        var propMap = new Dictionary<string, PropertyInfo>(StringComparer.OrdinalIgnoreCase);
+        foreach (PropertyInfo p in props)
+        {
+            if (p.CanRead && p.CanWrite)
+            {
+                propMap[p.Name] = p;
+            }
+        }
+
+        foreach (JsonProperty jsonProp in doc.RootElement.EnumerateObject())
+        {
+            if (!propMap.TryGetValue(jsonProp.Name, out PropertyInfo? propInfo))
+                continue;
+
+            try
+            {
+                if (jsonProp.Value.ValueKind == JsonValueKind.Null)
+                {
+                    bool isGenericList = propInfo.PropertyType.IsGenericType &&
+                                         propInfo.PropertyType.GetGenericTypeDefinition() == typeof(List<>);
+                    if (isGenericList)
+                        continue;
+                }
+
+                object? deserialized = JsonSerializer.Deserialize(
+                    jsonProp.Value.GetRawText(),
+                    propInfo.PropertyType,
+                    JsonOptions);
+
+                if (deserialized == null && propInfo.PropertyType == typeof(string) && propInfo.GetValue(target) != null)
+                    continue;
+
+                propInfo.SetValue(target, deserialized);
+            }
+            catch
+            {
+                // Keep default value for this single incompatible property without resetting other settings
+            }
+        }
     }
 
     public static void MigrateLegacySpellRules(AppSettings settings)

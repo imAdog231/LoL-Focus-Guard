@@ -1357,6 +1357,7 @@ Get-ChildItem -Path $targetDir -Filter '*.old' -Recurse -ErrorAction SilentlyCon
 
 Get-ChildItem -Path $sourceDir -File -Recurse | ForEach-Object {{
     $rel = $_.FullName.Substring($sourceDir.Length).TrimStart('\', '/')
+    if ($rel -imatch '^(settings(\.[^.]+)?\.json|profiles(\.[^.]+)?\.json)$') {{ return }}
     $dest = Join-Path $targetDir $rel
     $destParent = Split-Path -Parent $dest
     if ($destParent -and -not (Test-Path $destParent)) {{
