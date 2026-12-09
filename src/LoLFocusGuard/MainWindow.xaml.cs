@@ -103,8 +103,17 @@ public partial class MainWindow : Window
     private bool _isExiting;
     private int _versionClickCount;
     private DateTime _lastVersionClickUtc = DateTime.MinValue;
+    private enum ChampSyncUiState
+    {
+        Synced,
+        Pending,
+        Applied,
+        AppliedInChampSelect
+    }
+
     private AppChannel? _lastAppliedTerminologyChannel;
     private bool? _lastShowDevInBetaBadge;
+    private ChampSyncUiState _champSyncState = ChampSyncUiState.Synced;
 
     public MainWindow()
     {
@@ -482,6 +491,7 @@ public partial class MainWindow : Window
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
         RefreshChampListButtonStates();
+        RefreshChampSyncStatusUi();
         UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
         RefreshUpdateBannerText();
@@ -1462,6 +1472,51 @@ public partial class MainWindow : Window
         _champSelectService.UpdateSettings(_settings);
         _settingsService.Save(_settings);
         RefreshSpellToggleReminders();
+        _champSyncState = ChampSyncUiState.Pending;
+        RefreshChampSyncStatusUi();
+    }
+
+    private void RefreshChampSyncStatusUi()
+    {
+        if (ChampSyncStatusText == null) return;
+
+        switch (_champSyncState)
+        {
+            case ChampSyncUiState.Pending:
+                ChampSyncStatusText.Text = LocalizationService.Get("Str_ChampStatusPending");
+                ChampSyncStatusText.SetResourceReference(TextBlock.ForegroundProperty, "AccentGold");
+                break;
+            case ChampSyncUiState.Applied:
+                ChampSyncStatusText.Text = LocalizationService.Get("Str_ChampStatusApplied");
+                ChampSyncStatusText.SetResourceReference(TextBlock.ForegroundProperty, "AccentTeal");
+                break;
+            case ChampSyncUiState.AppliedInChampSelect:
+                ChampSyncStatusText.Text = LocalizationService.Get("Str_ChampStatusAppliedInChampSelect");
+                ChampSyncStatusText.SetResourceReference(TextBlock.ForegroundProperty, "AccentTeal");
+                break;
+            default:
+                ChampSyncStatusText.Text = LocalizationService.Get("Str_ChampStatusSynced");
+                ChampSyncStatusText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                break;
+        }
+    }
+
+    private async void OnSaveAndApplyChampSettingsClick(object sender, RoutedEventArgs e)
+    {
+        _champSelectService.ForceReevaluateNow();
+        _champSelectService.UpdateSettings(_settings);
+        _settingsService.Save(_settings);
+        RefreshSpellToggleReminders();
+
+        bool evaluated = await _lcuService.TriggerImmediateChampSelectPollAsync();
+        _champSyncState = evaluated
+            ? ChampSyncUiState.AppliedInChampSelect
+            : ChampSyncUiState.Applied;
+        RefreshChampSyncStatusUi();
+
+        AppendLog(new LogEntry(
+            LogCategory.Info,
+            LocalizationService.Get("Log_ChampSettingsApplied")));
     }
 
     private void RefreshSpellToggleReminders()
@@ -2805,6 +2860,7 @@ public partial class MainWindow : Window
         RefreshSpellRulesUi();
         RefreshAramSpellRulesUi();
         RefreshSpellToggleReminders();
+        RefreshChampSyncStatusUi();
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
         RefreshRandomQuotesUi();

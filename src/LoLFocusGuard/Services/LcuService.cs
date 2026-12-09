@@ -89,6 +89,24 @@ public sealed class LcuService : IDisposable
         _ = Task.Run(() => PollLoopAsync(_cts.Token));
     }
 
+    public async Task<bool> TriggerImmediateChampSelectPollAsync()
+    {
+        HttpClient? client = _httpClient;
+        if (client == null || !_currentPhase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        _champSelectService.ForceReevaluateNow();
+        try
+        {
+            await _champSelectService.PollChampSelectAsync(client, CancellationToken.None);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public async Task<bool> RefreshGameDataNowAsync()
     {
         HttpClient? client = _httpClient;

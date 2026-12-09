@@ -489,4 +489,11 @@
     <sys:String x:Key="Str_AddSelectedWithCount">まとめて追加（{0}）</sys:String>
     <sys:String x:Key="Str_ClearSelection">選択解除</sys:String>
 
+    <sys:String x:Key="Str_SaveAndApplyNow">保存して今すぐ適用</sys:String>
+    <sys:String x:Key="Str_ChampStatusSynced">設定は自動同期済みです</sys:String>
+    <sys:String x:Key="Str_ChampStatusPending">未適用の変更があります（右のボタンで即時適用）</sys:String>
+    <sys:String x:Key="Str_ChampStatusApplied">保存して適用しました</sys:String>
+    <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">保存して現在のピック画面へ即時適用しました</sys:String>
+    <sys:String x:Key="Log_ChampSettingsApplied">ピック・スペル設定を保存して即時適用しました。</sys:String>
+
 </ResourceDictionary>

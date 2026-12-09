@@ -489,4 +489,11 @@
     <sys:String x:Key="Str_AddSelectedWithCount">Add Selected ({0})</sys:String>
     <sys:String x:Key="Str_ClearSelection">Clear Selection</sys:String>
 
+    <sys:String x:Key="Str_SaveAndApplyNow">Save &amp; Apply Now</sys:String>
+    <sys:String x:Key="Str_ChampStatusSynced">Settings synced</sys:String>
+    <sys:String x:Key="Str_ChampStatusPending">Unapplied changes (click Save &amp; Apply Now)</sys:String>
+    <sys:String x:Key="Str_ChampStatusApplied">Saved and applied</sys:String>
+    <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">Saved and applied to active Champ Select</sys:String>
+    <sys:String x:Key="Log_ChampSettingsApplied">Saved and applied Champ Select &amp; Spell settings.</sys:String>
+
 </ResourceDictionary>

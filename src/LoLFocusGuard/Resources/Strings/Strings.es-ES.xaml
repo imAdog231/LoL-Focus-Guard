@@ -489,4 +489,11 @@
     <sys:String x:Key="Str_AddSelectedWithCount">Añadir ({0})</sys:String>
     <sys:String x:Key="Str_ClearSelection">Limpiar selección</sys:String>
 
+    <sys:String x:Key="Str_SaveAndApplyNow">Guardar y aplicar ahora</sys:String>
+    <sys:String x:Key="Str_ChampStatusSynced">Ajustes sincronizados</sys:String>
+    <sys:String x:Key="Str_ChampStatusPending">Cambios sin aplicar (pulsa Guardar y aplicar)</sys:String>
+    <sys:String x:Key="Str_ChampStatusApplied">Guardado y aplicado</sys:String>
+    <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">Guardado y aplicado a la selección actual</sys:String>
+    <sys:String x:Key="Log_ChampSettingsApplied">Ajustes de selección y hechizos guardados y aplicados.</sys:String>
+
 </ResourceDictionary>

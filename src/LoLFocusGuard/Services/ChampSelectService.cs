@@ -60,6 +60,7 @@ public sealed class ChampSelectService
     private int _lastTargetSpell1;
     private int _lastTargetSpell2;
     private volatile bool _forceSpellReapply;
+    private volatile bool _forceReevaluate;
     private int _spellPatchRetryCount;
 
     public ChampSelectSubPhase CurrentSubPhase { get; private set; } = ChampSelectSubPhase.Unknown;
@@ -138,6 +139,12 @@ public sealed class ChampSelectService
         _forceSpellReapply = true;
     }
 
+    public void ForceReevaluateNow()
+    {
+        _forceReevaluate = true;
+        _forceSpellReapply = true;
+    }
+
     public void ResetSessionState()
     {
         _sessionGameMode = null;
@@ -164,6 +171,22 @@ public sealed class ChampSelectService
 
     public async Task PollChampSelectAsync(HttpClient client, CancellationToken ct)
     {
+        if (_forceReevaluate)
+        {
+            _forceReevaluate = false;
+            _lastSwapAttemptUtc = DateTime.MinValue;
+            _perChampSwapCooldown.Clear();
+            _lastSpellPatchUtc = DateTime.MinValue;
+            _lastPatchedChampId = 0;
+            _lastTargetSpell1 = 0;
+            _lastTargetSpell2 = 0;
+            _spellPatchRetryCount = 0;
+            _lastHoverPatchUtc = DateTime.MinValue;
+            _lastBanPatchUtc = DateTime.MinValue;
+            _autoHoveredActionId = -1;
+            _autoBanHoveredActionId = -1;
+        }
+
         bool aramEnabled;
         List<int> wishlist;
         bool aramSpellsEnabled;

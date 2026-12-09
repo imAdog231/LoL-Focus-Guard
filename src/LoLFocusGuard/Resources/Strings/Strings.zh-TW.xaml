@@ -489,4 +489,11 @@
     <sys:String x:Key="Str_AddSelectedWithCount">一次加入（{0}）</sys:String>
     <sys:String x:Key="Str_ClearSelection">清除選取</sys:String>
 
+    <sys:String x:Key="Str_SaveAndApplyNow">儲存並立即套用</sys:String>
+    <sys:String x:Key="Str_ChampStatusSynced">設定已自動同步</sys:String>
+    <sys:String x:Key="Str_ChampStatusPending">有未套用變更（點擊右側按鈕立即套用）</sys:String>
+    <sys:String x:Key="Str_ChampStatusApplied">已儲存並套用</sys:String>
+    <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">已儲存並立即於目前選角生效</sys:String>
+    <sys:String x:Key="Log_ChampSettingsApplied">已儲存並立即套用搶角與技能設定。</sys:String>
+
 </ResourceDictionary>

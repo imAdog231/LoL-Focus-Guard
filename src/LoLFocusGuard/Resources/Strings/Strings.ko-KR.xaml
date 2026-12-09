@@ -489,4 +489,11 @@
     <sys:String x:Key="Str_AddSelectedWithCount">한번에 추가 ({0})</sys:String>
     <sys:String x:Key="Str_ClearSelection">선택 해제</sys:String>
 
+    <sys:String x:Key="Str_SaveAndApplyNow">저장 및 즉시 적용</sys:String>
+    <sys:String x:Key="Str_ChampStatusSynced">설정이 자동 동기화되었습니다</sys:String>
+    <sys:String x:Key="Str_ChampStatusPending">적용되지 않은 변경 사항 있음 (우측 버튼 클릭)</sys:String>
+    <sys:String x:Key="Str_ChampStatusApplied">저장 및 적용 완료</sys:String>
+    <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">저장 및 현재 챔피언 선택 화면에 즉시 적용됨</sys:String>
+    <sys:String x:Key="Log_ChampSettingsApplied">챔피언 선택 및 스펠 설정을 저장하고 즉시 적용했습니다.</sys:String>
+
 </ResourceDictionary>

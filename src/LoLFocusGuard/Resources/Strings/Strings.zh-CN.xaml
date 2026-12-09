@@ -489,4 +489,11 @@
     <sys:String x:Key="Str_AddSelectedWithCount">一键加入（{0}）</sys:String>
     <sys:String x:Key="Str_ClearSelection">清除选取</sys:String>
 
+    <sys:String x:Key="Str_SaveAndApplyNow">保存并立即应用</sys:String>
+    <sys:String x:Key="Str_ChampStatusSynced">设置已自动同步</sys:String>
+    <sys:String x:Key="Str_ChampStatusPending">存在未应用更改（点击右侧按钮立即应用）</sys:String>
+    <sys:String x:Key="Str_ChampStatusApplied">已保存并应用</sys:String>
+    <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">已保存并立即在当前选人中生效</sys:String>
+    <sys:String x:Key="Log_ChampSettingsApplied">已保存并立即应用抢英雄与技能设置。</sys:String>
+
 </ResourceDictionary>
