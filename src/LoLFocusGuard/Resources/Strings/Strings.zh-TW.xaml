@@ -500,7 +500,7 @@
     <sys:String x:Key="Log_AutoReportFailed">自動舉報 [{0}] 失敗（HTTP {1}）。</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">選角大廳自動發話</sys:String>
     <sys:String x:Key="Str_MatrixFeatHonorReport">結算自動按讚與自動舉報</sys:String>
-    <sys:String x:Key="Str_BetaF12LoopHint">測試通道預設連發：開啟主開關後，於遊戲中按下 F12 即可一鍵切換「無限連發 ?」，再按一下 F12 立即暫停（間隔 300ms）。</sys:String>
+    <sys:String x:Key="Str_BetaF12LoopHint">測試通道預設連發：開啟主開關後，於遊戲中按下 F10 即可一鍵切換「無限連發 ?」，再按一下 F10 立即暫停（間隔 300ms）。</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">一鍵摳字：連發中 [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">備援轉交策略：</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackFirst">轉交給第一位其他成員</sys:String>

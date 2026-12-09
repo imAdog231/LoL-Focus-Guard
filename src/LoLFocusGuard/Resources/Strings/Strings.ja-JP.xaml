@@ -500,7 +500,7 @@
     <sys:String x:Key="Log_AutoReportFailed">[{0}] の自動通報に失敗しました（HTTP {1}）。</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">ピック画面自動チャット</sys:String>
     <sys:String x:Key="Str_MatrixFeatHonorReport">試合後自動称賛・通報</sys:String>
-    <sys:String x:Key="Str_BetaF12LoopHint">テストチャンネル初期設定：ゲーム中に F12 を押すと「?」無限連投を開始し、もう一度押すと停止します（300ms 間隔）。</sys:String>
+    <sys:String x:Key="Str_BetaF12LoopHint">テストチャンネル初期設定：ゲーム中に F10 を押すと「?」無限連投を開始し、もう一度押すと停止します（300ms 間隔）。</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">クイックチャット：連投中 [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">フォールバック方針：</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackFirst">最初の他メンバーへ委譲</sys:String>

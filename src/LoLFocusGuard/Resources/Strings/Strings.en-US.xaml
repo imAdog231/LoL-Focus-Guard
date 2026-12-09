@@ -500,7 +500,7 @@
     <sys:String x:Key="Log_AutoReportFailed">Auto-report for [{0}] failed (HTTP {1}).</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">Champ Select Auto Chat</sys:String>
     <sys:String x:Key="Str_MatrixFeatHonorReport">Post-Game Auto Honor &amp; Report</sys:String>
-    <sys:String x:Key="Str_BetaF12LoopHint">Pre-Release Default Loop: With Quick Chat enabled, press F12 in-game to toggle infinite "?" spam, and press F12 again to pause (300ms interval).</sys:String>
+    <sys:String x:Key="Str_BetaF12LoopHint">Pre-Release Default Loop: With Quick Chat enabled, press F10 in-game to toggle infinite "?" spam, and press F10 again to pause (300ms interval).</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">Quick Chat: Looping [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">Fallback Strategy:</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackFirst">Transfer to First Other Member</sys:String>

@@ -354,9 +354,7 @@ public partial class MainWindow : Window
             ThemeService.ApplyWindowChrome(this);
             _quickChatService.AttachToWindow(this);
             _zhuyinService.AttachToWindow(this);
-            _quickChatService.ApplyConfiguration(
-            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
-            _settings.QuickChatRules);
+            _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
             ApplyFriendHotkeyServices();
         };
 
@@ -1462,9 +1460,7 @@ public partial class MainWindow : Window
         item.Rule.VirtualKey = (int)newVk;
 
         _settingsService.Save(_settings);
-        _quickChatService.ApplyConfiguration(
-            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
-            _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         RefreshQuickChatRulesUi();
         QuickChatRulesListBox.SelectedItem = (QuickChatRulesListBox.ItemsSource as IEnumerable<QuickChatRuleItemView>)
             ?.FirstOrDefault(v => ReferenceEquals(v.Rule, item.Rule));
@@ -1527,9 +1523,7 @@ public partial class MainWindow : Window
         }
 
         _settingsService.Save(_settings);
-        _quickChatService.ApplyConfiguration(
-            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
-            _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         RefreshQuickChatRulesUi();
     }
 
@@ -1593,9 +1587,7 @@ public partial class MainWindow : Window
         if (QuickChatRulesListBox.SelectedItem is not QuickChatRuleItemView item) return;
         _settings.QuickChatRules.Remove(item.Rule);
         _settingsService.Save(_settings);
-        _quickChatService.ApplyConfiguration(
-            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
-            _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         RefreshQuickChatRulesUi();
     }
 
@@ -1932,9 +1924,7 @@ public partial class MainWindow : Window
         _lcuService.AutoAcceptEnabled = _settings.AutoAcceptEnabled;
         _lcuService.AutoPlayAgainEnabled = _settings.AutoPlayAgainEnabled;
         _lcuService.AutoRequeueEnabled = _settings.AutoRequeueEnabled;
-        _quickChatService.ApplyConfiguration(
-            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
-            _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         ApplyFriendHotkeyServices();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
 
@@ -2261,19 +2251,6 @@ public partial class MainWindow : Window
             EnsureBetaDefaultF12LoopRule();
         }
 
-        bool quickChatDevAvailable = currentChannel == AppChannel.Dev;
-        if (QuickChatPausedOverlay != null)
-        {
-            QuickChatPausedOverlay.Visibility = quickChatDevAvailable ? Visibility.Collapsed : Visibility.Visible;
-        }
-        if (!quickChatDevAvailable)
-        {
-            _quickChatService?.StopRepeat("channel paused");
-        }
-        _quickChatService?.ApplyConfiguration(
-            quickChatDevAvailable && _settings.QuickChatEnabled,
-            _settings.QuickChatRules);
-
         RefreshZhuyinStateUi();
         RefreshChannelMatrixUi();
         SyncLcuAutoTransferSettings();
@@ -2287,15 +2264,15 @@ public partial class MainWindow : Window
         if (_settings.BetaDefaultF12LoopSeeded) return;
         _settings.BetaDefaultF12LoopSeeded = true;
 
-        bool hasF12 = _settings.QuickChatRules.Any(r =>
-            string.Equals(r.KeyName, "F12", StringComparison.OrdinalIgnoreCase));
-        if (!hasF12)
+        bool hasF10 = _settings.QuickChatRules.Any(r =>
+            string.Equals(r.KeyName, "F10", StringComparison.OrdinalIgnoreCase));
+        if (!hasF10)
         {
             _settings.QuickChatRules.Add(new QuickChatRule
             {
-                KeyName = "F12",
+                KeyName = "F10",
                 Modifiers = HotkeyModifiers.None,
-                VirtualKey = 0x7B,
+                VirtualKey = 0x79,
                 Channel = QuickChatChannel.All,
                 SendMode = QuickChatSendMode.ToggleRepeat,
                 RepeatIntervalMs = 300,
@@ -2568,7 +2545,7 @@ public partial class MainWindow : Window
             : QuickChatChineseConvertMode.Off;
 
         _quickChatService.ApplyRandomQuotePoolConfiguration(
-            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
+            _settings.QuickChatEnabled,
             FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool),
             _settings.QuickChatRandomPoolEnabled,
             _settings.QuickChatRandomPoolKey,
@@ -3510,9 +3487,7 @@ public partial class MainWindow : Window
             _champSelectService.ForceReevaluateNow();
             _ = _lcuService.TriggerImmediateChampSelectPollAsync();
         }
-        _quickChatService.ApplyConfiguration(
-            AppChannelService.CurrentChannel == AppChannel.Dev && _settings.QuickChatEnabled,
-            _settings.QuickChatRules);
+        _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
         ApplyFriendHotkeyServices();
         RefreshChannelUi();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
