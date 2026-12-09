@@ -149,6 +149,9 @@ public sealed class AppSettings
     public string AutoReportTargetNames { get; set; } = string.Empty;
     public List<int> AutoReportChampionIds { get; set; } = new();
     public bool AutoReportAllEnemies { get; set; } = false;
+    public bool AutoReportSimplifiedIdEnabled { get; set; } = false;
+    public string AutoReportSimplifiedIdCategory { get; set; } = "RANDOM";
+    public string AutoReportSimplifiedIdComment { get; set; } = "中國人";
     public bool AutoReportSingleMatchOnly { get; set; } = true;
     public AutoReportScopeMode? AutoReportScope { get; set; }
     public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";

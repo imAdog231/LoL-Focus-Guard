@@ -593,4 +593,7 @@
     <sys:String x:Key="Str_BathroomBreakCountingDown">倒数中 ({0}s)</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">“立即执行”已跳过：当前不在对局进行中（当前阶段：{0}），为避免秒退惩罚未关闭游戏。</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">“立即执行”已跳过：尚未检测到运行中的 League of Legends.exe 游戏窗口。</sys:String>
+    <sys:String x:Key="Str_ReportCatRandom">随机</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdTitle">遇到简体 ID 自动举报</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdDesc">检测到玩家 Riot ID 或召唤师名称包含明确简体字符时，按勾选阵营（排除自己）在结算自动提交举报。</sys:String>
 </ResourceDictionary>

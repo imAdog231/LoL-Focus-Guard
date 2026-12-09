@@ -593,4 +593,7 @@
     <sys:String x:Key="Str_BathroomBreakCountingDown">Counting down ({0}s)</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">Run Now skipped: match is not InProgress (current phase: {0}); game not closed to prevent dodge penalty.</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">Run Now skipped: League of Legends.exe game process is not running yet.</sys:String>
+    <sys:String x:Key="Str_ReportCatRandom">Random</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdTitle">Auto-Report Simplified Chinese IDs</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdDesc">Detects unambiguous Simplified Chinese characters in player Riot IDs or summoner names and reports them post-game (respecting team filters).</sys:String>
 </ResourceDictionary>

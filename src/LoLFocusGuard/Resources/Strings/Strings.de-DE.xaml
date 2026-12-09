@@ -593,4 +593,7 @@
     <sys:String x:Key="Str_BathroomBreakCountingDown">Countdown ({0}s)</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">Sofortstart übersprungen: kein aktives Spiel (Phase: {0}); Spiel nicht beendet, um Strafe zu vermeiden.</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">Sofortstart übersprungen: League of Legends.exe läuft derzeit nicht.</sys:String>
+    <sys:String x:Key="Str_ReportCatRandom">Zufällig</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdTitle">Vereinfachte chinesische IDs automatisch melden</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdDesc">Erkennt eindeutig vereinfachte chinesische Zeichen in Spielernamen/Riot IDs und meldet sie nach dem Spiel gemäß Teamfilter.</sys:String>
 </ResourceDictionary>

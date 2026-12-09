@@ -69,7 +69,19 @@ public sealed class LcuService : IDisposable
     public bool AutoReportIncludeEnemies { get; set; } = true;
     public string AutoReportTargetNames { get; set; } = string.Empty;
     public List<int> AutoReportChampionIds { get; set; } = new();
+    private static readonly string[] FixedReportCategories =
+    {
+        "NEGATIVE_ATTITUDE",
+        "VERBAL_ABUSE",
+        "LEAVING_AFK",
+        "INTENTIONAL_FEEDING",
+        "HATE_SPEECH"
+    };
+
     public bool AutoReportAllEnemies { get; set; }
+    public bool AutoReportSimplifiedIdEnabled { get; set; }
+    public string AutoReportSimplifiedIdCategory { get; set; } = "RANDOM";
+    public string AutoReportSimplifiedIdComment { get; set; } = "中國人";
     public bool AutoReportSingleMatchOnly { get; set; } = true;
     public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
     public string AutoReportComment { get; set; } = string.Empty;
@@ -471,7 +483,7 @@ public sealed class LcuService : IDisposable
             }
 
             if (AutoReportEnabled &&
-                (!string.IsNullOrWhiteSpace(AutoReportTargetNames) || AutoReportChampionIds.Count > 0 || AutoReportAllEnemies) &&
+                (!string.IsNullOrWhiteSpace(AutoReportTargetNames) || AutoReportChampionIds.Count > 0 || AutoReportAllEnemies || AutoReportSimplifiedIdEnabled) &&
                 FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
             {
                 await TryAutoReportAsync(client, ct);
@@ -1088,6 +1100,16 @@ public sealed class LcuService : IDisposable
         return result;
     }
 
+    private string ResolveReportCategory(string? rawCategory)
+    {
+        string cat = string.IsNullOrWhiteSpace(rawCategory) ? "NEGATIVE_ATTITUDE" : rawCategory.Trim();
+        if (cat.Equals("RANDOM", StringComparison.OrdinalIgnoreCase))
+        {
+            return FixedReportCategories[_rng.Next(FixedReportCategories.Length)];
+        }
+        return cat;
+    }
+
     private async Task TryAutoReportAsync(HttpClient client, CancellationToken ct)
     {
         try
@@ -1095,8 +1117,9 @@ public sealed class LcuService : IDisposable
             string[] targets = ParseNameList(AutoReportTargetNames);
             List<int> champTargets = AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList() ?? new List<int>();
             bool reportAllEnemies = AutoReportAllEnemies;
+            bool reportSimplifiedId = AutoReportSimplifiedIdEnabled;
 
-            if (targets.Length == 0 && champTargets.Count == 0 && !reportAllEnemies)
+            if (targets.Length == 0 && champTargets.Count == 0 && !reportAllEnemies && !reportSimplifiedId)
                 return;
 
             using HttpResponseMessage eogResp = await client.GetAsync("/lol-end-of-game/v1/eog-stats-block", ct);
@@ -1152,8 +1175,6 @@ public sealed class LcuService : IDisposable
             }
 
             _reportedGameId = gameId;
-            string category = string.IsNullOrWhiteSpace(AutoReportCategory) ? "NEGATIVE_ATTITUDE" : AutoReportCategory.Trim();
-            string comment = (AutoReportComment ?? string.Empty).Trim();
             var reportedSids = new HashSet<long>();
 
             foreach (JsonElement team in teamsEl.EnumerateArray())
@@ -1190,8 +1211,19 @@ public sealed class LcuService : IDisposable
 
                     bool matchedChamp = champId > 0 && champTargets.Contains(champId);
                     bool matchedAllEnemy = reportAllEnemies && isEnemyTeam;
+                    bool matchedSimplifiedId = reportSimplifiedId &&
+                        (ChineseConverter.ContainsSimplifiedChinese(gameName) ||
+                         ChineseConverter.ContainsSimplifiedChinese(sName));
 
-                    if (!matchedName && !matchedChamp && !matchedAllEnemy) continue;
+                    if (!matchedName && !matchedChamp && !matchedAllEnemy && !matchedSimplifiedId) continue;
+
+                    bool useSimpRuleOnly = matchedSimplifiedId && !matchedName && !matchedChamp && !matchedAllEnemy;
+                    string category = useSimpRuleOnly
+                        ? ResolveReportCategory(AutoReportSimplifiedIdCategory)
+                        : ResolveReportCategory(AutoReportCategory);
+                    string comment = useSimpRuleOnly
+                        ? (AutoReportSimplifiedIdComment ?? string.Empty).Trim()
+                        : (AutoReportComment ?? string.Empty).Trim();
 
                     string payload = JsonSerializer.Serialize(new
                     {
@@ -1204,13 +1236,17 @@ public sealed class LcuService : IDisposable
                     using StringContent content = new(payload, Encoding.UTF8, "application/json");
                     using HttpResponseMessage repResp = await client.PostAsync("/lol-player-report-sender/v1/end-of-game-reports", content, ct);
 
+                    string displayWithReason = matchedSimplifiedId
+                        ? $"{display} [簡體ID/{category}]"
+                        : $"{display} [{category}]";
+
                     if (repResp.IsSuccessStatusCode)
                     {
-                        EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoReportSuccess", display));
+                        EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoReportSuccess", displayWithReason));
                     }
                     else
                     {
-                        EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoReportFailed", display, (int)repResp.StatusCode));
+                        EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoReportFailed", displayWithReason, (int)repResp.StatusCode));
                     }
                 }
             }

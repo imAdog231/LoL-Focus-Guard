@@ -593,4 +593,7 @@
     <sys:String x:Key="Str_BathroomBreakCountingDown">카운트다운 ({0}s)</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">지금 실행 건너뜀: 게임 진행 중(InProgress)이 아닙니다 (현재 단계: {0}). 패널티 방지를 위해 종료하지 않았습니다.</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">지금 실행 건너뜀: 실행 중인 League of Legends.exe 프로세스를 찾을 수 없습니다.</sys:String>
+    <sys:String x:Key="Str_ReportCatRandom">무작위</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdTitle">간체자 ID 자동 신고</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdDesc">플레이어 Riot ID/소환사명에 명확한 간체자가 포함된 경우 진영 필터에 따라(본인 제외) 게임 종료 후 자동 신고합니다.</sys:String>
 </ResourceDictionary>

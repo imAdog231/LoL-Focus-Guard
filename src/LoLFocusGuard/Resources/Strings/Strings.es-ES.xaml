@@ -593,4 +593,7 @@
     <sys:String x:Key="Str_BathroomBreakCountingDown">Cuenta atrás ({0}s)</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">Ejecución omitida: no estás en partida (fase actual: {0}); no se cerró el juego para evitar penalización.</sys:String>
     <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">Ejecución omitida: no se detectó League of Legends.exe en ejecución.</sys:String>
+    <sys:String x:Key="Str_ReportCatRandom">Aleatorio</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdTitle">Auto-reportar IDs en chino simplificado</sys:String>
+    <sys:String x:Key="Str_AutoReportSimpIdDesc">Detecta caracteres de chino simplificado en nombres/Riot IDs y envía el reporte tras la partida según los filtros de equipo.</sys:String>
 </ResourceDictionary>

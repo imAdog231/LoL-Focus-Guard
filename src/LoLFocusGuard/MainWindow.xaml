@@ -2649,6 +2649,58 @@
                                     </Grid>
                                 </StackPanel>
 
+                                <!-- Auto-Report Simplified Chinese ID -->
+                                <Border Background="{DynamicResource BgInput}"
+                                        BorderBrush="{DynamicResource BorderSubtle}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="12,10"
+                                        Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{DynamicResource Str_AutoReportSimpIdTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                                                <TextBlock Text="{DynamicResource Str_AutoReportSimpIdDesc}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,12,0" />
+                                            </StackPanel>
+                                            <CheckBox x:Name="AutoReportSimplifiedIdToggle"
+                                                      Grid.Column="1"
+                                                      Style="{StaticResource ToggleSwitchStyle}"
+                                                      VerticalAlignment="Center"
+                                                      Checked="OnHonorReportConfigChanged"
+                                                      Unchecked="OnHonorReportConfigChanged" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="220" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{DynamicResource Str_AutoReportCategoryLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4" />
+                                                <ComboBox x:Name="AutoReportSimplifiedIdCategoryComboBox" Height="32" SelectedIndex="0" SelectionChanged="OnHonorReportConfigChanged">
+                                                    <ComboBoxItem Content="{DynamicResource Str_ReportCatRandom}" Tag="RANDOM" />
+                                                    <ComboBoxItem Content="{DynamicResource Str_ReportCatNegative}" Tag="NEGATIVE_ATTITUDE" />
+                                                    <ComboBoxItem Content="{DynamicResource Str_ReportCatVerbal}" Tag="VERBAL_ABUSE" />
+                                                    <ComboBoxItem Content="{DynamicResource Str_ReportCatAfk}" Tag="LEAVING_AFK" />
+                                                    <ComboBoxItem Content="{DynamicResource Str_ReportCatFeeding}" Tag="INTENTIONAL_FEEDING" />
+                                                    <ComboBoxItem Content="{DynamicResource Str_ReportCatHate}" Tag="HATE_SPEECH" />
+                                                </ComboBox>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{DynamicResource Str_AutoReportCommentLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="AutoReportSimplifiedIdCommentBox"
+                                                         Height="32"
+                                                         Style="{StaticResource DarkTextBoxStyle}"
+                                                         LostFocus="OnHonorReportConfigChanged" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- Report All Enemies & Single-Match Only -->
                                 <Grid Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
@@ -2696,6 +2748,7 @@
                                             <ComboBoxItem Content="{DynamicResource Str_ReportCatAfk}" Tag="LEAVING_AFK" />
                                             <ComboBoxItem Content="{DynamicResource Str_ReportCatFeeding}" Tag="INTENTIONAL_FEEDING" />
                                             <ComboBoxItem Content="{DynamicResource Str_ReportCatHate}" Tag="HATE_SPEECH" />
+                                            <ComboBoxItem Content="{DynamicResource Str_ReportCatRandom}" Tag="RANDOM" />
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">

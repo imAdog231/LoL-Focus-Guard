@@ -278,6 +278,9 @@ public partial class MainWindow : Window
         AutoReportIncludeEnemiesCheck.IsChecked = _settings.AutoReportIncludeEnemies;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
         AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
+        AutoReportSimplifiedIdToggle.IsChecked = _settings.AutoReportSimplifiedIdEnabled;
+        SelectComboBoxByTag(AutoReportSimplifiedIdCategoryComboBox, string.IsNullOrWhiteSpace(_settings.AutoReportSimplifiedIdCategory) ? "RANDOM" : _settings.AutoReportSimplifiedIdCategory);
+        AutoReportSimplifiedIdCommentBox.Text = _settings.AutoReportSimplifiedIdComment ?? "中國人";
         SelectComboBoxByTag(AutoReportScopeComboBox, _settings.GetEffectiveAutoReportScope().ToString());
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
@@ -2342,6 +2345,9 @@ public partial class MainWindow : Window
         _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
         _lcuService.AutoReportChampionIds = _settings.AutoReportChampionIds.ToList();
         _lcuService.AutoReportAllEnemies = _settings.AutoReportAllEnemies;
+        _lcuService.AutoReportSimplifiedIdEnabled = _settings.AutoReportSimplifiedIdEnabled;
+        _lcuService.AutoReportSimplifiedIdCategory = string.IsNullOrWhiteSpace(_settings.AutoReportSimplifiedIdCategory) ? "RANDOM" : _settings.AutoReportSimplifiedIdCategory;
+        _lcuService.AutoReportSimplifiedIdComment = _settings.AutoReportSimplifiedIdComment ?? "中國人";
         _lcuService.AutoReportSingleMatchOnly = _settings.GetEffectiveAutoReportScope() == AutoReportScopeMode.SingleMatchOnly;
         _lcuService.AutoReportCategory = string.IsNullOrWhiteSpace(_settings.AutoReportCategory) ? "NEGATIVE_ATTITUDE" : _settings.AutoReportCategory;
         _lcuService.AutoReportComment = _settings.AutoReportComment ?? string.Empty;
@@ -2406,6 +2412,9 @@ public partial class MainWindow : Window
         _settings.AutoReportIncludeEnemies = AutoReportIncludeEnemiesCheck.IsChecked ?? true;
         _settings.AutoReportTargetNames = AutoReportTargetBox.Text?.Trim() ?? string.Empty;
         _settings.AutoReportAllEnemies = AutoReportAllEnemiesToggle.IsChecked ?? false;
+        _settings.AutoReportSimplifiedIdEnabled = AutoReportSimplifiedIdToggle.IsChecked ?? false;
+        _settings.AutoReportSimplifiedIdCategory = (AutoReportSimplifiedIdCategoryComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "RANDOM";
+        _settings.AutoReportSimplifiedIdComment = AutoReportSimplifiedIdCommentBox.Text?.Trim() ?? string.Empty;
         string scopeTag = (AutoReportScopeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "SingleMatchOnly";
         AutoReportScopeMode parsedScope = Enum.TryParse<AutoReportScopeMode>(scopeTag, out AutoReportScopeMode scopeVal)
             ? scopeVal
@@ -3653,6 +3662,9 @@ public partial class MainWindow : Window
         AutoReportIncludeEnemiesCheck.IsChecked = _settings.AutoReportIncludeEnemies;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
         AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
+        AutoReportSimplifiedIdToggle.IsChecked = _settings.AutoReportSimplifiedIdEnabled;
+        SelectComboBoxByTag(AutoReportSimplifiedIdCategoryComboBox, string.IsNullOrWhiteSpace(_settings.AutoReportSimplifiedIdCategory) ? "RANDOM" : _settings.AutoReportSimplifiedIdCategory);
+        AutoReportSimplifiedIdCommentBox.Text = _settings.AutoReportSimplifiedIdComment ?? "中國人";
         SelectComboBoxByTag(AutoReportScopeComboBox, _settings.GetEffectiveAutoReportScope().ToString());
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
