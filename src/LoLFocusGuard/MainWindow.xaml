@@ -2586,6 +2586,26 @@
                                              LostFocus="OnHonorReportConfigChanged" />
                                 </StackPanel>
 
+                                <!-- Team Faction Filter -->
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{DynamicResource Str_AutoReportTeamScopeLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="AutoReportIncludeAlliesCheck"
+                                                  Content="{DynamicResource Str_AutoReportIncludeAllies}"
+                                                  Foreground="{DynamicResource TextPrimary}"
+                                                  FontSize="12"
+                                                  Margin="0,0,18,0"
+                                                  Checked="OnHonorReportConfigChanged"
+                                                  Unchecked="OnHonorReportConfigChanged" />
+                                        <CheckBox x:Name="AutoReportIncludeEnemiesCheck"
+                                                  Content="{DynamicResource Str_AutoReportIncludeEnemies}"
+                                                  Foreground="{DynamicResource TextPrimary}"
+                                                  FontSize="12"
+                                                  Checked="OnHonorReportConfigChanged"
+                                                  Unchecked="OnHonorReportConfigChanged" />
+                                    </WrapPanel>
+                                </StackPanel>
+
                                 <!-- Target Champions (with current match enemy prioritization) -->
                                 <StackPanel Margin="0,0,0,10">
                                     <TextBlock Text="{DynamicResource Str_AutoReportChampsLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4" />

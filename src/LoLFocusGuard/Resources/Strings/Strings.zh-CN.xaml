@@ -585,4 +585,8 @@
     <sys:String x:Key="Log_BathroomBreakCancelled">已关闭厕所环节，取消进行中的自动重连倒数。</sys:String>
     <sys:String x:Key="Log_BathroomBreakHotkeyFailed">厕所环节全局快捷键 [{0}] 注册失败，可能已被其他程序占用。</sys:String>
     <sys:String x:Key="Log_BathroomBreakToggled">已通过快捷键将“厕所环节”切换为：{0}</sys:String>
+    <sys:String x:Key="Str_AutoReportTeamScopeLabel">举报对象阵营</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeAllies">我方队友（排除自己）</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeEnemies">敌方玩家</sys:String>
+    <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">结算自动举报已跳过：未勾选任何目标阵营（我方队友／敌方玩家）。</sys:String>
 </ResourceDictionary>

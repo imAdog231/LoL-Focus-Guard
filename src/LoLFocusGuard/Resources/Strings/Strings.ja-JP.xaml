@@ -585,4 +585,8 @@
     <sys:String x:Key="Log_BathroomBreakCancelled">離席再接続をオフにし、カウントダウンを中止しました。</sys:String>
     <sys:String x:Key="Log_BathroomBreakHotkeyFailed">ホットキー [{0}] の登録に失敗しました。他アプリで使用中の可能性があります。</sys:String>
     <sys:String x:Key="Log_BathroomBreakToggled">ホットキーで離席再接続を切り替えました：{0}</sys:String>
+    <sys:String x:Key="Str_AutoReportTeamScopeLabel">通報対象チーム</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeAllies">味方チーム（自分を除く）</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeEnemies">敵プレイヤー</sys:String>
+    <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">試合後自動通報をスキップ：味方／敵チームのどちらも選択されていません。</sys:String>
 </ResourceDictionary>

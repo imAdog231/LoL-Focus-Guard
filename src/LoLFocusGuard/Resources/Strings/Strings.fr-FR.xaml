@@ -585,4 +585,8 @@
     <sys:String x:Key="Log_BathroomBreakCancelled">Pause toilettes désactivée ; compte à rebours annulé.</sys:String>
     <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Échec d'enregistrement du raccourci [{0}] (peut être déjà utilisé).</sys:String>
     <sys:String x:Key="Log_BathroomBreakToggled">Pause toilettes basculée par raccourci : {0}</sys:String>
+    <sys:String x:Key="Str_AutoReportTeamScopeLabel">Équipes ciblées</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeAllies">Alliés (sauf moi)</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeEnemies">Joueurs ennemis</sys:String>
+    <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Signalement auto ignoré : aucune équipe (Alliés/Ennemis) sélectionnée.</sys:String>
 </ResourceDictionary>

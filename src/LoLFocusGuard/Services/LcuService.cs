@@ -65,6 +65,8 @@ public sealed class LcuService : IDisposable
     public int AutoHonorMaxCount { get; set; } = 0;
     public string AutoHonorTargetNames { get; set; } = string.Empty;
     public bool AutoReportEnabled { get; set; }
+    public bool AutoReportIncludeAllies { get; set; }
+    public bool AutoReportIncludeEnemies { get; set; } = true;
     public string AutoReportTargetNames { get; set; } = string.Empty;
     public List<int> AutoReportChampionIds { get; set; } = new();
     public bool AutoReportAllEnemies { get; set; }
@@ -1007,6 +1009,13 @@ public sealed class LcuService : IDisposable
             long gameId = root.TryGetProperty("gameId", out JsonElement gidEl) && gidEl.TryGetInt64(out long gid) ? gid : 0;
             if (gameId <= 0 || gameId == _reportedGameId) return;
 
+            if (!AutoReportIncludeAllies && !AutoReportIncludeEnemies)
+            {
+                _reportedGameId = gameId;
+                EmitLog(LogCategory.Info, LocalizationService.Get("Log_AutoReportSkippedNoTeamSelected"));
+                return;
+            }
+
             long localSummonerId = root.TryGetProperty("localPlayer", out JsonElement lpEl) &&
                                    lpEl.TryGetProperty("summonerId", out JsonElement lsidEl) &&
                                    lsidEl.TryGetInt64(out long lsid)
@@ -1050,7 +1059,13 @@ public sealed class LcuService : IDisposable
             foreach (JsonElement team in teamsEl.EnumerateArray())
             {
                 int teamId = team.TryGetProperty("teamId", out JsonElement tidEl) && tidEl.TryGetInt32(out int tv) ? tv : 0;
+                bool isAllyTeam = localTeamId > 0 && teamId > 0 && teamId == localTeamId;
                 bool isEnemyTeam = localTeamId > 0 && teamId > 0 && teamId != localTeamId;
+                if (localTeamId > 0 && teamId > 0)
+                {
+                    bool teamAllowed = (isAllyTeam && AutoReportIncludeAllies) || (isEnemyTeam && AutoReportIncludeEnemies);
+                    if (!teamAllowed) continue;
+                }
 
                 if (!team.TryGetProperty("players", out JsonElement playersEl) || playersEl.ValueKind != JsonValueKind.Array)
                     continue;
@@ -1073,7 +1088,7 @@ public sealed class LcuService : IDisposable
                         (!string.IsNullOrEmpty(gameName) && gameName.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
                         (!string.IsNullOrEmpty(riotId) && riotId.Equals(t, StringComparison.OrdinalIgnoreCase)));
 
-                    bool matchedChamp = champId > 0 && champTargets.Contains(champId) && (isEnemyTeam || localTeamId <= 0);
+                    bool matchedChamp = champId > 0 && champTargets.Contains(champId);
                     bool matchedAllEnemy = reportAllEnemies && isEnemyTeam;
 
                     if (!matchedName && !matchedChamp && !matchedAllEnemy) continue;

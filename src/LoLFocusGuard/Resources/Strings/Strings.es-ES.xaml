@@ -585,4 +585,8 @@
     <sys:String x:Key="Log_BathroomBreakCancelled">Pausa de baño desactivada; cuenta atrás cancelada.</sys:String>
     <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Error al registrar el atajo [{0}]; puede estar en uso.</sys:String>
     <sys:String x:Key="Log_BathroomBreakToggled">Pausa de baño cambiada con atajo: {0}</sys:String>
+    <sys:String x:Key="Str_AutoReportTeamScopeLabel">Equipos objetivo</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeAllies">Aliados (excluirte)</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeEnemies">Jugadores enemigos</sys:String>
+    <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Auto-reporte omitido: no se seleccionó ningún equipo (Aliados o Enemigos).</sys:String>
 </ResourceDictionary>

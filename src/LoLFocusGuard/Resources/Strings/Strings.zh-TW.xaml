@@ -585,4 +585,8 @@
     <sys:String x:Key="Log_BathroomBreakCancelled">已關閉廁所環節，取消進行中的自動重連倒數。</sys:String>
     <sys:String x:Key="Log_BathroomBreakHotkeyFailed">廁所環節全域快捷鍵 [{0}] 註冊失敗，可能已被其他程式佔用。</sys:String>
     <sys:String x:Key="Log_BathroomBreakToggled">已透過快捷鍵將「廁所環節」切換為：{0}</sys:String>
+    <sys:String x:Key="Str_AutoReportTeamScopeLabel">舉報對象陣營</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeAllies">我方隊友（排除自己）</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeEnemies">敵方玩家</sys:String>
+    <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">結算自動舉報已略過：未勾選任何目標陣營（我方隊友／敵方玩家）。</sys:String>
 </ResourceDictionary>

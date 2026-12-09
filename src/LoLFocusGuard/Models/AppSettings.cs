@@ -144,6 +144,8 @@ public sealed class AppSettings
     public int AutoHonorMaxCount { get; set; } = 0;
     public string AutoHonorTargetNames { get; set; } = string.Empty;
     public bool AutoReportEnabled { get; set; } = false;
+    public bool AutoReportIncludeAllies { get; set; } = false;
+    public bool AutoReportIncludeEnemies { get; set; } = true;
     public string AutoReportTargetNames { get; set; } = string.Empty;
     public List<int> AutoReportChampionIds { get; set; } = new();
     public bool AutoReportAllEnemies { get; set; } = false;

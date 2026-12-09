@@ -585,4 +585,8 @@
     <sys:String x:Key="Log_BathroomBreakCancelled">Bathroom Break disabled; cancelled active reconnect countdown.</sys:String>
     <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Failed to register Bathroom Break hotkey [{0}]; it may be in use.</sys:String>
     <sys:String x:Key="Log_BathroomBreakToggled">Toggled Bathroom Break via hotkey: {0}</sys:String>
+    <sys:String x:Key="Str_AutoReportTeamScopeLabel">Target Teams</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeAllies">Allies (exclude self)</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeEnemies">Enemy Players</sys:String>
+    <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Auto-report skipped: neither Allies nor Enemy Players team filter is checked.</sys:String>
 </ResourceDictionary>

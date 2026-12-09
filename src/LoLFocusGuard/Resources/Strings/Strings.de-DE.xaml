@@ -585,4 +585,8 @@
     <sys:String x:Key="Log_BathroomBreakCancelled">Toilettenpause deaktiviert; laufender Countdown abgebrochen.</sys:String>
     <sys:String x:Key="Log_BathroomBreakHotkeyFailed">Hotkey [{0}] konnte nicht registriert werden (evtl. belegt).</sys:String>
     <sys:String x:Key="Log_BathroomBreakToggled">Toilettenpause per Hotkey umgeschaltet: {0}</sys:String>
+    <sys:String x:Key="Str_AutoReportTeamScopeLabel">Ziel-Teams</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeAllies">Verbündete (ohne mich)</sys:String>
+    <sys:String x:Key="Str_AutoReportIncludeEnemies">Gegnerische Spieler</sys:String>
+    <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Auto-Report übersprungen: weder Verbündete noch Gegner ausgewählt.</sys:String>
 </ResourceDictionary>

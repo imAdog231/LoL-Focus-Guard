@@ -274,6 +274,8 @@ public partial class MainWindow : Window
         SelectComboBoxByTag(AutoHonorMaxCountComboBox, Math.Clamp(_settings.AutoHonorMaxCount, 0, 4).ToString());
         AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
+        AutoReportIncludeAlliesCheck.IsChecked = _settings.AutoReportIncludeAllies;
+        AutoReportIncludeEnemiesCheck.IsChecked = _settings.AutoReportIncludeEnemies;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
         AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
         SelectComboBoxByTag(AutoReportScopeComboBox, _settings.GetEffectiveAutoReportScope().ToString());
@@ -2331,6 +2333,8 @@ public partial class MainWindow : Window
         _lcuService.AutoHonorMaxCount = Math.Clamp(_settings.AutoHonorMaxCount, 0, 4);
         _lcuService.AutoHonorTargetNames = _settings.AutoHonorTargetNames ?? string.Empty;
         _lcuService.AutoReportEnabled = autoReportUnlocked && _settings.AutoReportEnabled;
+        _lcuService.AutoReportIncludeAllies = _settings.AutoReportIncludeAllies;
+        _lcuService.AutoReportIncludeEnemies = _settings.AutoReportIncludeEnemies;
         _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
         _lcuService.AutoReportChampionIds = _settings.AutoReportChampionIds.ToList();
         _lcuService.AutoReportAllEnemies = _settings.AutoReportAllEnemies;
@@ -2394,6 +2398,8 @@ public partial class MainWindow : Window
         _settings.AutoHonorTargetNames = AutoHonorTargetBox.Text?.Trim() ?? string.Empty;
 
         _settings.AutoReportEnabled = AutoReportToggle.IsChecked ?? false;
+        _settings.AutoReportIncludeAllies = AutoReportIncludeAlliesCheck.IsChecked ?? false;
+        _settings.AutoReportIncludeEnemies = AutoReportIncludeEnemiesCheck.IsChecked ?? true;
         _settings.AutoReportTargetNames = AutoReportTargetBox.Text?.Trim() ?? string.Empty;
         _settings.AutoReportAllEnemies = AutoReportAllEnemiesToggle.IsChecked ?? false;
         string scopeTag = (AutoReportScopeComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "SingleMatchOnly";
@@ -3578,6 +3584,8 @@ public partial class MainWindow : Window
         SelectComboBoxByTag(AutoHonorMaxCountComboBox, Math.Clamp(_settings.AutoHonorMaxCount, 0, 4).ToString());
         AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
+        AutoReportIncludeAlliesCheck.IsChecked = _settings.AutoReportIncludeAllies;
+        AutoReportIncludeEnemiesCheck.IsChecked = _settings.AutoReportIncludeEnemies;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
         AutoReportAllEnemiesToggle.IsChecked = _settings.AutoReportAllEnemies;
         SelectComboBoxByTag(AutoReportScopeComboBox, _settings.GetEffectiveAutoReportScope().ToString());
