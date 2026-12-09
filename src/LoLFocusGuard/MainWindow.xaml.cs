@@ -356,6 +356,8 @@ public partial class MainWindow : Window
         };
         _bathroomBreakService.HotkeyTriggered += () =>
             Dispatcher.BeginInvoke(ToggleBathroomBreakByHotkey);
+        _bathroomBreakService.CountdownStateChanged += remaining =>
+            Dispatcher.BeginInvoke(() => UpdateBathroomBreakCountdownUi(remaining));
         _lcuService.GameflowPhasePolled += phase => _bathroomBreakService.OnLcuPhasePolled(phase);
         _lcuService.ConnectionStateChanged += (connected, _, _) =>
         {
@@ -2680,6 +2682,34 @@ public partial class MainWindow : Window
     private void OnSaveBathroomBreakClick(object sender, RoutedEventArgs e)
     {
         CommitBathroomBreakSettings();
+    }
+
+    private void OnRunBathroomBreakNowClick(object sender, RoutedEventArgs e)
+    {
+        int seconds = _settings.BathroomBreakReconnectSeconds;
+        if (int.TryParse(BathroomBreakSecondsBox.Text?.Trim(), out int parsed))
+        {
+            seconds = Math.Clamp(
+                parsed,
+                BathroomBreakService.MinReconnectSeconds,
+                BathroomBreakService.MaxReconnectSeconds);
+        }
+        _bathroomBreakService.TriggerManual(_lcuService.CurrentPhase, seconds);
+    }
+
+    private void UpdateBathroomBreakCountdownUi(int? remainingSeconds)
+    {
+        if (BathroomBreakRunNowButton == null) return;
+        if (remainingSeconds.HasValue && remainingSeconds.Value > 0)
+        {
+            BathroomBreakRunNowButton.IsEnabled = false;
+            BathroomBreakRunNowButton.Content = LocalizationService.Format("Str_BathroomBreakCountingDown", remainingSeconds.Value);
+        }
+        else
+        {
+            BathroomBreakRunNowButton.IsEnabled = true;
+            BathroomBreakRunNowButton.Content = LocalizationService.Get("Str_BathroomBreakRunNow");
+        }
     }
 
     private void CommitBathroomBreakSettings()

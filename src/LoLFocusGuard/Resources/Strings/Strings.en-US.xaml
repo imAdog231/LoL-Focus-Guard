@@ -589,4 +589,8 @@
     <sys:String x:Key="Str_AutoReportIncludeAllies">Allies (exclude self)</sys:String>
     <sys:String x:Key="Str_AutoReportIncludeEnemies">Enemy Players</sys:String>
     <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Auto-report skipped: neither Allies nor Enemy Players team filter is checked.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakRunNow">Run Now</sys:String>
+    <sys:String x:Key="Str_BathroomBreakCountingDown">Counting down ({0}s)</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">Run Now skipped: match is not InProgress (current phase: {0}); game not closed to prevent dodge penalty.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">Run Now skipped: League of Legends.exe game process is not running yet.</sys:String>
 </ResourceDictionary>

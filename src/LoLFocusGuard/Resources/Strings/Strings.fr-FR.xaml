@@ -589,4 +589,8 @@
     <sys:String x:Key="Str_AutoReportIncludeAllies">Alliés (sauf moi)</sys:String>
     <sys:String x:Key="Str_AutoReportIncludeEnemies">Joueurs ennemis</sys:String>
     <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Signalement auto ignoré : aucune équipe (Alliés/Ennemis) sélectionnée.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakRunNow">Exécuter maintenant</sys:String>
+    <sys:String x:Key="Str_BathroomBreakCountingDown">Décompte ({0}s)</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">Exécution ignorée : la partie n'est pas InProgress (phase : {0}) ; jeu non fermé pour éviter une pénalité.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">Exécution ignorée : le processus League of Legends.exe n'est pas en cours d'exécution.</sys:String>
 </ResourceDictionary>

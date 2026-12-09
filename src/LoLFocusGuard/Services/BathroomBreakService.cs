@@ -37,6 +37,7 @@ public sealed class BathroomBreakService : IDisposable
     public event Action<LogEntry>? LogEmitted;
     public event Action? HotkeyTriggered;
     public event Action? ReconnectInitiated;
+    public event Action<int?>? CountdownStateChanged;
 
     public BathroomBreakService(Func<CancellationToken, Task<(bool Success, int StatusCode, string Error)>> postReconnectAsync)
     {
@@ -157,6 +158,72 @@ public sealed class BathroomBreakService : IDisposable
         StartCountdownAndReconnect(_reconnectSeconds);
     }
 
+    public bool TriggerManual(string? currentPhase, int? overrideSeconds = null)
+    {
+        if (_disposed) return false;
+
+        lock (_syncLock)
+        {
+            if (_countdownCts != null)
+                return false;
+        }
+
+        string phase = string.IsNullOrWhiteSpace(currentPhase) ? "None" : currentPhase.Trim();
+        if (!phase.Equals("InProgress", StringComparison.OrdinalIgnoreCase))
+        {
+            EmitLog(LogCategory.Info, LocalizationService.Format("Log_BathroomBreakManualSkippedPhase", phase));
+            return false;
+        }
+
+        Process[] gameProcs = Process.GetProcessesByName("League of Legends");
+        if (gameProcs.Length == 0)
+        {
+            EmitLog(LogCategory.Info, LocalizationService.Get("Log_BathroomBreakManualSkippedNoProcess"));
+            return false;
+        }
+
+        try
+        {
+            lock (_syncLock)
+            {
+                if (_countdownCts != null)
+                {
+                    foreach (Process p in gameProcs) p.Dispose();
+                    return false;
+                }
+                _triggeredForCurrentMatch = true;
+            }
+
+            foreach (Process proc in gameProcs)
+            {
+                try
+                {
+                    if (!proc.HasExited)
+                    {
+                        proc.Kill(entireProcessTree: false);
+                    }
+                }
+                catch
+                {
+                    // Ignore process exit race
+                }
+                finally
+                {
+                    proc.Dispose();
+                }
+            }
+        }
+        catch
+        {
+            foreach (Process proc in gameProcs) proc.Dispose();
+            return false;
+        }
+
+        int seconds = Math.Clamp(overrideSeconds ?? _reconnectSeconds, MinReconnectSeconds, MaxReconnectSeconds);
+        StartCountdownAndReconnect(seconds);
+        return true;
+    }
+
     private void StartCountdownAndReconnect(int seconds)
     {
         CancellationTokenSource cts;
@@ -174,7 +241,11 @@ public sealed class BathroomBreakService : IDisposable
         {
             try
             {
-                await Task.Delay(TimeSpan.FromSeconds(seconds), cts.Token);
+                for (int remaining = seconds; remaining > 0; remaining--)
+                {
+                    CountdownStateChanged?.Invoke(remaining);
+                    await Task.Delay(1000, cts.Token);
+                }
 
                 ReconnectInitiated?.Invoke();
                 EmitLog(LogCategory.Lcu, LocalizationService.Get("Log_BathroomBreakReconnecting"));
@@ -222,6 +293,7 @@ public sealed class BathroomBreakService : IDisposable
                         _countdownCts = null;
                     }
                 }
+                CountdownStateChanged?.Invoke(null);
                 cts.Dispose();
             }
         });

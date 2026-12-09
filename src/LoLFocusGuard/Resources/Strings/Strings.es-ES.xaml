@@ -589,4 +589,8 @@
     <sys:String x:Key="Str_AutoReportIncludeAllies">Aliados (excluirte)</sys:String>
     <sys:String x:Key="Str_AutoReportIncludeEnemies">Jugadores enemigos</sys:String>
     <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Auto-reporte omitido: no se seleccionó ningún equipo (Aliados o Enemigos).</sys:String>
+    <sys:String x:Key="Str_BathroomBreakRunNow">Ejecutar ahora</sys:String>
+    <sys:String x:Key="Str_BathroomBreakCountingDown">Cuenta atrás ({0}s)</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">Ejecución omitida: no estás en partida (fase actual: {0}); no se cerró el juego para evitar penalización.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">Ejecución omitida: no se detectó League of Legends.exe en ejecución.</sys:String>
 </ResourceDictionary>

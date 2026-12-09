@@ -589,4 +589,8 @@
     <sys:String x:Key="Str_AutoReportIncludeAllies">Verbündete (ohne mich)</sys:String>
     <sys:String x:Key="Str_AutoReportIncludeEnemies">Gegnerische Spieler</sys:String>
     <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">Auto-Report übersprungen: weder Verbündete noch Gegner ausgewählt.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakRunNow">Jetzt ausführen</sys:String>
+    <sys:String x:Key="Str_BathroomBreakCountingDown">Countdown ({0}s)</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">Sofortstart übersprungen: kein aktives Spiel (Phase: {0}); Spiel nicht beendet, um Strafe zu vermeiden.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">Sofortstart übersprungen: League of Legends.exe läuft derzeit nicht.</sys:String>
 </ResourceDictionary>

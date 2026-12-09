@@ -2796,6 +2796,13 @@
                                             Margin="0,0,0,4"
                                             Style="{StaticResource PrimaryButtonStyle}"
                                             Click="OnSaveBathroomBreakClick" />
+                                    <Button x:Name="BathroomBreakRunNowButton"
+                                            Content="{DynamicResource Str_BathroomBreakRunNow}"
+                                            Height="32"
+                                            Padding="12,4"
+                                            Margin="8,0,0,4"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Click="OnRunBathroomBreakNowClick" />
                                 </WrapPanel>
                                 <TextBlock Text="{DynamicResource Str_BathroomBreakHotkeyHint}"
                                            FontSize="11.5"

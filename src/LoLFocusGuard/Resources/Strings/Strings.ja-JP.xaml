@@ -589,4 +589,8 @@
     <sys:String x:Key="Str_AutoReportIncludeAllies">味方チーム（自分を除く）</sys:String>
     <sys:String x:Key="Str_AutoReportIncludeEnemies">敵プレイヤー</sys:String>
     <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">試合後自動通報をスキップ：味方／敵チームのどちらも選択されていません。</sys:String>
+    <sys:String x:Key="Str_BathroomBreakRunNow">今すぐ実行</sys:String>
+    <sys:String x:Key="Str_BathroomBreakCountingDown">カウントダウン中 ({0}s)</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">今すぐ実行をスキップ：試合中（InProgress）ではありません（現在：{0}）。ペナルティ防止のため終了しませんでした。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">今すぐ実行をスキップ：League of Legends.exe が実行中ではありません。</sys:String>
 </ResourceDictionary>

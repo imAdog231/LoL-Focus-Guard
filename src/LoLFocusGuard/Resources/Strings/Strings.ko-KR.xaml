@@ -589,4 +589,8 @@
     <sys:String x:Key="Str_AutoReportIncludeAllies">아군 팀원 (본인 제외)</sys:String>
     <sys:String x:Key="Str_AutoReportIncludeEnemies">적 플레이어</sys:String>
     <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">자동 신고 건너뜀: 아군/적군 진영 중 하나도 선택되지 않았습니다.</sys:String>
+    <sys:String x:Key="Str_BathroomBreakRunNow">지금 실행</sys:String>
+    <sys:String x:Key="Str_BathroomBreakCountingDown">카운트다운 ({0}s)</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">지금 실행 건너뜀: 게임 진행 중(InProgress)이 아닙니다 (현재 단계: {0}). 패널티 방지를 위해 종료하지 않았습니다.</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">지금 실행 건너뜀: 실행 중인 League of Legends.exe 프로세스를 찾을 수 없습니다.</sys:String>
 </ResourceDictionary>

@@ -589,4 +589,8 @@
     <sys:String x:Key="Str_AutoReportIncludeAllies">我方隊友（排除自己）</sys:String>
     <sys:String x:Key="Str_AutoReportIncludeEnemies">敵方玩家</sys:String>
     <sys:String x:Key="Log_AutoReportSkippedNoTeamSelected">結算自動舉報已略過：未勾選任何目標陣營（我方隊友／敵方玩家）。</sys:String>
+    <sys:String x:Key="Str_BathroomBreakRunNow">立即執行</sys:String>
+    <sys:String x:Key="Str_BathroomBreakCountingDown">倒數中 ({0}s)</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedPhase">「立即執行」已略過：目前不在對戰進行中（目前階段：{0}），為避免跳 Game 懲罰未關閉遊戲。</sys:String>
+    <sys:String x:Key="Log_BathroomBreakManualSkippedNoProcess">「立即執行」已略過：尚未偵測到執行中的 League of Legends.exe 遊戲視窗。</sys:String>
 </ResourceDictionary>
