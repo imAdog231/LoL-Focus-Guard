@@ -261,8 +261,15 @@ public sealed class SettingsService
     public static void ApplyProfileSnapshotJson(AppSettings target, string snapshotJson)
     {
         if (string.IsNullOrWhiteSpace(snapshotJson)) return;
-        AppSettings? source = JsonSerializer.Deserialize<AppSettings>(snapshotJson, JsonOptions);
-        if (source == null) return;
+        var source = new AppSettings();
+        try
+        {
+            MergeJsonIntoSettings(snapshotJson, source);
+        }
+        catch
+        {
+            return;
+        }
 
         foreach (System.Reflection.PropertyInfo prop in typeof(AppSettings).GetProperties(
             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
