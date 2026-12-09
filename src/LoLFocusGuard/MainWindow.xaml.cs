@@ -277,7 +277,15 @@ public partial class MainWindow : Window
         SelectComboBoxByTag(AutoReportCategoryComboBox, _settings.AutoReportCategory);
         AutoReportCommentBox.Text = _settings.AutoReportComment ?? string.Empty;
 
-        QuickChatHotkeyRecorder.SetHotkey("F9");
+        if (_settings.QuickChatRules.Count > 0)
+        {
+            QuickChatRule first = _settings.QuickChatRules[0];
+            QuickChatHotkeyRecorder.SetHotkey(first.KeyName, first.Modifiers, (uint)first.VirtualKey);
+        }
+        else
+        {
+            QuickChatHotkeyRecorder.SetHotkey("F9");
+        }
 
         RandomPoolHotkeyRecorder.SetHotkey(
             string.IsNullOrWhiteSpace(_settings.QuickChatRandomPoolKey) ? "F8" : _settings.QuickChatRandomPoolKey);
@@ -405,6 +413,10 @@ public partial class MainWindow : Window
 
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
+        if (QuickChatRulesListBox.Items.Count > 0)
+        {
+            QuickChatRulesListBox.SelectedIndex = 0;
+        }
         RefreshRandomQuotesUi();
         RefreshSidebarSummary();
         RefreshConnectionStatusTexts();
@@ -1411,6 +1423,16 @@ public partial class MainWindow : Window
         ClearQuickChatSelectionButton.Visibility = Visibility.Collapsed;
     }
 
+    private static bool IsSameHotkey(QuickChatRule rule, string keyName, HotkeyModifiers modifiers, uint virtualKey)
+    {
+        if (virtualKey > 0 &&
+            HotkeyHelper.TryResolveRule(rule, out HotkeyModifiers ruleMods, out uint ruleVk, out _))
+        {
+            return ruleMods == modifiers && ruleVk == virtualKey;
+        }
+        return string.Equals(rule.KeyName, keyName, StringComparison.OrdinalIgnoreCase);
+    }
+
     private void OnQuickChatHotkeyChanged()
     {
         if (_isInitializing) return;
@@ -1423,8 +1445,13 @@ public partial class MainWindow : Window
 
         bool duplicate = _settings.QuickChatRules.Any(r =>
             !ReferenceEquals(r, item.Rule) &&
-            string.Equals(r.KeyName, newKey, StringComparison.OrdinalIgnoreCase));
-        if (duplicate) return;
+            IsSameHotkey(r, newKey, newMods, newVk));
+        if (duplicate)
+        {
+            QuickChatHotkeyRecorder.SetHotkey(item.Rule.KeyName, item.Rule.Modifiers, (uint)item.Rule.VirtualKey);
+            UpdateHotkeyConflictBanner(new[] { newKey });
+            return;
+        }
 
         item.Rule.KeyName = newKey;
         item.Rule.Modifiers = newMods;
@@ -1464,13 +1491,13 @@ public partial class MainWindow : Window
 
         QuickChatRule? selectedRule = (QuickChatRulesListBox.SelectedItem as QuickChatRuleItemView)?.Rule;
         QuickChatRule? existing = selectedRule ?? _settings.QuickChatRules
-            .FirstOrDefault(r => string.Equals(r.KeyName, key, StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(r => IsSameHotkey(r, key, modifiers, vk));
 
         if (existing != null)
         {
             _settings.QuickChatRules.RemoveAll(r =>
                 !ReferenceEquals(r, existing) &&
-                string.Equals(r.KeyName, key, StringComparison.OrdinalIgnoreCase));
+                IsSameHotkey(r, key, modifiers, vk));
             existing.KeyName = key;
             existing.Modifiers = modifiers;
             existing.VirtualKey = (int)vk;
@@ -3454,6 +3481,10 @@ public partial class MainWindow : Window
         RefreshChampSyncStatusUi();
         RefreshGameDataPickers();
         RefreshQuickChatRulesUi();
+        if (QuickChatRulesListBox.Items.Count > 0)
+        {
+            QuickChatRulesListBox.SelectedIndex = 0;
+        }
         RefreshRandomQuotesUi();
         UpdateSelectedSpellChampionPreview();
         UpdatePostGameCountdownUi();
