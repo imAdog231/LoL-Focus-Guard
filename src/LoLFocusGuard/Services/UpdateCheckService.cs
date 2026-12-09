@@ -1332,9 +1332,19 @@ $stagedDir = '{Esc(stagedDir)}'
 try {{
     $proc = Get-Process -Id $oldPid -ErrorAction SilentlyContinue
     if ($proc) {{
-        $null = $proc.WaitForExit(20000)
+        $null = $proc.WaitForExit(3500)
     }}
 }} catch {{}}
+
+# Force-close any remaining LoL-Focus-Guard processes (including tray-resident instances)
+for ($w = 0; $w -lt 10; $w++) {{
+    $running = @(Get-Process -Name 'LoL-Focus-Guard*' -ErrorAction SilentlyContinue)
+    if ($running.Count -eq 0) {{ break }}
+    foreach ($p in $running) {{
+        try {{ Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }} catch {{}}
+    }}
+    Start-Sleep -Milliseconds 350
+}}
 Start-Sleep -Milliseconds 400
 
 if (-not (Test-Path $targetDir)) {{

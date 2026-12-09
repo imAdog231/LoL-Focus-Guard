@@ -1,23 +1,21 @@
 {
   "channel": "dev",
-  "version": "2.4.5",
-  "tag": "v2.4.5-beta.1",
-  "publishedAtUtc": "2026-12-08T18:57:10Z",
-  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.4.5-beta.1",
-  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.4.5-beta.1/LoL-Focus-Guard-Beta-v2.4.5-beta.1-Admin.zip",
-  "sha256": "34a9a242727d0088709cded858a7dd14205da1cf842c8da6d37714461403df2c",
-  "releaseNotes": "Pre-release channel manifest aligned with v2.4.5 Beta package: Bidirectional seconds sliders with numeric inputs, 7s post-game default, Stable Auto Honor tab with persistent channel switching, same-version update prompt fix, and hardened post-update cleanup.",
+  "version": "2.6.6",
+  "tag": "v2.6.6-dev",
+  "publishedAtUtc": "2026-12-09T17:00:00Z",
+  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.6.6-dev",
+  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.6.6-dev/LoL-Focus-Guard-Dev-v2.6.6-dev-Admin.zip",
+  "sha256": "f1dc602cd71852da408a6b39fe3a19860f2dfe6b173bc24c1308d929ecf64523",
+  "releaseNotes": "v2.6.6 Pre-release: Hardened in-place auto-updater (targets AppContext.BaseDirectory, force-closes running instances, and elevates via UAC when needed), Loading Screen & Post-Game popup toggles, in-game F8 IME toggle with bidirectional conversion, and F10 default repeat hotkey.",
   "releaseNotesI18n": {
-    "zh-TW": "搶先體驗通道更新（v2.4.5）：所有秒數滑桿支援「滑桿＋手動數字輸入」雙向連動與 7 秒結算預設、一般版恢復「自動按讚」分頁並支援已解鎖通道自由雙向切換、修復更新重開重複提示同版本問題，並強化更新後舊檔與暫存清理。",
-    "zh-CN": "抢先体验通道更新（v2.4.5）：所有秒数滑块支持“滑块＋手动数字输入”双向联动与 7 秒结算默认、正式版恢复“自动点赞”分页并支持已解锁通道自由双向切换、修复更新重启重复提示同版本问题，并强化更新后旧文件与临时文件清理。",
-    "en-US": "Pre-release channel manifest aligned with v2.4.5 Beta package: Bidirectional seconds sliders with numeric inputs and 7s post-game default, Auto Honor tab restored in Stable with persistent channel switching, same-version update loop fix, and hardened post-update cleanup.",
-    "ja-JP": "先行体験チャネル更新（v2.4.5）：秒数スライダー＋数値入力の双方向同期と試合後7秒デフォルト、通常版での「自動名誉」タブ復元とチャネル自由切替、同バージョン再通知ループ修正、更新後の一時ファイル削除を強化。",
-    "ko-KR": "프리릴리스 채널 업데이트(v2.4.5): 초 단위 슬라이더·수동 숫자 입력 양방향 연동 및 경기 후 기본값 7초 적용, 일반판 '자동 칭찬' 탭 복구 및 채널 자유 전환, 동일 버전 반복 알림 수정, 업데이트 후 잔여 파일 정리 강화.",
-    "es-ES": "Canal de acceso anticipado alineado con v2.4.5 Beta: controles deslizantes bidireccionales con entrada numérica y 7s por defecto tras la partida, pestaña Auto Honor en Stable con cambio de canal persistente, corrección de bucle de misma versión y limpieza reforzada tras actualizar.",
-    "de-DE": "Vorab-Kanal abgestimmt auf v2.4.5 Beta: Bidirektionale Sekunden-Regler mit Zahleneingabe und 7s-Standard nach dem Spiel, Auto-Honor-Tab in Stable mit freiem Kanalwechsel, Fix für Same-Version-Update-Schleife und verbesserte Bereinigung nach Updates.",
-    "fr-FR": "Canal d'accès anticipé aligné sur v2.4.5 Bêta : curseurs de secondes bidirectionnels avec saisie numérique et délai de 7 s par défaut, onglet Honneur auto rétabli en Stable avec changement de canal libre, correction de boucle de version et nettoyage renforcé après mise à jour.",
-    "vi-VN": "Kênh trải nghiệm sớm đồng bộ gói v2.4.5 Beta: thanh trượt giây hai chiều kèm ô nhập số và mặc định 7 giây sau trận, khôi phục tab Tự động Vinh danh ở bản Ổn định kèm chuyển kênh tự do, sửa lỗi lặp thông báo cùng phiên bản và dọn dẹp tệp tạm sau cập nhật.",
-    "th-TH": "ช่องทดลองใช้ล่วงหน้าซิงค์กับแพ็กเกจ v2.4.5 Beta: แถบเลื่อนวินาทีสองทางพร้อมช่องกรอกตัวเลขและค่าเริ่มต้นหลังเกม 7 วินาที คืนแท็บให้เกียรติอัตโนมัติในรุ่นเสถียรพร้อมสลับช่องทางอิสระ แก้ไขการแจ้งเตือนซ้ำเวอร์ชันเดิม และเพิ่มความสะอาดหลังอัปเดต"
+    "zh-TW": "v2.6.6 搶先體驗更新：強化原地自動更新器（鎖定目前執行目錄、覆蓋前強制結束常駐行程並視權限觸發 UAC）、新增預設不攔截的「進遊戲讀取畫面」與「阻擋結算畫面」開關、遊戲內 F8 繁簡即時切換與雙向轉換，以及預設 F10 連發熱鍵。",
+    "zh-CN": "v2.6.6 抢先体验更新：强化原地自动更新器（锁定当前执行目录、覆盖前强制结束常驻进程并按需触发 UAC）、新增默认不拦截的“进游戏读取画面”与“阻挡结算画面”开关、游戏内 F8 繁简即时切换与双向转换，以及默认 F10 连发热键。",
+    "en-US": "v2.6.6 Pre-release: Hardened in-place auto-updater (targets AppContext.BaseDirectory, force-closes running instances, and elevates via UAC when needed), Loading Screen & Post-Game popup toggles, in-game F8 IME toggle with bidirectional conversion, and F10 default repeat hotkey.",
+    "ja-JP": "v2.6.6 先行体験更新：インプレース自動アップデーターを強化（実行ディレクトリ固定・常駐プロセス強制終了・必要時 UAC 昇格）、ロード画面とリザルト画面のブロック設定（既定オフ）、ゲーム内 F8 繁簡即時切替と双方向変換、既定 F10 連投ホットキーに対応。",
+    "ko-KR": "v2.6.6 프리릴리스 업데이트: 인플레이스 자동 업데이터 강화(실행 디렉터리 고정, 상주 프로세스 강제 종료 및 필요 시 UAC 권한 상승), 로딩·결과 화면 차단 옵션(기본 꺼짐), 게임 내 F8 번체/간체 즉시 전환 및 양방향 변환, 기본 F10 반복 단축키 적용.",
+    "es-ES": "Versión anticipada v2.6.6: actualizador automático reforzado (carpeta actual, cierre forzado de procesos y elevación UAC si es necesaria), opciones para pantalla de carga y pospartida, cambio F8 en juego con conversión bidireccional y tecla F10 por defecto.",
+    "de-DE": "Vorab-Update v2.6.6: Verbesserter In-Place-Updater (aktuelles Verzeichnis, Beenden laufender Prozesse und UAC bei Bedarf), Optionen für Lade- und Nachspiel-Bildschirm, F8-IME-Umschaltung mit bidirektionaler Konvertierung und F10-Standard-Hotkey.",
+    "fr-FR": "Préversion v2.6.6 : mise à jour sur place renforcée (répertoire actuel, arrêt forcé des processus et élévation UAC si nécessaire), options pour écran de chargement et d'après-partie, bascule F8 en jeu avec conversion bidirectionnelle et raccourci F10 par défaut."
   },
   "enabledFeatures": [
     "beta.early-access",
@@ -32,71 +30,59 @@
     "dev.auto-transfer-owner"
   ],
   "channelHighlights": [
-    "Bidirectional seconds sliders with manual numeric input & 7s post-game default",
-    "Auto Honor tab in Stable & persistent unlocked channel switching in System Settings",
-    "Same-version update prompt fix & hardened post-update .zip/.old/temp cleanup",
-    "Pure-C# Rename-and-Swap UAC-free Zip auto-update with protected-folder migration"
+    "In-place auto-updater targets AppContext.BaseDirectory, closes active instances, and elevates via UAC when needed",
+    "Optional Loading Screen and Post-Game popup blocking toggles (off by default) with Home/Lobby/Queue exemption",
+    "Instant in-game F8 Traditional/Simplified IME toggle & bidirectional conversion",
+    "Full-channel Quick Chat access with F10 default repeat hotkey"
   ],
   "channelHighlightsI18n": {
     "zh-TW": [
-      "所有秒數設定支援「滑桿＋手動輸入數字」雙向連動，結算放行預設為 7 秒",
-      "一般版左側導覽恢復「自動按讚」，已解鎖資格可於系統設定自由雙向切換通道",
-      "修復更新重開後重複提示同版本問題，並自動徹底清理 .zip／.old／暫存目錄",
-      "純 C# Rename-and-Swap 免 UAC 一鍵自動更新（支援受保護目錄自動遷移）"
+      "強化原地自動更新：鎖定目前執行目錄、強制結束常駐行程後覆蓋並支援 UAC 提權",
+      "新增預設不攔截的「進遊戲讀取畫面」與「阻擋結算畫面」細項開關，主頁面／大廳／列隊放行",
+      "強化遊戲內 F8 繁簡即時切換（免清空免重開）並支援繁轉簡／簡轉繁雙向轉換",
+      "全通道開放一鍵摳字／熱鍵發話，預設開關連發熱鍵調整為 F10"
     ],
     "zh-CN": [
-      "所有秒数设置支持“滑块＋手动输入数字”双向联动，结算放行默认为 7 秒",
-      "正式版左侧导航恢复“自动点赞”，已解锁资格可在系统设置自由双向切换通道",
-      "修复更新重启后重复提示同版本问题，并自动彻底清理 .zip／.old／临时目录",
-      "纯 C# Rename-and-Swap 免 UAC 一键自动更新（支持受保护目录自动迁移）"
+      "强化原地自动更新：锁定当前执行目录、强制结束常驻进程后覆盖并支持 UAC 提权",
+      "新增默认不拦截的“进游戏读取画面”与“阻挡结算画面”细项开关，主页面／大厅／列队放行",
+      "强化游戏内 F8 繁简即时切换（免清空免重开）并支持繁转简／简转繁双向转换",
+      "全通道开放一键抠字／热键发话，默认开关连发热键调整为 F10"
     ],
     "en-US": [
-      "Bidirectional seconds sliders with manual numeric input & 7s post-game default",
-      "Auto Honor tab in Stable & persistent unlocked channel switching in System Settings",
-      "Same-version update prompt fix & hardened post-update .zip/.old/temp cleanup",
-      "Pure-C# Rename-and-Swap UAC-free Zip auto-update with protected-folder migration"
+      "In-place auto-updater targets AppContext.BaseDirectory, closes active instances, and elevates via UAC when needed",
+      "Optional Loading Screen and Post-Game popup blocking toggles (off by default) with Home/Lobby/Queue exemption",
+      "Instant in-game F8 Traditional/Simplified IME toggle & bidirectional conversion",
+      "Full-channel Quick Chat access with F10 default repeat hotkey"
     ],
     "ja-JP": [
-      "全秒数設定でスライダー＋数値入力の双方向同期に対応、試合後デフォルトを7秒に設定",
-      "通常版ナビに「自動名誉」を復元し、システム設定で解放済みチャネルを自由切替可能",
-      "更新再起動後の同一バージョン再通知を修正し、.zip／.old／一時フォルダを自動削除",
-      "純 C# Rename-and-Swap による UAC 不要の自動更新（保護フォルダからの自動移行対応）"
+      "実行ディレクトリ固定・常駐プロセス終了・UAC 昇格対応の自動更新",
+      "ロード画面・リザルト画面のブロック設定（既定オフ）とホーム／ロビー／キュー免除",
+      "ゲーム内 F8 繁簡即時切替と双方向テキスト変換",
+      "全チャンネルでクイックチャット開放、既定連投キーを F10 に変更"
     ],
     "ko-KR": [
-      "모든 초 단위 설정에서 슬라이더+숫자 입력 양방향 동기화 및 경기 후 기본값 7초 적용",
-      "일반판 탐색에 '자동 칭찬' 복구 및 시스템 설정에서 잠금 해제된 채널 자유 전환 지원",
-      "업데이트 재시작 후 동일 버전 반복 알림 수정 및 .zip/.old/임시 폴더 자동 정리 강화",
-      "순수 C# Rename-and-Swap 무권한 자동 업데이트 (보호 폴더 자동 마이그레이션 지원)"
+      "실행 디렉터리 고정·상주 프로세스 종료·UAC 승격 지원 자동 업데이트",
+      "로딩/결과 화면 차단 옵션(기본 꺼짐) 및 홈/로비/대기열 예외 처리",
+      "게임 내 F8 번체/간체 즉시 전환 및 양방향 텍스트 변환",
+      "전 채널 빠른 채팅 개방 및 기본 반복 단축키 F10 적용"
     ],
     "es-ES": [
-      "Controles deslizantes bidireccionales con entrada numérica y 7s por defecto tras la partida",
-      "Pestaña Auto Honor en Stable y cambio de canal persistente en Configuración del sistema",
-      "Corrección de aviso repetido de misma versión y limpieza automática de .zip/.old/temporales",
-      "Actualización automática en C# Rename-and-Swap sin UAC (con migración automática)"
+      "Actualizador en el directorio actual con cierre de procesos y elevación UAC",
+      "Opciones para pantalla de carga y pospartida (desactivadas por defecto)",
+      "Cambio F8 en juego y conversión bidireccional tradicional/simplificado",
+      "Acceso completo a chat rápido con tecla F10 por defecto"
     ],
     "de-DE": [
-      "Bidirektionale Sekunden-Regler mit manueller Zahleneingabe & 7s-Standard nach dem Spiel",
-      "Auto-Honor-Tab in Stable & freier Wechsel freigeschalteter Kanäle in den Systemeinstellungen",
-      "Fix für wiederholte Same-Version-Hinweise & gründliche Bereinigung von .zip/.old/Temp",
-      "Reines C#-Rename-and-Swap-Update ohne UAC (inkl. automatischer Ordner-Migration)"
+      "In-Place-Updater mit Prozessbeendigung und UAC-Erhöhung im aktuellen Ordner",
+      "Optionen für Lade- und Nachspiel-Bildschirm (standardmäßig aus)",
+      "Sofortige F8-IME-Umschaltung im Spiel und bidirektionale Konvertierung",
+      "Schnellchat in allen Kanälen mit Standard-Taste F10"
     ],
     "fr-FR": [
-      "Curseurs de secondes bidirectionnels avec saisie numérique et délai de 7 s par défaut",
-      "Onglet Honneur auto en Stable et changement de canal libre dans les Paramètres système",
-      "Correction de l'alerte répétée de même version et nettoyage auto .zip/.old/temporaires",
-      "Mise à jour auto C# Rename-and-Swap sans UAC (avec migration automatique)"
-    ],
-    "vi-VN": [
-      "Thanh trượt giây hai chiều kèm nhập số thủ công & mặc định 7 giây sau trận",
-      "Khôi phục tab Tự động Vinh danh ở bản Ổn định & chuyển kênh tự do trong Cài đặt hệ thống",
-      "Sửa lỗi lặp thông báo cùng phiên bản & tự động dọn sạch .zip/.old/thư mục tạm",
-      "Tự động cập nhật thuần C# Rename-and-Swap không UAC (tự động di chuyển khỏi thư mục bảo vệ)"
-    ],
-    "th-TH": [
-      "แถบเลื่อนวินาทีสองทางพร้อมกรอกตัวเลขและค่าเริ่มต้นหลังเกม 7 วินาที",
-      "คืนแท็บให้เกียรติอัตโนมัติในรุ่นเสถียรและสลับช่องทางอิสระในการตั้งค่าระบบ",
-      "แก้ไขการแจ้งเตือนซ้ำเวอร์ชันเดิมและลบไฟล์ .zip/.old/ชั่วคราวอัตโนมัติหลังอัปเดต",
-      "อัปเดตอัตโนมัติแบบ C# Rename-and-Swap ไม่ต้องใช้ UAC (ย้ายจากโฟลเดอร์ที่ถูกป้องกันอัตโนมัติ)"
+      "Mise à jour dans le répertoire actuel avec arrêt des processus et élévation UAC",
+      "Options écran de chargement et après-partie (désactivées par défaut)",
+      "Bascule IME F8 instantanée en jeu et conversion bidirectionnelle",
+      "Accès complet au chat rapide avec touche F10 par défaut"
     ]
   }
 }
