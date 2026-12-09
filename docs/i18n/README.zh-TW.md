@@ -14,11 +14,11 @@
 
 <br />
 
-[它可以幫你做什麼](#features) · [**立即下載**](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest) · [運作原理](#how-it-works) · [版本比較](#editions) · [安全性與合規](#security) · [授權條款](#license)
+[它可以幫你做什麼](#features) · [**立即下載**](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest) · [運作原理](#how-it-works) · [版本比較](#editions) · [安全性與合規](#security) · [授權條款](#license)
 
 <br />
 
-[![Download](https://img.shields.io/github/v/release/imAdog231/LoL-AFK2Ready?style=flat-square&label=Download&labelColor=1E293B&color=0D9488)](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest)
+[![Download](https://img.shields.io/github/v/release/imAdog231/LoL-Focus-Guard?style=flat-square&label=Download&labelColor=1E293B&color=0D9488)](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-334155?style=flat-square&labelColor=1E293B)
 ![.NET 8 WPF](https://img.shields.io/badge/.NET%208-WPF-512BD4?style=flat-square&labelColor=1E293B)
 ![Vanguard Safe](https://img.shields.io/badge/Vanguard-Safe-2E7D32?style=flat-square&labelColor=1E293B)
@@ -26,13 +26,13 @@
 
 <br />
 
-<a href="https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/LoL-Focus-Guard-Setup.exe">
+<a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Setup.exe">
   <img src="../../assets/btn-download-zh-tw.svg" alt="下載最新安裝程式 (.exe)" width="310" />
 </a>
 <br />
 <sub>
-  <a href="https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/LoL-Focus-Guard-Admin.exe">可攜版 Admin</a> ·
-  <a href="https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/LoL-Focus-Guard-Standard.exe">可攜版 Standard</a>
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Admin.exe">可攜版 Admin</a> ·
+  <a href="https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/LoL-Focus-Guard-Standard.exe">可攜版 Standard</a>
 </sub>
 <br />
 <sub>Admin 模式支援高權限（UAC）遊戲與模擬器 · Standard 模式免 UAC 提權</sub>
@@ -77,7 +77,7 @@
 </p>
 
 <a id="features"></a>
-## 它可以幫你做什麼？（v2.6.5）
+## 它可以幫你做什麼？（v2.6.6）
 
 - **防止 LOL 強制彈窗（Z-Order 防搶焦點）**：把背景跳出的 `LeagueClientUx.exe` 退回原本視窗後方、不最小化；支援召喚峽谷／單中各階段細項（含預設不攔截的「讀取畫面」與「結算畫面」開關），主頁面、大廳與列隊階段放行不誤觸。
 - **配對自動接受**：偵測配對跳出立即自動點擊接受（可調 `0.0`～`5.0` 秒延遲），不怕漏接懲罰。
@@ -116,14 +116,14 @@
 <a id="security"></a>
 ## 安全性、驗證與防毒說明
 
-- **公開透明的 CI 建置**：所有發行版皆由 **[GitHub Actions](https://github.com/imAdog231/LoL-AFK2Ready/actions)** 從公開原始碼建置，隨附 [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest/download/SHA256SUMS.txt)、**[Release Notes](https://github.com/imAdog231/LoL-AFK2Ready/releases/latest)** 內的 VirusTotal 掃描連結與 **[GitHub Build Provenance](https://github.com/imAdog231/LoL-AFK2Ready/attestations)**。
+- **公開透明的 CI 建置**：所有發行版皆由 **[GitHub Actions](https://github.com/imAdog231/LoL-Focus-Guard/actions)** 從公開原始碼建置，隨附 [`SHA256SUMS.txt`](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest/download/SHA256SUMS.txt)、**[Release Notes](https://github.com/imAdog231/LoL-Focus-Guard/releases/latest)** 內的 VirusTotal 掃描連結與 **[GitHub Build Provenance](https://github.com/imAdog231/LoL-Focus-Guard/attestations)**。
 - **偶發防毒誤報**：.NET 8 單一執行檔與標準 Win32 視窗 API 偶爾可能被少數冷門防毒引擎誤報；可透過 `Get-FileHash <檔案> -Algorithm SHA256` 核對雜湊或自行編譯。
 
 <a id="license"></a>
 ## 授權條款與商業使用
 
 - 採用 **[PolyForm Noncommercial License 1.0.0](../../LICENSE)** 授權條款，僅供個人免費與教育研究使用。
-- **嚴禁商業用途**：未經明確書面許可禁止販售、轉售、付費搭售或商業整合；合作需求請洽 [GitHub Issues](https://github.com/imAdog231/LoL-AFK2Ready/issues)。
+- **嚴禁商業用途**：未經明確書面許可禁止販售、轉售、付費搭售或商業整合；合作需求請洽 [GitHub Issues](https://github.com/imAdog231/LoL-Focus-Guard/issues)。
 
 <a id="build"></a>
 ## 從原始碼建置
