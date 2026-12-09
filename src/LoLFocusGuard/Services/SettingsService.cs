@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using LoLFocusGuard.Models;
 
@@ -9,7 +11,8 @@ public sealed class SettingsService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        WriteIndented = true
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
     private readonly string _settingsPath;
@@ -30,7 +33,7 @@ public sealed class SettingsService
         {
             if (File.Exists(_settingsPath))
             {
-                string json = File.ReadAllText(_settingsPath);
+                string json = File.ReadAllText(_settingsPath, Encoding.UTF8);
                 AppSettings? loaded = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
                 if (loaded != null)
                 {
@@ -365,7 +368,7 @@ public sealed class SettingsService
         {
             SyncActiveProfileSnapshot(settings);
             string json = JsonSerializer.Serialize(settings, JsonOptions);
-            File.WriteAllText(_settingsPath, json);
+            File.WriteAllText(_settingsPath, json, Encoding.UTF8);
         }
         catch
         {

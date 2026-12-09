@@ -223,9 +223,20 @@ public sealed class QuickChatService : IDisposable
         var nextEntries = new List<BoundHotkeyEntry>();
         foreach (QuickChatRule rule in rules)
         {
-            if (string.IsNullOrWhiteSpace(rule.Message)) continue;
-            if (!HotkeyHelper.TryResolveRule(rule, out HotkeyModifiers mods, out uint vk, out string canonicalName))
+            if (string.IsNullOrWhiteSpace(rule.Message))
+            {
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    $"[QuickChat] Rule skipped [{rule.KeyName}]: empty message."));
                 continue;
+            }
+            if (!HotkeyHelper.TryResolveRule(rule, out HotkeyModifiers mods, out uint vk, out string canonicalName))
+            {
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    $"[QuickChat] Rule skipped [{rule.KeyName}]: invalid hotkey."));
+                continue;
+            }
 
             var clonedRule = new QuickChatRule
             {
@@ -683,6 +694,7 @@ public sealed class QuickChatService : IDisposable
             });
 
             string finalText = BuildFinalChatText(rule, out _);
+            bool useClipboardPaste = ContainsNonAscii(finalText) && await SetClipboardTextAsync(finalText);
             await Task.Delay(15, ct);
 
             bool loggedFirstSend = false;
@@ -700,13 +712,13 @@ public sealed class QuickChatService : IDisposable
                     try
                     {
                         var stats = new SendExecutionStats();
-                        sentOk = await SendPreparedChatKeysAsync(target, finalText, stats, ct);
+                        sentOk = await SendPreparedChatKeysAsync(target, finalText, useClipboardPaste, stats, ct);
                         if (sentOk && !loggedFirstSend)
                         {
                             loggedFirstSend = true;
                             LogEmitted?.Invoke(new LogEntry(
                                 LogCategory.Chat,
-                                $"[QuickChat] Repeat active [{rule.KeyName}] [{stats.InputMethod}/{stats.ChatOpenMode}, Open={stats.OpenChatInserted}/{stats.OpenChatRequested}, Text={stats.TextInserted}/{stats.TextRequested}, Submit={stats.SubmitChatInserted}/{stats.SubmitChatRequested}, hwnd=0x{target.Hwnd.ToInt64():X}, pid={target.Pid}]"));
+                                $"[QuickChat] Repeat active [{rule.KeyName}] len={finalText.Length} [{stats.InputMethod}/{stats.ChatOpenMode}, Open={stats.OpenChatInserted}/{stats.OpenChatRequested}, Text={stats.TextInserted}/{stats.TextRequested}, Submit={stats.SubmitChatInserted}/{stats.SubmitChatRequested}, hwnd=0x{target.Hwnd.ToInt64():X}, pid={target.Pid}]"));
                         }
                     }
                     finally
@@ -1108,9 +1120,19 @@ public sealed class QuickChatService : IDisposable
         return true;
     }
 
+    private static bool ContainsNonAscii(string text)
+    {
+        foreach (char c in text)
+        {
+            if (c > 0x7F) return true;
+        }
+        return false;
+    }
+
     private async Task<bool> SendPreparedChatKeysAsync(
         ForegroundGameInfo target,
         string text,
+        bool useClipboardPaste,
         SendExecutionStats stats,
         CancellationToken ct)
     {
@@ -1119,7 +1141,6 @@ public sealed class QuickChatService : IDisposable
                                (DateTime.UtcNow - _inGameChatStateUtc) <= TimeSpan.FromSeconds(15);
 
         stats.ChatOpenMode = chatAlreadyOpen ? "AlreadyOpen" : "OpenChat";
-        stats.InputMethod = "UnicodeDirect";
 
         // 1. Open chat box only when it is not already open
         if (!chatAlreadyOpen)
@@ -1152,16 +1173,54 @@ public sealed class QuickChatService : IDisposable
             await Task.Delay(40, ct);
         }
 
-        // 2. Type directly via KEYEVENTF_UNICODE (LoL DX11 chat box ignores Ctrl+V)
-        if (!await SendUnicodeTextAsync(text, target, stats, ct))
+        // 2. For non-ASCII (e.g. Simplified/Traditional Chinese), use UTF-16 clipboard paste
+        //    when available so IME/code-page translation cannot drop characters; keep
+        //    UnicodeDirect for ASCII and as fallback when clipboard is locked.
+        if (useClipboardPaste)
         {
-            LogEmitted?.Invoke(new LogEntry(
-                LogCategory.Warn,
-                $"[QuickChat] Stage failed at TextInput ({stats.TextInserted}/{stats.TextRequested}) hwnd=0x{target.Hwnd.ToInt64():X}."));
-            return false;
-        }
+            stats.InputMethod = "ClipboardPaste";
+            Action<int, int> recordPaste = (req, ins) =>
+            {
+                stats.TextRequested += req;
+                stats.TextInserted += ins;
+            };
 
-        await Task.Delay(150, ct);
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: false) }, "Paste:CtrlDown", target, recordPaste, ct))
+                return false;
+            await Task.Delay(25, ct);
+
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_V, keyUp: false) }, "Paste:VDown", target, recordPaste, ct))
+            {
+                await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target, recordPaste, CancellationToken.None);
+                return false;
+            }
+            await Task.Delay(25, ct);
+
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_V, keyUp: true) }, "Paste:VUp", target, recordPaste, ct))
+            {
+                await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUpCleanup", target, recordPaste, CancellationToken.None);
+                return false;
+            }
+            await Task.Delay(25, ct);
+
+            if (!await SendInputsCheckedAsync(new[] { CreateScanInput(SC_LCTRL, keyUp: true) }, "Paste:CtrlUp", target, recordPaste, ct))
+                return false;
+
+            await Task.Delay(150, ct);
+        }
+        else
+        {
+            stats.InputMethod = ContainsNonAscii(text) ? "UnicodeFallback" : "UnicodeDirect";
+            if (!await SendUnicodeTextAsync(text, target, stats, ct))
+            {
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    $"[QuickChat] Stage failed at TextInput ({stats.TextInserted}/{stats.TextRequested}) hwnd=0x{target.Hwnd.ToInt64():X}."));
+                return false;
+            }
+
+            await Task.Delay(150, ct);
+        }
 
         // 3. Submit chat message (Enter)
         bool submitted = await SendScanKeyWithHoldAsync(
@@ -1219,10 +1278,11 @@ public sealed class QuickChatService : IDisposable
     private async Task<bool> SendQuickChatOnceAsync(QuickChatRule rule, ForegroundGameInfo target, bool logEach, CancellationToken ct)
     {
         string finalText = BuildFinalChatText(rule, out string outgoingMessage);
+        bool useClipboardPaste = ContainsNonAscii(finalText) && await SetClipboardTextAsync(finalText);
         await Task.Delay(15, ct);
 
         var stats = new SendExecutionStats();
-        bool sentOk = await SendPreparedChatKeysAsync(target, finalText, stats, ct);
+        bool sentOk = await SendPreparedChatKeysAsync(target, finalText, useClipboardPaste, stats, ct);
         if (!sentOk)
             return false;
 
@@ -1233,7 +1293,7 @@ public sealed class QuickChatService : IDisposable
             string baseMsg = LocalizationService.Format("Log_QuickChatSent", rule.KeyName, channelName, outgoingMessage);
             LogEmitted?.Invoke(new LogEntry(
                 LogCategory.Chat,
-                $"{baseMsg} [{stats.InputMethod}/{stats.ChatOpenMode}, Open={stats.OpenChatInserted}/{stats.OpenChatRequested}, Text={stats.TextInserted}/{stats.TextRequested}, Submit={stats.SubmitChatInserted}/{stats.SubmitChatRequested}, hwnd=0x{target.Hwnd.ToInt64():X}, pid={target.Pid}]"));
+                $"{baseMsg} [len={finalText.Length}, {stats.InputMethod}/{stats.ChatOpenMode}, Open={stats.OpenChatInserted}/{stats.OpenChatRequested}, Text={stats.TextInserted}/{stats.TextRequested}, Submit={stats.SubmitChatInserted}/{stats.SubmitChatRequested}, hwnd=0x{target.Hwnd.ToInt64():X}, pid={target.Pid}]"));
         }
 
         return true;
