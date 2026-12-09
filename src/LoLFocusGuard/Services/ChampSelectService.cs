@@ -961,9 +961,13 @@ public sealed class ChampSelectService
                     return "ARAM";
                 }
 
+                if (mapId == 11)
+                    return "CLASSIC";
+
                 if (!string.IsNullOrWhiteSpace(queueMode)) return queueMode;
                 if (!string.IsNullOrWhiteSpace(mapMode)) return mapMode;
                 if (!string.IsNullOrWhiteSpace(gameDataMode)) return gameDataMode;
+                if (queueId == 0) return "CLASSIC";
             }
         }
         catch

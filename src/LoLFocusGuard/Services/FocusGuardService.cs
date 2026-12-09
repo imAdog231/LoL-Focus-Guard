@@ -38,6 +38,7 @@ public sealed class FocusGuardService : IDisposable
     private uint _lastBlockTick;
     private uint _lastZLogTick;
     private uint _lastFailLogTick;
+    private uint _lastAllowLogTick;
 
     private bool _lastLolDetectedState;
     private bool _disposed;
@@ -45,6 +46,7 @@ public sealed class FocusGuardService : IDisposable
     public bool IsEnabled { get; set; } = true;
     public Func<bool>? IsPostGameExempt { get; set; }
     public Func<bool>? IsPopupAllowedNow { get; set; }
+    public Func<string>? GetPopupPolicyContext { get; set; }
     public Func<bool>? IsInternalFocusRefreshActive { get; set; }
 
     public event Action<LogEntry>? LogEmitted;
@@ -413,7 +415,9 @@ public sealed class FocusGuardService : IDisposable
                 if (pushed)
                 {
                     string targetName = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : GetProcessName(_lastNormalHwnd);
-                    EmitLog(LogCategory.Block, LocalizationService.Format("Log_ZOrderCorrected", targetName));
+                    string ctx = GetPopupPolicyContext?.Invoke() ?? string.Empty;
+                    string msg = LocalizationService.Format("Log_ZOrderCorrected", targetName);
+                    EmitLog(LogCategory.Block, string.IsNullOrEmpty(ctx) ? msg : $"{msg} [{ctx}]");
                 }
                 else
                 {
@@ -468,6 +472,15 @@ public sealed class FocusGuardService : IDisposable
             {
                 _userAllowedLol = true;
                 _savedAnchorsAboveLol.Clear();
+                if (unchecked(now - _lastAllowLogTick) >= 2000)
+                {
+                    _lastAllowLogTick = now;
+                    string ctx = GetPopupPolicyContext?.Invoke() ?? string.Empty;
+                    if (!string.IsNullOrEmpty(ctx))
+                    {
+                        EmitLog(LogCategory.Allow, $"Popup allowed [{ctx}]");
+                    }
+                }
                 _lastFgClass = cls;
                 _lastFgTick = now;
                 return;
@@ -475,7 +488,7 @@ public sealed class FocusGuardService : IDisposable
 
             short lState = GetAsyncKeyState(0x01);
             short rState = GetAsyncKeyState(0x02);
-            bool clickNow = ((lState & 0x8001) != 0) || ((rState & 0x8001) != 0);
+            bool clickNow = ((lState & 0x8000) != 0) || ((rState & 0x8000) != 0);
             if (clickNow) _lastAnyClickTick = now;
 
             GetCursorPos(out POINT pt);
@@ -484,10 +497,9 @@ public sealed class FocusGuardService : IDisposable
             bool cursorOnLol = IsLolProcess(underRoot);
             bool cursorOnTaskbar = IsTaskbarClass(cursorCls);
 
-            bool recentClick = unchecked(now - _lastIntentTick) < 800;
+            bool recentClick = unchecked(now - _lastIntentTick) < 500;
             bool fromLolClick = (clickNow && cursorOnLol) || (recentClick && _lastIntentWasLol);
-            bool fromTaskbar = (IsTaskbarClass(_lastFgClass) && unchecked(now - _lastFgTick) < 800) ||
-                               (clickNow && cursorOnTaskbar) || (recentClick && _lastIntentWasTaskbar);
+            bool fromTaskbar = (clickNow && cursorOnTaskbar) || (recentClick && _lastIntentWasTaskbar);
             bool fromKeyboard = (IsSwitcherClass(_lastFgClass) && unchecked(now - _lastFgTick) < 800) ||
                                 unchecked(now - _lastSwitchKeyTick) < 800;
 
@@ -514,7 +526,9 @@ public sealed class FocusGuardService : IDisposable
                 {
                     string fgProc = GetProcessName(_lastNormalHwnd);
                     string anchorProc = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : fgProc;
-                    EmitLog(LogCategory.Block, LocalizationService.Format("Log_FocusBlocked", fgProc, anchorProc));
+                    string ctx = GetPopupPolicyContext?.Invoke() ?? string.Empty;
+                    string msg = LocalizationService.Format("Log_FocusBlocked", fgProc, anchorProc);
+                    EmitLog(LogCategory.Block, string.IsNullOrEmpty(ctx) ? msg : $"{msg} [{ctx}]");
                 }
                 else
                 {

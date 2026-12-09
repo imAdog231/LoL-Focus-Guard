@@ -353,6 +353,7 @@ public partial class MainWindow : Window
                 _settings.PostGameExemptionEnabled &&
                 DateTime.UtcNow < _postGameExemptUntilUtc,
             IsPopupAllowedNow = ShouldAllowPopupForCurrentPhase,
+            GetPopupPolicyContext = FormatCurrentPopupPolicyContext,
             IsInternalFocusRefreshActive = () => _zhuyinService.IsFocusRefreshing
         };
         _focusGuard.LogEmitted += OnLogReceived;
@@ -1599,8 +1600,8 @@ public partial class MainWindow : Window
     private bool ShouldAllowPopupForCurrentPhase()
     {
         string phase = _lcuService.CurrentPhase;
-        string mode = _lcuService.CurrentGameMode;
-        bool isAram = mode.Equals("ARAM", StringComparison.OrdinalIgnoreCase);
+        bool isAram = _lcuService.CurrentGameMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                      _lcuService.CurrentMapId == 12;
 
         if (phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase))
         {
@@ -1616,12 +1617,28 @@ public partial class MainWindow : Window
             {
                 ChampSelectSubPhase.Planning => _settings.GetEffectiveSrAllowIntentPopup(),
                 ChampSelectSubPhase.Banning => _settings.GetEffectiveSrAllowBanPopup(),
-                ChampSelectSubPhase.Picking or ChampSelectSubPhase.Finalization => _settings.GetEffectiveSrAllowPickPopup(),
-                _ => _settings.GetEffectiveSrAllowIntentPopup()
+                ChampSelectSubPhase.Picking => _settings.GetEffectiveSrAllowPickPopup(),
+                ChampSelectSubPhase.Finalization => _settings.GetEffectiveSrAllowPickPopup(),
+                _ => false
             };
         }
 
         return isAram ? !_settings.AramBlockOtherBackgroundPopup : !_settings.SrBlockOtherBackgroundPopup;
+    }
+
+    private string FormatCurrentPopupPolicyContext()
+    {
+        string modeLabel = _lcuService.CurrentModeLabel;
+        string phase = _lcuService.CurrentPhase;
+        bool allowed = ShouldAllowPopupForCurrentPhase();
+        string actionLabel = allowed ? "Allow" : "Block";
+
+        if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"{modeLabel} | ChampSelect:{_champSelectService.CurrentSubPhase} | {actionLabel}";
+        }
+
+        return $"{modeLabel} | {phase} | {actionLabel}";
     }
 
     private void OnFocusPopupDetailToggleChanged(object sender, RoutedEventArgs e)

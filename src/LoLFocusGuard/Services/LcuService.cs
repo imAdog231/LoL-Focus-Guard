@@ -29,6 +29,8 @@ public sealed class LcuService : IDisposable
     private int _port;
     private string _currentPhase = "None";
     private string _currentGameMode = string.Empty;
+    private int _currentMapId;
+    private bool _isCustomGame;
     private DateTime _lastModeFetchUtc = DateTime.MinValue;
     private bool _wasPostGamePhase;
     private bool _wasChampSelect;
@@ -73,6 +75,18 @@ public sealed class LcuService : IDisposable
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
     public string CurrentGameMode => _currentGameMode;
+    public int CurrentMapId => _currentMapId;
+    public bool IsCustomGame => _isCustomGame;
+    public string CurrentModeLabel
+    {
+        get
+        {
+            bool isAram = _currentGameMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) || _currentMapId == 12;
+            if (_isCustomGame)
+                return isAram ? "Custom-ARAM" : "Custom-SR";
+            return isAram ? "ARAM" : "SR";
+        }
+    }
 
     public event Action<bool, int, string>? ConnectionStateChanged;
     public event Action<string>? PostGamePhaseEntered;
@@ -223,6 +237,8 @@ public sealed class LcuService : IDisposable
         _port = 0;
         _currentPhase = "Disconnected";
         _currentGameMode = string.Empty;
+        _currentMapId = 0;
+        _isCustomGame = false;
         _lastModeFetchUtc = DateTime.MinValue;
         _wasPostGamePhase = false;
         if (_wasChampSelect)
@@ -247,26 +263,33 @@ public sealed class LcuService : IDisposable
         ConnectionStateChanged?.Invoke(false, 0, _currentPhase);
     }
 
-    private static async Task<string> FetchCurrentGameModeAsync(HttpClient client, CancellationToken ct)
+    private static async Task<(string GameMode, int MapId, bool IsCustom)> FetchCurrentGameModeAsync(HttpClient client, CancellationToken ct)
     {
         try
         {
             using HttpResponseMessage resp = await client.GetAsync("/lol-gameflow/v1/session", ct);
-            if (!resp.IsSuccessStatusCode) return string.Empty;
+            if (!resp.IsSuccessStatusCode) return (string.Empty, 0, false);
 
             string json = await resp.Content.ReadAsStringAsync(ct);
             using JsonDocument doc = JsonDocument.Parse(json);
             if (doc.RootElement.TryGetProperty("gameData", out JsonElement gd))
             {
+                bool isCustom = gd.TryGetProperty("isCustomGame", out JsonElement icEl) && icEl.ValueKind == JsonValueKind.True;
                 int queueId = 0;
                 string queueMode = string.Empty;
+                string queueType = string.Empty;
                 if (gd.TryGetProperty("queue", out JsonElement q))
                 {
                     if (q.TryGetProperty("id", out JsonElement qIdEl))
                         qIdEl.TryGetInt32(out queueId);
                     if (q.TryGetProperty("gameMode", out JsonElement qGmEl))
                         queueMode = qGmEl.GetString() ?? string.Empty;
+                    if (q.TryGetProperty("gameType", out JsonElement qGtEl))
+                        queueType = qGtEl.GetString() ?? string.Empty;
                 }
+
+                if (queueId == 0 || queueType.Equals("CUSTOM_GAME", StringComparison.OrdinalIgnoreCase))
+                    isCustom = true;
 
                 int mapId = 0;
                 string mapMode = string.Empty;
@@ -288,19 +311,23 @@ public sealed class LcuService : IDisposable
                     mapMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
                     gameDataMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase))
                 {
-                    return "ARAM";
+                    return ("ARAM", mapId, isCustom);
                 }
 
-                if (!string.IsNullOrWhiteSpace(queueMode)) return queueMode;
-                if (!string.IsNullOrWhiteSpace(mapMode)) return mapMode;
-                if (!string.IsNullOrWhiteSpace(gameDataMode)) return gameDataMode;
+                if (mapId == 11)
+                    return ("CLASSIC", mapId, isCustom);
+
+                if (!string.IsNullOrWhiteSpace(queueMode)) return (queueMode, mapId, isCustom);
+                if (!string.IsNullOrWhiteSpace(mapMode)) return (mapMode, mapId, isCustom);
+                if (!string.IsNullOrWhiteSpace(gameDataMode)) return (gameDataMode, mapId, isCustom);
+                if (isCustom) return ("CLASSIC", mapId, true);
             }
         }
         catch
         {
             // Ignore transient gameflow query failures
         }
-        return string.Empty;
+        return (string.Empty, 0, false);
     }
 
     private static bool IsPostGamePhaseName(string phase)
@@ -326,12 +353,15 @@ public sealed class LcuService : IDisposable
         }
 
         string rawPhase = (await phaseResp.Content.ReadAsStringAsync(ct)).Trim().Trim('"');
-        if (!string.Equals(rawPhase, _currentPhase, StringComparison.Ordinal))
+        bool phaseChanged = !string.Equals(rawPhase, _currentPhase, StringComparison.Ordinal);
+        if (phaseChanged)
         {
             _currentPhase = rawPhase;
             if (_currentPhase.Equals("None", StringComparison.OrdinalIgnoreCase))
             {
                 _currentGameMode = string.Empty;
+                _currentMapId = 0;
+                _isCustomGame = false;
             }
             ConnectionStateChanged?.Invoke(true, _port, _currentPhase);
         }
@@ -340,10 +370,10 @@ public sealed class LcuService : IDisposable
              _currentPhase.Equals("Matchmaking", StringComparison.OrdinalIgnoreCase) ||
              _currentPhase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ||
              _currentPhase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase)) &&
-            (DateTime.UtcNow - _lastModeFetchUtc).TotalSeconds >= 2.5)
+            (phaseChanged || string.IsNullOrEmpty(_currentGameMode) || (DateTime.UtcNow - _lastModeFetchUtc).TotalSeconds >= 2.5))
         {
             _lastModeFetchUtc = DateTime.UtcNow;
-            _currentGameMode = await FetchCurrentGameModeAsync(client, ct);
+            (_currentGameMode, _currentMapId, _isCustomGame) = await FetchCurrentGameModeAsync(client, ct);
         }
 
         bool isPostGame = IsPostGamePhaseName(_currentPhase);
