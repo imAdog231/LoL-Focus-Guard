@@ -21,8 +21,20 @@ public enum ChampSelectSubPhase
 
 public sealed class ChampSelectService
 {
+    private sealed class PendingLocalChatNotice
+    {
+        public string? ChatRoomId { get; init; }
+        public string Body { get; init; } = string.Empty;
+        public int Attempts { get; set; }
+    }
+
     private readonly GameDataService _gameData;
     private readonly object _settingsLock = new();
+    private readonly object _localChatQueueLock = new();
+    private readonly List<PendingLocalChatNotice> _pendingLocalChatNotices = new();
+    private Task? _localChatDrainTask;
+    private CancellationTokenSource? _sessionChatCts;
+    private DateTime _chatConversationFirstReadyUtc = DateTime.MinValue;
 
     private bool _aramSniperEnabled;
     private List<int> _aramWishlist = new();
@@ -77,6 +89,7 @@ public sealed class ChampSelectService
     private DateTime _lastBanPatchUtc = DateTime.MinValue;
 
     public event Action<LogEntry>? LogEmitted;
+    public event Action<ChampSelectSubPhase>? SubPhaseChanged;
 
     public ChampSelectService(GameDataService gameData)
     {
@@ -160,7 +173,26 @@ public sealed class ChampSelectService
         _autoChatSent = false;
         _autoChatAttempts = 0;
         _cachedChampSelectConvId = null;
-        CurrentSubPhase = ChampSelectSubPhase.Unknown;
+        _chatConversationFirstReadyUtc = DateTime.MinValue;
+        lock (_localChatQueueLock)
+        {
+            _pendingLocalChatNotices.Clear();
+            try
+            {
+                _sessionChatCts?.Cancel();
+                _sessionChatCts?.Dispose();
+            }
+            catch
+            {
+                // Ignore CTS cleanup errors
+            }
+            _sessionChatCts = null;
+            _localChatDrainTask = null;
+        }
+        if (CurrentSubPhase != ChampSelectSubPhase.Unknown)
+        {
+            CurrentSubPhase = ChampSelectSubPhase.Unknown;
+        }
         _lastSwapAttemptUtc = DateTime.MinValue;
         _perChampSwapCooldown.Clear();
         _lastSpellPatchUtc = DateTime.MinValue;
@@ -263,7 +295,12 @@ public sealed class ChampSelectService
         if (!root.TryGetProperty("localPlayerCellId", out JsonElement cellEl) || !cellEl.TryGetInt32(out int localCellId))
             return;
 
-        CurrentSubPhase = DetectSubPhase(root, localCellId);
+        ChampSelectSubPhase newSubPhase = DetectSubPhase(root, localCellId);
+        if (newSubPhase != CurrentSubPhase)
+        {
+            CurrentSubPhase = newSubPhase;
+            SubPhaseChanged?.Invoke(newSubPhase);
+        }
 
         if (!aramEnabled &&
             !aramSpellsEnabled &&
@@ -791,84 +828,163 @@ public sealed class ChampSelectService
         return ChampSelectSubPhase.Unknown;
     }
 
-    private async Task SendLocalChampSelectSystemMessageAsync(
+    private Task SendLocalChampSelectSystemMessageAsync(
         HttpClient client,
         string? chatRoomId,
         string body,
         CancellationToken ct)
     {
+        if (string.IsNullOrWhiteSpace(body))
+            return Task.CompletedTask;
+
+        lock (_localChatQueueLock)
+        {
+            if (!_pendingLocalChatNotices.Any(n => string.Equals(n.Body, body, StringComparison.Ordinal)))
+            {
+                _pendingLocalChatNotices.Add(new PendingLocalChatNotice
+                {
+                    ChatRoomId = chatRoomId,
+                    Body = body,
+                    Attempts = 0
+                });
+            }
+
+            if (_sessionChatCts == null || _sessionChatCts.IsCancellationRequested)
+            {
+                _sessionChatCts?.Dispose();
+                _sessionChatCts = new CancellationTokenSource();
+            }
+
+            if (_localChatDrainTask == null || _localChatDrainTask.IsCompleted)
+            {
+                CancellationToken sessionCt = _sessionChatCts.Token;
+                _localChatDrainTask = Task.Run(() => DrainPendingLocalChatNoticesAsync(client, sessionCt));
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task DrainPendingLocalChatNoticesAsync(HttpClient client, CancellationToken ct)
+    {
         try
         {
-            string? lastError = null;
-            for (int attempt = 1; attempt <= 3; attempt++)
+            while (!ct.IsCancellationRequested)
             {
-                string? convId = await ResolveChampSelectConversationIdAsync(client, chatRoomId, ct);
-                if (!string.IsNullOrWhiteSpace(convId))
+                PendingLocalChatNotice? notice;
+                lock (_localChatQueueLock)
                 {
-                    string payload = JsonSerializer.Serialize(new
+                    if (_pendingLocalChatNotices.Count == 0)
                     {
-                        body,
-                        type = "system"
-                    });
-                    using StringContent content = new(payload, Encoding.UTF8, "application/json");
-                    using HttpResponseMessage resp = await client.PostAsync(
-                        $"/lol-chat/v1/conversations/{Uri.EscapeDataString(convId)}/messages",
-                        content,
-                        ct);
-
-                    if (resp.IsSuccessStatusCode)
-                    {
-                        _cachedChampSelectConvId = convId;
-                        LogEmitted?.Invoke(new LogEntry(
-                            LogCategory.Lcu,
-                            $"Local Champ Select notice sent (HTTP {(int)resp.StatusCode})."));
+                        _localChatDrainTask = null;
                         return;
                     }
+                    notice = _pendingLocalChatNotices[0];
+                }
 
-                    string errBody = string.Empty;
-                    try
+                if (notice.Attempts >= 10)
+                {
+                    lock (_localChatQueueLock)
                     {
-                        errBody = (await resp.Content.ReadAsStringAsync(ct)).Trim();
-                        if (errBody.Length > 120) errBody = errBody[..120] + "...";
+                        if (_pendingLocalChatNotices.Count > 0 && ReferenceEquals(_pendingLocalChatNotices[0], notice))
+                            _pendingLocalChatNotices.RemoveAt(0);
                     }
-                    catch
-                    {
-                        // Ignore error body read failures
-                    }
+                    LogEmitted?.Invoke(new LogEntry(
+                        LogCategory.Warn,
+                        LocalizationService.Format("Log_LocalChatNoticeFailed", "No active championSelect conversation found after retries")));
+                    continue;
+                }
 
-                    lastError = $"HTTP {(int)resp.StatusCode} ({convId}): {errBody}";
-                    if ((int)resp.StatusCode == 404)
+                string? convId = await ResolveChampSelectConversationIdAsync(client, notice.ChatRoomId, ct);
+                if (string.IsNullOrWhiteSpace(convId))
+                {
+                    notice.Attempts++;
+                    await Task.Delay(300, ct);
+                    continue;
+                }
+
+                if (_chatConversationFirstReadyUtc == DateTime.MinValue)
+                {
+                    _chatConversationFirstReadyUtc = DateTime.UtcNow;
+                    await Task.Delay(200, ct);
+                }
+
+                string payload = JsonSerializer.Serialize(new
+                {
+                    body = notice.Body,
+                    type = "system"
+                });
+                using StringContent content = new(payload, Encoding.UTF8, "application/json");
+                using HttpResponseMessage resp = await client.PostAsync(
+                    $"/lol-chat/v1/conversations/{Uri.EscapeDataString(convId)}/messages",
+                    content,
+                    ct);
+
+                if (resp.IsSuccessStatusCode)
+                {
+                    _cachedChampSelectConvId = convId;
+                    lock (_localChatQueueLock)
                     {
-                        _cachedChampSelectConvId = null;
+                        if (_pendingLocalChatNotices.Count > 0 && ReferenceEquals(_pendingLocalChatNotices[0], notice))
+                            _pendingLocalChatNotices.RemoveAt(0);
                     }
+                    LogEmitted?.Invoke(new LogEntry(
+                        LogCategory.Lcu,
+                        LocalizationService.Format("Log_LocalChatNoticeSent", (int)resp.StatusCode)));
+                    continue;
+                }
+
+                string errBody = string.Empty;
+                try
+                {
+                    errBody = (await resp.Content.ReadAsStringAsync(ct)).Trim();
+                    if (errBody.Length > 120) errBody = errBody[..120] + "...";
+                }
+                catch
+                {
+                    // Ignore error body read failures
+                }
+
+                if ((int)resp.StatusCode == 404)
+                {
+                    _cachedChampSelectConvId = null;
+                    _chatConversationFirstReadyUtc = DateTime.MinValue;
+                }
+
+                notice.Attempts++;
+                if (notice.Attempts >= 10)
+                {
+                    lock (_localChatQueueLock)
+                    {
+                        if (_pendingLocalChatNotices.Count > 0 && ReferenceEquals(_pendingLocalChatNotices[0], notice))
+                            _pendingLocalChatNotices.RemoveAt(0);
+                    }
+                    LogEmitted?.Invoke(new LogEntry(
+                        LogCategory.Warn,
+                        LocalizationService.Format("Log_LocalChatNoticeFailed", $"HTTP {(int)resp.StatusCode} ({convId}): {errBody}")));
                 }
                 else
-                {
-                    lastError = "No active championSelect conversation found";
-                }
-
-                if (attempt < 3)
                 {
                     await Task.Delay(300, ct);
                 }
             }
-
-            if (!string.IsNullOrWhiteSpace(lastError))
-            {
-                LogEmitted?.Invoke(new LogEntry(
-                    LogCategory.Warn,
-                    $"Local Champ Select notice failed: {lastError}"));
-            }
         }
         catch (OperationCanceledException)
         {
-            throw;
+            // Session exited or reset
         }
         catch (Exception ex)
         {
             LogEmitted?.Invoke(new LogEntry(
                 LogCategory.Warn,
-                $"Local Champ Select notice error: {ex.Message}"));
+                LocalizationService.Format("Log_LocalChatNoticeFailed", ex.Message)));
+        }
+        finally
+        {
+            lock (_localChatQueueLock)
+            {
+                _localChatDrainTask = null;
+            }
         }
     }
 
@@ -926,7 +1042,7 @@ public sealed class ChampSelectService
             }
         }
 
-        return !string.IsNullOrWhiteSpace(chatRoomId) ? chatRoomId : null;
+        return null;
     }
 
     private static async Task<(string Mode, int MapId, int QueueId, bool IsCustom)> FetchGameModeAsync(HttpClient client, CancellationToken ct)

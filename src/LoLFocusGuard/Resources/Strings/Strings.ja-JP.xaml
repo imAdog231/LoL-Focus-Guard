@@ -120,6 +120,8 @@
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] [{1}] との交換に失敗: HTTP {2}（{3}）。</sys:String>
     <sys:String x:Key="Log_AramCardPicked">[{0}] 候補カードがリストに一致：[{1}]（優先 #{2}）を自動選択・確定しました。</sys:String>
     <sys:String x:Key="Log_AramCardPickFailed">[{0}] 候補カード [{1}] の自動選択に失敗: HTTP {2}（{3}）。</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeSent">ピックチャットのローカル黄色通知を送信しました（HTTP {0}）。</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeFailed">ピックチャットのローカル通知送信に失敗: {0}</sys:String>
     <sys:String x:Key="Log_SpellApplied">[{0}] にスペルを適用：D={1}、F={2}。</sys:String>
     <sys:String x:Key="Log_SpellFailed">[{0}] のスペル設定に失敗（HTTP {1}）。</sys:String>
 

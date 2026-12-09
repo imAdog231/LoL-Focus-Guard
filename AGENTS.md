@@ -32,7 +32,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.5.7`**（`stable` 顯示 `v2.5.7`、`beta` 顯示 `v2.5.7-beta`、`dev` 顯示 `v2.5.7-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒；結算自動按讚支援 5 種策略與單場最大按讚數上限；「儲存並立即套用」狀態與按鈕固定於頂部 Header 列；防止 LOL 強制彈窗全階段細項統一為正向「打勾＝攔截」語意；單中 ARAM 支援 2 選 1／3 選 1 候選卡片與板凳命中願望清單時自動選取／鎖定並輸出即時事件記錄）。
+   - **`v2.5.8`**（`stable` 顯示 `v2.5.8`、`beta` 顯示 `v2.5.8-beta`、`dev` 顯示 `v2.5.8-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒；結算自動按讚支援 5 種策略與單場最大按讚數上限；「儲存並立即套用」狀態與按鈕固定於頂部 Header 列；防止 LOL 強制彈窗全階段細項統一為正向「打勾＝攔截」語意；單中 ARAM 支援 2 選 1／3 選 1 候選卡片與板凳命中願望清單時自動選取／鎖定；防搶焦點引擎新增滑鼠低階勾點 1.5 秒主動點擊寬限期與 LCU 關鍵狀態轉換高頻防護，並為自訂房間選角聊天欄黃色本地系統通知加入待發送重試佇列）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。

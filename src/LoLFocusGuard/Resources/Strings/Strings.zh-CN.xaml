@@ -120,6 +120,8 @@
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] 换角 [{1}] 失败：HTTP {2}（{3}）。</sys:String>
     <sys:String x:Key="Log_AramCardPicked">[{0}] 候选卡片命中愿望清单，已自动选取并锁定 [{1}]（第 #{2} 顺位）。</sys:String>
     <sys:String x:Key="Log_AramCardPickFailed">[{0}] 候选卡片自动选取 [{1}] 失败：HTTP {2}（{3}）。</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeSent">选人聊天栏本地黄色系统通知已发送（HTTP {0}）。</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeFailed">选人聊天栏本地系统通知发送失败：{0}</sys:String>
     <sys:String x:Key="Log_SpellApplied">已为 [{0}] 应用召唤师技能：D={1}、F={2}。</sys:String>
     <sys:String x:Key="Log_SpellFailed">为 [{0}] 应用技能失败（HTTP {1}）。</sys:String>
 

@@ -241,8 +241,11 @@ internal static class Win32Api
     internal static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
     internal const int WH_KEYBOARD_LL = 13;
+    internal const int WH_MOUSE_LL = 14;
     internal const int WM_KEYDOWN = 0x0100;
     internal const int WM_SYSKEYDOWN = 0x0104;
+    internal const int WM_LBUTTONDOWN = 0x0201;
+    internal const int WM_RBUTTONDOWN = 0x0204;
     internal const int WM_IME_CONTROL = 0x0283;
     internal const int IMC_GETCONVERSIONMODE = 0x0001;
     internal const int IMC_SETCONVERSIONMODE = 0x0002;
@@ -253,6 +256,17 @@ internal static class Win32Api
     internal static readonly IntPtr HWND_BROADCAST = new(0xFFFF);
 
     internal delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
+    internal delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct MSLLHOOKSTRUCT
+    {
+        public POINT pt;
+        public uint mouseData;
+        public uint flags;
+        public uint time;
+        public IntPtr dwExtraInfo;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     internal struct KBDLLHOOKSTRUCT
@@ -283,6 +297,9 @@ internal static class Win32Api
 
     [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     internal static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    internal static extern IntPtr SetWindowsHookEx(int idHook, LowLevelMouseProc lpfn, IntPtr hMod, uint dwThreadId);
 
     [DllImport("user32.dll", SetLastError = true)]
     internal static extern bool UnhookWindowsHookEx(IntPtr hhk);

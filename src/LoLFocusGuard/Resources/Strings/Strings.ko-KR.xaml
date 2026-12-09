@@ -120,6 +120,8 @@
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] [{1}] 교환 실패: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_AramCardPicked">[{0}] 후보 카드가 위시리스트와 일치하여 [{1}](#{2}) 자동 선택 및 확정 완료.</sys:String>
     <sys:String x:Key="Log_AramCardPickFailed">[{0}] 후보 카드 [{1}] 자동 선택 실패: HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeSent">챔피언 선택 채팅창 로컬 노란색 알림 전송 완료 (HTTP {0}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeFailed">챔피언 선택 채팅창 로컬 알림 전송 실패: {0}</sys:String>
     <sys:String x:Key="Log_SpellApplied">[{0}] 스펠 적용됨: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">[{0}] 스펠 설정 실패 (HTTP {1}).</sys:String>
 

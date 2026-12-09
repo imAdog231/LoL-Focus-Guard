@@ -120,6 +120,8 @@
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Bench swap for [{1}] failed: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_AramCardPicked">[{0}] Candidate card matched wishlist; auto-selected &amp; locked [{1}] (priority #{2}).</sys:String>
     <sys:String x:Key="Log_AramCardPickFailed">[{0}] Candidate card pick for [{1}] failed: HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeSent">Local Champ Select notice sent (HTTP {0}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeFailed">Local Champ Select notice failed: {0}</sys:String>
     <sys:String x:Key="Log_SpellApplied">Applied spells for [{0}]: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Failed to set spells for [{0}] (HTTP {1}).</sys:String>
 

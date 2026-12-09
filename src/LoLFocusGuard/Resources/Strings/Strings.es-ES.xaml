@@ -120,6 +120,8 @@
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Error al intercambiar por [{1}]: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_AramCardPicked">[{0}] Tarjeta candidata en lista deseada: [{1}] (#{2}) seleccionado y fijado automáticamente.</sys:String>
     <sys:String x:Key="Log_AramCardPickFailed">[{0}] Error al seleccionar tarjeta [{1}]: HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeSent">Aviso local amarillo enviado al chat de selección (HTTP {0}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeFailed">Error al enviar aviso local al chat de selección: {0}</sys:String>
     <sys:String x:Key="Log_SpellApplied">Hechizos aplicados para [{0}]: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Error al configurar hechizos para [{0}] (HTTP {1}).</sys:String>
 

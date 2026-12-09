@@ -120,6 +120,8 @@
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Banktausch für [{1}] fehlgeschlagen: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_AramCardPicked">[{0}] Auswahlkarte in Wunschliste gefunden: [{1}] (#{2}) automatisch gewählt &amp; bestätigt.</sys:String>
     <sys:String x:Key="Log_AramCardPickFailed">[{0}] Kartenauswahl für [{1}] fehlgeschlagen: HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeSent">Lokaler gelber Hinweis im Champion-Chat gesendet (HTTP {0}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeFailed">Lokaler Hinweis im Champion-Chat fehlgeschlagen: {0}</sys:String>
     <sys:String x:Key="Log_SpellApplied">Zauber für [{0}] gesetzt: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Zauber für [{0}] fehlgeschlagen (HTTP {1}).</sys:String>
 

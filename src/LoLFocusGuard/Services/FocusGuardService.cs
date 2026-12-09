@@ -15,13 +15,18 @@ public sealed class FocusGuardService : IDisposable
     private readonly Dispatcher _dispatcher;
     private WinEventDelegate? _procDelegate;
     private IntPtr _hookFg = IntPtr.Zero;
+    private LowLevelMouseProc? _mouseHookDelegate;
+    private IntPtr _hookMouse = IntPtr.Zero;
 
     private DispatcherTimer? _inputTimer;
     private DispatcherTimer? _zTimer;
+    private DispatcherTimer? _transitionTimer;
 
     private IntPtr _lastNormalHwnd = IntPtr.Zero;
     private IntPtr _lolHwnd = IntPtr.Zero;
     private bool _userAllowedLol;
+    private uint _userClickGraceUntilTick;
+    private uint _lcuTransitionGuardUntilTick;
     private string _lastFgClass = string.Empty;
     private uint _lastFgTick;
 
@@ -102,6 +107,19 @@ public sealed class FocusGuardService : IDisposable
         };
         _zTimer.Tick += (_, _) => CheckZOrder();
         _zTimer.Start();
+
+        _transitionTimer = new DispatcherTimer(DispatcherPriority.Input, _dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(40)
+        };
+        _transitionTimer.Tick += (_, _) => OnTransitionGuardTick();
+
+        _mouseHookDelegate = new LowLevelMouseProc(MouseHookProc);
+        _hookMouse = SetWindowsHookEx(WH_MOUSE_LL, _mouseHookDelegate, GetModuleHandle(null), 0);
+        if (_hookMouse == IntPtr.Zero)
+        {
+            EmitLog(LogCategory.Warn, LocalizationService.Format("Log_HookFailed", Marshal.GetLastWin32Error()));
+        }
 
         EmitLog(LogCategory.Info, LocalizationService.Get("Log_EngineStarted"));
     }
@@ -194,6 +212,106 @@ public sealed class FocusGuardService : IDisposable
     {
         string name = GetProcessName(hwnd);
         return name.StartsWith("LeagueClientUx", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsLolClientOrGameProcess(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return false;
+        string name = GetProcessName(hwnd);
+        if (name.StartsWith("LeagueClientUx", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("League of Legends", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        return GetWinClass(hwnd) == "RiotWindowClass";
+    }
+
+    private bool IsWithinUserClickGrace(uint now)
+    {
+        return _userClickGraceUntilTick != 0 &&
+               unchecked((int)(_userClickGraceUntilTick - now)) > 0;
+    }
+
+    public void NotifyLcuTransition(string transitionLabel, int guardWindowMs = 1800)
+    {
+        if (_disposed) return;
+
+        _dispatcher.BeginInvoke(() =>
+        {
+            if (_disposed || !IsEnabled) return;
+
+            uint now = unchecked((uint)Environment.TickCount);
+            int clampedMs = Math.Clamp(guardWindowMs, 500, 3000);
+            _lcuTransitionGuardUntilTick = unchecked(now + (uint)clampedMs);
+
+            if (!IsWithinUserClickGrace(now) &&
+                IsPostGameExempt?.Invoke() != true &&
+                IsPopupAllowedNow?.Invoke() != true)
+            {
+                IntPtr fgRoot = GetRootWindow(GetForegroundWindow());
+                if (_lolHwnd != IntPtr.Zero && fgRoot != _lolHwnd)
+                {
+                    _userAllowedLol = false;
+                }
+            }
+
+            if (_transitionTimer != null && !_transitionTimer.IsEnabled)
+            {
+                _transitionTimer.Start();
+            }
+
+            CheckZOrder();
+        });
+    }
+
+    private void OnTransitionGuardTick()
+    {
+        if (_disposed)
+        {
+            _transitionTimer?.Stop();
+            return;
+        }
+
+        uint now = unchecked((uint)Environment.TickCount);
+        if (unchecked((int)(_lcuTransitionGuardUntilTick - now)) <= 0)
+        {
+            _transitionTimer?.Stop();
+            return;
+        }
+
+        CheckZOrder();
+    }
+
+    private IntPtr MouseHookProc(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0 && (wParam == (IntPtr)WM_LBUTTONDOWN || wParam == (IntPtr)WM_RBUTTONDOWN))
+        {
+            try
+            {
+                MSLLHOOKSTRUCT hookStruct = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
+                IntPtr underRoot = GetRootWindow(WindowFromPoint(hookStruct.pt));
+                uint now = unchecked((uint)Environment.TickCount);
+
+                _lastAnyClickTick = now;
+                _lastIntentTick = now;
+                _lastIntentWasTaskbar = IsTaskbarClass(GetWinClass(underRoot));
+                bool clickedLol = IsLolClientOrGameProcess(underRoot);
+                _lastIntentWasLol = clickedLol;
+
+                if (clickedLol)
+                {
+                    _userAllowedLol = true;
+                    _userClickGraceUntilTick = unchecked(now + 1500);
+                    _savedAnchorsAboveLol.Clear();
+                }
+            }
+            catch
+            {
+                // Ignore transient mouse hook inspection errors
+            }
+        }
+
+        return CallNextHookEx(_hookMouse, nCode, wParam, lParam);
     }
 
     private static bool IsPointInWindow(IntPtr hwnd, POINT pt)
@@ -300,8 +418,16 @@ public sealed class FocusGuardService : IDisposable
 
             _lastAnyClickTick = now;
             _lastIntentTick = now;
-            _lastIntentWasLol = IsLolProcess(underRoot);
+            bool clickedLol = IsLolClientOrGameProcess(underRoot);
+            _lastIntentWasLol = clickedLol;
             _lastIntentWasTaskbar = IsTaskbarClass(cls);
+
+            if (clickedLol)
+            {
+                _userAllowedLol = true;
+                _userClickGraceUntilTick = unchecked(now + 1500);
+                _savedAnchorsAboveLol.Clear();
+            }
         }
 
         bool altDown = (GetAsyncKeyState(0x12) & 0x8000) != 0;
@@ -374,7 +500,9 @@ public sealed class FocusGuardService : IDisposable
         if (!IsEnabled) return;
         if (IsPostGameExempt?.Invoke() == true) return;
         if (IsPopupAllowedNow?.Invoke() == true) return;
-        if (_userAllowedLol) return;
+
+        uint now = unchecked((uint)Environment.TickCount);
+        if (_userAllowedLol || IsWithinUserClickGrace(now)) return;
 
         if (_lolHwnd == IntPtr.Zero || !IsWindow(_lolHwnd))
         {
@@ -391,9 +519,10 @@ public sealed class FocusGuardService : IDisposable
         if (((GetAsyncKeyState(0x01) & 0x8000) != 0) || ((GetAsyncKeyState(0x02) & 0x8000) != 0))
         {
             GetCursorPos(out POINT pt);
-            if (IsLolProcess(GetRootWindow(WindowFromPoint(pt))))
+            if (IsLolClientOrGameProcess(GetRootWindow(WindowFromPoint(pt))))
             {
                 _userAllowedLol = true;
+                _userClickGraceUntilTick = unchecked(now + 1500);
                 _savedAnchorsAboveLol.Clear();
                 return;
             }
@@ -408,7 +537,6 @@ public sealed class FocusGuardService : IDisposable
         {
             bool restoreFocus = GetRootWindow(GetForegroundWindow()) == _lolHwnd;
             bool pushed = PushLolToOriginalLayer(_lolHwnd, restoreFocus, out IntPtr usedAnchor, out int err);
-            uint now = unchecked((uint)Environment.TickCount);
             if (unchecked(now - _lastZLogTick) >= 2000)
             {
                 _lastZLogTick = now;
@@ -494,11 +622,11 @@ public sealed class FocusGuardService : IDisposable
             GetCursorPos(out POINT pt);
             IntPtr underRoot = GetRootWindow(WindowFromPoint(pt));
             string cursorCls = GetWinClass(underRoot);
-            bool cursorOnLol = IsLolProcess(underRoot);
+            bool cursorOnLol = IsLolClientOrGameProcess(underRoot);
             bool cursorOnTaskbar = IsTaskbarClass(cursorCls);
 
             bool recentClick = unchecked(now - _lastIntentTick) < 500;
-            bool fromLolClick = (clickNow && cursorOnLol) || (recentClick && _lastIntentWasLol);
+            bool fromLolClick = IsWithinUserClickGrace(now) || (clickNow && cursorOnLol) || (recentClick && _lastIntentWasLol);
             bool fromTaskbar = (clickNow && cursorOnTaskbar) || (recentClick && _lastIntentWasTaskbar);
             bool fromKeyboard = (IsSwitcherClass(_lastFgClass) && unchecked(now - _lastFgTick) < 800) ||
                                 unchecked(now - _lastSwitchKeyTick) < 800;
@@ -570,6 +698,7 @@ public sealed class FocusGuardService : IDisposable
 
         _inputTimer?.Stop();
         _zTimer?.Stop();
+        _transitionTimer?.Stop();
 
         if (_hookFg != IntPtr.Zero)
         {
@@ -577,6 +706,13 @@ public sealed class FocusGuardService : IDisposable
             _hookFg = IntPtr.Zero;
         }
 
+        if (_hookMouse != IntPtr.Zero)
+        {
+            UnhookWindowsHookEx(_hookMouse);
+            _hookMouse = IntPtr.Zero;
+        }
+
         _procDelegate = null;
+        _mouseHookDelegate = null;
     }
 }

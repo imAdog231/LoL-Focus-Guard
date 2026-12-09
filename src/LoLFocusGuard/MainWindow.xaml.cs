@@ -359,6 +359,13 @@ public partial class MainWindow : Window
         };
         _focusGuard.LogEmitted += OnLogReceived;
         _focusGuard.LolClientStatusChanged += OnLolClientStatusChanged;
+        _champSelectService.SubPhaseChanged += subPhase =>
+        {
+            if (subPhase != ChampSelectSubPhase.Unknown)
+            {
+                _focusGuard.NotifyLcuTransition($"ChampSelect:{subPhase}", 1800);
+            }
+        };
 
         _postGameCountdownTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
         {
@@ -1573,10 +1580,22 @@ public partial class MainWindow : Window
 
     private void OnLcuConnectionChanged(bool connected, int port, string phase)
     {
+        bool phaseChanged = !string.Equals(_lcuPhase, phase, StringComparison.OrdinalIgnoreCase);
         _lcuConnected = connected;
         _lcuPort = port;
         _lcuPhase = phase;
         Dispatcher.BeginInvoke(RefreshConnectionStatusTexts);
+
+        if (connected && phaseChanged &&
+            (phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ||
+             phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase) ||
+             phase.Equals("InProgress", StringComparison.OrdinalIgnoreCase) ||
+             phase.Equals("GameStart", StringComparison.OrdinalIgnoreCase) ||
+             phase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
+             phase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase)))
+        {
+            _focusGuard?.NotifyLcuTransition(phase, 1800);
+        }
     }
 
     private void RefreshConnectionStatusTexts()

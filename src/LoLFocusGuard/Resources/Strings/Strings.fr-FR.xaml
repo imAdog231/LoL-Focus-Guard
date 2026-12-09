@@ -120,6 +120,8 @@
     <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Échec de l'échange pour [{1}] : HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_AramCardPicked">[{0}] Carte candidate dans la liste : [{1}] (#{2}) sélectionné et verrouillé automatiquement.</sys:String>
     <sys:String x:Key="Log_AramCardPickFailed">[{0}] Échec de sélection de la carte [{1}] : HTTP {2} ({3}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeSent">Notification jaune locale envoyée dans le chat de sélection (HTTP {0}).</sys:String>
+    <sys:String x:Key="Log_LocalChatNoticeFailed">Échec de notification locale dans le chat de sélection : {0}</sys:String>
     <sys:String x:Key="Log_SpellApplied">Sorts appliqués pour [{0}] : D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Échec des sorts pour [{0}] (HTTP {1}).</sys:String>
 
