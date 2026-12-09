@@ -21,6 +21,8 @@
     <sys:String x:Key="Str_ThemeNoxus">ノクサス (Noxus)</sys:String>
     <sys:String x:Key="Str_ThemeFreljord">極地 (Freljord)</sys:String>
     <sys:String x:Key="Str_ThemeIonia">アイオニア (Ionia)</sys:String>
+    <sys:String x:Key="Str_ThemeNailoong">ナイロン (Nailoong)</sys:String>
+    <sys:String x:Key="Str_ThemeNiloong">ニロン (Ni-loong)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">ナビゲーション</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">フォーカスと待機</sys:String>
@@ -266,7 +268,7 @@
     <sys:String x:Key="Str_TransferCountChampions">{0} 体</sys:String>
     <sys:String x:Key="Str_TransferCountRules">{0} 件</sys:String>
     <sys:String x:Key="Str_TransferNotIncluded">ファイルに未収録</sys:String>
-    <sys:String x:Key="Str_TransferConflictLabel">リスト競合時の処理（ARAM リスト／スペル／クイックチャット）</sys:String>
+    <sys:String x:Key="Str_TransferConflictLabel">リスト競合時の処理（ARAM リスト／スペル／クイックチャット／ブラックリスト）</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwrite">既存リストを上書き</sys:String>
     <sys:String x:Key="Str_TransferConflictMerge">マージ追加（重複をスキップ）</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwriteShort">上書き</sys:String>
@@ -499,7 +501,7 @@
     <sys:String x:Key="Log_AutoReportSuccess">試合後に [{0}] を自動通報しました。</sys:String>
     <sys:String x:Key="Log_AutoReportFailed">[{0}] の自動通報に失敗しました（HTTP {1}）。</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">ピック画面自動チャット</sys:String>
-    <sys:String x:Key="Str_MatrixFeatHonorReport">試合後自動称賛・通報</sys:String>
+    <sys:String x:Key="Str_MatrixFeatHonorReport">試合後自動称賛・通報・ブラックリスト</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">テストチャンネル初期設定：ゲーム中に F10 を押すと「?」無限連投を開始し、もう一度押すと停止します（300ms 間隔）。</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">クイックチャット：連投中 [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">フォールバック方針：</sys:String>
@@ -596,4 +598,31 @@
     <sys:String x:Key="Str_ReportCatRandom">ランダム</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdTitle">簡体字 ID を自動通報</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdDesc">プレイヤー名に明確な簡体字が含まれる場合、選択されたチーム条件（自分を除く）に従って試合後に自動通報します。</sys:String>
+    <sys:String x:Key="Str_BlacklistTitle">ブラックリスト（試合後自動通報リスト）</sys:String>
+    <sys:String x:Key="Str_BlacklistDesc">プレイヤーを通報理由とメモ付きで登録し、再会時に自動で通報を送信します。</sys:String>
+    <sys:String x:Key="Str_BlacklistMatchPlayersLabel">現在／直近の試合 10 プレイヤー（クリックで選択）</sys:String>
+    <sys:String x:Key="Str_BlacklistRefreshPlayersBtn">プレイヤー更新</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdLabel">Riot ID / プレイヤー名</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdHint">Name#TAG を入力するか上のリストから選択</sys:String>
+    <sys:String x:Key="Str_BlacklistNoteLabel">メモ / 補足</sys:String>
+    <sys:String x:Key="Str_BlacklistAddBtn">追加 / 更新</sys:String>
+    <sys:String x:Key="Str_BlacklistListLabel">ブラックリスト</sys:String>
+    <sys:String x:Key="Str_BlacklistListCount">ブラックリスト（計 {0} 件）</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamAlly">味方</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamEnemy">敵</sys:String>
+    <sys:String x:Key="Str_BlacklistSelfTag">自分</sys:String>
+    <sys:String x:Key="Log_BlacklistAdded">[{0}] をブラックリストに追加しました。</sys:String>
+    <sys:String x:Key="Log_BlacklistUpdated">ブラックリスト [{0}] を更新しました。</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">その他の機能（トイレ休憩）</sys:String>
+    <sys:String x:Key="Str_TransferModOtherDesc">トイレ休憩の有効化、再接続カウントダウン秒数、グローバルホットキー設定。</sys:String>
+    <sys:String x:Key="Str_TransferBlacklistCount">{0} 件</sys:String>
+    <sys:String x:Key="Str_TransferModHonorReportDesc">試合後の自動高評価設定、自動通報ルール（チーム／チャンピオン／簡体字ID）とブラックリスト。</sys:String>
+    <sys:String x:Key="Str_TransferModAutoHonorDesc">試合後の自動高評価戦略と優先対象チームメイトの設定。</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoReport">試合後自動通報ルール</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeTitle">設定変更後に即座に自動適用</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeDesc">オンにすると、チャンピオン選択やスペル等の設定変更時に自動保存して即座に適用します。オフの場合は右上の「保存して適用」を手動でクリックしてください。</sys:String>
+    <sys:String x:Key="Log_ChampSettingsAutoApplied">設定の変更を検出し、自動保存して即座に適用しました。</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBathroomBreak">トイレ休憩（自動離席＆タイマー再接続）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoReportSimpId">簡体字 ID を自動通報</sys:String>
+    <sys:String x:Key="Str_MatrixFeatNiloongTheme">ニロン (Ni-loong) ダークテーマ</sys:String>
 </ResourceDictionary>

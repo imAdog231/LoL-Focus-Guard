@@ -19,6 +19,8 @@ public static class ThemeService
     public const string Noxus = "Noxus";
     public const string Freljord = "Freljord";
     public const string Ionia = "Ionia";
+    public const string Nailoong = "Nailoong";
+    public const string Niloong = "Niloong";
 
     public static string CurrentTheme { get; private set; } = Dark;
 
@@ -55,13 +57,46 @@ public static class ThemeService
         {
             return Ionia;
         }
+        if (name.Equals(Nailoong, StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("奶龍", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("奶龙", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("奶龍（Nailoong）", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("奶龙（Nailoong）", StringComparison.OrdinalIgnoreCase))
+        {
+            return Nailoong;
+        }
+        if (name.Equals(Niloong, StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("Ni-loong", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("尼龍", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("尼龙", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("尼龍（Ni-loong）", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("尼龍 (Ni-loong)", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("尼龙（Ni-loong）", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("尼龙 (Ni-loong)", StringComparison.OrdinalIgnoreCase))
+        {
+            return Niloong;
+        }
 
         return Dark;
     }
 
-    public static void ApplyTheme(string? themeName)
+    public static bool IsThemeAllowedForCurrentChannel(string? themeName)
     {
         string normalized = NormalizeTheme(themeName);
+        if (normalized == Niloong)
+            return FeatureFlags.IsEnabled(FeatureFlagKeys.NiloongTheme);
+        return true;
+    }
+
+    public static string ResolveThemeForCurrentChannel(string? name)
+    {
+        string normalized = NormalizeTheme(name);
+        return IsThemeAllowedForCurrentChannel(normalized) ? normalized : Dark;
+    }
+
+    public static void ApplyTheme(string? themeName)
+    {
+        string normalized = ResolveThemeForCurrentChannel(themeName);
         CurrentTheme = normalized;
 
         Application? app = Application.Current;
@@ -101,7 +136,7 @@ public static class ThemeService
 
         try
         {
-            bool isLightTheme = CurrentTheme == Light;
+            bool isLightTheme = CurrentTheme == Light || CurrentTheme == Nailoong;
             int darkTitleBar = isLightTheme ? 0 : 1;
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkTitleBar, sizeof(int));
 
@@ -174,6 +209,8 @@ public static class ThemeService
                         Noxus => Color.FromRgb(18, 12, 13),
                         Freljord => Color.FromRgb(9, 21, 34),
                         Ionia => Color.FromRgb(20, 16, 36),
+                        Nailoong => Color.FromRgb(255, 248, 231),
+                        Niloong => Color.FromRgb(23, 21, 18),
                         _ => Color.FromRgb(15, 20, 25)
                     };
                     source.CompositionTarget.BackgroundColor = bgColor;

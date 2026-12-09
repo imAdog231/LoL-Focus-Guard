@@ -50,27 +50,19 @@ if ([string]::IsNullOrWhiteSpace($DotnetPath)) {
 
 if ($EnabledFeatures.Count -eq 0) {
     if ($Channel -eq "dev") {
-        $EnabledFeatures = @("beta.early-access", "beta.random-quote-pool", "beta.lobby-multi-search", "beta.zhuyin-toggle", "beta.quickchat-auto-simplified", "dev.sandbox", "dev.channel-matrix", "dev.auto-transfer-owner")
+        $EnabledFeatures = @("beta.postgame-honor-report", "beta.lobby-multi-search", "beta.zhuyin-toggle", "beta.quickchat-auto-simplified", "core.bathroom-break", "beta.early-access", "beta.random-quote-pool", "beta.champselect-auto-chat", "beta.autoreport-simplified-id", "beta.niloong-theme", "dev.channel-matrix", "dev.sandbox", "dev.auto-transfer-owner")
     } else {
-        $EnabledFeatures = @("beta.early-access", "beta.random-quote-pool", "beta.lobby-multi-search", "beta.zhuyin-toggle", "beta.quickchat-auto-simplified")
+        $EnabledFeatures = @("beta.postgame-honor-report", "beta.lobby-multi-search", "beta.zhuyin-toggle", "beta.quickchat-auto-simplified", "core.bathroom-break", "beta.early-access", "beta.random-quote-pool", "beta.champselect-auto-chat", "beta.autoreport-simplified-id", "beta.niloong-theme", "dev.channel-matrix")
     }
 }
 
 if ($ChannelHighlights.Count -eq 0) {
-    if ($Channel -eq "dev") {
-        $ChannelHighlights = @(
-            "Channel Feature Matrix panel in System Settings (Dev only)",
-            "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
-            "Quick Chat Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
-            "Pure-C# UAC-free Zip auto-update"
-        )
-    } else {
-        $ChannelHighlights = @(
-            "Microsoft Bopomofo Trad/Simp one-key toggle & Quick Chat auto-Simplified (zh-TW/zh-CN UI)",
-            "Quick Chat Random Quote Pool & OP.GG/U.GG Lobby Multi-Search",
-            "Pure-C# UAC-free Zip auto-update"
-        )
-    }
+    $ChannelHighlights = @(
+        "Post-Game Auto-Report & Persistent Blacklist now available across all channels",
+        "New Nailoong theme (all channels) & Ni-loong eye-care dark theme (Beta/Dev)",
+        "Standalone Auto-Report Simplified Chinese IDs card (Beta/Dev) & Auto-Apply System Settings toggle",
+        "Unified Profile Export/Import with Blacklist, Bathroom Break, and aligned module tree"
+    )
 }
 
 if ([string]::IsNullOrWhiteSpace($ManifestUrl)) {

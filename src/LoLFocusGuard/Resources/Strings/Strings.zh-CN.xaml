@@ -21,6 +21,8 @@
     <sys:String x:Key="Str_ThemeNoxus">诺克萨斯（Noxus）</sys:String>
     <sys:String x:Key="Str_ThemeFreljord">极地（Freljord）</sys:String>
     <sys:String x:Key="Str_ThemeIonia">艾欧尼亚（Ionia）</sys:String>
+    <sys:String x:Key="Str_ThemeNailoong">奶龙（Nailoong）</sys:String>
+    <sys:String x:Key="Str_ThemeNiloong">尼龙 (Ni-loong)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">功能导航</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">防抢焦点与匹配</sys:String>
@@ -266,7 +268,7 @@
     <sys:String x:Key="Str_TransferCountChampions">{0} 位英雄</sys:String>
     <sys:String x:Key="Str_TransferCountRules">{0} 条规则</sys:String>
     <sys:String x:Key="Str_TransferNotIncluded">文件未包含此项目</sys:String>
-    <sys:String x:Key="Str_TransferConflictLabel">清单冲突处理方式（大乱斗清单／召唤师技能／快捷喊话）</sys:String>
+    <sys:String x:Key="Str_TransferConflictLabel">清单冲突处理方式（大乱斗清单／召唤师技能／快捷喊话／小黑屋）</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwrite">覆盖现有清单</sys:String>
     <sys:String x:Key="Str_TransferConflictMerge">合并新增（自动跳过重复项）</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwriteShort">覆盖</sys:String>
@@ -499,7 +501,7 @@
     <sys:String x:Key="Log_AutoReportSuccess">已在结算自动举报 [{0}]。</sys:String>
     <sys:String x:Key="Log_AutoReportFailed">自动举报 [{0}] 失败（HTTP {1}）。</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">选人阶段自动喊话</sys:String>
-    <sys:String x:Key="Str_MatrixFeatHonorReport">结算自动点赞与自动举报</sys:String>
+    <sys:String x:Key="Str_MatrixFeatHonorReport">结算自动点赞、自动举报与小黑屋</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">测试通道默认连发：开启主开关后，在游戏内按下 F10 即可一键切换“无限连发 ?”，再按一下 F10 立即暂停（间隔 300ms）。</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">快捷喊话：连发中 [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">备选转交策略：</sys:String>
@@ -596,4 +598,31 @@
     <sys:String x:Key="Str_ReportCatRandom">随机</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdTitle">遇到简体 ID 自动举报</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdDesc">检测到玩家 Riot ID 或召唤师名称包含明确简体字符时，按勾选阵营（排除自己）在结算自动提交举报。</sys:String>
+    <sys:String x:Key="Str_BlacklistTitle">小黑屋（永久标记与结算自动举报）</sys:String>
+    <sys:String x:Key="Str_BlacklistDesc">将曾遇过的玩家加入小黑屋并记录独立举报原因与备注；未来结算再次遇到时自动按该笔设定提交举报。</sys:String>
+    <sys:String x:Key="Str_BlacklistMatchPlayersLabel">本场／最近一局 10 位玩家（点击快速带入）</sys:String>
+    <sys:String x:Key="Str_BlacklistRefreshPlayersBtn">重新获取玩家</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdLabel">玩家 Riot ID / 名称</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdHint">输入 Name#TAG 或点击上方玩家列表自动带入</sys:String>
+    <sys:String x:Key="Str_BlacklistNoteLabel">备注 / 补充说明</sys:String>
+    <sys:String x:Key="Str_BlacklistAddBtn">加入 / 更新</sys:String>
+    <sys:String x:Key="Str_BlacklistListLabel">小黑屋清单</sys:String>
+    <sys:String x:Key="Str_BlacklistListCount">小黑屋清单（共 {0} 笔）</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamAlly">我方</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamEnemy">敌方</sys:String>
+    <sys:String x:Key="Str_BlacklistSelfTag">自己</sys:String>
+    <sys:String x:Key="Log_BlacklistAdded">已将 [{0}] 加入小黑屋。</sys:String>
+    <sys:String x:Key="Log_BlacklistUpdated">已更新小黑屋成员 [{0}] 的原因与备注。</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">其他功能（厕所环节）</sys:String>
+    <sys:String x:Key="Str_TransferModOtherDesc">厕所环节开关、重连倒计时秒数与全局快捷键绑定。</sys:String>
+    <sys:String x:Key="Str_TransferBlacklistCount">共 {0} 笔</sys:String>
+    <sys:String x:Key="Str_TransferModHonorReportDesc">结算自动点赞设置、自动举报规则（阵营／指定英雄／简体 ID）与小黑屋清单。</sys:String>
+    <sys:String x:Key="Str_TransferModAutoHonorDesc">结算自动点赞策略与优先指定队友设置。</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoReport">结算自动举报规则</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeTitle">变更设置后直接立即应用</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeDesc">开启后，修改任何抢角、技能或自动设置时将自动保存并立即应用；关闭时需手动点击右上角「保存并立即应用」。</sys:String>
+    <sys:String x:Key="Log_ChampSettingsAutoApplied">检测到设置变更，已自动保存并立即应用。</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBathroomBreak">厕所环节（自动暂离并定时重连）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoReportSimpId">遇到简体 ID 自动举报</sys:String>
+    <sys:String x:Key="Str_MatrixFeatNiloongTheme">尼龙 (Ni-loong) 护眼暗色主题</sys:String>
 </ResourceDictionary>

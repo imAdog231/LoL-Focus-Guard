@@ -47,6 +47,7 @@ public sealed class LcuService : IDisposable
     private string _lastAutoTransferDiagKey = string.Empty;
     private long _honoredGameId;
     private long _reportedGameId;
+    private List<MatchPlayerCandidate> _lastMatchPlayers = new();
     private readonly Random _rng = new();
     private bool _disposed;
 
@@ -82,6 +83,7 @@ public sealed class LcuService : IDisposable
     public bool AutoReportSimplifiedIdEnabled { get; set; }
     public string AutoReportSimplifiedIdCategory { get; set; } = "RANDOM";
     public string AutoReportSimplifiedIdComment { get; set; } = "中國人";
+    public List<BlacklistEntry> AutoReportBlacklist { get; set; } = new();
     public bool AutoReportSingleMatchOnly { get; set; } = true;
     public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
     public string AutoReportComment { get; set; } = string.Empty;
@@ -482,9 +484,12 @@ public sealed class LcuService : IDisposable
                 await TryAutoHonorAsync(client, ct);
             }
 
-            if (AutoReportEnabled &&
-                (!string.IsNullOrWhiteSpace(AutoReportTargetNames) || AutoReportChampionIds.Count > 0 || AutoReportAllEnemies || AutoReportSimplifiedIdEnabled) &&
-                FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+            bool autoReportActive = AutoReportEnabled &&
+                                    (!string.IsNullOrWhiteSpace(AutoReportTargetNames) || AutoReportChampionIds.Count > 0 || AutoReportAllEnemies || AutoReportBlacklist.Count > 0) &&
+                                    FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+            bool simplifiedIdActive = AutoReportSimplifiedIdEnabled &&
+                                      FeatureFlags.IsEnabled(FeatureFlagKeys.AutoReportSimplifiedId);
+            if (autoReportActive || simplifiedIdActive)
             {
                 await TryAutoReportAsync(client, ct);
             }
@@ -1100,6 +1105,247 @@ public sealed class LcuService : IDisposable
         return result;
     }
 
+    public sealed record MatchPlayerCandidate(
+        string RiotId,
+        string Puuid,
+        string DisplayName,
+        int ChampionId,
+        string ChampionName,
+        bool IsAlly,
+        bool IsLocal);
+
+    public static string NormalizeRiotIdKey(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        string trimmed = raw.Trim();
+        int hashIdx = trimmed.IndexOf('#');
+        if (hashIdx > 0)
+        {
+            string left = trimmed[..hashIdx].Trim();
+            string right = trimmed[(hashIdx + 1)..].Trim();
+            return $"{left}#{right}".ToLowerInvariant();
+        }
+        return trimmed.ToLowerInvariant();
+    }
+
+    private BlacklistEntry? FindBlacklistMatch(string puuid, string riotId, string gameName, string summonerName, string display)
+    {
+        if (AutoReportBlacklist == null || AutoReportBlacklist.Count == 0)
+            return null;
+
+        if (!string.IsNullOrWhiteSpace(puuid))
+        {
+            foreach (BlacklistEntry entry in AutoReportBlacklist)
+            {
+                if (!string.IsNullOrWhiteSpace(entry.Puuid) &&
+                    entry.Puuid.Trim().Equals(puuid.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    return entry;
+                }
+            }
+        }
+
+        string normRiot = NormalizeRiotIdKey(riotId);
+        string normGame = NormalizeRiotIdKey(gameName);
+        string normSum = NormalizeRiotIdKey(summonerName);
+        string normDisp = NormalizeRiotIdKey(display);
+
+        foreach (BlacklistEntry entry in AutoReportBlacklist)
+        {
+            string entryRiot = NormalizeRiotIdKey(entry.RiotId);
+            if (!string.IsNullOrEmpty(entryRiot) &&
+                (entryRiot == normRiot || entryRiot == normGame || entryRiot == normSum || entryRiot == normDisp))
+            {
+                return entry;
+            }
+
+            string entryDisp = NormalizeRiotIdKey(entry.DisplayName);
+            if (!string.IsNullOrEmpty(entryDisp) &&
+                (entryDisp == normRiot || entryDisp == normDisp || entryDisp == normSum))
+            {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    public async Task<List<MatchPlayerCandidate>> FetchMatchPlayersForBlacklistAsync(CancellationToken ct = default)
+    {
+        HttpClient? client = _httpClient;
+        if (client == null)
+            return _lastMatchPlayers.ToList();
+
+        // 1. Try EOG stats block first (most recent / current post-game match)
+        try
+        {
+            using HttpResponseMessage eogResp = await client.GetAsync("/lol-end-of-game/v1/eog-stats-block", ct);
+            if (eogResp.IsSuccessStatusCode)
+            {
+                string json = await eogResp.Content.ReadAsStringAsync(ct);
+                using JsonDocument doc = JsonDocument.Parse(json);
+                List<MatchPlayerCandidate> parsed = ParsePlayersFromEogRoot(doc.RootElement);
+                if (parsed.Count > 0)
+                {
+                    _lastMatchPlayers = parsed;
+                    return parsed;
+                }
+            }
+        }
+        catch
+        {
+            // Fall through to live session
+        }
+
+        // 2. Try live gameflow session (InProgress / ChampSelect)
+        try
+        {
+            using HttpResponseMessage sessResp = await client.GetAsync("/lol-gameflow/v1/session", ct);
+            if (sessResp.IsSuccessStatusCode)
+            {
+                string json = await sessResp.Content.ReadAsStringAsync(ct);
+                using JsonDocument doc = JsonDocument.Parse(json);
+                JsonElement root = doc.RootElement;
+                if (root.TryGetProperty("gameData", out JsonElement gdEl) && gdEl.ValueKind == JsonValueKind.Object)
+                {
+                    var list = new List<MatchPlayerCandidate>();
+                    long localSid = await FetchLocalSummonerIdAsync(client, ct);
+                    ExtractSessionTeam(gdEl, "teamOne", true, localSid, list);
+                    ExtractSessionTeam(gdEl, "teamTwo", false, localSid, list);
+                    if (list.Count > 0)
+                    {
+                        _lastMatchPlayers = list;
+                        return list;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to cached match players
+        }
+
+        return _lastMatchPlayers.ToList();
+    }
+
+    private async Task<long> FetchLocalSummonerIdAsync(HttpClient client, CancellationToken ct)
+    {
+        try
+        {
+            using HttpResponseMessage resp = await client.GetAsync("/lol-summoner/v1/current-summoner", ct);
+            if (!resp.IsSuccessStatusCode) return 0;
+            string json = await resp.Content.ReadAsStringAsync(ct);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            return doc.RootElement.TryGetProperty("summonerId", out JsonElement sEl) && sEl.TryGetInt64(out long sid) ? sid : 0;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private void ExtractSessionTeam(JsonElement gdEl, string propName, bool isAllyDefault, long localSid, List<MatchPlayerCandidate> output)
+    {
+        if (!gdEl.TryGetProperty(propName, out JsonElement teamEl) || teamEl.ValueKind != JsonValueKind.Array)
+            return;
+
+        foreach (JsonElement p in teamEl.EnumerateArray())
+        {
+            long sid = p.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sv) ? sv : 0;
+            string puuid = p.TryGetProperty("puuid", out JsonElement pEl) ? pEl.GetString() ?? string.Empty : string.Empty;
+            int champId = p.TryGetProperty("championId", out JsonElement cEl) && cEl.TryGetInt32(out int cv) ? cv : 0;
+            string gName = p.TryGetProperty("gameName", out JsonElement gnEl) ? gnEl.GetString() ?? string.Empty : string.Empty;
+            if (string.IsNullOrWhiteSpace(gName))
+                gName = p.TryGetProperty("riotIdGameName", out JsonElement rgnEl) ? rgnEl.GetString() ?? string.Empty : string.Empty;
+            string tLine = p.TryGetProperty("tagLine", out JsonElement tlEl) ? tlEl.GetString() ?? string.Empty : string.Empty;
+            if (string.IsNullOrWhiteSpace(tLine))
+                tLine = p.TryGetProperty("riotIdTagLine", out JsonElement rtlEl) ? rtlEl.GetString() ?? string.Empty : string.Empty;
+            string sName = p.TryGetProperty("summonerName", out JsonElement snEl) ? snEl.GetString() ?? string.Empty : string.Empty;
+            string riotId = !string.IsNullOrWhiteSpace(gName) && !string.IsNullOrWhiteSpace(tLine) ? $"{gName}#{tLine}" : gName;
+            string display = !string.IsNullOrWhiteSpace(riotId) ? riotId : sName;
+            if (string.IsNullOrWhiteSpace(display) && champId <= 0) continue;
+
+            output.Add(new MatchPlayerCandidate(
+                RiotId: !string.IsNullOrWhiteSpace(riotId) ? riotId : display,
+                Puuid: puuid,
+                DisplayName: display,
+                ChampionId: champId,
+                ChampionName: champId > 0 ? _gameDataService.GetChampionName(champId) : "-",
+                IsAlly: isAllyDefault,
+                IsLocal: localSid > 0 && sid == localSid));
+        }
+    }
+
+    private List<MatchPlayerCandidate> ParsePlayersFromEogRoot(JsonElement root)
+    {
+        var list = new List<MatchPlayerCandidate>();
+        long localSummonerId = root.TryGetProperty("localPlayer", out JsonElement lpEl) &&
+                               lpEl.TryGetProperty("summonerId", out JsonElement lsidEl) &&
+                               lsidEl.TryGetInt64(out long lsid)
+            ? lsid
+            : 0;
+        int localTeamId = lpEl.ValueKind == JsonValueKind.Object &&
+                          lpEl.TryGetProperty("teamId", out JsonElement ltidEl) &&
+                          ltidEl.TryGetInt32(out int ltid)
+            ? ltid
+            : 0;
+
+        if (!root.TryGetProperty("teams", out JsonElement teamsEl) || teamsEl.ValueKind != JsonValueKind.Array)
+            return list;
+
+        if (localTeamId <= 0 && localSummonerId > 0)
+        {
+            foreach (JsonElement team in teamsEl.EnumerateArray())
+            {
+                int tid = team.TryGetProperty("teamId", out JsonElement tEl) && tEl.TryGetInt32(out int tv) ? tv : 0;
+                if (team.TryGetProperty("players", out JsonElement playersEl) && playersEl.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (JsonElement p in playersEl.EnumerateArray())
+                    {
+                        long sid = p.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sVal) ? sVal : 0;
+                        if (sid == localSummonerId && tid > 0)
+                        {
+                            localTeamId = tid;
+                            break;
+                        }
+                    }
+                }
+                if (localTeamId > 0) break;
+            }
+        }
+
+        foreach (JsonElement team in teamsEl.EnumerateArray())
+        {
+            int teamId = team.TryGetProperty("teamId", out JsonElement tidEl) && tidEl.TryGetInt32(out int tv) ? tv : 0;
+            bool isAlly = localTeamId > 0 && teamId == localTeamId;
+            if (!team.TryGetProperty("players", out JsonElement playersEl) || playersEl.ValueKind != JsonValueKind.Array)
+                continue;
+
+            foreach (JsonElement p in playersEl.EnumerateArray())
+            {
+                long sid = p.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sVal) ? sVal : 0;
+                int champId = p.TryGetProperty("championId", out JsonElement cEl) && cEl.TryGetInt32(out int cv) ? cv : 0;
+                string puuid = p.TryGetProperty("puuid", out JsonElement puuidEl) ? puuidEl.GetString() ?? string.Empty : string.Empty;
+                string sName = p.TryGetProperty("summonerName", out JsonElement snEl) ? snEl.GetString() ?? string.Empty : string.Empty;
+                string gameName = p.TryGetProperty("riotIdGameName", out JsonElement gnEl) ? gnEl.GetString() ?? string.Empty : string.Empty;
+                string tagLine = p.TryGetProperty("riotIdTagLine", out JsonElement tlEl) ? tlEl.GetString() ?? string.Empty : string.Empty;
+                string riotId = !string.IsNullOrEmpty(gameName) && !string.IsNullOrEmpty(tagLine) ? $"{gameName}#{tagLine}" : gameName;
+                string display = !string.IsNullOrEmpty(riotId) ? riotId : sName;
+
+                list.Add(new MatchPlayerCandidate(
+                    RiotId: !string.IsNullOrEmpty(riotId) ? riotId : display,
+                    Puuid: puuid,
+                    DisplayName: display,
+                    ChampionId: champId,
+                    ChampionName: champId > 0 ? _gameDataService.GetChampionName(champId) : "-",
+                    IsAlly: isAlly,
+                    IsLocal: localSummonerId > 0 && sid == localSummonerId));
+            }
+        }
+
+        return list;
+    }
+
     private string ResolveReportCategory(string? rawCategory)
     {
         string cat = string.IsNullOrWhiteSpace(rawCategory) ? "NEGATIVE_ATTITUDE" : rawCategory.Trim();
@@ -1114,12 +1360,16 @@ public sealed class LcuService : IDisposable
     {
         try
         {
-            string[] targets = ParseNameList(AutoReportTargetNames);
-            List<int> champTargets = AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList() ?? new List<int>();
-            bool reportAllEnemies = AutoReportAllEnemies;
-            bool reportSimplifiedId = AutoReportSimplifiedIdEnabled;
+            bool autoReportActive = AutoReportEnabled && FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+            string[] targets = autoReportActive ? ParseNameList(AutoReportTargetNames) : Array.Empty<string>();
+            List<int> champTargets = autoReportActive
+                ? (AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList() ?? new List<int>())
+                : new List<int>();
+            bool reportAllEnemies = autoReportActive && AutoReportAllEnemies;
+            bool reportSimplifiedId = AutoReportSimplifiedIdEnabled && FeatureFlags.IsEnabled(FeatureFlagKeys.AutoReportSimplifiedId);
+            bool hasBlacklist = autoReportActive && AutoReportBlacklist != null && AutoReportBlacklist.Count > 0;
 
-            if (targets.Length == 0 && champTargets.Count == 0 && !reportAllEnemies && !reportSimplifiedId)
+            if (targets.Length == 0 && champTargets.Count == 0 && !reportAllEnemies && !reportSimplifiedId && !hasBlacklist)
                 return;
 
             using HttpResponseMessage eogResp = await client.GetAsync("/lol-end-of-game/v1/eog-stats-block", ct);
@@ -1132,7 +1382,13 @@ public sealed class LcuService : IDisposable
             long gameId = root.TryGetProperty("gameId", out JsonElement gidEl) && gidEl.TryGetInt64(out long gid) ? gid : 0;
             if (gameId <= 0 || gameId == _reportedGameId) return;
 
-            if (!AutoReportIncludeAllies && !AutoReportIncludeEnemies)
+            List<MatchPlayerCandidate> eogPlayers = ParsePlayersFromEogRoot(root);
+            if (eogPlayers.Count > 0)
+            {
+                _lastMatchPlayers = eogPlayers;
+            }
+
+            if (!AutoReportIncludeAllies && !AutoReportIncludeEnemies && !hasBlacklist)
             {
                 _reportedGameId = gameId;
                 EmitLog(LogCategory.Info, LocalizationService.Get("Log_AutoReportSkippedNoTeamSelected"));
@@ -1182,11 +1438,10 @@ public sealed class LcuService : IDisposable
                 int teamId = team.TryGetProperty("teamId", out JsonElement tidEl) && tidEl.TryGetInt32(out int tv) ? tv : 0;
                 bool isAllyTeam = localTeamId > 0 && teamId > 0 && teamId == localTeamId;
                 bool isEnemyTeam = localTeamId > 0 && teamId > 0 && teamId != localTeamId;
-                if (localTeamId > 0 && teamId > 0)
-                {
-                    bool teamAllowed = (isAllyTeam && AutoReportIncludeAllies) || (isEnemyTeam && AutoReportIncludeEnemies);
-                    if (!teamAllowed) continue;
-                }
+                bool teamAllowed = localTeamId <= 0 || teamId <= 0 ||
+                                   (isAllyTeam && AutoReportIncludeAllies) ||
+                                   (isEnemyTeam && AutoReportIncludeEnemies);
+                if (!teamAllowed && !hasBlacklist) continue;
 
                 if (!team.TryGetProperty("players", out JsonElement playersEl) || playersEl.ValueKind != JsonValueKind.Array)
                     continue;
@@ -1204,26 +1459,41 @@ public sealed class LcuService : IDisposable
                     string riotId = !string.IsNullOrEmpty(gameName) && !string.IsNullOrEmpty(tagLine) ? $"{gameName}#{tagLine}" : gameName;
                     string display = !string.IsNullOrEmpty(riotId) ? riotId : sName;
 
-                    bool matchedName = targets.Length > 0 && Array.Exists(targets, t =>
+                    BlacklistEntry? blacklistHit = FindBlacklistMatch(puuid, riotId, gameName, sName, display);
+
+                    bool matchedName = teamAllowed && targets.Length > 0 && Array.Exists(targets, t =>
                         (!string.IsNullOrEmpty(sName) && sName.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
                         (!string.IsNullOrEmpty(gameName) && gameName.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
                         (!string.IsNullOrEmpty(riotId) && riotId.Equals(t, StringComparison.OrdinalIgnoreCase)));
 
-                    bool matchedChamp = champId > 0 && champTargets.Contains(champId);
-                    bool matchedAllEnemy = reportAllEnemies && isEnemyTeam;
-                    bool matchedSimplifiedId = reportSimplifiedId &&
+                    bool matchedChamp = teamAllowed && champId > 0 && champTargets.Contains(champId);
+                    bool matchedAllEnemy = teamAllowed && reportAllEnemies && isEnemyTeam;
+                    bool matchedSimplifiedId = teamAllowed && reportSimplifiedId &&
                         (ChineseConverter.ContainsSimplifiedChinese(gameName) ||
                          ChineseConverter.ContainsSimplifiedChinese(sName));
 
-                    if (!matchedName && !matchedChamp && !matchedAllEnemy && !matchedSimplifiedId) continue;
+                    if (blacklistHit == null && !matchedName && !matchedChamp && !matchedAllEnemy && !matchedSimplifiedId) continue;
 
-                    bool useSimpRuleOnly = matchedSimplifiedId && !matchedName && !matchedChamp && !matchedAllEnemy;
-                    string category = useSimpRuleOnly
-                        ? ResolveReportCategory(AutoReportSimplifiedIdCategory)
-                        : ResolveReportCategory(AutoReportCategory);
-                    string comment = useSimpRuleOnly
-                        ? (AutoReportSimplifiedIdComment ?? string.Empty).Trim()
-                        : (AutoReportComment ?? string.Empty).Trim();
+                    string category;
+                    string comment;
+                    string reasonTag;
+                    if (blacklistHit != null)
+                    {
+                        category = ResolveReportCategory(blacklistHit.Reason);
+                        comment = (blacklistHit.Note ?? string.Empty).Trim();
+                        reasonTag = $"小黑屋/{category}";
+                    }
+                    else
+                    {
+                        bool useSimpRuleOnly = matchedSimplifiedId && !matchedName && !matchedChamp && !matchedAllEnemy;
+                        category = useSimpRuleOnly
+                            ? ResolveReportCategory(AutoReportSimplifiedIdCategory)
+                            : ResolveReportCategory(AutoReportCategory);
+                        comment = useSimpRuleOnly
+                            ? (AutoReportSimplifiedIdComment ?? string.Empty).Trim()
+                            : (AutoReportComment ?? string.Empty).Trim();
+                        reasonTag = matchedSimplifiedId ? $"簡體ID/{category}" : category;
+                    }
 
                     string payload = JsonSerializer.Serialize(new
                     {
@@ -1236,9 +1506,7 @@ public sealed class LcuService : IDisposable
                     using StringContent content = new(payload, Encoding.UTF8, "application/json");
                     using HttpResponseMessage repResp = await client.PostAsync("/lol-player-report-sender/v1/end-of-game-reports", content, ct);
 
-                    string displayWithReason = matchedSimplifiedId
-                        ? $"{display} [簡體ID/{category}]"
-                        : $"{display} [{category}]";
+                    string displayWithReason = $"{display} [{reasonTag}]";
 
                     if (repResp.IsSuccessStatusCode)
                     {

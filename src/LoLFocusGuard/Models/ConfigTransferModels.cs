@@ -14,7 +14,9 @@ public enum ConfigModules
     AppearanceSystem = 1 << 4,
     SummonersRiftPickBan = 1 << 5,
     ImeToggle = 1 << 6,
-    All = FocusQueue | AramWishlist | SummonersRiftPickBan | ImeToggle | QuickChat | AppearanceSystem
+    OtherFeatures = 1 << 7,
+    HonorReport = 1 << 8,
+    All = FocusQueue | AramWishlist | SummonersRiftPickBan | ImeToggle | HonorReport | QuickChat | OtherFeatures | AppearanceSystem
 }
 
 public enum ListConflictStrategy
@@ -52,7 +54,11 @@ public sealed class ConfigTransferSelection
     public bool AutoAccept { get; set; }
     public bool PostGameAndPlayAgain { get; set; }
     public bool FocusAutoTransferOwner { get; set; }
-    public bool FocusHonorReport { get; set; }
+
+    // 3c. Honor & Report
+    public bool AutoHonorSettings { get; set; }
+    public bool AutoReportSettings { get; set; }
+    public bool AutoReportBlacklist { get; set; }
 
     // 2. ARAM Selection & Spells
     public bool AramBenchEnabledFlag { get; set; }
@@ -77,6 +83,9 @@ public sealed class ConfigTransferSelection
     public bool ZhuyinToggleSettings { get; set; }
     public bool ChampSelectAutoChatSettings { get; set; }
 
+    // 4b. Other Features
+    public bool BathroomBreakSettings { get; set; }
+
     // 5. Appearance & System
     public bool Theme { get; set; }
     public bool Language { get; set; }
@@ -85,7 +94,7 @@ public sealed class ConfigTransferSelection
     public ConfigModules ToModulesMask()
     {
         ConfigModules mask = ConfigModules.None;
-        if (FocusGuard || FocusPopupPolicies || AutoAccept || PostGameAndPlayAgain || FocusAutoTransferOwner || FocusHonorReport)
+        if (FocusGuard || FocusPopupPolicies || AutoAccept || PostGameAndPlayAgain || FocusAutoTransferOwner)
             mask |= ConfigModules.FocusQueue;
         if (AramBenchEnabledFlag ||
             SelectedAramChampionIds.Count > 0 ||
@@ -101,10 +110,14 @@ public sealed class ConfigTransferSelection
             SelectedSpellRules.Count > 0 ||
             MultiSearchSettings)
             mask |= ConfigModules.SummonersRiftPickBan;
+        if (AutoHonorSettings || AutoReportSettings || AutoReportBlacklist)
+            mask |= ConfigModules.HonorReport;
         if (QuickChatMainFlag || SelectedQuickChatRuleKeys.Count > 0 || SelectedRandomQuotes.Count > 0 || ChampSelectAutoChatSettings)
             mask |= ConfigModules.QuickChat;
         if (ZhuyinToggleSettings)
             mask |= ConfigModules.ImeToggle;
+        if (BathroomBreakSettings)
+            mask |= ConfigModules.OtherFeatures;
         if (Theme || Language || SystemBehavior)
             mask |= ConfigModules.AppearanceSystem;
         return mask;
@@ -121,7 +134,9 @@ public sealed class ConfigTransferBundle
     public SummonersRiftSection? SummonersRift { get; set; }
     public SpellRulesSection? SpellRules { get; set; }
     public ImeToggleSection? ImeToggle { get; set; }
+    public HonorReportSection? HonorReport { get; set; }
     public QuickChatSection? QuickChat { get; set; }
+    public OtherFeaturesSection? OtherFeatures { get; set; }
     public AppearanceSystemSection? AppearanceSystem { get; set; }
 }
 
@@ -156,9 +171,15 @@ public sealed class FocusQueueSection
     public int? AutoHonorMaxCount { get; set; }
     public string? AutoHonorTargetNames { get; set; }
     public bool? AutoReportEnabled { get; set; }
+    public bool? AutoReportIncludeAllies { get; set; }
+    public bool? AutoReportIncludeEnemies { get; set; }
     public string? AutoReportTargetNames { get; set; }
     public List<int>? AutoReportChampionIds { get; set; }
     public bool? AutoReportAllEnemies { get; set; }
+    public bool? AutoReportSimplifiedIdEnabled { get; set; }
+    public string? AutoReportSimplifiedIdCategory { get; set; }
+    public string? AutoReportSimplifiedIdComment { get; set; }
+    public List<BlacklistEntry>? AutoReportBlacklist { get; set; }
     public bool? AutoReportSingleMatchOnly { get; set; }
     public AutoReportScopeMode? AutoReportScope { get; set; }
     public string? AutoReportCategory { get; set; }
@@ -217,6 +238,28 @@ public sealed class ImeToggleSection
     public bool? ZhuyinToggleOnlyInLol { get; set; }
 }
 
+public sealed class HonorReportSection
+{
+    public bool? AutoHonorEnabled { get; set; }
+    public AutoHonorStrategy? AutoHonorStrategy { get; set; }
+    public int? AutoHonorMaxCount { get; set; }
+    public string? AutoHonorTargetNames { get; set; }
+    public bool? AutoReportEnabled { get; set; }
+    public bool? AutoReportIncludeAllies { get; set; }
+    public bool? AutoReportIncludeEnemies { get; set; }
+    public string? AutoReportTargetNames { get; set; }
+    public List<int>? AutoReportChampionIds { get; set; }
+    public bool? AutoReportAllEnemies { get; set; }
+    public bool? AutoReportSimplifiedIdEnabled { get; set; }
+    public string? AutoReportSimplifiedIdCategory { get; set; }
+    public string? AutoReportSimplifiedIdComment { get; set; }
+    public List<BlacklistEntry>? AutoReportBlacklist { get; set; }
+    public bool? AutoReportSingleMatchOnly { get; set; }
+    public AutoReportScopeMode? AutoReportScope { get; set; }
+    public string? AutoReportCategory { get; set; }
+    public string? AutoReportComment { get; set; }
+}
+
 public sealed class QuickChatSection
 {
     public bool? QuickChatEnabled { get; set; }
@@ -236,12 +279,20 @@ public sealed class QuickChatSection
     public int? ChampSelectAutoChatDelayMs { get; set; }
 }
 
+public sealed class OtherFeaturesSection
+{
+    public bool? BathroomBreakEnabled { get; set; }
+    public int? BathroomBreakReconnectSeconds { get; set; }
+    public string? BathroomBreakHotkey { get; set; }
+}
+
 public sealed class AppearanceSystemSection
 {
     public string? Theme { get; set; }
     public string? Language { get; set; }
     public bool? AutoLaunchWithLolEnabled { get; set; }
     public bool? MinimizeToTrayOnClose { get; set; }
+    public bool? AutoApplyOnSettingChange { get; set; }
 }
 
 public sealed class ConfigImportSummary
@@ -254,6 +305,8 @@ public sealed class ConfigImportSummary
     public int SpellSkippedCount { get; set; }
     public int QuickChatAddedOrTotalCount { get; set; }
     public int QuickChatSkippedCount { get; set; }
+    public int BlacklistAddedOrTotalCount { get; set; }
+    public int BlacklistSkippedCount { get; set; }
     public bool ThemeChanged { get; set; }
     public bool LanguageChanged { get; set; }
     public bool AutoLaunchWithLolImported { get; set; }

@@ -21,6 +21,8 @@
     <sys:String x:Key="Str_ThemeNoxus">Noxus</sys:String>
     <sys:String x:Key="Str_ThemeFreljord">Freljord</sys:String>
     <sys:String x:Key="Str_ThemeIonia">Ionia</sys:String>
+    <sys:String x:Key="Str_ThemeNailoong">Nailoong</sys:String>
+    <sys:String x:Key="Str_ThemeNiloong">Ni-loong</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVIGATION</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Focus &amp; Queue</sys:String>
@@ -266,7 +268,7 @@
     <sys:String x:Key="Str_TransferCountChampions">{0} champions</sys:String>
     <sys:String x:Key="Str_TransferCountRules">{0} rules</sys:String>
     <sys:String x:Key="Str_TransferNotIncluded">Not included in file</sys:String>
-    <sys:String x:Key="Str_TransferConflictLabel">List conflict handling (ARAM Wishlist / Spell Rules / Quick Chat)</sys:String>
+    <sys:String x:Key="Str_TransferConflictLabel">List conflict handling (ARAM Wishlist / Spell Rules / Quick Chat / Blacklist)</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwrite">Overwrite existing lists</sys:String>
     <sys:String x:Key="Str_TransferConflictMerge">Merge &amp; add new (skip duplicates)</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwriteShort">Overwrite</sys:String>
@@ -499,7 +501,7 @@
     <sys:String x:Key="Log_AutoReportSuccess">Auto-reported [{0}] at end of game.</sys:String>
     <sys:String x:Key="Log_AutoReportFailed">Auto-report for [{0}] failed (HTTP {1}).</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">Champ Select Auto Chat</sys:String>
-    <sys:String x:Key="Str_MatrixFeatHonorReport">Post-Game Auto Honor &amp; Report</sys:String>
+    <sys:String x:Key="Str_MatrixFeatHonorReport">Post-Game Auto Honor, Report &amp; Blacklist</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">Pre-Release Default Loop: With Quick Chat enabled, press F10 in-game to toggle infinite "?" spam, and press F10 again to pause (300ms interval).</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">Quick Chat: Looping [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">Fallback Strategy:</sys:String>
@@ -596,4 +598,31 @@
     <sys:String x:Key="Str_ReportCatRandom">Random</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdTitle">Auto-Report Simplified Chinese IDs</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdDesc">Detects unambiguous Simplified Chinese characters in player Riot IDs or summoner names and reports them post-game (respecting team filters).</sys:String>
+    <sys:String x:Key="Str_BlacklistTitle">Blacklist (Persistent Per-Player Auto-Report)</sys:String>
+    <sys:String x:Key="Str_BlacklistDesc">Save players with custom report reasons and notes; automatically reports them post-game whenever matched again.</sys:String>
+    <sys:String x:Key="Str_BlacklistMatchPlayersLabel">Current / Recent Match 10 Players (click to select)</sys:String>
+    <sys:String x:Key="Str_BlacklistRefreshPlayersBtn">Refresh Players</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdLabel">Player Riot ID / Name</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdHint">Enter Name#TAG or select a player above</sys:String>
+    <sys:String x:Key="Str_BlacklistNoteLabel">Note / Comment</sys:String>
+    <sys:String x:Key="Str_BlacklistAddBtn">Add / Update</sys:String>
+    <sys:String x:Key="Str_BlacklistListLabel">Blacklist Entries</sys:String>
+    <sys:String x:Key="Str_BlacklistListCount">Blacklist ({0} entries)</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamAlly">Ally</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamEnemy">Enemy</sys:String>
+    <sys:String x:Key="Str_BlacklistSelfTag">Self</sys:String>
+    <sys:String x:Key="Log_BlacklistAdded">Added [{0}] to Blacklist.</sys:String>
+    <sys:String x:Key="Log_BlacklistUpdated">Updated Blacklist entry for [{0}].</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">Other Features (Bathroom Break)</sys:String>
+    <sys:String x:Key="Str_TransferModOtherDesc">Bathroom Break toggle, reconnect countdown seconds, and global hotkey binding.</sys:String>
+    <sys:String x:Key="Str_TransferBlacklistCount">{0} entries</sys:String>
+    <sys:String x:Key="Str_TransferModHonorReportDesc">Post-game auto-honor settings, auto-report rules (teams, champions, Simplified Chinese IDs), and Blacklist.</sys:String>
+    <sys:String x:Key="Str_TransferModAutoHonorDesc">Post-game auto-honor strategy and preferred target teammates.</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoReport">Post-Game Auto-Report Rules</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeTitle">Auto-Apply Immediately After Setting Changes</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeDesc">When enabled, changes to champ-select, spell, or automation settings are saved and applied automatically; when off, click "Save &amp; Apply" in the top-right bar.</sys:String>
+    <sys:String x:Key="Log_ChampSettingsAutoApplied">Setting changes detected; automatically saved and applied.</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBathroomBreak">Bathroom Break (Auto-Leave &amp; Timed Reconnect)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoReportSimpId">Auto-Report Simplified Chinese IDs</sys:String>
+    <sys:String x:Key="Str_MatrixFeatNiloongTheme">Ni-loong Eye-Care Dark Theme</sys:String>
 </ResourceDictionary>

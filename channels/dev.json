@@ -1,88 +1,105 @@
 {
   "channel": "dev",
-  "version": "2.7.0",
-  "tag": "v2.7.0-dev",
-  "publishedAtUtc": "2026-12-09T20:43:00Z",
-  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.7.0-dev",
-  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.7.0-dev/LoL-Focus-Guard-Dev-v2.7.0-dev-Admin.zip",
-  "sha256": "b44b443e98b8e5db99375d329cfab1c06b458467b49662afbca9369c132ccfc9",
-  "releaseNotes": "v2.7.0 Pre-release: Added Other Features tab & Bathroom Break timed reconnect (45s / F6 / Run Now), isolated settings under %AppData%\\LoL-AFK2Ready\\ with safe merge, and enhanced Auto-Report with Ally/Enemy filters, Select All, Random category, and Simplified Chinese ID auto-report.",
+  "version": "2.8.4",
+  "tag": "v2.8.4-dev",
+  "publishedAtUtc": "2026-12-09T21:24:00Z",
+  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.8.4",
+  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.8.4/LoL-Focus-Guard-Dev-v2.8.4-dev-Admin.zip",
+  "sha256": "e4977273e0faddf99022c7f4da8146684c312723c48e40bdc9bf38e968874d09",
+  "releaseNotes": "v2.8.4 Pre-release: Opened Post-Game Auto-Report and Persistent Blacklist to all channels, separated Auto-Report Simplified Chinese IDs into a standalone Beta/Dev card, added Nailoong (all channels) and Ni-loong eye-care dark (Beta/Dev) themes, unified Profile Export/Import with aligned sidebar module hierarchy, and added Auto-Apply Immediately After Setting Changes.",
   "releaseNotesI18n": {
-    "zh-TW": "v2.7.0 搶先體驗更新：新增「其他功能」分頁與「廁所環節」自動暫離／定時重連（預設 45 秒、F6 快捷鍵與立即執行按鈕）、設定檔獨立至 %AppData%\\LoL-AFK2Ready\\ 並採逐欄位安全合併，以及強化自動舉報（我方／敵方陣營過濾、全選與 Ctrl+A、隨機原因、遇到簡體 ID 自動檢舉）。",
-    "zh-CN": "v2.7.0 抢先体验更新：新增“其他功能”分页与“厕所环节”自动暂离／定时重连（默认 45 秒、F6 快捷键与立即执行按钮）、配置文件独立至 %AppData%\\LoL-AFK2Ready\\ 并采用逐字段安全合并，以及强化自动举报（我方／敌方阵营过滤、全选与 Ctrl+A、随机原因、遇到简体 ID 自动举报）。",
-    "en-US": "v2.7.0 Pre-release: Added Other Features tab & Bathroom Break timed reconnect (45s / F6 / Run Now), isolated settings under %AppData%\\LoL-AFK2Ready\\ with safe merge, and enhanced Auto-Report with Ally/Enemy filters, Select All, Random category, and Simplified Chinese ID auto-report.",
-    "ja-JP": "v2.7.0 先行体験更新：「その他機能」タブと離席再接続（既定 45 秒・F6・今すぐ実行）を追加、設定を %AppData%\\LoL-AFK2Ready\\ へ分離＆安全マージに対応、自動通報に味方/敵フィルタ・全選択・ランダム理由・簡体字 ID 自動通報を追加しました。",
-    "ko-KR": "v2.7.0 프리릴리스 업데이트: '기타 기능' 탭 및 화장실 타임 예약 재접속(기본 45초·F6·지금 실행) 추가, 설정 경로를 %AppData%\\LoL-AFK2Ready\\로 분리 및 안전 병합 지원, 자동 신고에 아군/적군 필터·전체 선택·무작위 사유·간체자 ID 자동 신고를 추가했습니다.",
-    "es-ES": "Versión anticipada v2.7.0: nueva pestaña Otras funciones con Pausa de baño (45 s / F6 / Ejecutar ahora), configuración aislada en %AppData%\\LoL-AFK2Ready\\ con fusión segura y mejoras en Auto-reporte (filtros de equipo, Seleccionar todo, motivo Aleatorio e IDs en chino simplificado).",
-    "de-DE": "Vorab-Update v2.7.0: neuer Tab Weitere Funktionen mit Toilettenpause (45 s / F6 / Jetzt ausführen), isolierte Einstellungen unter %AppData%\\LoL-AFK2Ready\\ mit sicherer Zusammenführung sowie verbesserter Auto-Report (Teamfilter, Alle auswählen, Zufällig, vereinfachte chinesische IDs).",
-    "fr-FR": "Préversion v2.7.0 : nouvel onglet Autres fonctions avec Pause toilettes (45 s / F6 / Exécuter maintenant), paramètres isolés sous %AppData%\\LoL-AFK2Ready\\ avec fusion sûre et améliorations du signalement auto (filtres d'équipe, Tout sélectionner, motif Aléatoire, IDs chinois simplifié)."
+    "zh-TW": "v2.8.4 搶先體驗更新：結算自動舉報與小黑屋全面開放一般版使用、「遇到簡體 ID 自動檢舉」獨立為 Beta/Dev 專屬卡片、新增「奶龍（Nailoong）」與「尼龍 (Ni-loong)」護眼暗色主題（Beta/Dev 限定）、小黑屋與廁所環節完整整合至「系統設定」匯出／匯入並對齊左側導覽階層，以及新增「變更設定後直接立即套用」開關。",
+    "zh-CN": "v2.8.4 抢先体验更新：结算自动举报与小黑屋全面开放正式版使用、“遇到简体 ID 自动举报”独立为 Beta/Dev 专属卡片、新增“奶龙（Nailoong）”与“尼龙 (Ni-loong)”护眼暗色主题（Beta/Dev 限定）、小黑屋与厕所环节完整整合至“系统设置”导出／导入并对齐左侧导航层级，以及新增“变更设置后直接立即应用”开关。",
+    "en-US": "v2.8.4 Pre-release: Opened Post-Game Auto-Report and Persistent Blacklist to all channels, separated Auto-Report Simplified Chinese IDs into a standalone Beta/Dev card, added Nailoong (all channels) and Ni-loong eye-care dark (Beta/Dev) themes, unified Profile Export/Import with aligned sidebar module hierarchy, and added Auto-Apply Immediately After Setting Changes.",
+    "ja-JP": "v2.8.4 先行体験更新：試合後自動通報とブラックリストを全チャンネルに開放、簡体字 ID 自動通報を独立カード（Beta/Dev 限定）に分離、「Nailoong」および目に優しい「Ni-loong」ダークテーマ（Beta/Dev 限定）を追加、設定エクスポート／インポートの階層を左ナビ順に整理してブラックリスト・離席再接続を統合、設定変更後の自動即時適用トグルを追加しました。",
+    "ko-KR": "v2.8.4 프리릴리스 업데이트: 게임 종료 자동 신고 및 블랙리스트를 모든 채널에 개방하고 간체자 ID 자동 신고를 독립 카드(Beta/Dev)로 분리했으며, Nailoong 및 눈 보호 다크 테마 Ni-loong(Beta/Dev)을 추가하고 블랙리스트·화장실 타임을 포함한 프로필 내보내기/가져오기 계층 정렬 및 설정 변경 후 즉시 자동 적용 스위치를 도입했습니다.",
+    "es-ES": "Versión anticipada v2.8.4: Auto-reporte pospartida y Lista negra abiertos a todos los canales, detección de IDs en chino simplificado en tarjeta independiente (Beta/Dev), nuevos temas Nailoong y Ni-loong oscuro (Beta/Dev), exportación/importación unificada alineada con la barra lateral y opción de Aplicar automáticamente al cambiar ajustes.",
+    "de-DE": "Vorab-Update v2.8.4: Auto-Melden und Blacklist für alle Kanäle geöffnet, Auto-Melden vereinfachter chinesischer IDs als eigene Beta/Dev-Karte, neue Themes Nailoong und augenschonendes Dunkel-Design Ni-loong (Beta/Dev), vereinheitlichter Profil-Export/-Import gemäß Seitenleisten-Hierarchie und Option zum sofortigen automatischen Anwenden.",
+    "fr-FR": "Préversion v2.8.4 : Signalement auto et Liste noire ouverts à tous les canaux, détection des IDs chinois simplifié en carte dédiée (Bêta/Dev), nouveaux thèmes Nailoong et Ni-loong sombre anti-éblouissement (Bêta/Dev), export/import unifié aligné sur la barre latérale et option d'application automatique après modification.",
+    "vi-VN": "Cập nhật v2.8.4 Pre-release: Mở Tự động tố cáo & Danh sách đen cho mọi kênh, tách Tự động tố cáo ID tiếng Trung giản thể thành thẻ riêng (Beta/Dev), thêm giao diện Nailoong & Ni-loong tối dịu mắt (Beta/Dev), hợp nhất Xuất/Nhập cấu hình theo đúng thứ tự thanh bên và thêm nút Tự động áp dụng ngay sau khi đổi cài đặt.",
+    "th-TH": "อัปเดต v2.8.4 Pre-release: เปิดระบบรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง แยกการรายงาน ID ภาษาจีนตัวย่อเป็นการ์ดอิสระ (Beta/Dev) เพิ่มธีม Nailoong และธีมมืดถนอมสายตา Ni-loong (Beta/Dev) รวมการส่งออก/นำเข้าโปรไฟล์ให้ตรงลำดับแถบข้าง และเพิ่มสวิตช์ปรับใช้ทันทีหลังเปลี่ยนการตั้งค่า"
   },
   "enabledFeatures": [
-    "beta.early-access",
-    "beta.random-quote-pool",
+    "beta.postgame-honor-report",
     "beta.lobby-multi-search",
     "beta.zhuyin-toggle",
     "beta.quickchat-auto-simplified",
+    "core.bathroom-break",
+    "beta.early-access",
+    "beta.random-quote-pool",
     "beta.champselect-auto-chat",
-    "beta.postgame-honor-report",
-    "dev.sandbox",
+    "beta.autoreport-simplified-id",
+    "beta.niloong-theme",
     "dev.channel-matrix",
+    "dev.sandbox",
     "dev.auto-transfer-owner"
   ],
   "channelHighlights": [
-    "Other Features tab & Bathroom Break timed reconnect (45s, F6 hotkey, Run Now with live countdown)",
-    "Settings isolated to %AppData%\\LoL-AFK2Ready\\ with automatic migration & safe field-by-field merge",
-    "Auto-Report Ally/Enemy team filters, Random category, and Simplified Chinese ID auto-report",
-    "Select All (Ctrl+A & button) in champion picker dialog and Auto-Report champions list"
+    "Post-Game Auto-Report & Persistent Blacklist now available across all channels",
+    "Standalone Auto-Report Simplified Chinese IDs card (Beta/Dev) & Auto-Apply System Settings toggle",
+    "New Nailoong theme (all channels) & Ni-loong low-glare dark theme (Beta/Dev)",
+    "Unified Profile Export/Import with Blacklist, Bathroom Break, and sidebar-aligned tree"
   ],
   "channelHighlightsI18n": {
     "zh-TW": [
-      "新增「其他功能」分頁與「廁所環節」自動暫離／定時重連（預設 45 秒、F6 快捷鍵與立即執行按鈕）",
-      "設定檔獨立存放於 %AppData%\\LoL-AFK2Ready\\，支援舊設定自動遷移與逐欄位安全合併",
-      "結算舉報新增我方／敵方陣營勾選過濾、「隨機」原因與「遇到簡體 ID 自動檢舉」",
-      "選擇英雄多選彈窗與舉報英雄清單支援「全選」按鈕與 Ctrl+A 快速選取"
+      "「結算自動舉報」與「小黑屋」全面開放一般版使用，左下角實驗功能狀態改採高對比橘色並置底",
+      "「遇到簡體 ID 自動檢舉」獨立為 Beta/Dev 專屬卡片；系統設定新增「變更設定後直接立即套用」開關",
+      "新增「奶龍（Nailoong）」主題（全通道）與「尼龍 (Ni-loong)」低眩光黃黑護眼主題（Beta/Dev 限定）",
+      "小黑屋與廁所環節整合至「系統設定」匯出／匯入，並對齊左側功能導覽階層順序"
     ],
     "zh-CN": [
-      "新增“其他功能”分页与“厕所环节”自动暂离／定时重连（默认 45 秒、F6 快捷键与立即执行按钮）",
-      "配置文件独立存放于 %AppData%\\LoL-AFK2Ready\\，支持旧配置自动迁移与逐字段安全合并",
-      "结算举报新增我方／敌方阵营勾选过滤、“随机”原因与“遇到简体 ID 自动举报”",
-      "选择英雄多选弹窗与举报英雄清单支持“全选”按钮与 Ctrl+A 快速选取"
+      "“结算自动举报”与“小黑屋”全面开放正式版使用，左下角实验功能状态改用高对比橙色并置底",
+      "“遇到简体 ID 自动举报”独立为 Beta/Dev 专属卡片；系统设置新增“变更设置后直接立即应用”开关",
+      "新增“奶龙（Nailoong）”主题（全通道）与“尼龙 (Ni-loong)”低眩光黄黑护眼主题（Beta/Dev 限定）",
+      "小黑屋与厕所环节整合至“系统设置”导出／导入，并对齐左侧功能导航层级顺序"
     ],
     "en-US": [
-      "Other Features tab & Bathroom Break timed reconnect (45s, F6 hotkey, Run Now with live countdown)",
-      "Settings isolated to %AppData%\\LoL-AFK2Ready\\ with automatic migration & safe field-by-field merge",
-      "Auto-Report Ally/Enemy team filters, Random category, and Simplified Chinese ID auto-report",
-      "Select All (Ctrl+A & button) in champion picker dialog and Auto-Report champions list"
+      "Post-Game Auto-Report & Persistent Blacklist now available across all channels",
+      "Standalone Auto-Report Simplified Chinese IDs card (Beta/Dev) & Auto-Apply System Settings toggle",
+      "New Nailoong theme (all channels) & Ni-loong low-glare dark theme (Beta/Dev)",
+      "Unified Profile Export/Import with Blacklist, Bathroom Break, and sidebar-aligned tree"
     ],
     "ja-JP": [
-      "「その他機能」タブと離席再接続（既定 45 秒・F6・今すぐ実行＆カウントダウン）を追加",
-      "設定ファイルを %AppData%\\LoL-AFK2Ready\\ に分離し、自動移行と安全な項目マージに対応",
-      "自動通報に味方／敵フィルタ、「ランダム」理由、簡体字 ID 自動通報を追加",
-      "チャンピオン選択ダイアログと通報リストで「すべて選択」ボタン＆ Ctrl+A に対応"
+      "試合後自動通報とブラックリストを全チャンネルに開放し、左下実験機能表示をオレンジ色＆末尾配置へ統一",
+      "簡体字 ID 自動通報を独立カード（Beta/Dev 限定）に分離し、設定変更後の自動即時適用スイッチを追加",
+      "新テーマ「Nailoong」（全チャンネル）と低グレア暗色「Ni-loong」（Beta/Dev 限定）を追加",
+      "ブラックリストと離席再接続をプロファイルのエクスポート／インポートへ統合し、左ナビ順へ整理"
     ],
     "ko-KR": [
-      "'기타 기능' 탭 및 화장실 타임 예약 재접속(기본 45초·F6·지금 실행 및 카운트다운) 추가",
-      "설정을 %AppData%\\LoL-AFK2Ready\\로 분리하여 자동 마이그레이션 및 안전한 필드 병합 지원",
-      "자동 신고에 아군/적군 진영 필터, '무작위' 사유 및 간체자 ID 자동 신고 추가",
-      "챔피언 선택 창 및 신고 목록에 '전체 선택' 버튼과 Ctrl+A 지원"
+      "게임 종료 자동 신고 및 블랙리스트를 모든 채널에 개방하고 좌측 하단 실험 기능 색상을 주황색 및 맨 아래로 정렬",
+      "간체자 ID 자동 신고를 독립 카드(Beta/Dev)로 분리하고 설정 변경 후 즉시 자동 적용 스위치 추가",
+      "새 테마 'Nailoong'(전체 채널) 및 저눈부심 다크 테마 'Ni-loong'(Beta/Dev 전용) 추가",
+      "블랙리스트와 화장실 타임을 프로필 내보내기/가져오기에 통합하고 좌측 탐색 순서와 일치시킴"
     ],
     "es-ES": [
-      "Pestaña Otras funciones con Pausa de baño (45 s, atajo F6, Ejecutar ahora con cuenta atrás)",
-      "Configuración aislada en %AppData%\\LoL-AFK2Ready\\ con migración automática y fusión segura",
-      "Filtros de equipo Aliados/Enemigos, motivo Aleatorio y auto-reporte de IDs en chino simplificado",
-      "Botón Seleccionar todo y Ctrl+A en el selector y lista de campeones a reportar"
+      "Auto-reporte pospartida y Lista negra abiertos a todos los canales; estado experimental en naranja al final",
+      "Tarjeta independiente de IDs en chino simplificado (Beta/Dev) y botón Aplicar automáticamente al cambiar ajustes",
+      "Nuevos temas Nailoong (todos los canales) y Ni-loong oscuro de bajo deslumbramiento (Beta/Dev)",
+      "Exportación/importación unificada con Lista negra, Pausa al baño y jerarquía alineada con la barra lateral"
     ],
     "de-DE": [
-      "Tab Weitere Funktionen mit Toilettenpause (45 s, F6-Hotkey, Jetzt ausführen mit Countdown)",
-      "Einstellungen unter %AppData%\\LoL-AFK2Ready\\ isoliert mit Migration und sicherer Zusammenführung",
-      "Auto-Report-Teamfilter (Verbündete/Gegner), Zufällig-Grund und vereinfachte chinesische IDs",
-      "Alle auswählen (Strg+A & Schaltfläche) in Champion-Auswahl und Auto-Report-Liste"
+      "Auto-Melden und Blacklist für alle Kanäle geöffnet; experimenteller Status unten links in Orange am Ende",
+      "Eigenständige Karte für vereinfachte chinesische IDs (Beta/Dev) & Option für sofortiges Auto-Anwenden",
+      "Neue Themes Nailoong (alle Kanäle) & augenschonendes Dunkel-Design Ni-loong (Beta/Dev)",
+      "Vereinheitlichter Profil-Export/-Import inkl. Blacklist, Toilettenpause und angepasster Seitenleisten-Struktur"
     ],
     "fr-FR": [
-      "Onglet Autres fonctions avec Pause toilettes (45 s, raccourci F6, Exécuter maintenant avec décompte)",
-      "Paramètres isolés sous %AppData%\\LoL-AFK2Ready\\ avec migration auto et fusion sûre",
-      "Filtres d'équipe Alliés/Ennemis, motif Aléatoire et signalement auto des IDs en chinois simplifié",
-      "Tout sélectionner (Ctrl+A & bouton) dans le sélecteur et la liste des champions à signaler"
+      "Signalement auto et Liste noire ouverts à tous les canaux ; statut expérimental en orange en fin de liste",
+      "Carte dédiée pour les IDs chinois simplifié (Bêta/Dev) & bouton d'application automatique des paramètres",
+      "Nouveaux thèmes Nailoong (tous canaux) & Ni-loong sombre anti-éblouissement (Bêta/Dev)",
+      "Export/import unifié incluant Liste noire, Pause toilettes et hiérarchie alignée sur la barre latérale"
+    ],
+    "vi-VN": [
+      "Mở Tự động tố cáo & Danh sách đen cho mọi kênh; trạng thái thử nghiệm chuyển màu cam ở cuối danh sách",
+      "Tách thẻ Tự động tố cáo ID tiếng Trung giản thể (Beta/Dev) & thêm nút Tự động áp dụng sau khi đổi cài đặt",
+      "Thêm giao diện Nailoong (mọi kênh) & giao diện tối dịu mắt Ni-loong (chỉ Beta/Dev)",
+      "Hợp nhất Xuất/Nhập Danh sách đen & Tạm rời đi vệ sinh vào Cài đặt hệ thống theo đúng cây điều hướng"
+    ],
+    "th-TH": [
+      "เปิดระบบรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง พร้อมจัดสีส้มและเรียงฟีเจอร์ทดลองไว้ท้ายสุด",
+      "แยกการ์ดรายงาน ID จีนตัวย่อ (Beta/Dev) และเพิ่มสวิตช์ปรับใช้ทันทีหลังเปลี่ยนการตั้งค่า",
+      "เพิ่มธีม Nailoong (ทุกช่องทาง) และธีมมืดถนอมสายตา Ni-loong (เฉพาะ Beta/Dev)",
+      "รวมการส่งออก/นำเข้าบัญชีดำและโหมดพักเข้าห้องน้ำไว้ในการตั้งค่าระบบตามลำดับแถบข้าง"
     ]
   }
 }

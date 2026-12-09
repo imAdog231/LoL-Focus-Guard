@@ -21,7 +21,9 @@ public partial class ProfileTransferDialog : Window
         AutoAccept,
         PostGameAndPlayAgain,
         FocusAutoTransferOwner,
-        FocusHonorReport,
+        AutoHonorSettings,
+        AutoReportSettings,
+        AutoReportBlacklist,
         AramBenchToggle,
         AramChampion,
         AramSpellAutoToggle,
@@ -39,6 +41,7 @@ public partial class ProfileTransferDialog : Window
         RandomQuote,
         ZhuyinSettings,
         ChampSelectAutoChatSettings,
+        BathroomBreakSettings,
         Theme,
         Language,
         SystemBehavior
@@ -396,15 +399,6 @@ public partial class ProfileTransferDialog : Window
                 Subtitle = _currentSettings.AutoTransferOwnerEnabled ? $"{_currentSettings.AutoTransferOwnerDelaySeconds}s" : "OFF"
             }, fqChecked);
         }
-        bool honorReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
-        gFocus.AddChild(new TransferNodeItem
-        {
-            Kind = TransferNodeKind.FocusHonorReport,
-            Title = LocalizationService.Get(honorReportUnlocked ? "Str_NavHonorReport" : "Str_NavAutoHonor"),
-            Subtitle = honorReportUnlocked
-                ? ((_currentSettings.AutoHonorEnabled || _currentSettings.AutoReportEnabled) ? "ON" : "OFF")
-                : (_currentSettings.AutoHonorEnabled ? "ON" : "OFF")
-        }, fqChecked);
         gFocus.InitializeState();
         _groups.Add(gFocus);
 
@@ -541,6 +535,41 @@ public partial class ProfileTransferDialog : Window
             _groups.Add(gIme);
         }
 
+        // 3c. Honor & Report (Auto Honor on all channels; Auto Report & Blacklist on beta/dev)
+        bool honorReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        bool honorChecked = initialSelection.HasFlag(ConfigModules.HonorReport);
+        var gHonor = CreateGroup(
+            ConfigModules.HonorReport,
+            honorReportUnlocked ? "Str_NavHonorReport" : "Str_NavAutoHonor",
+            honorReportUnlocked ? "Str_TransferModHonorReportDesc" : "Str_TransferModAutoHonorDesc",
+            true,
+            normalTitle,
+            tealBadge);
+        gHonor.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.AutoHonorSettings,
+            Title = LocalizationService.Get("Str_AutoHonorTitle"),
+            Subtitle = _currentSettings.AutoHonorEnabled ? "ON" : "OFF"
+        }, honorChecked);
+        if (honorReportUnlocked)
+        {
+            gHonor.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.AutoReportSettings,
+                Title = LocalizationService.Get("Str_TransferSubAutoReport"),
+                Subtitle = (_currentSettings.AutoReportEnabled || _currentSettings.AutoReportSimplifiedIdEnabled) ? "ON" : "OFF"
+            }, honorChecked);
+            int blacklistCount = (_currentSettings.AutoReportBlacklist ?? new List<BlacklistEntry>()).Count;
+            gHonor.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.AutoReportBlacklist,
+                Title = LocalizationService.Get("Str_BlacklistListLabel"),
+                Subtitle = LocalizationService.Format("Str_TransferBlacklistCount", blacklistCount)
+            }, honorChecked);
+        }
+        gHonor.InitializeState();
+        _groups.Add(gHonor);
+
         // 4. Quick Chat & Experimental
         bool qcChecked = initialSelection.HasFlag(ConfigModules.QuickChat);
         List<QuickChatRule> qcRules = _currentSettings.QuickChatRules ?? new List<QuickChatRule>();
@@ -589,6 +618,21 @@ public partial class ProfileTransferDialog : Window
         gQc.InitializeState();
         _groups.Add(gQc);
 
+        // 4b. Other Features (Bathroom Break)
+        bool otherChecked = initialSelection.HasFlag(ConfigModules.OtherFeatures);
+        var gOther = CreateGroup(ConfigModules.OtherFeatures, "Str_TransferModOtherTitle", "Str_TransferModOtherDesc", true, normalTitle, tealBadge);
+        string bbHotkeyDisplay = string.IsNullOrWhiteSpace(_currentSettings.BathroomBreakHotkey)
+            ? LocalizationService.Get("Str_None")
+            : _currentSettings.BathroomBreakHotkey;
+        gOther.AddChild(new TransferNodeItem
+        {
+            Kind = TransferNodeKind.BathroomBreakSettings,
+            Title = LocalizationService.Get("Str_BathroomBreakTitle"),
+            Subtitle = $"{(_currentSettings.BathroomBreakEnabled ? "ON" : "OFF")} · {_currentSettings.BathroomBreakReconnectSeconds}s · {bbHotkeyDisplay}"
+        }, otherChecked);
+        gOther.InitializeState();
+        _groups.Add(gOther);
+
         // 5. Appearance & System
         bool sysChecked = initialSelection.HasFlag(ConfigModules.AppearanceSystem);
         var gSys = CreateGroup(ConfigModules.AppearanceSystem, "Str_TransferModSystemTitle", "Str_TransferModSystemDesc", true, normalTitle, tealBadge);
@@ -596,7 +640,7 @@ public partial class ProfileTransferDialog : Window
         {
             Kind = TransferNodeKind.Theme,
             Title = LocalizationService.Get("Str_ThemeLabel"),
-            Subtitle = ThemeService.NormalizeTheme(_currentSettings.Theme)
+            Subtitle = ResolveThemeDisplayName(_currentSettings.Theme)
         }, sysChecked);
         gSys.AddChild(new TransferNodeItem
         {
@@ -634,7 +678,8 @@ public partial class ProfileTransferDialog : Window
             if (fq.SrBlockReadyCheckPopup.HasValue || fq.SrAllowChampSelectPopup.HasValue ||
                 fq.SrAllowChampSelectIntentPopup.HasValue || fq.SrAllowChampSelectBanPopup.HasValue || fq.SrAllowChampSelectPickPopup.HasValue ||
                 fq.SrBlockOtherBackgroundPopup.HasValue ||
-                fq.AramBlockReadyCheckPopup.HasValue || fq.AramAllowChampSelectPopup.HasValue || fq.AramBlockOtherBackgroundPopup.HasValue)
+                fq.AramBlockReadyCheckPopup.HasValue || fq.AramAllowChampSelectPopup.HasValue || fq.AramBlockOtherBackgroundPopup.HasValue ||
+                fq.BlockGameLoadingScreenPopup.HasValue || fq.BlockPostGamePopup.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusPopupPolicies, Title = LocalizationService.Get("Str_TransferSubPopupPolicies") }, true);
             if (fq.AutoAcceptEnabled.HasValue || fq.AutoAcceptDelaySeconds.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.AutoAccept, Title = LocalizationService.Get("Str_TransferSubAutoAccept"), Subtitle = fq.AutoAcceptEnabled == true ? $"{fq.AutoAcceptDelaySeconds ?? 1.0:0.0}s" : "OFF" }, true);
@@ -642,8 +687,6 @@ public partial class ProfileTransferDialog : Window
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.PostGameAndPlayAgain, Title = LocalizationService.Get("Str_TransferSubPostGame") }, true);
             if (fq.AutoTransferOwnerEnabled.HasValue || fq.AutoTransferOwnerTargetName != null || fq.AutoTransferOwnerDelaySeconds.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusAutoTransferOwner, Title = LocalizationService.Get("Str_AutoTransferOwnerTitle") }, true);
-            if (fq.AutoHonorEnabled.HasValue || fq.AutoHonorStrategy.HasValue || fq.AutoHonorMaxCount.HasValue || fq.AutoReportEnabled.HasValue)
-                gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusHonorReport, Title = LocalizationService.Get("Str_NavHonorReport") }, true);
         }
         gFocus.InitializeState();
         _groups.Add(gFocus);
@@ -749,6 +792,55 @@ public partial class ProfileTransferDialog : Window
         gIme.InitializeState();
         _groups.Add(gIme);
 
+        // 3c. Honor & Report
+        bool honorReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        HonorReportSection? hr = _importBundle.HonorReport;
+        bool hasHonor = ConfigTransferService.HasHonorData(hr);
+        bool hasReport = honorReportUnlocked && ConfigTransferService.HasReportData(hr);
+        bool hasBlacklist = honorReportUnlocked && hr?.AutoReportBlacklist != null;
+        bool hrAvail = _availableModules.HasFlag(ConfigModules.HonorReport) && hr != null && (hasHonor || hasReport || hasBlacklist);
+        var gHonor = CreateGroup(
+            ConfigModules.HonorReport,
+            honorReportUnlocked ? "Str_NavHonorReport" : "Str_NavAutoHonor",
+            honorReportUnlocked ? "Str_TransferModHonorReportDesc" : "Str_TransferModAutoHonorDesc",
+            hrAvail,
+            normalTitle,
+            hrAvail ? tealBadge : mutedBadge);
+        if (hrAvail && hr != null)
+        {
+            if (hasHonor)
+            {
+                gHonor.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.AutoHonorSettings,
+                    Title = LocalizationService.Get("Str_AutoHonorTitle"),
+                    Subtitle = hr.AutoHonorEnabled == true ? "ON" : (hr.AutoHonorEnabled == false ? "OFF" : "-")
+                }, true);
+            }
+            if (hasReport)
+            {
+                gHonor.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.AutoReportSettings,
+                    Title = LocalizationService.Get("Str_TransferSubAutoReport"),
+                    Subtitle = (hr.AutoReportEnabled == true || hr.AutoReportSimplifiedIdEnabled == true)
+                        ? "ON"
+                        : ((hr.AutoReportEnabled == false && hr.AutoReportSimplifiedIdEnabled != true) ? "OFF" : "-")
+                }, true);
+            }
+            if (hasBlacklist && hr.AutoReportBlacklist != null)
+            {
+                gHonor.AddChild(new TransferNodeItem
+                {
+                    Kind = TransferNodeKind.AutoReportBlacklist,
+                    Title = LocalizationService.Get("Str_BlacklistListLabel"),
+                    Subtitle = LocalizationService.Format("Str_TransferBlacklistCount", hr.AutoReportBlacklist.Count)
+                }, true);
+            }
+        }
+        gHonor.InitializeState();
+        _groups.Add(gHonor);
+
         // 4. Quick Chat & Experimental
         QuickChatSection? qc = _importBundle.QuickChat;
         bool qcAvail = _availableModules.HasFlag(ConfigModules.QuickChat) && qc != null;
@@ -783,6 +875,25 @@ public partial class ProfileTransferDialog : Window
         gQc.InitializeState();
         _groups.Add(gQc);
 
+        // 4b. Other Features (Bathroom Break)
+        OtherFeaturesSection? other = _importBundle.OtherFeatures;
+        bool otherAvail = _availableModules.HasFlag(ConfigModules.OtherFeatures) && other != null;
+        var gOther = CreateGroup(ConfigModules.OtherFeatures, "Str_TransferModOtherTitle", "Str_TransferModOtherDesc", otherAvail, normalTitle, otherAvail ? tealBadge : mutedBadge);
+        if (otherAvail && other != null)
+        {
+            string stateText = other.BathroomBreakEnabled == true ? "ON" : (other.BathroomBreakEnabled == false ? "OFF" : "-");
+            string secText = other.BathroomBreakReconnectSeconds.HasValue ? $"{other.BathroomBreakReconnectSeconds.Value}s" : "-";
+            string hkText = !string.IsNullOrWhiteSpace(other.BathroomBreakHotkey) ? other.BathroomBreakHotkey : "-";
+            gOther.AddChild(new TransferNodeItem
+            {
+                Kind = TransferNodeKind.BathroomBreakSettings,
+                Title = LocalizationService.Get("Str_BathroomBreakTitle"),
+                Subtitle = $"{stateText} · {secText} · {hkText}"
+            }, true);
+        }
+        gOther.InitializeState();
+        _groups.Add(gOther);
+
         // 5. Appearance & System
         AppearanceSystemSection? sys = _importBundle.AppearanceSystem;
         bool sysAvail = _availableModules.HasFlag(ConfigModules.AppearanceSystem) && sys != null;
@@ -790,7 +901,7 @@ public partial class ProfileTransferDialog : Window
         if (sysAvail && sys != null)
         {
             if (!string.IsNullOrWhiteSpace(sys.Theme))
-                gSys.AddChild(new TransferNodeItem { Kind = TransferNodeKind.Theme, Title = LocalizationService.Get("Str_ThemeLabel"), Subtitle = ThemeService.NormalizeTheme(sys.Theme) }, true);
+                gSys.AddChild(new TransferNodeItem { Kind = TransferNodeKind.Theme, Title = LocalizationService.Get("Str_ThemeLabel"), Subtitle = ResolveThemeDisplayName(sys.Theme) }, true);
             if (!string.IsNullOrWhiteSpace(sys.Language))
                 gSys.AddChild(new TransferNodeItem { Kind = TransferNodeKind.Language, Title = LocalizationService.Get("Str_LanguageLabel"), Subtitle = LocalizationService.NormalizeLanguage(sys.Language) }, true);
             if (sys.AutoLaunchWithLolEnabled.HasValue || sys.MinimizeToTrayOnClose.HasValue)
@@ -834,6 +945,16 @@ public partial class ProfileTransferDialog : Window
         return !string.IsNullOrWhiteSpace(name) ? name : $"#{spellId}";
     }
 
+    private static string ResolveThemeDisplayName(string? themeName)
+    {
+        string normalized = ThemeService.NormalizeTheme(themeName);
+        string key = $"Str_Theme{normalized}";
+        string localized = LocalizationService.Get(key);
+        return string.IsNullOrWhiteSpace(localized) || string.Equals(localized, key, StringComparison.Ordinal)
+            ? normalized
+            : localized;
+    }
+
     private ConfigTransferSelection BuildSelection()
     {
         var sel = new ConfigTransferSelection();
@@ -860,8 +981,14 @@ public partial class ProfileTransferDialog : Window
                     case TransferNodeKind.FocusAutoTransferOwner:
                         sel.FocusAutoTransferOwner = true;
                         break;
-                    case TransferNodeKind.FocusHonorReport:
-                        sel.FocusHonorReport = true;
+                    case TransferNodeKind.AutoHonorSettings:
+                        sel.AutoHonorSettings = true;
+                        break;
+                    case TransferNodeKind.AutoReportSettings:
+                        sel.AutoReportSettings = true;
+                        break;
+                    case TransferNodeKind.AutoReportBlacklist:
+                        sel.AutoReportBlacklist = true;
                         break;
                     case TransferNodeKind.AramBenchToggle:
                         sel.AramBenchEnabledFlag = true;
@@ -913,6 +1040,9 @@ public partial class ProfileTransferDialog : Window
                         break;
                     case TransferNodeKind.ChampSelectAutoChatSettings:
                         sel.ChampSelectAutoChatSettings = true;
+                        break;
+                    case TransferNodeKind.BathroomBreakSettings:
+                        sel.BathroomBreakSettings = true;
                         break;
                     case TransferNodeKind.Theme:
                         sel.Theme = true;

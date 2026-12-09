@@ -53,6 +53,7 @@ public sealed class AppSettings
     public bool PostGameExemptionEnabled { get; set; } = true;
     public int PostGameExemptionDurationSeconds { get; set; } = 7;
     public bool MinimizeToTrayOnClose { get; set; } = true;
+    public bool AutoApplyOnSettingChange { get; set; } = false;
     public bool StartWithWindowsEnabled { get; set; } = false;
     public bool AutoLaunchWithLolEnabled { get; set; } = false;
 
@@ -152,6 +153,7 @@ public sealed class AppSettings
     public bool AutoReportSimplifiedIdEnabled { get; set; } = false;
     public string AutoReportSimplifiedIdCategory { get; set; } = "RANDOM";
     public string AutoReportSimplifiedIdComment { get; set; } = "中國人";
+    public List<BlacklistEntry> AutoReportBlacklist { get; set; } = new();
     public bool AutoReportSingleMatchOnly { get; set; } = true;
     public AutoReportScopeMode? AutoReportScope { get; set; }
     public string AutoReportCategory { get; set; } = "NEGATIVE_ATTITUDE";
@@ -168,6 +170,16 @@ public sealed class AppSettings
     // Multi-profile management
     public string ActiveProfileId { get; set; } = string.Empty;
     public List<NamedProfile> Profiles { get; set; } = new();
+}
+
+public sealed class BlacklistEntry
+{
+    public string RiotId { get; set; } = string.Empty;
+    public string Puuid { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+    public string Reason { get; set; } = "RANDOM";
+    public string Note { get; set; } = string.Empty;
+    public System.DateTime AddedAt { get; set; } = System.DateTime.UtcNow;
 }
 
 public sealed class NamedProfile

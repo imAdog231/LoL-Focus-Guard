@@ -1,99 +1,103 @@
 {
   "channel": "beta",
-  "version": "2.4.5",
-  "tag": "v2.4.5-beta.1",
-  "publishedAtUtc": "2026-12-08T18:57:10Z",
-  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.4.5-beta.1",
-  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.4.5-beta.1/LoL-Focus-Guard-Beta-v2.4.5-beta.1-Admin.zip",
-  "sha256": "34a9a242727d0088709cded858a7dd14205da1cf842c8da6d37714461403df2c",
-  "releaseNotes": "v2.4.5 Beta release: Bidirectional seconds sliders with numeric inputs, 7s post-game default, Stable Auto Honor tab with persistent channel switching, same-version update prompt fix, and hardened post-update cleanup.",
+  "version": "2.8.4",
+  "tag": "v2.8.4-beta",
+  "publishedAtUtc": "2026-12-09T21:24:00Z",
+  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.8.4",
+  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.8.4/LoL-Focus-Guard-Beta-v2.8.4-beta-Admin.zip",
+  "sha256": "f7926df2f1dfe88363bad27aeae3229bd4c29b548cdad76717d48959306f7fbe",
+  "releaseNotes": "v2.8.4 Beta release: Opened Post-Game Auto-Report and Persistent Blacklist to all channels, separated Auto-Report Simplified Chinese IDs into a standalone Beta/Dev card, added Nailoong (all channels) and Ni-loong eye-care dark (Beta/Dev) themes, unified Profile Export/Import with aligned sidebar module hierarchy, and added Auto-Apply Immediately After Setting Changes.",
   "releaseNotesI18n": {
-    "zh-TW": "v2.4.5 Beta 更新：所有秒數滑桿支援「滑桿＋手動數字輸入」雙向連動與 7 秒結算預設、一般版恢復「自動按讚」分頁並支援已解鎖通道自由雙向切換、修復更新重開重複提示同版本問題，並強化更新後舊檔與暫存清理。",
-    "zh-CN": "v2.4.5 Beta 更新：所有秒数滑块支持“滑块＋手动数字输入”双向联动与 7 秒结算默认、正式版恢复“自动点赞”分页并支持已解锁通道自由双向切换、修复更新重启重复提示同版本问题，并强化更新后旧文件与临时文件清理。",
-    "en-US": "v2.4.5 Beta release: Bidirectional seconds sliders with numeric inputs and 7s post-game default, Auto Honor tab restored in Stable with persistent channel switching, same-version update loop fix, and hardened post-update cleanup.",
-    "ja-JP": "v2.4.5 Beta 更新：秒数スライダー＋数値入力の双方向同期と試合後7秒デフォルト、通常版での「自動名誉」タブ復元とチャネル自由切替、同バージョン再通知ループ修正、更新後の一時ファイル削除を強化。",
-    "ko-KR": "v2.4.5 Beta 업데이트: 초 단위 슬라이더·수동 숫자 입력 양방향 연동 및 경기 후 기본값 7초 적용, 일반판 '자동 칭찬' 탭 복구 및 채널 자유 전환, 동일 버전 반복 알림 수정, 업데이트 후 잔여 파일 정리 강화.",
-    "es-ES": "Actualización v2.4.5 Beta: controles deslizantes bidireccionales con entrada numérica y 7s por defecto tras la partida, pestaña Auto Honor en Stable con cambio de canal persistente, corrección de bucle de misma versión y limpieza reforzada tras actualizar.",
-    "de-DE": "v2.4.5 Beta-Update: Bidirektionale Sekunden-Regler mit Zahleneingabe und 7s-Standard nach dem Spiel, Auto-Honor-Tab in Stable mit freiem Kanalwechsel, Fix für Same-Version-Update-Schleife und verbesserte Bereinigung nach Updates.",
-    "fr-FR": "Mise à jour v2.4.5 Bêta : curseurs de secondes bidirectionnels avec saisie numérique et délai de 7 s par défaut, onglet Honneur auto rétabli en Stable avec changement de canal libre, correction de boucle de version et nettoyage renforcé après mise à jour.",
-    "vi-VN": "Cập nhật v2.4.5 Beta: thanh trượt giây hai chiều kèm ô nhập số và mặc định 7 giây sau trận, khôi phục tab Tự động Vinh danh ở bản Ổn định kèm chuyển kênh tự do, sửa lỗi lặp thông báo cùng phiên bản và dọn dẹp tệp tạm sau cập nhật.",
-    "th-TH": "อัปเดต v2.4.5 Beta: แถบเลื่อนวินาทีสองทางพร้อมช่องกรอกตัวเลขและค่าเริ่มต้นหลังเกม 7 วินาที คืนแท็บให้เกียรติอัตโนมัติในรุ่นเสถียรพร้อมสลับช่องทางอิสระ แก้ไขการแจ้งเตือนซ้ำเวอร์ชันเดิม และเพิ่มความสะอาดหลังอัปเดต"
+    "zh-TW": "v2.8.4 Beta 更新：結算自動舉報與小黑屋全面開放一般版使用、「遇到簡體 ID 自動檢舉」獨立為 Beta/Dev 專屬卡片、新增「奶龍（Nailoong）」與「尼龍 (Ni-loong)」護眼暗色主題（Beta/Dev 限定）、小黑屋與廁所環節完整整合至「系統設定」匯出／匯入並對齊左側導覽階層，以及新增「變更設定後直接立即套用」開關。",
+    "zh-CN": "v2.8.4 Beta 更新：结算自动举报与小黑屋全面开放正式版使用、“遇到简体 ID 自动举报”独立为 Beta/Dev 专属卡片、新增“奶龙（Nailoong）”与“尼龙 (Ni-loong)”护眼暗色主题（Beta/Dev 限定）、小黑屋与厕所环节完整整合至“系统设置”导出／导入并对齐左侧导航层级，以及新增“变更设置后直接立即应用”开关。",
+    "en-US": "v2.8.4 Beta release: Opened Post-Game Auto-Report and Persistent Blacklist to all channels, separated Auto-Report Simplified Chinese IDs into a standalone Beta/Dev card, added Nailoong (all channels) and Ni-loong eye-care dark (Beta/Dev) themes, unified Profile Export/Import with aligned sidebar module hierarchy, and added Auto-Apply Immediately After Setting Changes.",
+    "ja-JP": "v2.8.4 Beta 更新：試合後自動通報とブラックリストを全チャンネルに開放、簡体字 ID 自動通報を独立カード（Beta/Dev 限定）に分離、「Nailoong」および目に優しい「Ni-loong」ダークテーマ（Beta/Dev 限定）を追加、設定エクスポート／インポートの階層を左ナビ順に整理してブラックリスト・離席再接続を統合、設定変更後の自動即時適用トグルを追加しました。",
+    "ko-KR": "v2.8.4 Beta 업데이트: 게임 종료 자동 신고 및 블랙리스트를 모든 채널에 개방하고 간체자 ID 자동 신고를 독립 카드(Beta/Dev)로 분리했으며, Nailoong 및 눈 보호 다크 테마 Ni-loong(Beta/Dev)을 추가하고 블랙리스트·화장실 타임을 포함한 프로필 내보내기/가져오기 계층 정렬 및 설정 변경 후 즉시 자동 적용 스위치를 도입했습니다.",
+    "es-ES": "Actualización v2.8.4 Beta: Auto-reporte pospartida y Lista negra abiertos a todos los canales, detección de IDs en chino simplificado en tarjeta independiente (Beta/Dev), nuevos temas Nailoong y Ni-loong oscuro (Beta/Dev), exportación/importación unificada alineada con la barra lateral y opción de Aplicar automáticamente al cambiar ajustes.",
+    "de-DE": "v2.8.4 Beta-Update: Auto-Melden und Blacklist für alle Kanäle geöffnet, Auto-Melden vereinfachter chinesischer IDs als eigene Beta/Dev-Karte, neue Themes Nailoong und augenschonendes Dunkel-Design Ni-loong (Beta/Dev), vereinheitlichter Profil-Export/-Import gemäß Seitenleisten-Hierarchie und Option zum sofortigen automatischen Anwenden.",
+    "fr-FR": "Mise à jour v2.8.4 Bêta : Signalement auto et Liste noire ouverts à tous les canaux, détection des IDs chinois simplifié en carte dédiée (Bêta/Dev), nouveaux thèmes Nailoong et Ni-loong sombre anti-éblouissement (Bêta/Dev), export/import unifié aligné sur la barre latérale et option d'application automatique après modification.",
+    "vi-VN": "Cập nhật v2.8.4 Beta: Mở Tự động tố cáo & Danh sách đen cho mọi kênh, tách Tự động tố cáo ID tiếng Trung giản thể thành thẻ riêng (Beta/Dev), thêm giao diện Nailoong & Ni-loong tối dịu mắt (Beta/Dev), hợp nhất Xuất/Nhập cấu hình theo đúng thứ tự thanh bên và thêm nút Tự động áp dụng ngay sau khi đổi cài đặt.",
+    "th-TH": "อัปเดต v2.8.4 Beta: เปิดระบบรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง แยกการรายงาน ID ภาษาจีนตัวย่อเป็นการ์ดอิสระ (Beta/Dev) เพิ่มธีม Nailoong และธีมมืดถนอมสายตา Ni-loong (Beta/Dev) รวมการส่งออก/นำเข้าโปรไฟล์ให้ตรงลำดับแถบข้าง และเพิ่มสวิตช์ปรับใช้ทันทีหลังเปลี่ยนการตั้งค่า"
   },
   "enabledFeatures": [
-    "beta.early-access",
-    "beta.random-quote-pool",
+    "beta.postgame-honor-report",
     "beta.lobby-multi-search",
     "beta.zhuyin-toggle",
     "beta.quickchat-auto-simplified",
+    "core.bathroom-break",
+    "beta.early-access",
+    "beta.random-quote-pool",
     "beta.champselect-auto-chat",
-    "beta.postgame-honor-report"
+    "beta.autoreport-simplified-id",
+    "beta.niloong-theme",
+    "dev.channel-matrix"
   ],
   "channelHighlights": [
-    "Bidirectional seconds sliders with manual numeric input & 7s post-game default",
-    "Auto Honor tab in Stable & persistent unlocked channel switching in System Settings",
-    "Same-version update prompt fix & hardened post-update .zip/.old/temp cleanup",
-    "Pure-C# Rename-and-Swap UAC-free Zip auto-update with protected-folder migration"
+    "Post-Game Auto-Report & Persistent Blacklist now available across all channels",
+    "Standalone Auto-Report Simplified Chinese IDs card (Beta/Dev) & Auto-Apply System Settings toggle",
+    "New Nailoong theme (all channels) & Ni-loong low-glare dark theme (Beta/Dev)",
+    "Unified Profile Export/Import with Blacklist, Bathroom Break, and sidebar-aligned tree"
   ],
   "channelHighlightsI18n": {
     "zh-TW": [
-      "所有秒數設定支援「滑桿＋手動輸入數字」雙向連動，結算放行預設為 7 秒",
-      "一般版左側導覽恢復「自動按讚」，已解鎖資格可於系統設定自由雙向切換通道",
-      "修復更新重開後重複提示同版本問題，並自動徹底清理 .zip／.old／暫存目錄",
-      "純 C# Rename-and-Swap 免 UAC 一鍵自動更新（支援受保護目錄自動遷移）"
+      "「結算自動舉報」與「小黑屋」全面開放一般版使用，左下角實驗功能狀態改採高對比橘色並置底",
+      "「遇到簡體 ID 自動檢舉」獨立為 Beta/Dev 專屬卡片；系統設定新增「變更設定後直接立即套用」開關",
+      "新增「奶龍（Nailoong）」主題（全通道）與「尼龍 (Ni-loong)」低眩光黃黑護眼主題（Beta/Dev 限定）",
+      "小黑屋與廁所環節整合至「系統設定」匯出／匯入，並對齊左側功能導覽階層順序"
     ],
     "zh-CN": [
-      "所有秒数设置支持“滑块＋手动输入数字”双向联动，结算放行默认为 7 秒",
-      "正式版左侧导航恢复“自动点赞”，已解锁资格可在系统设置自由双向切换通道",
-      "修复更新重启后重复提示同版本问题，并自动彻底清理 .zip／.old／临时目录",
-      "纯 C# Rename-and-Swap 免 UAC 一键自动更新（支持受保护目录自动迁移）"
+      "“结算自动举报”与“小黑屋”全面开放正式版使用，左下角实验功能状态改用高对比橙色并置底",
+      "“遇到简体 ID 自动举报”独立为 Beta/Dev 专属卡片；系统设置新增“变更设置后直接立即应用”开关",
+      "新增“奶龙（Nailoong）”主题（全通道）与“尼龙 (Ni-loong)”低眩光黄黑护眼主题（Beta/Dev 限定）",
+      "小黑屋与厕所环节整合至“系统设置”导出／导入，并对齐左侧功能导航层级顺序"
     ],
     "en-US": [
-      "Bidirectional seconds sliders with manual numeric input & 7s post-game default",
-      "Auto Honor tab in Stable & persistent unlocked channel switching in System Settings",
-      "Same-version update prompt fix & hardened post-update .zip/.old/temp cleanup",
-      "Pure-C# Rename-and-Swap UAC-free Zip auto-update with protected-folder migration"
+      "Post-Game Auto-Report & Persistent Blacklist now available across all channels",
+      "Standalone Auto-Report Simplified Chinese IDs card (Beta/Dev) & Auto-Apply System Settings toggle",
+      "New Nailoong theme (all channels) & Ni-loong low-glare dark theme (Beta/Dev)",
+      "Unified Profile Export/Import with Blacklist, Bathroom Break, and sidebar-aligned tree"
     ],
     "ja-JP": [
-      "全秒数設定でスライダー＋数値入力の双方向同期に対応、試合後デフォルトを7秒に設定",
-      "通常版ナビに「自動名誉」を復元し、システム設定で解放済みチャネルを自由切替可能",
-      "更新再起動後の同一バージョン再通知を修正し、.zip／.old／一時フォルダを自動削除",
-      "純 C# Rename-and-Swap による UAC 不要の自動更新（保護フォルダからの自動移行対応）"
+      "試合後自動通報とブラックリストを全チャンネルに開放し、左下実験機能表示をオレンジ色＆末尾配置へ統一",
+      "簡体字 ID 自動通報を独立カード（Beta/Dev 限定）に分離し、設定変更後の自動即時適用スイッチを追加",
+      "新テーマ「Nailoong」（全チャンネル）と低グレア暗色「Ni-loong」（Beta/Dev 限定）を追加",
+      "ブラックリストと離席再接続をプロファイルのエクスポート／インポートへ統合し、左ナビ順へ整理"
     ],
     "ko-KR": [
-      "모든 초 단위 설정에서 슬라이더+숫자 입력 양방향 동기화 및 경기 후 기본값 7초 적용",
-      "일반판 탐색에 '자동 칭찬' 복구 및 시스템 설정에서 잠금 해제된 채널 자유 전환 지원",
-      "업데이트 재시작 후 동일 버전 반복 알림 수정 및 .zip/.old/임시 폴더 자동 정리 강화",
-      "순수 C# Rename-and-Swap 무권한 자동 업데이트 (보호 폴더 자동 마이그레이션 지원)"
+      "게임 종료 자동 신고 및 블랙리스트를 모든 채널에 개방하고 좌측 하단 실험 기능 색상을 주황색 및 맨 아래로 정렬",
+      "간체자 ID 자동 신고를 독립 카드(Beta/Dev)로 분리하고 설정 변경 후 즉시 자동 적용 스위치 추가",
+      "새 테마 'Nailoong'(전체 채널) 및 저눈부심 다크 테마 'Ni-loong'(Beta/Dev 전용) 추가",
+      "블랙리스트와 화장실 타임을 프로필 내보내기/가져오기에 통합하고 좌측 탐색 순서와 일치시킴"
     ],
     "es-ES": [
-      "Controles deslizantes bidireccionales con entrada numérica y 7s por defecto tras la partida",
-      "Pestaña Auto Honor en Stable y cambio de canal persistente en Configuración del sistema",
-      "Corrección de aviso repetido de misma versión y limpieza automática de .zip/.old/temporales",
-      "Actualización automática en C# Rename-and-Swap sin UAC (con migración automática)"
+      "Auto-reporte pospartida y Lista negra abiertos a todos los canales; estado experimental en naranja al final",
+      "Tarjeta independiente de IDs en chino simplificado (Beta/Dev) y botón Aplicar automáticamente al cambiar ajustes",
+      "Nuevos temas Nailoong (todos los canales) y Ni-loong oscuro de bajo deslumbramiento (Beta/Dev)",
+      "Exportación/importación unificada con Lista negra, Pausa al baño y jerarquía alineada con la barra lateral"
     ],
     "de-DE": [
-      "Bidirektionale Sekunden-Regler mit manueller Zahleneingabe & 7s-Standard nach dem Spiel",
-      "Auto-Honor-Tab in Stable & freier Wechsel freigeschalteter Kanäle in den Systemeinstellungen",
-      "Fix für wiederholte Same-Version-Hinweise & gründliche Bereinigung von .zip/.old/Temp",
-      "Reines C#-Rename-and-Swap-Update ohne UAC (inkl. automatischer Ordner-Migration)"
+      "Auto-Melden und Blacklist für alle Kanäle geöffnet; experimenteller Status unten links in Orange am Ende",
+      "Eigenständige Karte für vereinfachte chinesische IDs (Beta/Dev) & Option für sofortiges Auto-Anwenden",
+      "Neue Themes Nailoong (alle Kanäle) & augenschonendes Dunkel-Design Ni-loong (Beta/Dev)",
+      "Vereinheitlichter Profil-Export/-Import inkl. Blacklist, Toilettenpause und angepasster Seitenleisten-Struktur"
     ],
     "fr-FR": [
-      "Curseurs de secondes bidirectionnels avec saisie numérique et délai de 7 s par défaut",
-      "Onglet Honneur auto en Stable et changement de canal libre dans les Paramètres système",
-      "Correction de l'alerte répétée de même version et nettoyage auto .zip/.old/temporaires",
-      "Mise à jour auto C# Rename-and-Swap sans UAC (avec migration automatique)"
+      "Signalement auto et Liste noire ouverts à tous les canaux ; statut expérimental en orange en fin de liste",
+      "Carte dédiée pour les IDs chinois simplifié (Bêta/Dev) & bouton d'application automatique des paramètres",
+      "Nouveaux thèmes Nailoong (tous canaux) & Ni-loong sombre anti-éblouissement (Bêta/Dev)",
+      "Export/import unifié incluant Liste noire, Pause toilettes et hiérarchie alignée sur la barre latérale"
     ],
     "vi-VN": [
-      "Thanh trượt giây hai chiều kèm nhập số thủ công & mặc định 7 giây sau trận",
-      "Khôi phục tab Tự động Vinh danh ở bản Ổn định & chuyển kênh tự do trong Cài đặt hệ thống",
-      "Sửa lỗi lặp thông báo cùng phiên bản & tự động dọn sạch .zip/.old/thư mục tạm",
-      "Tự động cập nhật thuần C# Rename-and-Swap không UAC (tự động di chuyển khỏi thư mục bảo vệ)"
+      "Mở Tự động tố cáo & Danh sách đen cho mọi kênh; trạng thái thử nghiệm chuyển màu cam ở cuối danh sách",
+      "Tách thẻ Tự động tố cáo ID tiếng Trung giản thể (Beta/Dev) & thêm nút Tự động áp dụng sau khi đổi cài đặt",
+      "Thêm giao diện Nailoong (mọi kênh) & giao diện tối dịu mắt Ni-loong (chỉ Beta/Dev)",
+      "Hợp nhất Xuất/Nhập Danh sách đen & Tạm rời đi vệ sinh vào Cài đặt hệ thống theo đúng cây điều hướng"
     ],
     "th-TH": [
-      "แถบเลื่อนวินาทีสองทางพร้อมกรอกตัวเลขและค่าเริ่มต้นหลังเกม 7 วินาที",
-      "คืนแท็บให้เกียรติอัตโนมัติในรุ่นเสถียรและสลับช่องทางอิสระในการตั้งค่าระบบ",
-      "แก้ไขการแจ้งเตือนซ้ำเวอร์ชันเดิมและลบไฟล์ .zip/.old/ชั่วคราวอัตโนมัติหลังอัปเดต",
-      "อัปเดตอัตโนมัติแบบ C# Rename-and-Swap ไม่ต้องใช้ UAC (ย้ายจากโฟลเดอร์ที่ถูกป้องกันอัตโนมัติ)"
+      "เปิดระบบรายงานอัตโนมัติและบัญชีดำให้ทุกช่องทาง พร้อมจัดสีส้มและเรียงฟีเจอร์ทดลองไว้ท้ายสุด",
+      "แยกการ์ดรายงาน ID จีนตัวย่อ (Beta/Dev) และเพิ่มสวิตช์ปรับใช้ทันทีหลังเปลี่ยนการตั้งค่า",
+      "เพิ่มธีม Nailoong (ทุกช่องทาง) และธีมมืดถนอมสายตา Ni-loong (เฉพาะ Beta/Dev)",
+      "รวมการส่งออก/นำเข้าบัญชีดำและโหมดพักเข้าห้องน้ำไว้ในการตั้งค่าระบบตามลำดับแถบข้าง"
     ]
   }
 }

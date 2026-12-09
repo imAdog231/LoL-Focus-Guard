@@ -21,6 +21,8 @@
     <sys:String x:Key="Str_ThemeNoxus">諾克薩斯（Noxus）</sys:String>
     <sys:String x:Key="Str_ThemeFreljord">極地（Freljord）</sys:String>
     <sys:String x:Key="Str_ThemeIonia">愛歐尼亞（Ionia）</sys:String>
+    <sys:String x:Key="Str_ThemeNailoong">奶龍（Nailoong）</sys:String>
+    <sys:String x:Key="Str_ThemeNiloong">尼龍 (Ni-loong)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">功能導覽</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">防搶焦點與配對</sys:String>
@@ -266,7 +268,7 @@
     <sys:String x:Key="Str_TransferCountChampions">{0} 位英雄</sys:String>
     <sys:String x:Key="Str_TransferCountRules">{0} 條規則</sys:String>
     <sys:String x:Key="Str_TransferNotIncluded">檔案未包含此項目</sys:String>
-    <sys:String x:Key="Str_TransferConflictLabel">清單衝突處理方式（單中願望清單／召喚師技能／一鍵摳字）</sys:String>
+    <sys:String x:Key="Str_TransferConflictLabel">清單衝突處理方式（單中願望清單／召喚師技能／一鍵摳字／小黑屋）</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwrite">覆蓋現有清單</sys:String>
     <sys:String x:Key="Str_TransferConflictMerge">合併新增（自動略過重複項）</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwriteShort">覆蓋</sys:String>
@@ -499,7 +501,7 @@
     <sys:String x:Key="Log_AutoReportSuccess">已於結算自動舉報 [{0}]。</sys:String>
     <sys:String x:Key="Log_AutoReportFailed">自動舉報 [{0}] 失敗（HTTP {1}）。</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">選角大廳自動發話</sys:String>
-    <sys:String x:Key="Str_MatrixFeatHonorReport">結算自動按讚與自動舉報</sys:String>
+    <sys:String x:Key="Str_MatrixFeatHonorReport">結算自動按讚、自動舉報與小黑屋</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">測試通道預設連發：開啟主開關後，於遊戲中按下 F10 即可一鍵切換「無限連發 ?」，再按一下 F10 立即暫停（間隔 300ms）。</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">一鍵摳字：連發中 [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">備援轉交策略：</sys:String>
@@ -596,4 +598,31 @@
     <sys:String x:Key="Str_ReportCatRandom">隨機</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdTitle">遇到簡體 ID 自動檢舉</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdDesc">偵測玩家 Riot ID 或召喚師名稱包含明確簡體字元時，依勾選陣營（排除自己）於結算自動送出檢舉。</sys:String>
+    <sys:String x:Key="Str_BlacklistTitle">小黑屋（永久標記與結算自動檢舉）</sys:String>
+    <sys:String x:Key="Str_BlacklistDesc">將曾遇過的玩家加入小黑屋並記錄獨立舉報原因與備註；未來結算再次遇到時自動依該筆設定送出檢舉。</sys:String>
+    <sys:String x:Key="Str_BlacklistMatchPlayersLabel">本場／最近一局 10 位玩家（點選快速帶入）</sys:String>
+    <sys:String x:Key="Str_BlacklistRefreshPlayersBtn">重新抓取玩家</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdLabel">玩家 Riot ID / 名稱</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdHint">輸入 Name#TAG 或點選上方玩家列表自動帶入</sys:String>
+    <sys:String x:Key="Str_BlacklistNoteLabel">備註 / 補充說明</sys:String>
+    <sys:String x:Key="Str_BlacklistAddBtn">加入 / 更新</sys:String>
+    <sys:String x:Key="Str_BlacklistListLabel">小黑屋清單</sys:String>
+    <sys:String x:Key="Str_BlacklistListCount">小黑屋清單（共 {0} 筆）</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamAlly">我方</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamEnemy">敵方</sys:String>
+    <sys:String x:Key="Str_BlacklistSelfTag">自己</sys:String>
+    <sys:String x:Key="Log_BlacklistAdded">已將 [{0}] 加入小黑屋。</sys:String>
+    <sys:String x:Key="Log_BlacklistUpdated">已更新小黑屋成員 [{0}] 的原因與備註。</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">其他功能（廁所環節）</sys:String>
+    <sys:String x:Key="Str_TransferModOtherDesc">廁所環節開關、重連倒數秒數與全域快捷鍵綁定。</sys:String>
+    <sys:String x:Key="Str_TransferBlacklistCount">共 {0} 筆</sys:String>
+    <sys:String x:Key="Str_TransferModHonorReportDesc">結算自動按讚設定、自動舉報規則（陣營／指定英雄／簡體 ID）與小黑屋清單。</sys:String>
+    <sys:String x:Key="Str_TransferModAutoHonorDesc">結算自動按讚策略與優先指定隊友設定。</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoReport">結算自動舉報規則</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeTitle">變更設定後直接立即套用</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeDesc">開啟後，修改任何搶角、技能或自動設定時將自動儲存並立即套用；關閉時需手動點擊右上角「儲存並立即套用」。</sys:String>
+    <sys:String x:Key="Log_ChampSettingsAutoApplied">偵測到設定變更，已自動儲存並立即套用。</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBathroomBreak">廁所環節（自動暫離並定時重連）</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoReportSimpId">遇到簡體 ID 自動檢舉</sys:String>
+    <sys:String x:Key="Str_MatrixFeatNiloongTheme">尼龍 (Ni-loong) 護眼暗色主題</sys:String>
 </ResourceDictionary>

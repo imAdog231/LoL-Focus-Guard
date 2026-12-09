@@ -104,6 +104,8 @@ public partial class MainWindow : Window
     private int _lcuPort;
     private string _lcuPhase = string.Empty;
     private bool _isInitializing = true;
+    private string _pendingBlacklistPuuid = string.Empty;
+    private string _pendingBlacklistDisplayName = string.Empty;
     private bool _isSyncingProfileCombo;
     private bool _isExiting;
     private int _versionClickCount;
@@ -119,6 +121,7 @@ public partial class MainWindow : Window
     private AppChannel? _lastAppliedTerminologyChannel;
     private bool? _lastShowDevInBetaBadge;
     private ChampSyncUiState _champSyncState = ChampSyncUiState.Synced;
+    private DispatcherTimer? _autoApplyDebounceTimer;
 
     public MainWindow()
     {
@@ -188,7 +191,7 @@ public partial class MainWindow : Window
             _settingsService.Save(_settings);
         }
 
-        string activeTheme = ThemeService.NormalizeTheme(_settings.Theme);
+        string activeTheme = ThemeService.ResolveThemeForCurrentChannel(_settings.Theme);
         ThemeService.ApplyTheme(activeTheme);
         if (!string.Equals(_settings.Theme, activeTheme, StringComparison.Ordinal))
         {
@@ -233,6 +236,7 @@ public partial class MainWindow : Window
         PostGameDurationSlider.Value = _settings.PostGameExemptionDurationSeconds;
         PostGameDurationBox.Text = _settings.PostGameExemptionDurationSeconds.ToString();
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
+        AutoApplyOnChangeToggle.IsChecked = _settings.AutoApplyOnSettingChange;
         StartWithWindowsToggle.IsChecked = _settings.StartWithWindowsEnabled;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
         FriendAutoUpdateToggle.IsChecked = _settings.AutoUpdateOnStartupForPreRelease;
@@ -650,21 +654,21 @@ public partial class MainWindow : Window
         SidebarAramSummary.Text = LocalizationService.Format("Str_SummaryAram", _settings.AramBenchSniperEnabled ? on : off);
         bool anySpellsOn = _settings.AutoSummonerSpellsEnabled || _settings.AramAutoSummonerSpellsEnabled;
         SidebarSpellSummary.Text = LocalizationService.Format("Str_SummarySpell", anySpellsOn ? on : off);
+        SidebarBathroomSummary.Text = LocalizationService.Format(
+            "Str_SummaryBathroomBreak",
+            _settings.BathroomBreakEnabled ? on : off);
         if (_quickChatService != null && _quickChatService.IsRepeating && _quickChatService.ActiveRepeatRule != null)
         {
             SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChatRepeating", _quickChatService.ActiveRepeatRule.KeyName);
-            SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, "ExpStatusOn");
+            SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, "RiskBannerText");
             SidebarChatSummary.FontWeight = FontWeights.Bold;
         }
         else
         {
             SidebarChatSummary.Text = LocalizationService.Format("Str_SummaryChat", _settings.QuickChatEnabled ? on : off);
-            SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, _settings.QuickChatEnabled ? "ExpStatusOn" : "ExpStatusOff");
+            SidebarChatSummary.SetResourceReference(TextBlock.ForegroundProperty, "RiskBannerText");
             SidebarChatSummary.FontWeight = _settings.QuickChatEnabled ? FontWeights.Bold : FontWeights.Normal;
         }
-        SidebarBathroomSummary.Text = LocalizationService.Format(
-            "Str_SummaryBathroomBreak",
-            _settings.BathroomBreakEnabled ? on : off);
     }
 
     private void ActivatePostGameExemption(string trigger)
@@ -762,6 +766,7 @@ public partial class MainWindow : Window
         RefreshSpellRulesUi();
         RefreshAramSpellRulesUi();
         RefreshAutoReportChampionsUi();
+        RefreshBlacklistUi();
     }
 
     private void UpdateSelectedSpellChampionPreview()
@@ -1642,6 +1647,54 @@ public partial class MainWindow : Window
         RefreshSpellToggleReminders();
         _champSyncState = ChampSyncUiState.Pending;
         RefreshChampSyncStatusUi();
+
+        if (_settings.AutoApplyOnSettingChange)
+        {
+            ScheduleAutoApplyPendingSettings();
+        }
+        else
+        {
+            _autoApplyDebounceTimer?.Stop();
+        }
+    }
+
+    private void ScheduleAutoApplyPendingSettings()
+    {
+        if (_autoApplyDebounceTimer == null)
+        {
+            _autoApplyDebounceTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(200)
+            };
+            _autoApplyDebounceTimer.Tick += async (_, _) =>
+            {
+                _autoApplyDebounceTimer.Stop();
+                if (!_settings.AutoApplyOnSettingChange) return;
+                await ApplyAndLogSettingsAsync(isAutoApply: true);
+            };
+        }
+
+        _autoApplyDebounceTimer.Stop();
+        _autoApplyDebounceTimer.Start();
+    }
+
+    private void OnAutoApplyOnChangeToggled(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _settings.AutoApplyOnSettingChange = AutoApplyOnChangeToggle.IsChecked ?? false;
+        _settingsService.Save(_settings);
+
+        if (_settings.AutoApplyOnSettingChange)
+        {
+            if (_champSyncState == ChampSyncUiState.Pending)
+            {
+                ScheduleAutoApplyPendingSettings();
+            }
+        }
+        else
+        {
+            _autoApplyDebounceTimer?.Stop();
+        }
     }
 
     private void RefreshChampSyncStatusUi()
@@ -1671,6 +1724,12 @@ public partial class MainWindow : Window
 
     private async void OnSaveAndApplyChampSettingsClick(object sender, RoutedEventArgs e)
     {
+        _autoApplyDebounceTimer?.Stop();
+        await ApplyAndLogSettingsAsync(isAutoApply: false);
+    }
+
+    private async Task ApplyAndLogSettingsAsync(bool isAutoApply)
+    {
         _champSelectService.ForceReevaluateNow();
         _champSelectService.UpdateSettings(_settings);
         _settingsService.Save(_settings);
@@ -1684,7 +1743,7 @@ public partial class MainWindow : Window
 
         AppendLog(new LogEntry(
             LogCategory.Info,
-            LocalizationService.Get("Log_ChampSettingsApplied")));
+            LocalizationService.Get(isAutoApply ? "Log_ChampSettingsAutoApplied" : "Log_ChampSettingsApplied")));
     }
 
     private void RefreshSpellToggleReminders()
@@ -2264,6 +2323,34 @@ public partial class MainWindow : Window
             _isInitializing = prevInit;
         }
 
+        if (ThemeComboBox != null && ThemeNiloongItem != null)
+        {
+            bool prevInit = _isInitializing;
+            _isInitializing = true;
+            if (isPreRelease)
+            {
+                if (!ThemeComboBox.Items.Contains(ThemeNiloongItem))
+                {
+                    ThemeComboBox.Items.Add(ThemeNiloongItem);
+                }
+            }
+            else
+            {
+                ThemeComboBox.Items.Remove(ThemeNiloongItem);
+            }
+
+            string safeTheme = ThemeService.ResolveThemeForCurrentChannel(_settings.Theme);
+            if (!string.Equals(_settings.Theme, safeTheme, StringComparison.Ordinal) ||
+                !string.Equals(ThemeService.CurrentTheme, safeTheme, StringComparison.Ordinal))
+            {
+                _settings.Theme = safeTheme;
+                ThemeService.ApplyTheme(safeTheme);
+                _settingsService.Save(_settings);
+            }
+            SelectThemeInCombo(safeTheme);
+            _isInitializing = prevInit;
+        }
+
         bool randomPoolUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.RandomQuotePool);
         bool multiSearchUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.LobbyMultiSearch);
         bool isChineseUi = LocalizationService.IsCurrentLanguageChinese;
@@ -2287,9 +2374,12 @@ public partial class MainWindow : Window
             : Visibility.Collapsed;
 
         bool autoReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        bool simplifiedIdUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoReportSimplifiedId);
         NavHonorReportTab.Visibility = Visibility.Visible;
         NavHonorReportTab.Content = LocalizationService.Get(autoReportUnlocked ? "Str_NavHonorReport" : "Str_NavAutoHonor");
         AutoReportCard.Visibility = autoReportUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        AutoReportSimplifiedIdCard.Visibility = simplifiedIdUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        AutoReportBlacklistCard.Visibility = autoReportUnlocked ? Visibility.Visible : Visibility.Collapsed;
 
         BetaF12LoopHintBanner.Visibility = isPreRelease ? Visibility.Visible : Visibility.Collapsed;
         if (isPreRelease)
@@ -2335,6 +2425,7 @@ public partial class MainWindow : Window
     {
         if (_lcuService == null) return;
         bool autoReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+        bool simplifiedIdUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.AutoReportSimplifiedId);
         _lcuService.AutoHonorEnabled = _settings.AutoHonorEnabled;
         _lcuService.AutoHonorStrategy = _settings.AutoHonorStrategy;
         _lcuService.AutoHonorMaxCount = Math.Clamp(_settings.AutoHonorMaxCount, 0, 4);
@@ -2345,9 +2436,10 @@ public partial class MainWindow : Window
         _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
         _lcuService.AutoReportChampionIds = _settings.AutoReportChampionIds.ToList();
         _lcuService.AutoReportAllEnemies = _settings.AutoReportAllEnemies;
-        _lcuService.AutoReportSimplifiedIdEnabled = _settings.AutoReportSimplifiedIdEnabled;
+        _lcuService.AutoReportSimplifiedIdEnabled = simplifiedIdUnlocked && _settings.AutoReportSimplifiedIdEnabled;
         _lcuService.AutoReportSimplifiedIdCategory = string.IsNullOrWhiteSpace(_settings.AutoReportSimplifiedIdCategory) ? "RANDOM" : _settings.AutoReportSimplifiedIdCategory;
         _lcuService.AutoReportSimplifiedIdComment = _settings.AutoReportSimplifiedIdComment ?? "中國人";
+        _lcuService.AutoReportBlacklist = (_settings.AutoReportBlacklist ?? new List<BlacklistEntry>()).ToList();
         _lcuService.AutoReportSingleMatchOnly = _settings.GetEffectiveAutoReportScope() == AutoReportScopeMode.SingleMatchOnly;
         _lcuService.AutoReportCategory = string.IsNullOrWhiteSpace(_settings.AutoReportCategory) ? "NEGATIVE_ATTITUDE" : _settings.AutoReportCategory;
         _lcuService.AutoReportComment = _settings.AutoReportComment ?? string.Empty;
@@ -2523,6 +2615,172 @@ public partial class MainWindow : Window
         _settingsService.Save(_settings);
         SyncLcuHonorReportSettings();
         RefreshAutoReportChampionsUi();
+    }
+
+    private sealed class MatchPlayerItemView
+    {
+        public LcuService.MatchPlayerCandidate Candidate { get; init; } = null!;
+        public string TeamBadge { get; init; } = string.Empty;
+        public string ChampionName { get; init; } = string.Empty;
+        public string DisplayLabel { get; init; } = string.Empty;
+    }
+
+    private sealed class BlacklistEntryItemView
+    {
+        public BlacklistEntry Entry { get; init; } = new();
+        public string NameLabel { get; init; } = string.Empty;
+        public string ReasonLabel { get; init; } = string.Empty;
+        public string NoteLabel { get; init; } = string.Empty;
+    }
+
+    private string GetLocalizedReportReasonLabel(string? tag)
+    {
+        return (tag ?? "RANDOM").ToUpperInvariant() switch
+        {
+            "RANDOM" => LocalizationService.Get("Str_ReportCatRandom"),
+            "NEGATIVE_ATTITUDE" => LocalizationService.Get("Str_ReportCatNegative"),
+            "VERBAL_ABUSE" => LocalizationService.Get("Str_ReportCatVerbal"),
+            "LEAVING_AFK" => LocalizationService.Get("Str_ReportCatAfk"),
+            "INTENTIONAL_FEEDING" => LocalizationService.Get("Str_ReportCatFeeding"),
+            "HATE_SPEECH" => LocalizationService.Get("Str_ReportCatHate"),
+            _ => tag ?? "RANDOM"
+        };
+    }
+
+    private void RefreshBlacklistUi()
+    {
+        if (BlacklistEntriesListBox == null) return;
+        _settings.AutoReportBlacklist ??= new();
+        var items = _settings.AutoReportBlacklist
+            .Select(e => new BlacklistEntryItemView
+            {
+                Entry = e,
+                NameLabel = !string.IsNullOrWhiteSpace(e.RiotId) ? e.RiotId : e.DisplayName,
+                ReasonLabel = GetLocalizedReportReasonLabel(e.Reason),
+                NoteLabel = string.IsNullOrWhiteSpace(e.Note) ? "-" : e.Note
+            })
+            .ToList();
+        BlacklistEntriesListBox.ItemsSource = items;
+        if (BlacklistCountText != null)
+        {
+            BlacklistCountText.Text = LocalizationService.Format("Str_BlacklistListCount", items.Count);
+        }
+    }
+
+    private async void OnRefreshBlacklistPlayersClick(object sender, RoutedEventArgs e)
+    {
+        List<LcuService.MatchPlayerCandidate> players = await _lcuService.FetchMatchPlayersForBlacklistAsync();
+        string allyBadge = LocalizationService.Get("Str_BlacklistTeamAlly");
+        string enemyBadge = LocalizationService.Get("Str_BlacklistTeamEnemy");
+        string selfTag = LocalizationService.Get("Str_BlacklistSelfTag");
+
+        BlacklistMatchPlayersListBox.ItemsSource = players
+            .Select(p => new MatchPlayerItemView
+            {
+                Candidate = p,
+                TeamBadge = p.IsAlly ? allyBadge : enemyBadge,
+                ChampionName = p.ChampionName,
+                DisplayLabel = p.IsLocal ? $"{p.DisplayName} ({selfTag})" : p.DisplayName
+            })
+            .ToList();
+    }
+
+    private void OnBlacklistMatchPlayerSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (BlacklistMatchPlayersListBox.SelectedItem is not MatchPlayerItemView view) return;
+        if (view.Candidate.IsLocal) return;
+
+        BlacklistRiotIdBox.Text = !string.IsNullOrWhiteSpace(view.Candidate.RiotId)
+            ? view.Candidate.RiotId
+            : view.Candidate.DisplayName;
+        _pendingBlacklistPuuid = view.Candidate.Puuid ?? string.Empty;
+        _pendingBlacklistDisplayName = view.Candidate.DisplayName ?? string.Empty;
+
+        BlacklistEntry? existing = FindExistingBlacklistEntry(_pendingBlacklistPuuid, BlacklistRiotIdBox.Text);
+        if (existing != null)
+        {
+            SelectComboBoxByTag(BlacklistReasonComboBox, string.IsNullOrWhiteSpace(existing.Reason) ? "RANDOM" : existing.Reason);
+            BlacklistNoteBox.Text = existing.Note ?? string.Empty;
+        }
+    }
+
+    private void OnBlacklistEntrySelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (BlacklistEntriesListBox.SelectedItem is not BlacklistEntryItemView view) return;
+        BlacklistRiotIdBox.Text = !string.IsNullOrWhiteSpace(view.Entry.RiotId) ? view.Entry.RiotId : view.Entry.DisplayName;
+        _pendingBlacklistPuuid = view.Entry.Puuid ?? string.Empty;
+        _pendingBlacklistDisplayName = view.Entry.DisplayName ?? string.Empty;
+        SelectComboBoxByTag(BlacklistReasonComboBox, string.IsNullOrWhiteSpace(view.Entry.Reason) ? "RANDOM" : view.Entry.Reason);
+        BlacklistNoteBox.Text = view.Entry.Note ?? string.Empty;
+    }
+
+    private BlacklistEntry? FindExistingBlacklistEntry(string puuid, string riotId)
+    {
+        _settings.AutoReportBlacklist ??= new();
+        if (!string.IsNullOrWhiteSpace(puuid))
+        {
+            BlacklistEntry? byPuuid = _settings.AutoReportBlacklist.FirstOrDefault(x =>
+                !string.IsNullOrWhiteSpace(x.Puuid) &&
+                x.Puuid.Trim().Equals(puuid.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (byPuuid != null) return byPuuid;
+        }
+
+        string norm = LcuService.NormalizeRiotIdKey(riotId);
+        if (string.IsNullOrEmpty(norm)) return null;
+        return _settings.AutoReportBlacklist.FirstOrDefault(x =>
+            LcuService.NormalizeRiotIdKey(x.RiotId) == norm ||
+            LcuService.NormalizeRiotIdKey(x.DisplayName) == norm);
+    }
+
+    private void OnAddOrUpdateBlacklistClick(object sender, RoutedEventArgs e)
+    {
+        string riotId = (BlacklistRiotIdBox.Text ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(riotId)) return;
+
+        string reason = (BlacklistReasonComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "RANDOM";
+        string note = (BlacklistNoteBox.Text ?? string.Empty).Trim();
+
+        _settings.AutoReportBlacklist ??= new();
+        BlacklistEntry? existing = FindExistingBlacklistEntry(_pendingBlacklistPuuid, riotId);
+        if (existing != null)
+        {
+            existing.RiotId = riotId;
+            if (!string.IsNullOrWhiteSpace(_pendingBlacklistPuuid))
+                existing.Puuid = _pendingBlacklistPuuid;
+            if (!string.IsNullOrWhiteSpace(_pendingBlacklistDisplayName))
+                existing.DisplayName = _pendingBlacklistDisplayName;
+            existing.Reason = reason;
+            existing.Note = note;
+            AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Format("Log_BlacklistUpdated", riotId)));
+        }
+        else
+        {
+            _settings.AutoReportBlacklist.Add(new BlacklistEntry
+            {
+                RiotId = riotId,
+                Puuid = _pendingBlacklistPuuid,
+                DisplayName = string.IsNullOrWhiteSpace(_pendingBlacklistDisplayName) ? riotId : _pendingBlacklistDisplayName,
+                Reason = reason,
+                Note = note,
+                AddedAt = DateTime.UtcNow
+            });
+            AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Format("Log_BlacklistAdded", riotId)));
+        }
+
+        _pendingBlacklistPuuid = string.Empty;
+        _pendingBlacklistDisplayName = string.Empty;
+        _settingsService.Save(_settings);
+        SyncLcuHonorReportSettings();
+        RefreshBlacklistUi();
+    }
+
+    private void OnRemoveBlacklistEntryClick(object sender, RoutedEventArgs e)
+    {
+        if (BlacklistEntriesListBox.SelectedItem is not BlacklistEntryItemView view) return;
+        _settings.AutoReportBlacklist.Remove(view.Entry);
+        _settingsService.Save(_settings);
+        SyncLcuHonorReportSettings();
+        RefreshBlacklistUi();
     }
 
     private void SyncLcuAutoTransferSettings()
@@ -3560,7 +3818,7 @@ public partial class MainWindow : Window
     {
         if (applyThemeAndLanguage)
         {
-            string normalizedTheme = ThemeService.NormalizeTheme(_settings.Theme);
+            string normalizedTheme = ThemeService.ResolveThemeForCurrentChannel(_settings.Theme);
             _settings.Theme = normalizedTheme;
             ThemeService.ApplyTheme(normalizedTheme);
             string normalizedLang = LocalizationService.NormalizeLanguage(_settings.Language);
@@ -3640,6 +3898,7 @@ public partial class MainWindow : Window
             ? "None"
             : _settings.MultiSearchHotkey;
         MinimizeToTrayToggle.IsChecked = _settings.MinimizeToTrayOnClose;
+        AutoApplyOnChangeToggle.IsChecked = _settings.AutoApplyOnSettingChange;
         AutoLaunchLolToggle.IsChecked = _settings.AutoLaunchWithLolEnabled;
         _isInitializing = false;
 
@@ -3678,6 +3937,7 @@ public partial class MainWindow : Window
         BathroomBreakHotkeyRecorder.SetHotkey(string.IsNullOrWhiteSpace(_settings.BathroomBreakHotkey) ? "F6" : _settings.BathroomBreakHotkey);
         SyncLcuHonorReportSettings();
         RefreshAutoReportChampionsUi();
+        RefreshBlacklistUi();
         _champSelectService.UpdateSettings(_settings);
         if (_lcuService.CurrentPhase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
         {
@@ -3728,6 +3988,13 @@ public partial class MainWindow : Window
             names.Add(LocalizationService.Get("Str_TransferModQuickChatTitle"));
         if (modules.HasFlag(ConfigModules.ImeToggle))
             names.Add(LocalizationService.Get("Str_TransferModImeTitle"));
+        if (modules.HasFlag(ConfigModules.HonorReport))
+        {
+            bool honorReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
+            names.Add(LocalizationService.Get(honorReportUnlocked ? "Str_NavHonorReport" : "Str_NavAutoHonor"));
+        }
+        if (modules.HasFlag(ConfigModules.OtherFeatures))
+            names.Add(LocalizationService.Get("Str_TransferModOtherTitle"));
         if (modules.HasFlag(ConfigModules.AppearanceSystem))
             names.Add(LocalizationService.Get("Str_TransferModSystemTitle"));
 

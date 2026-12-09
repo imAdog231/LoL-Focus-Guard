@@ -21,6 +21,8 @@
     <sys:String x:Key="Str_ThemeNoxus">Noxus (Noxus)</sys:String>
     <sys:String x:Key="Str_ThemeFreljord">Fréljord (Freljord)</sys:String>
     <sys:String x:Key="Str_ThemeIonia">Jonia (Ionia)</sys:String>
+    <sys:String x:Key="Str_ThemeNailoong">Nailoong (Nailoong)</sys:String>
+    <sys:String x:Key="Str_ThemeNiloong">Ni-loong (Ni-loong)</sys:String>
 
     <sys:String x:Key="Str_NavHeader">NAVEGACIÓN</sys:String>
     <sys:String x:Key="Str_NavFocusQueue">Enfoque y Cola</sys:String>
@@ -266,7 +268,7 @@
     <sys:String x:Key="Str_TransferCountChampions">{0} campeones</sys:String>
     <sys:String x:Key="Str_TransferCountRules">{0} reglas</sys:String>
     <sys:String x:Key="Str_TransferNotIncluded">No incluido en el archivo</sys:String>
-    <sys:String x:Key="Str_TransferConflictLabel">Conflictos de lista (ARAM / Hechizos / Chat Rápido)</sys:String>
+    <sys:String x:Key="Str_TransferConflictLabel">Conflictos de lista (ARAM / Hechizos / Chat Rápido / Lista negra)</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwrite">Sobrescribir listas actuales</sys:String>
     <sys:String x:Key="Str_TransferConflictMerge">Combinar nuevos (omitir duplicados)</sys:String>
     <sys:String x:Key="Str_TransferConflictOverwriteShort">Sobrescribir</sys:String>
@@ -499,7 +501,7 @@
     <sys:String x:Key="Log_AutoReportSuccess">Reporte automático enviado contra [{0}].</sys:String>
     <sys:String x:Key="Log_AutoReportFailed">Error al reportar a [{0}] (HTTP {1}).</sys:String>
     <sys:String x:Key="Str_MatrixFeatChampSelectAutoChat">Auto-Chat en Selección</sys:String>
-    <sys:String x:Key="Str_MatrixFeatHonorReport">Auto-Honor y Auto-Reporte</sys:String>
+    <sys:String x:Key="Str_MatrixFeatHonorReport">Auto-Honor, Auto-Reporte y Lista negra</sys:String>
     <sys:String x:Key="Str_BetaF12LoopHint">Bucle por defecto: En partida, pulsa F10 para alternar envío infinito de "?" y vuelve a pulsar F10 para pausar (300ms).</sys:String>
     <sys:String x:Key="Str_SummaryChatRepeating">Chat Rápido: Bucle [{0}]</sys:String>
     <sys:String x:Key="Str_AutoTransferFallbackModeLabel">Estrategia alternativa:</sys:String>
@@ -596,4 +598,31 @@
     <sys:String x:Key="Str_ReportCatRandom">Aleatorio</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdTitle">Auto-reportar IDs en chino simplificado</sys:String>
     <sys:String x:Key="Str_AutoReportSimpIdDesc">Detecta caracteres de chino simplificado en nombres/Riot IDs y envía el reporte tras la partida según los filtros de equipo.</sys:String>
+    <sys:String x:Key="Str_BlacklistTitle">Lista negra (Auto-reporte persistente)</sys:String>
+    <sys:String x:Key="Str_BlacklistDesc">Guarda jugadores con motivo y nota personalizados para reportarlos automáticamente si vuelven a aparecer.</sys:String>
+    <sys:String x:Key="Str_BlacklistMatchPlayersLabel">10 jugadores de la partida actual / reciente (clic para elegir)</sys:String>
+    <sys:String x:Key="Str_BlacklistRefreshPlayersBtn">Actualizar jugadores</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdLabel">Riot ID / Nombre</sys:String>
+    <sys:String x:Key="Str_BlacklistRiotIdHint">Introduce Name#TAG o selecciona un jugador arriba</sys:String>
+    <sys:String x:Key="Str_BlacklistNoteLabel">Nota / Comentario</sys:String>
+    <sys:String x:Key="Str_BlacklistAddBtn">Añadir / Actualizar</sys:String>
+    <sys:String x:Key="Str_BlacklistListLabel">Lista negra</sys:String>
+    <sys:String x:Key="Str_BlacklistListCount">Lista negra ({0} registros)</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamAlly">Aliado</sys:String>
+    <sys:String x:Key="Str_BlacklistTeamEnemy">Enemigo</sys:String>
+    <sys:String x:Key="Str_BlacklistSelfTag">Tú</sys:String>
+    <sys:String x:Key="Log_BlacklistAdded">[{0}] añadido a la lista negra.</sys:String>
+    <sys:String x:Key="Log_BlacklistUpdated">Registro de lista negra actualizado para [{0}].</sys:String>
+    <sys:String x:Key="Str_TransferModOtherTitle">Otras funciones (Pausa al baño)</sys:String>
+    <sys:String x:Key="Str_TransferModOtherDesc">Interruptor de Pausa al baño, segundos de reconexión y atajo global.</sys:String>
+    <sys:String x:Key="Str_TransferBlacklistCount">{0} registros</sys:String>
+    <sys:String x:Key="Str_TransferModHonorReportDesc">Configuración de auto-honor pospartida, reglas de auto-reporte (equipos, campeones, IDs en chino simplificado) y lista negra.</sys:String>
+    <sys:String x:Key="Str_TransferModAutoHonorDesc">Estrategia de auto-honor pospartida y compañeros prioritarios.</sys:String>
+    <sys:String x:Key="Str_TransferSubAutoReport">Reglas de auto-reporte pospartida</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeTitle">Aplicar automáticamente al cambiar ajustes</sys:String>
+    <sys:String x:Key="Str_AutoApplyOnChangeDesc">Si está activado, los cambios en selección, hechizos o automatización se guardan y aplican al instante; si no, pulsa "Guardar y aplicar" arriba a la derecha.</sys:String>
+    <sys:String x:Key="Log_ChampSettingsAutoApplied">Cambios detectados; guardados y aplicados automáticamente.</sys:String>
+    <sys:String x:Key="Str_MatrixFeatBathroomBreak">Pausa al baño (Salida y reconexión automática)</sys:String>
+    <sys:String x:Key="Str_MatrixFeatAutoReportSimpId">Auto-reportar IDs en chino simplificado</sys:String>
+    <sys:String x:Key="Str_MatrixFeatNiloongTheme">Tema oscuro Ni-loong de bajo deslumbramiento</sys:String>
 </ResourceDictionary>

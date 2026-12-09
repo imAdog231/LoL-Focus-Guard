@@ -13,6 +13,9 @@ public static class FeatureFlagKeys
     public const string QuickChatAutoSimplified = "beta.quickchat-auto-simplified";
     public const string ChampSelectAutoChat = "beta.champselect-auto-chat";
     public const string PostGameHonorReport = "beta.postgame-honor-report";
+    public const string AutoReportSimplifiedId = "beta.autoreport-simplified-id";
+    public const string NiloongTheme = "beta.niloong-theme";
+    public const string BathroomBreak = "core.bathroom-break";
     public const string DevSandbox = "dev.sandbox";
     public const string ChannelFeatureMatrix = "dev.channel-matrix";
     public const string AutoTransferLobbyOwner = "dev.auto-transfer-owner";
@@ -28,31 +31,37 @@ public static class FeatureFlags
 {
     private static readonly Dictionary<string, AppChannel> FlagMinimumChannel = new(StringComparer.OrdinalIgnoreCase)
     {
-        [FeatureFlagKeys.BetaEarlyAccess] = AppChannel.Beta,
-        [FeatureFlagKeys.RandomQuotePool] = AppChannel.Beta,
+        [FeatureFlagKeys.PostGameHonorReport] = AppChannel.Stable,
         [FeatureFlagKeys.LobbyMultiSearch] = AppChannel.Stable,
         [FeatureFlagKeys.ZhuyinTradSimpToggle] = AppChannel.Stable,
         [FeatureFlagKeys.QuickChatAutoSimplified] = AppChannel.Stable,
+        [FeatureFlagKeys.BathroomBreak] = AppChannel.Stable,
+        [FeatureFlagKeys.BetaEarlyAccess] = AppChannel.Beta,
+        [FeatureFlagKeys.RandomQuotePool] = AppChannel.Beta,
         [FeatureFlagKeys.ChampSelectAutoChat] = AppChannel.Beta,
-        [FeatureFlagKeys.PostGameHonorReport] = AppChannel.Beta,
-        [FeatureFlagKeys.DevSandbox] = AppChannel.Dev,
+        [FeatureFlagKeys.AutoReportSimplifiedId] = AppChannel.Beta,
+        [FeatureFlagKeys.NiloongTheme] = AppChannel.Beta,
         [FeatureFlagKeys.ChannelFeatureMatrix] = AppChannel.Beta,
-        [FeatureFlagKeys.AutoTransferLobbyOwner] = AppChannel.Dev
+        [FeatureFlagKeys.AutoTransferLobbyOwner] = AppChannel.Dev,
+        [FeatureFlagKeys.DevSandbox] = AppChannel.Dev
     };
 
     private static readonly Dictionary<string, (string NameKey, string? ConditionKey)> FlagDisplayMetadata =
         new(StringComparer.OrdinalIgnoreCase)
         {
-            [FeatureFlagKeys.BetaEarlyAccess] = ("Str_MatrixFeatBetaEarly", null),
-            [FeatureFlagKeys.RandomQuotePool] = ("Str_MatrixFeatRandomPool", null),
+            [FeatureFlagKeys.PostGameHonorReport] = ("Str_MatrixFeatHonorReport", null),
             [FeatureFlagKeys.LobbyMultiSearch] = ("Str_MatrixFeatMultiSearch", null),
             [FeatureFlagKeys.ZhuyinTradSimpToggle] = ("Str_MatrixFeatZhuyinToggle", "Str_MatrixCondChineseUi"),
             [FeatureFlagKeys.QuickChatAutoSimplified] = ("Str_MatrixFeatAutoSimp", "Str_MatrixCondChineseUi"),
+            [FeatureFlagKeys.BathroomBreak] = ("Str_MatrixFeatBathroomBreak", null),
+            [FeatureFlagKeys.BetaEarlyAccess] = ("Str_MatrixFeatBetaEarly", null),
+            [FeatureFlagKeys.RandomQuotePool] = ("Str_MatrixFeatRandomPool", null),
             [FeatureFlagKeys.ChampSelectAutoChat] = ("Str_MatrixFeatChampSelectAutoChat", null),
-            [FeatureFlagKeys.PostGameHonorReport] = ("Str_MatrixFeatHonorReport", null),
-            [FeatureFlagKeys.DevSandbox] = ("Str_MatrixFeatDevSandbox", null),
+            [FeatureFlagKeys.AutoReportSimplifiedId] = ("Str_MatrixFeatAutoReportSimpId", null),
+            [FeatureFlagKeys.NiloongTheme] = ("Str_MatrixFeatNiloongTheme", null),
             [FeatureFlagKeys.ChannelFeatureMatrix] = ("Str_MatrixFeatChannelMatrix", null),
-            [FeatureFlagKeys.AutoTransferLobbyOwner] = ("Str_MatrixFeatAutoTransferOwner", null)
+            [FeatureFlagKeys.AutoTransferLobbyOwner] = ("Str_MatrixFeatAutoTransferOwner", null),
+            [FeatureFlagKeys.DevSandbox] = ("Str_MatrixFeatDevSandbox", null)
         };
 
     private static readonly object SyncLock = new();

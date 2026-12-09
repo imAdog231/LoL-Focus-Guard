@@ -35,7 +35,6 @@ public static class ConfigTransferService
             sel.AutoAccept = true;
             sel.PostGameAndPlayAgain = true;
             sel.FocusAutoTransferOwner = true;
-            sel.FocusHonorReport = true;
         }
         if (modules.HasFlag(ConfigModules.AramWishlist))
         {
@@ -104,6 +103,16 @@ public static class ConfigTransferService
                 }
             }
         }
+        if (modules.HasFlag(ConfigModules.HonorReport))
+        {
+            sel.AutoHonorSettings = true;
+            sel.AutoReportSettings = true;
+            sel.AutoReportBlacklist = true;
+        }
+        if (modules.HasFlag(ConfigModules.OtherFeatures))
+        {
+            sel.BathroomBreakSettings = true;
+        }
         if (modules.HasFlag(ConfigModules.AppearanceSystem))
         {
             sel.Theme = true;
@@ -127,7 +136,9 @@ public static class ConfigTransferService
                                      bundle.FocusQueue.SrBlockOtherBackgroundPopup.HasValue ||
                                      bundle.FocusQueue.AramBlockReadyCheckPopup.HasValue ||
                                      bundle.FocusQueue.AramAllowChampSelectPopup.HasValue ||
-                                     bundle.FocusQueue.AramBlockOtherBackgroundPopup.HasValue;
+                                     bundle.FocusQueue.AramBlockOtherBackgroundPopup.HasValue ||
+                                     bundle.FocusQueue.BlockGameLoadingScreenPopup.HasValue ||
+                                     bundle.FocusQueue.BlockPostGamePopup.HasValue;
             sel.AutoAccept = bundle.FocusQueue.AutoAcceptEnabled.HasValue || bundle.FocusQueue.AutoAcceptDelaySeconds.HasValue;
             sel.PostGameAndPlayAgain = bundle.FocusQueue.PostGameExemptionEnabled.HasValue ||
                                        bundle.FocusQueue.PostGameExemptionDurationSeconds.HasValue ||
@@ -138,10 +149,6 @@ public static class ConfigTransferService
                                          bundle.FocusQueue.AutoTransferOwnerFallbackFirst.HasValue ||
                                          bundle.FocusQueue.AutoTransferOwnerOnlyAfterGame.HasValue ||
                                          bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue;
-            sel.FocusHonorReport = bundle.FocusQueue.AutoHonorEnabled.HasValue ||
-                                   bundle.FocusQueue.AutoHonorStrategy.HasValue ||
-                                   bundle.FocusQueue.AutoHonorMaxCount.HasValue ||
-                                   bundle.FocusQueue.AutoReportEnabled.HasValue;
         }
         if (modules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
         {
@@ -201,6 +208,13 @@ public static class ConfigTransferService
                                        !string.IsNullOrWhiteSpace(bundle.ImeToggle.ZhuyinToggleHotkey) ||
                                        bundle.ImeToggle.ZhuyinToggleOnlyInLol.HasValue;
         }
+        HonorReportSection? hrSection = bundle.HonorReport ?? ExtractHonorReportFromLegacyFocusQueue(bundle.FocusQueue);
+        if (modules.HasFlag(ConfigModules.HonorReport) && hrSection != null)
+        {
+            sel.AutoHonorSettings = HasHonorData(hrSection);
+            sel.AutoReportSettings = HasReportData(hrSection);
+            sel.AutoReportBlacklist = hrSection.AutoReportBlacklist != null;
+        }
         if (modules.HasFlag(ConfigModules.QuickChat) && bundle.QuickChat != null)
         {
             sel.QuickChatMainFlag = bundle.QuickChat.QuickChatEnabled.HasValue ||
@@ -227,12 +241,19 @@ public static class ConfigTransferService
                 }
             }
         }
+        if (modules.HasFlag(ConfigModules.OtherFeatures) && bundle.OtherFeatures != null)
+        {
+            sel.BathroomBreakSettings = bundle.OtherFeatures.BathroomBreakEnabled.HasValue ||
+                                        bundle.OtherFeatures.BathroomBreakReconnectSeconds.HasValue ||
+                                        bundle.OtherFeatures.BathroomBreakHotkey != null;
+        }
         if (modules.HasFlag(ConfigModules.AppearanceSystem) && bundle.AppearanceSystem != null)
         {
             sel.Theme = !string.IsNullOrWhiteSpace(bundle.AppearanceSystem.Theme);
             sel.Language = !string.IsNullOrWhiteSpace(bundle.AppearanceSystem.Language);
             sel.SystemBehavior = bundle.AppearanceSystem.AutoLaunchWithLolEnabled.HasValue ||
-                                 bundle.AppearanceSystem.MinimizeToTrayOnClose.HasValue;
+                                 bundle.AppearanceSystem.MinimizeToTrayOnClose.HasValue ||
+                                 bundle.AppearanceSystem.AutoApplyOnSettingChange.HasValue;
         }
         return sel;
     }
@@ -261,7 +282,7 @@ public static class ConfigTransferService
             ExportedAtUtc = DateTime.UtcNow
         };
 
-        if (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner || selection.FocusHonorReport)
+        if (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner)
         {
             var fq = new FocusQueueSection();
             if (selection.FocusGuard)
@@ -303,23 +324,41 @@ public static class ConfigTransferService
                 fq.AutoTransferOwnerOnlyAfterGame = settings.AutoTransferOwnerOnlyAfterGame;
                 fq.AutoTransferOwnerDelaySeconds = Math.Clamp(settings.AutoTransferOwnerDelaySeconds, 0, 15);
             }
-            if (selection.FocusHonorReport)
-            {
-                fq.AutoHonorEnabled = settings.AutoHonorEnabled;
-                fq.AutoHonorStrategy = settings.AutoHonorStrategy;
-                fq.AutoHonorMaxCount = Math.Clamp(settings.AutoHonorMaxCount, 0, 4);
-                fq.AutoHonorTargetNames = settings.AutoHonorTargetNames;
-                fq.AutoReportEnabled = settings.AutoReportEnabled;
-                fq.AutoReportTargetNames = settings.AutoReportTargetNames;
-                fq.AutoReportChampionIds = settings.AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList();
-                fq.AutoReportAllEnemies = settings.AutoReportAllEnemies;
-                AutoReportScopeMode scope = settings.GetEffectiveAutoReportScope();
-                fq.AutoReportScope = scope;
-                fq.AutoReportSingleMatchOnly = scope == AutoReportScopeMode.SingleMatchOnly;
-                fq.AutoReportCategory = settings.AutoReportCategory;
-                fq.AutoReportComment = settings.AutoReportComment;
-            }
             bundle.FocusQueue = fq;
+        }
+
+        if (selection.AutoHonorSettings || selection.AutoReportSettings || selection.AutoReportBlacklist)
+        {
+            var hr = new HonorReportSection();
+            if (selection.AutoHonorSettings)
+            {
+                hr.AutoHonorEnabled = settings.AutoHonorEnabled;
+                hr.AutoHonorStrategy = settings.AutoHonorStrategy;
+                hr.AutoHonorMaxCount = Math.Clamp(settings.AutoHonorMaxCount, 0, 4);
+                hr.AutoHonorTargetNames = settings.AutoHonorTargetNames;
+            }
+            if (selection.AutoReportSettings)
+            {
+                hr.AutoReportEnabled = settings.AutoReportEnabled;
+                hr.AutoReportIncludeAllies = settings.AutoReportIncludeAllies;
+                hr.AutoReportIncludeEnemies = settings.AutoReportIncludeEnemies;
+                hr.AutoReportTargetNames = settings.AutoReportTargetNames;
+                hr.AutoReportChampionIds = settings.AutoReportChampionIds?.Where(id => id > 0).Distinct().ToList();
+                hr.AutoReportAllEnemies = settings.AutoReportAllEnemies;
+                hr.AutoReportSimplifiedIdEnabled = settings.AutoReportSimplifiedIdEnabled;
+                hr.AutoReportSimplifiedIdCategory = NormalizeReportCategory(settings.AutoReportSimplifiedIdCategory, "RANDOM");
+                hr.AutoReportSimplifiedIdComment = settings.AutoReportSimplifiedIdComment ?? string.Empty;
+                AutoReportScopeMode scope = settings.GetEffectiveAutoReportScope();
+                hr.AutoReportScope = scope;
+                hr.AutoReportSingleMatchOnly = scope == AutoReportScopeMode.SingleMatchOnly;
+                hr.AutoReportCategory = NormalizeReportCategory(settings.AutoReportCategory, "NEGATIVE_ATTITUDE");
+                hr.AutoReportComment = settings.AutoReportComment;
+            }
+            if (selection.AutoReportBlacklist)
+            {
+                hr.AutoReportBlacklist = SanitizeBlacklistEntries(settings.AutoReportBlacklist);
+            }
+            bundle.HonorReport = hr;
         }
 
         if (selection.AramBenchEnabledFlag ||
@@ -472,6 +511,21 @@ public static class ConfigTransferService
             bundle.QuickChat = qc;
         }
 
+        if (selection.BathroomBreakSettings)
+        {
+            bundle.OtherFeatures = new OtherFeaturesSection
+            {
+                BathroomBreakEnabled = settings.BathroomBreakEnabled,
+                BathroomBreakReconnectSeconds = Math.Clamp(
+                    settings.BathroomBreakReconnectSeconds,
+                    BathroomBreakService.MinReconnectSeconds,
+                    BathroomBreakService.MaxReconnectSeconds),
+                BathroomBreakHotkey = string.IsNullOrWhiteSpace(settings.BathroomBreakHotkey)
+                    ? "None"
+                    : settings.BathroomBreakHotkey.Trim()
+            };
+        }
+
         if (selection.Theme || selection.Language || selection.SystemBehavior)
         {
             var sys = new AppearanceSystemSection();
@@ -487,6 +541,7 @@ public static class ConfigTransferService
             {
                 sys.AutoLaunchWithLolEnabled = settings.AutoLaunchWithLolEnabled;
                 sys.MinimizeToTrayOnClose = settings.MinimizeToTrayOnClose;
+                sys.AutoApplyOnSettingChange = settings.AutoApplyOnSettingChange;
             }
             bundle.AppearanceSystem = sys;
         }
@@ -569,7 +624,21 @@ public static class ConfigTransferService
             }
             if (parsed.SummonersRift != null) available |= ConfigModules.SummonersRiftPickBan;
             if (parsed.ImeToggle != null) available |= ConfigModules.ImeToggle;
+            if (parsed.HonorReport != null &&
+                (HasHonorData(parsed.HonorReport) ||
+                 HasReportData(parsed.HonorReport) ||
+                 parsed.HonorReport.AutoReportBlacklist != null))
+            {
+                available |= ConfigModules.HonorReport;
+            }
             if (parsed.QuickChat != null) available |= ConfigModules.QuickChat;
+            if (parsed.OtherFeatures != null &&
+                (parsed.OtherFeatures.BathroomBreakEnabled.HasValue ||
+                 parsed.OtherFeatures.BathroomBreakReconnectSeconds.HasValue ||
+                 parsed.OtherFeatures.BathroomBreakHotkey != null))
+            {
+                available |= ConfigModules.OtherFeatures;
+            }
             if (parsed.AppearanceSystem != null) available |= ConfigModules.AppearanceSystem;
 
             if (available == ConfigModules.None)
@@ -610,12 +679,14 @@ public static class ConfigTransferService
         if (bundle == null) throw new ArgumentNullException(nameof(bundle));
         if (selection == null) throw new ArgumentNullException(nameof(selection));
 
+        MigrateLegacyAramToSummonersRift(bundle);
+
         var summary = new ConfigImportSummary
         {
             Strategy = strategy
         };
 
-        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner || selection.FocusHonorReport))
+        if (bundle.FocusQueue != null && (selection.FocusGuard || selection.FocusPopupPolicies || selection.AutoAccept || selection.PostGameAndPlayAgain || selection.FocusAutoTransferOwner))
         {
             if (selection.FocusGuard && bundle.FocusQueue.FocusGuardEnabled.HasValue)
             {
@@ -689,43 +760,106 @@ public static class ConfigTransferService
                 if (bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue)
                     target.AutoTransferOwnerDelaySeconds = Math.Clamp(bundle.FocusQueue.AutoTransferOwnerDelaySeconds.Value, 0, 15);
             }
-            if (selection.FocusHonorReport)
+            summary.AppliedModules |= ConfigModules.FocusQueue;
+        }
+
+        if (bundle.HonorReport != null && (selection.AutoHonorSettings || selection.AutoReportSettings || selection.AutoReportBlacklist))
+        {
+            if (selection.AutoHonorSettings)
             {
-                if (bundle.FocusQueue.AutoHonorEnabled.HasValue)
-                    target.AutoHonorEnabled = bundle.FocusQueue.AutoHonorEnabled.Value;
-                if (bundle.FocusQueue.AutoHonorStrategy.HasValue && Enum.IsDefined(typeof(AutoHonorStrategy), bundle.FocusQueue.AutoHonorStrategy.Value))
-                    target.AutoHonorStrategy = bundle.FocusQueue.AutoHonorStrategy.Value;
-                if (bundle.FocusQueue.AutoHonorMaxCount.HasValue)
-                    target.AutoHonorMaxCount = Math.Clamp(bundle.FocusQueue.AutoHonorMaxCount.Value, 0, 4);
-                if (bundle.FocusQueue.AutoHonorTargetNames != null)
-                    target.AutoHonorTargetNames = bundle.FocusQueue.AutoHonorTargetNames.Trim();
-                if (bundle.FocusQueue.AutoReportEnabled.HasValue)
-                    target.AutoReportEnabled = bundle.FocusQueue.AutoReportEnabled.Value;
-                if (bundle.FocusQueue.AutoReportTargetNames != null)
-                    target.AutoReportTargetNames = bundle.FocusQueue.AutoReportTargetNames.Trim();
-                if (bundle.FocusQueue.AutoReportChampionIds != null)
-                    target.AutoReportChampionIds = bundle.FocusQueue.AutoReportChampionIds.Where(id => id > 0).Distinct().ToList();
-                if (bundle.FocusQueue.AutoReportAllEnemies.HasValue)
-                    target.AutoReportAllEnemies = bundle.FocusQueue.AutoReportAllEnemies.Value;
-                if (bundle.FocusQueue.AutoReportScope.HasValue)
+                if (bundle.HonorReport.AutoHonorEnabled.HasValue)
+                    target.AutoHonorEnabled = bundle.HonorReport.AutoHonorEnabled.Value;
+                if (bundle.HonorReport.AutoHonorStrategy.HasValue && Enum.IsDefined(typeof(AutoHonorStrategy), bundle.HonorReport.AutoHonorStrategy.Value))
+                    target.AutoHonorStrategy = bundle.HonorReport.AutoHonorStrategy.Value;
+                if (bundle.HonorReport.AutoHonorMaxCount.HasValue)
+                    target.AutoHonorMaxCount = Math.Clamp(bundle.HonorReport.AutoHonorMaxCount.Value, 0, 4);
+                if (bundle.HonorReport.AutoHonorTargetNames != null)
+                    target.AutoHonorTargetNames = bundle.HonorReport.AutoHonorTargetNames.Trim();
+            }
+            if (selection.AutoReportSettings)
+            {
+                if (bundle.HonorReport.AutoReportEnabled.HasValue)
+                    target.AutoReportEnabled = bundle.HonorReport.AutoReportEnabled.Value;
+                if (bundle.HonorReport.AutoReportIncludeAllies.HasValue)
+                    target.AutoReportIncludeAllies = bundle.HonorReport.AutoReportIncludeAllies.Value;
+                if (bundle.HonorReport.AutoReportIncludeEnemies.HasValue)
+                    target.AutoReportIncludeEnemies = bundle.HonorReport.AutoReportIncludeEnemies.Value;
+                if (bundle.HonorReport.AutoReportTargetNames != null)
+                    target.AutoReportTargetNames = bundle.HonorReport.AutoReportTargetNames.Trim();
+                if (bundle.HonorReport.AutoReportChampionIds != null)
                 {
-                    target.AutoReportScope = bundle.FocusQueue.AutoReportScope.Value;
-                    target.AutoReportSingleMatchOnly = bundle.FocusQueue.AutoReportScope.Value == AutoReportScopeMode.SingleMatchOnly;
+                    List<int> incomingChamps = bundle.HonorReport.AutoReportChampionIds.Where(id => id > 0).Distinct().ToList();
+                    if (strategy == ListConflictStrategy.Overwrite)
+                    {
+                        target.AutoReportChampionIds = incomingChamps;
+                    }
+                    else
+                    {
+                        target.AutoReportChampionIds ??= new List<int>();
+                        var existingChamps = new HashSet<int>(target.AutoReportChampionIds);
+                        foreach (int cid in incomingChamps)
+                        {
+                            if (existingChamps.Add(cid))
+                                target.AutoReportChampionIds.Add(cid);
+                        }
+                    }
                 }
-                else if (bundle.FocusQueue.AutoReportSingleMatchOnly.HasValue)
+                if (bundle.HonorReport.AutoReportAllEnemies.HasValue)
+                    target.AutoReportAllEnemies = bundle.HonorReport.AutoReportAllEnemies.Value;
+                if (bundle.HonorReport.AutoReportSimplifiedIdEnabled.HasValue)
+                    target.AutoReportSimplifiedIdEnabled = bundle.HonorReport.AutoReportSimplifiedIdEnabled.Value;
+                if (!string.IsNullOrWhiteSpace(bundle.HonorReport.AutoReportSimplifiedIdCategory))
+                    target.AutoReportSimplifiedIdCategory = NormalizeReportCategory(bundle.HonorReport.AutoReportSimplifiedIdCategory, "RANDOM");
+                if (bundle.HonorReport.AutoReportSimplifiedIdComment != null)
+                    target.AutoReportSimplifiedIdComment = bundle.HonorReport.AutoReportSimplifiedIdComment.Trim();
+                if (bundle.HonorReport.AutoReportScope.HasValue)
                 {
-                    target.AutoReportSingleMatchOnly = bundle.FocusQueue.AutoReportSingleMatchOnly.Value;
-                    target.AutoReportScope = bundle.FocusQueue.AutoReportSingleMatchOnly.Value
+                    target.AutoReportScope = bundle.HonorReport.AutoReportScope.Value;
+                    target.AutoReportSingleMatchOnly = bundle.HonorReport.AutoReportScope.Value == AutoReportScopeMode.SingleMatchOnly;
+                }
+                else if (bundle.HonorReport.AutoReportSingleMatchOnly.HasValue)
+                {
+                    target.AutoReportSingleMatchOnly = bundle.HonorReport.AutoReportSingleMatchOnly.Value;
+                    target.AutoReportScope = bundle.HonorReport.AutoReportSingleMatchOnly.Value
                         ? AutoReportScopeMode.SingleMatchOnly
                         : AutoReportScopeMode.EveryMatch;
                 }
-                if (!string.IsNullOrWhiteSpace(bundle.FocusQueue.AutoReportCategory))
-                    target.AutoReportCategory = bundle.FocusQueue.AutoReportCategory.Trim();
-                if (bundle.FocusQueue.AutoReportComment != null)
-                    target.AutoReportComment = bundle.FocusQueue.AutoReportComment.Trim();
+                if (!string.IsNullOrWhiteSpace(bundle.HonorReport.AutoReportCategory))
+                    target.AutoReportCategory = NormalizeReportCategory(bundle.HonorReport.AutoReportCategory, "NEGATIVE_ATTITUDE");
+                if (bundle.HonorReport.AutoReportComment != null)
+                    target.AutoReportComment = bundle.HonorReport.AutoReportComment.Trim();
+            }
+            if (selection.AutoReportBlacklist && bundle.HonorReport.AutoReportBlacklist != null)
+            {
+                List<BlacklistEntry> incomingBlacklist = SanitizeBlacklistEntries(bundle.HonorReport.AutoReportBlacklist);
+                if (strategy == ListConflictStrategy.Overwrite)
+                {
+                    target.AutoReportBlacklist = incomingBlacklist;
+                    summary.BlacklistAddedOrTotalCount = incomingBlacklist.Count;
+                }
+                else
+                {
+                    target.AutoReportBlacklist ??= new List<BlacklistEntry>();
+                    int added = 0;
+                    int skipped = 0;
+                    foreach (BlacklistEntry inc in incomingBlacklist)
+                    {
+                        if (FindExistingBlacklistEntry(target.AutoReportBlacklist, inc.Puuid, inc.RiotId, inc.DisplayName) != null)
+                        {
+                            skipped++;
+                        }
+                        else
+                        {
+                            target.AutoReportBlacklist.Add(inc);
+                            added++;
+                        }
+                    }
+                    summary.BlacklistAddedOrTotalCount = added;
+                    summary.BlacklistSkippedCount = skipped;
+                }
             }
 
-            summary.AppliedModules |= ConfigModules.FocusQueue;
+            summary.AppliedModules |= ConfigModules.HonorReport;
         }
 
         if (bundle.AramWishlist != null &&
@@ -1154,11 +1288,38 @@ public static class ConfigTransferService
             summary.AppliedModules |= ConfigModules.QuickChat;
         }
 
+        if (bundle.OtherFeatures != null && selection.BathroomBreakSettings)
+        {
+            if (bundle.OtherFeatures.BathroomBreakEnabled.HasValue)
+                target.BathroomBreakEnabled = bundle.OtherFeatures.BathroomBreakEnabled.Value;
+            if (bundle.OtherFeatures.BathroomBreakReconnectSeconds.HasValue)
+            {
+                target.BathroomBreakReconnectSeconds = Math.Clamp(
+                    bundle.OtherFeatures.BathroomBreakReconnectSeconds.Value,
+                    BathroomBreakService.MinReconnectSeconds,
+                    BathroomBreakService.MaxReconnectSeconds);
+            }
+            if (bundle.OtherFeatures.BathroomBreakHotkey != null)
+            {
+                string rawKey = bundle.OtherFeatures.BathroomBreakHotkey.Trim();
+                if (string.IsNullOrEmpty(rawKey) || rawKey.Equals("None", StringComparison.OrdinalIgnoreCase))
+                {
+                    target.BathroomBreakHotkey = "None";
+                }
+                else if (HotkeyHelper.TryParse(rawKey, out _, out _, out string canonicalBbKey))
+                {
+                    target.BathroomBreakHotkey = canonicalBbKey;
+                }
+            }
+
+            summary.AppliedModules |= ConfigModules.OtherFeatures;
+        }
+
         if (bundle.AppearanceSystem != null && (selection.Theme || selection.Language || selection.SystemBehavior))
         {
             if (selection.Theme && !string.IsNullOrWhiteSpace(bundle.AppearanceSystem.Theme))
             {
-                string normalizedTheme = ThemeService.NormalizeTheme(bundle.AppearanceSystem.Theme);
+                string normalizedTheme = ThemeService.ResolveThemeForCurrentChannel(bundle.AppearanceSystem.Theme);
                 summary.ThemeChanged = !string.Equals(target.Theme, normalizedTheme, StringComparison.OrdinalIgnoreCase);
                 target.Theme = normalizedTheme;
             }
@@ -1179,6 +1340,10 @@ public static class ConfigTransferService
                 {
                     target.MinimizeToTrayOnClose = bundle.AppearanceSystem.MinimizeToTrayOnClose.Value;
                 }
+                if (bundle.AppearanceSystem.AutoApplyOnSettingChange.HasValue)
+                {
+                    target.AutoApplyOnSettingChange = bundle.AppearanceSystem.AutoApplyOnSettingChange.Value;
+                }
             }
             // StartWithWindowsEnabled is intentionally never modified on import.
 
@@ -1188,8 +1353,133 @@ public static class ConfigTransferService
         return summary;
     }
 
+    public static bool HasHonorData(HonorReportSection? hr) =>
+        hr != null &&
+        (hr.AutoHonorEnabled.HasValue ||
+         hr.AutoHonorStrategy.HasValue ||
+         hr.AutoHonorMaxCount.HasValue ||
+         hr.AutoHonorTargetNames != null);
+
+    public static bool HasReportData(HonorReportSection? hr) =>
+        hr != null &&
+        (hr.AutoReportEnabled.HasValue ||
+         hr.AutoReportIncludeAllies.HasValue ||
+         hr.AutoReportIncludeEnemies.HasValue ||
+         hr.AutoReportTargetNames != null ||
+         hr.AutoReportChampionIds != null ||
+         hr.AutoReportAllEnemies.HasValue ||
+         hr.AutoReportSimplifiedIdEnabled.HasValue ||
+         hr.AutoReportSimplifiedIdCategory != null ||
+         hr.AutoReportSimplifiedIdComment != null ||
+         hr.AutoReportSingleMatchOnly.HasValue ||
+         hr.AutoReportScope.HasValue ||
+         hr.AutoReportCategory != null ||
+         hr.AutoReportComment != null);
+
+    private static HonorReportSection? ExtractHonorReportFromLegacyFocusQueue(FocusQueueSection? fq)
+    {
+        if (fq == null) return null;
+        bool hasAny = fq.AutoHonorEnabled.HasValue ||
+                      fq.AutoHonorStrategy.HasValue ||
+                      fq.AutoHonorMaxCount.HasValue ||
+                      fq.AutoHonorTargetNames != null ||
+                      fq.AutoReportEnabled.HasValue ||
+                      fq.AutoReportIncludeAllies.HasValue ||
+                      fq.AutoReportIncludeEnemies.HasValue ||
+                      fq.AutoReportTargetNames != null ||
+                      fq.AutoReportChampionIds != null ||
+                      fq.AutoReportAllEnemies.HasValue ||
+                      fq.AutoReportSimplifiedIdEnabled.HasValue ||
+                      fq.AutoReportSimplifiedIdCategory != null ||
+                      fq.AutoReportSimplifiedIdComment != null ||
+                      fq.AutoReportBlacklist != null ||
+                      fq.AutoReportSingleMatchOnly.HasValue ||
+                      fq.AutoReportScope.HasValue ||
+                      fq.AutoReportCategory != null ||
+                      fq.AutoReportComment != null;
+        if (!hasAny) return null;
+
+        return new HonorReportSection
+        {
+            AutoHonorEnabled = fq.AutoHonorEnabled,
+            AutoHonorStrategy = fq.AutoHonorStrategy,
+            AutoHonorMaxCount = fq.AutoHonorMaxCount,
+            AutoHonorTargetNames = fq.AutoHonorTargetNames,
+            AutoReportEnabled = fq.AutoReportEnabled,
+            AutoReportIncludeAllies = fq.AutoReportIncludeAllies,
+            AutoReportIncludeEnemies = fq.AutoReportIncludeEnemies,
+            AutoReportTargetNames = fq.AutoReportTargetNames,
+            AutoReportChampionIds = fq.AutoReportChampionIds,
+            AutoReportAllEnemies = fq.AutoReportAllEnemies,
+            AutoReportSimplifiedIdEnabled = fq.AutoReportSimplifiedIdEnabled,
+            AutoReportSimplifiedIdCategory = fq.AutoReportSimplifiedIdCategory,
+            AutoReportSimplifiedIdComment = fq.AutoReportSimplifiedIdComment,
+            AutoReportBlacklist = fq.AutoReportBlacklist,
+            AutoReportSingleMatchOnly = fq.AutoReportSingleMatchOnly,
+            AutoReportScope = fq.AutoReportScope,
+            AutoReportCategory = fq.AutoReportCategory,
+            AutoReportComment = fq.AutoReportComment
+        };
+    }
+
     private static void MigrateLegacyAramToSummonersRift(ConfigTransferBundle bundle)
     {
+        if (bundle.HonorReport == null && bundle.FocusQueue != null)
+        {
+            HonorReportSection? legacyHr = ExtractHonorReportFromLegacyFocusQueue(bundle.FocusQueue);
+            if (legacyHr != null)
+            {
+                bundle.HonorReport = legacyHr;
+                FocusQueueSection fq = bundle.FocusQueue;
+                fq.AutoHonorEnabled = null;
+                fq.AutoHonorStrategy = null;
+                fq.AutoHonorMaxCount = null;
+                fq.AutoHonorTargetNames = null;
+                fq.AutoReportEnabled = null;
+                fq.AutoReportIncludeAllies = null;
+                fq.AutoReportIncludeEnemies = null;
+                fq.AutoReportTargetNames = null;
+                fq.AutoReportChampionIds = null;
+                fq.AutoReportAllEnemies = null;
+                fq.AutoReportSimplifiedIdEnabled = null;
+                fq.AutoReportSimplifiedIdCategory = null;
+                fq.AutoReportSimplifiedIdComment = null;
+                fq.AutoReportBlacklist = null;
+                fq.AutoReportSingleMatchOnly = null;
+                fq.AutoReportScope = null;
+                fq.AutoReportCategory = null;
+                fq.AutoReportComment = null;
+
+                bool hasRemainingFq = fq.FocusGuardEnabled.HasValue ||
+                                      fq.SrBlockReadyCheckPopup.HasValue ||
+                                      fq.SrAllowChampSelectPopup.HasValue ||
+                                      fq.SrAllowChampSelectIntentPopup.HasValue ||
+                                      fq.SrAllowChampSelectBanPopup.HasValue ||
+                                      fq.SrAllowChampSelectPickPopup.HasValue ||
+                                      fq.SrBlockOtherBackgroundPopup.HasValue ||
+                                      fq.AramBlockReadyCheckPopup.HasValue ||
+                                      fq.AramAllowChampSelectPopup.HasValue ||
+                                      fq.AramBlockOtherBackgroundPopup.HasValue ||
+                                      fq.BlockGameLoadingScreenPopup.HasValue ||
+                                      fq.BlockPostGamePopup.HasValue ||
+                                      fq.AutoAcceptEnabled.HasValue ||
+                                      fq.AutoAcceptDelaySeconds.HasValue ||
+                                      fq.PostGameExemptionEnabled.HasValue ||
+                                      fq.PostGameExemptionDurationSeconds.HasValue ||
+                                      fq.AutoPlayAgainEnabled.HasValue ||
+                                      fq.AutoRequeueEnabled.HasValue ||
+                                      fq.AutoTransferOwnerEnabled.HasValue ||
+                                      fq.AutoTransferOwnerTargetName != null ||
+                                      fq.AutoTransferOwnerFallbackFirst.HasValue ||
+                                      fq.AutoTransferOwnerFallbackStrategy.HasValue ||
+                                      fq.AutoTransferOwnerOnlyAfterGame.HasValue ||
+                                      fq.AutoTransferOwnerDelaySeconds.HasValue;
+                if (!hasRemainingFq)
+                {
+                    bundle.FocusQueue = null;
+                }
+            }
+        }
         if (bundle.SummonersRift == null && bundle.AramWishlist != null)
         {
             AramWishlistSection legacy = bundle.AramWishlist;
@@ -1388,6 +1678,86 @@ public static class ConfigTransferService
         }
 
         return result;
+    }
+
+    private static string NormalizeReportCategory(string? raw, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return fallback;
+        string trimmed = raw.Trim();
+        if (trimmed.Equals("RANDOM", StringComparison.OrdinalIgnoreCase)) return "RANDOM";
+        if (trimmed.Equals("NEGATIVE_ATTITUDE", StringComparison.OrdinalIgnoreCase)) return "NEGATIVE_ATTITUDE";
+        if (trimmed.Equals("VERBAL_ABUSE", StringComparison.OrdinalIgnoreCase)) return "VERBAL_ABUSE";
+        if (trimmed.Equals("LEAVING_AFK", StringComparison.OrdinalIgnoreCase)) return "LEAVING_AFK";
+        if (trimmed.Equals("INTENTIONAL_FEEDING", StringComparison.OrdinalIgnoreCase)) return "INTENTIONAL_FEEDING";
+        if (trimmed.Equals("HATE_SPEECH", StringComparison.OrdinalIgnoreCase)) return "HATE_SPEECH";
+        return fallback;
+    }
+
+    private static List<BlacklistEntry> SanitizeBlacklistEntries(IEnumerable<BlacklistEntry>? entries)
+    {
+        var result = new List<BlacklistEntry>();
+        if (entries == null) return result;
+
+        foreach (BlacklistEntry? e in entries)
+        {
+            if (e == null) continue;
+            string riotId = e.RiotId?.Trim() ?? string.Empty;
+            string puuid = e.Puuid?.Trim() ?? string.Empty;
+            string displayName = e.DisplayName?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(riotId) && string.IsNullOrWhiteSpace(puuid) && string.IsNullOrWhiteSpace(displayName))
+                continue;
+
+            if (FindExistingBlacklistEntry(result, puuid, riotId, displayName) != null)
+                continue;
+
+            result.Add(new BlacklistEntry
+            {
+                RiotId = riotId,
+                Puuid = puuid,
+                DisplayName = displayName,
+                Reason = NormalizeReportCategory(e.Reason, "RANDOM"),
+                Note = e.Note?.Trim() ?? string.Empty,
+                AddedAt = e.AddedAt == default ? DateTime.UtcNow : e.AddedAt
+            });
+        }
+
+        return result;
+    }
+
+    private static BlacklistEntry? FindExistingBlacklistEntry(
+        IEnumerable<BlacklistEntry> entries,
+        string? puuid,
+        string? riotId,
+        string? displayName)
+    {
+        if (!string.IsNullOrWhiteSpace(puuid))
+        {
+            string trimmedPuuid = puuid.Trim();
+            BlacklistEntry? byPuuid = entries.FirstOrDefault(x =>
+                !string.IsNullOrWhiteSpace(x.Puuid) &&
+                x.Puuid.Trim().Equals(trimmedPuuid, StringComparison.OrdinalIgnoreCase));
+            if (byPuuid != null) return byPuuid;
+        }
+
+        string normRiot = LcuService.NormalizeRiotIdKey(riotId);
+        if (!string.IsNullOrEmpty(normRiot))
+        {
+            BlacklistEntry? byRiot = entries.FirstOrDefault(x =>
+                LcuService.NormalizeRiotIdKey(x.RiotId) == normRiot ||
+                LcuService.NormalizeRiotIdKey(x.DisplayName) == normRiot);
+            if (byRiot != null) return byRiot;
+        }
+
+        string normDisplay = LcuService.NormalizeRiotIdKey(displayName);
+        if (!string.IsNullOrEmpty(normDisplay))
+        {
+            BlacklistEntry? byDisplay = entries.FirstOrDefault(x =>
+                LcuService.NormalizeRiotIdKey(x.RiotId) == normDisplay ||
+                LcuService.NormalizeRiotIdKey(x.DisplayName) == normDisplay);
+            if (byDisplay != null) return byDisplay;
+        }
+
+        return null;
     }
 
     private static ChampionSpellRule CloneSpellRule(ChampionSpellRule r) => new()
