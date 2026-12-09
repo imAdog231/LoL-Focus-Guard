@@ -354,6 +354,7 @@ public partial class MainWindow : Window
                 _settings.PostGameExemptionEnabled &&
                 DateTime.UtcNow < _postGameExemptUntilUtc,
             IsPopupAllowedNow = ShouldAllowPopupForCurrentPhase,
+            IsCriticalWindowNow = IsCriticalFocusWindowNow,
             GetPopupPolicyContext = FormatCurrentPopupPolicyContext,
             IsInternalFocusRefreshActive = () => _zhuyinService.IsFocusRefreshing
         };
@@ -363,8 +364,12 @@ public partial class MainWindow : Window
         {
             if (subPhase != ChampSelectSubPhase.Unknown)
             {
-                _focusGuard.NotifyLcuTransition($"ChampSelect:{subPhase}", 1800);
+                _focusGuard.NotifyLcuTransition($"ChampSelect:{subPhase}", 2000);
             }
+        };
+        _champSelectService.CriticalGuardWindowTriggered += (reason, windowMs) =>
+        {
+            _focusGuard.NotifyLcuTransition(reason, windowMs);
         };
 
         _postGameCountdownTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
@@ -1594,8 +1599,21 @@ public partial class MainWindow : Window
              phase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
              phase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase)))
         {
-            _focusGuard?.NotifyLcuTransition(phase, 1800);
+            int guardMs = phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ? 2500 : 1800;
+            _focusGuard?.NotifyLcuTransition(phase, guardMs);
         }
+    }
+
+    private bool IsCriticalFocusWindowNow()
+    {
+        string phase = _lcuService.CurrentPhase;
+        if (phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
+            return _champSelectService.IsCriticalPopupWindow;
+
+        return false;
     }
 
     private void RefreshConnectionStatusTexts()
@@ -1655,7 +1673,11 @@ public partial class MainWindow : Window
 
         if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
         {
-            return $"{modeLabel} | ChampSelect:{_champSelectService.CurrentSubPhase} | {actionLabel}";
+            double secLeft = _champSelectService.CurrentPhaseTimeLeftSeconds;
+            string timeTag = secLeft >= 0
+                ? $" ({Math.Max(0, (int)Math.Ceiling(secLeft))}s{(_champSelectService.IsCriticalPopupWindow ? " <=10s" : string.Empty)})"
+                : string.Empty;
+            return $"{modeLabel} | ChampSelect:{_champSelectService.CurrentSubPhase}{timeTag} | {actionLabel}";
         }
 
         return $"{modeLabel} | {phase} | {actionLabel}";

@@ -80,6 +80,12 @@ public sealed class ChampSelectService
     private int _spellPatchRetryCount;
 
     public ChampSelectSubPhase CurrentSubPhase { get; private set; } = ChampSelectSubPhase.Unknown;
+    public string CurrentTimerPhase { get; private set; } = string.Empty;
+    public double CurrentPhaseTimeLeftSeconds { get; private set; } = -1;
+    public bool IsCriticalPopupWindow { get; private set; }
+
+    private string _lastTimerPhase = string.Empty;
+    private DateTime _lastCriticalPulseUtc = DateTime.MinValue;
 
     private int _autoHoveredActionId = -1;
     private int _autoLockedActionId = -1;
@@ -90,6 +96,7 @@ public sealed class ChampSelectService
 
     public event Action<LogEntry>? LogEmitted;
     public event Action<ChampSelectSubPhase>? SubPhaseChanged;
+    public event Action<string, int>? CriticalGuardWindowTriggered;
 
     public ChampSelectService(GameDataService gameData)
     {
@@ -193,6 +200,11 @@ public sealed class ChampSelectService
         {
             CurrentSubPhase = ChampSelectSubPhase.Unknown;
         }
+        CurrentTimerPhase = string.Empty;
+        CurrentPhaseTimeLeftSeconds = -1;
+        IsCriticalPopupWindow = false;
+        _lastTimerPhase = string.Empty;
+        _lastCriticalPulseUtc = DateTime.MinValue;
         _lastSwapAttemptUtc = DateTime.MinValue;
         _perChampSwapCooldown.Clear();
         _lastSpellPatchUtc = DateTime.MinValue;
@@ -296,10 +308,52 @@ public sealed class ChampSelectService
             return;
 
         ChampSelectSubPhase newSubPhase = DetectSubPhase(root, localCellId);
-        if (newSubPhase != CurrentSubPhase)
+        string timerPhase = string.Empty;
+        double secLeft = -1.0;
+        if (root.TryGetProperty("timer", out JsonElement timerInfoEl) && timerInfoEl.ValueKind == JsonValueKind.Object)
         {
+            if (timerInfoEl.TryGetProperty("phase", out JsonElement tPhaseEl))
+                timerPhase = (tPhaseEl.GetString() ?? string.Empty).Trim();
+
+            if (timerInfoEl.TryGetProperty("adjustedTimeLeftInPhase", out JsonElement adjMsEl) &&
+                adjMsEl.TryGetInt64(out long adjMs) && adjMs >= 0)
+            {
+                secLeft = adjMs / 1000.0;
+            }
+            else if (timerInfoEl.TryGetProperty("internalPhaseTimeLeft", out JsonElement intMsEl) &&
+                     intMsEl.TryGetInt64(out long intMs) && intMs >= 0)
+            {
+                secLeft = intMs / 1000.0;
+            }
+        }
+
+        CurrentTimerPhase = timerPhase;
+        CurrentPhaseTimeLeftSeconds = secLeft;
+
+        bool subPhaseChanged = newSubPhase != CurrentSubPhase;
+        bool timerPhaseChanged = !string.IsNullOrEmpty(timerPhase) &&
+                                 !string.Equals(timerPhase, _lastTimerPhase, StringComparison.OrdinalIgnoreCase);
+
+        if (subPhaseChanged)
+        {
+            ChampSelectSubPhase prevSubPhase = CurrentSubPhase;
             CurrentSubPhase = newSubPhase;
             SubPhaseChanged?.Invoke(newSubPhase);
+            CriticalGuardWindowTriggered?.Invoke($"Transition:{prevSubPhase}->{newSubPhase}", 2000);
+        }
+        else if (timerPhaseChanged)
+        {
+            CriticalGuardWindowTriggered?.Invoke($"TimerPhase:{timerPhase}", 2000);
+        }
+
+        _lastTimerPhase = timerPhase;
+
+        bool inFinalTenSeconds = secLeft >= 0.0 && secLeft <= 10.5;
+        IsCriticalPopupWindow = inFinalTenSeconds || subPhaseChanged || timerPhaseChanged;
+        if (inFinalTenSeconds && (DateTime.UtcNow - _lastCriticalPulseUtc).TotalMilliseconds >= 1000)
+        {
+            _lastCriticalPulseUtc = DateTime.UtcNow;
+            CriticalGuardWindowTriggered?.Invoke($"Countdown:{CurrentSubPhase}:{Math.Max(0, (int)Math.Ceiling(secLeft))}s", 1600);
         }
 
         if (!aramEnabled &&

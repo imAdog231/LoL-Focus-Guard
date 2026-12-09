@@ -42,6 +42,7 @@ public sealed class FocusGuardService : IDisposable
 
     private uint _lastBlockTick;
     private uint _lastZLogTick;
+    private uint _lastCalmZCheckTick;
     private uint _lastFailLogTick;
     private uint _lastAllowLogTick;
 
@@ -51,6 +52,7 @@ public sealed class FocusGuardService : IDisposable
     public bool IsEnabled { get; set; } = true;
     public Func<bool>? IsPostGameExempt { get; set; }
     public Func<bool>? IsPopupAllowedNow { get; set; }
+    public Func<bool>? IsCriticalWindowNow { get; set; }
     public Func<string>? GetPopupPolicyContext { get; set; }
     public Func<bool>? IsInternalFocusRefreshActive { get; set; }
 
@@ -105,7 +107,7 @@ public sealed class FocusGuardService : IDisposable
         {
             Interval = TimeSpan.FromMilliseconds(150)
         };
-        _zTimer.Tick += (_, _) => CheckZOrder();
+        _zTimer.Tick += (_, _) => CheckZOrder(fromCriticalTimer: false);
         _zTimer.Start();
 
         _transitionTimer = new DispatcherTimer(DispatcherPriority.Input, _dispatcher)
@@ -260,7 +262,7 @@ public sealed class FocusGuardService : IDisposable
                 _transitionTimer.Start();
             }
 
-            CheckZOrder();
+            CheckZOrder(fromCriticalTimer: true);
         });
     }
 
@@ -273,13 +275,16 @@ public sealed class FocusGuardService : IDisposable
         }
 
         uint now = unchecked((uint)Environment.TickCount);
-        if (unchecked((int)(_lcuTransitionGuardUntilTick - now)) <= 0)
+        bool guardActive = _lcuTransitionGuardUntilTick != 0 &&
+                           unchecked((int)(_lcuTransitionGuardUntilTick - now)) > 0;
+        bool criticalNow = IsCriticalWindowNow?.Invoke() == true;
+        if (!guardActive && !criticalNow)
         {
             _transitionTimer?.Stop();
             return;
         }
 
-        CheckZOrder();
+        CheckZOrder(fromCriticalTimer: true);
     }
 
     private IntPtr MouseHookProc(int nCode, IntPtr wParam, IntPtr lParam)
@@ -523,7 +528,7 @@ public sealed class FocusGuardService : IDisposable
         return false;
     }
 
-    private void CheckZOrder()
+    private void CheckZOrder(bool fromCriticalTimer = false)
     {
         if (!IsEnabled) return;
         if (IsPostGameExempt?.Invoke() == true) return;
@@ -531,6 +536,15 @@ public sealed class FocusGuardService : IDisposable
 
         uint now = unchecked((uint)Environment.TickCount);
         if (_userAllowedLol || IsWithinUserClickGrace(now)) return;
+
+        bool guardActive = _lcuTransitionGuardUntilTick != 0 &&
+                           unchecked((int)(_lcuTransitionGuardUntilTick - now)) > 0;
+        bool inCritical = fromCriticalTimer || guardActive || IsCriticalWindowNow?.Invoke() == true;
+        if (!inCritical)
+        {
+            if (unchecked(now - _lastCalmZCheckTick) < 400) return;
+            _lastCalmZCheckTick = now;
+        }
 
         if (_lolHwnd == IntPtr.Zero || !IsWindow(_lolHwnd))
         {
