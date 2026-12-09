@@ -1,21 +1,21 @@
 {
   "channel": "dev",
-  "version": "2.6.6",
-  "tag": "v2.6.6-dev",
-  "publishedAtUtc": "2026-12-09T20:04:00Z",
-  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.6.6-dev",
-  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.6.6-dev/LoL-Focus-Guard-Dev-v2.6.6-dev-Admin.zip",
-  "sha256": "69e6edb191c9679e2ea1a853211dee56baae13c4d1bd1eefd36610dea472b982",
-  "releaseNotes": "v2.6.6 Pre-release: Hardened in-place auto-updater (targets AppContext.BaseDirectory, force-closes running instances, and elevates via UAC when needed), Loading Screen & Post-Game popup toggles, in-game F8 IME toggle with bidirectional conversion, and F10 default repeat hotkey.",
+  "version": "2.7.0",
+  "tag": "v2.7.0-dev",
+  "publishedAtUtc": "2026-12-09T20:43:00Z",
+  "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.7.0-dev",
+  "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.7.0-dev/LoL-Focus-Guard-Dev-v2.7.0-dev-Admin.zip",
+  "sha256": "0c2402a1410c486fd37b1610edbbc97e1da25ab5703992ca231639ed233bbaab",
+  "releaseNotes": "v2.7.0 Pre-release: Added Other Features tab & Bathroom Break timed reconnect (45s / F6 / Run Now), isolated settings under %AppData%\\LoL-AFK2Ready\\ with safe merge, and enhanced Auto-Report with Ally/Enemy filters, Select All, Random category, and Simplified Chinese ID auto-report.",
   "releaseNotesI18n": {
-    "zh-TW": "v2.6.6 搶先體驗更新：強化原地自動更新器（鎖定目前執行目錄、覆蓋前強制結束常駐行程並視權限觸發 UAC）、新增預設不攔截的「進遊戲讀取畫面」與「阻擋結算畫面」開關、遊戲內 F8 繁簡即時切換與雙向轉換，以及預設 F10 連發熱鍵。",
-    "zh-CN": "v2.6.6 抢先体验更新：强化原地自动更新器（锁定当前执行目录、覆盖前强制结束常驻进程并按需触发 UAC）、新增默认不拦截的“进游戏读取画面”与“阻挡结算画面”开关、游戏内 F8 繁简即时切换与双向转换，以及默认 F10 连发热键。",
-    "en-US": "v2.6.6 Pre-release: Hardened in-place auto-updater (targets AppContext.BaseDirectory, force-closes running instances, and elevates via UAC when needed), Loading Screen & Post-Game popup toggles, in-game F8 IME toggle with bidirectional conversion, and F10 default repeat hotkey.",
-    "ja-JP": "v2.6.6 先行体験更新：インプレース自動アップデーターを強化（実行ディレクトリ固定・常駐プロセス強制終了・必要時 UAC 昇格）、ロード画面とリザルト画面のブロック設定（既定オフ）、ゲーム内 F8 繁簡即時切替と双方向変換、既定 F10 連投ホットキーに対応。",
-    "ko-KR": "v2.6.6 프리릴리스 업데이트: 인플레이스 자동 업데이터 강화(실행 디렉터리 고정, 상주 프로세스 강제 종료 및 필요 시 UAC 권한 상승), 로딩·결과 화면 차단 옵션(기본 꺼짐), 게임 내 F8 번체/간체 즉시 전환 및 양방향 변환, 기본 F10 반복 단축키 적용.",
-    "es-ES": "Versión anticipada v2.6.6: actualizador automático reforzado (carpeta actual, cierre forzado de procesos y elevación UAC si es necesaria), opciones para pantalla de carga y pospartida, cambio F8 en juego con conversión bidireccional y tecla F10 por defecto.",
-    "de-DE": "Vorab-Update v2.6.6: Verbesserter In-Place-Updater (aktuelles Verzeichnis, Beenden laufender Prozesse und UAC bei Bedarf), Optionen für Lade- und Nachspiel-Bildschirm, F8-IME-Umschaltung mit bidirektionaler Konvertierung und F10-Standard-Hotkey.",
-    "fr-FR": "Préversion v2.6.6 : mise à jour sur place renforcée (répertoire actuel, arrêt forcé des processus et élévation UAC si nécessaire), options pour écran de chargement et d'après-partie, bascule F8 en jeu avec conversion bidirectionnelle et raccourci F10 par défaut."
+    "zh-TW": "v2.7.0 搶先體驗更新：新增「其他功能」分頁與「廁所環節」自動暫離／定時重連（預設 45 秒、F6 快捷鍵與立即執行按鈕）、設定檔獨立至 %AppData%\\LoL-AFK2Ready\\ 並採逐欄位安全合併，以及強化自動舉報（我方／敵方陣營過濾、全選與 Ctrl+A、隨機原因、遇到簡體 ID 自動檢舉）。",
+    "zh-CN": "v2.7.0 抢先体验更新：新增“其他功能”分页与“厕所环节”自动暂离／定时重连（默认 45 秒、F6 快捷键与立即执行按钮）、配置文件独立至 %AppData%\\LoL-AFK2Ready\\ 并采用逐字段安全合并，以及强化自动举报（我方／敌方阵营过滤、全选与 Ctrl+A、随机原因、遇到简体 ID 自动举报）。",
+    "en-US": "v2.7.0 Pre-release: Added Other Features tab & Bathroom Break timed reconnect (45s / F6 / Run Now), isolated settings under %AppData%\\LoL-AFK2Ready\\ with safe merge, and enhanced Auto-Report with Ally/Enemy filters, Select All, Random category, and Simplified Chinese ID auto-report.",
+    "ja-JP": "v2.7.0 先行体験更新：「その他機能」タブと離席再接続（既定 45 秒・F6・今すぐ実行）を追加、設定を %AppData%\\LoL-AFK2Ready\\ へ分離＆安全マージに対応、自動通報に味方/敵フィルタ・全選択・ランダム理由・簡体字 ID 自動通報を追加しました。",
+    "ko-KR": "v2.7.0 프리릴리스 업데이트: '기타 기능' 탭 및 화장실 타임 예약 재접속(기본 45초·F6·지금 실행) 추가, 설정 경로를 %AppData%\\LoL-AFK2Ready\\로 분리 및 안전 병합 지원, 자동 신고에 아군/적군 필터·전체 선택·무작위 사유·간체자 ID 자동 신고를 추가했습니다.",
+    "es-ES": "Versión anticipada v2.7.0: nueva pestaña Otras funciones con Pausa de baño (45 s / F6 / Ejecutar ahora), configuración aislada en %AppData%\\LoL-AFK2Ready\\ con fusión segura y mejoras en Auto-reporte (filtros de equipo, Seleccionar todo, motivo Aleatorio e IDs en chino simplificado).",
+    "de-DE": "Vorab-Update v2.7.0: neuer Tab Weitere Funktionen mit Toilettenpause (45 s / F6 / Jetzt ausführen), isolierte Einstellungen unter %AppData%\\LoL-AFK2Ready\\ mit sicherer Zusammenführung sowie verbesserter Auto-Report (Teamfilter, Alle auswählen, Zufällig, vereinfachte chinesische IDs).",
+    "fr-FR": "Préversion v2.7.0 : nouvel onglet Autres fonctions avec Pause toilettes (45 s / F6 / Exécuter maintenant), paramètres isolés sous %AppData%\\LoL-AFK2Ready\\ avec fusion sûre et améliorations du signalement auto (filtres d'équipe, Tout sélectionner, motif Aléatoire, IDs chinois simplifié)."
   },
   "enabledFeatures": [
     "beta.early-access",
@@ -30,59 +30,59 @@
     "dev.auto-transfer-owner"
   ],
   "channelHighlights": [
-    "In-place auto-updater targets AppContext.BaseDirectory, closes active instances, and elevates via UAC when needed",
-    "Optional Loading Screen and Post-Game popup blocking toggles (off by default) with Home/Lobby/Queue exemption",
-    "Instant in-game F8 Traditional/Simplified IME toggle & bidirectional conversion",
-    "Full-channel Quick Chat access with F10 default repeat hotkey"
+    "Other Features tab & Bathroom Break timed reconnect (45s, F6 hotkey, Run Now with live countdown)",
+    "Settings isolated to %AppData%\\LoL-AFK2Ready\\ with automatic migration & safe field-by-field merge",
+    "Auto-Report Ally/Enemy team filters, Random category, and Simplified Chinese ID auto-report",
+    "Select All (Ctrl+A & button) in champion picker dialog and Auto-Report champions list"
   ],
   "channelHighlightsI18n": {
     "zh-TW": [
-      "強化原地自動更新：鎖定目前執行目錄、強制結束常駐行程後覆蓋並支援 UAC 提權",
-      "新增預設不攔截的「進遊戲讀取畫面」與「阻擋結算畫面」細項開關，主頁面／大廳／列隊放行",
-      "強化遊戲內 F8 繁簡即時切換（免清空免重開）並支援繁轉簡／簡轉繁雙向轉換",
-      "全通道開放一鍵摳字／熱鍵發話，預設開關連發熱鍵調整為 F10"
+      "新增「其他功能」分頁與「廁所環節」自動暫離／定時重連（預設 45 秒、F6 快捷鍵與立即執行按鈕）",
+      "設定檔獨立存放於 %AppData%\\LoL-AFK2Ready\\，支援舊設定自動遷移與逐欄位安全合併",
+      "結算舉報新增我方／敵方陣營勾選過濾、「隨機」原因與「遇到簡體 ID 自動檢舉」",
+      "選擇英雄多選彈窗與舉報英雄清單支援「全選」按鈕與 Ctrl+A 快速選取"
     ],
     "zh-CN": [
-      "强化原地自动更新：锁定当前执行目录、强制结束常驻进程后覆盖并支持 UAC 提权",
-      "新增默认不拦截的“进游戏读取画面”与“阻挡结算画面”细项开关，主页面／大厅／列队放行",
-      "强化游戏内 F8 繁简即时切换（免清空免重开）并支持繁转简／简转繁双向转换",
-      "全通道开放一键抠字／热键发话，默认开关连发热键调整为 F10"
+      "新增“其他功能”分页与“厕所环节”自动暂离／定时重连（默认 45 秒、F6 快捷键与立即执行按钮）",
+      "配置文件独立存放于 %AppData%\\LoL-AFK2Ready\\，支持旧配置自动迁移与逐字段安全合并",
+      "结算举报新增我方／敌方阵营勾选过滤、“随机”原因与“遇到简体 ID 自动举报”",
+      "选择英雄多选弹窗与举报英雄清单支持“全选”按钮与 Ctrl+A 快速选取"
     ],
     "en-US": [
-      "In-place auto-updater targets AppContext.BaseDirectory, closes active instances, and elevates via UAC when needed",
-      "Optional Loading Screen and Post-Game popup blocking toggles (off by default) with Home/Lobby/Queue exemption",
-      "Instant in-game F8 Traditional/Simplified IME toggle & bidirectional conversion",
-      "Full-channel Quick Chat access with F10 default repeat hotkey"
+      "Other Features tab & Bathroom Break timed reconnect (45s, F6 hotkey, Run Now with live countdown)",
+      "Settings isolated to %AppData%\\LoL-AFK2Ready\\ with automatic migration & safe field-by-field merge",
+      "Auto-Report Ally/Enemy team filters, Random category, and Simplified Chinese ID auto-report",
+      "Select All (Ctrl+A & button) in champion picker dialog and Auto-Report champions list"
     ],
     "ja-JP": [
-      "実行ディレクトリ固定・常駐プロセス終了・UAC 昇格対応の自動更新",
-      "ロード画面・リザルト画面のブロック設定（既定オフ）とホーム／ロビー／キュー免除",
-      "ゲーム内 F8 繁簡即時切替と双方向テキスト変換",
-      "全チャンネルでクイックチャット開放、既定連投キーを F10 に変更"
+      "「その他機能」タブと離席再接続（既定 45 秒・F6・今すぐ実行＆カウントダウン）を追加",
+      "設定ファイルを %AppData%\\LoL-AFK2Ready\\ に分離し、自動移行と安全な項目マージに対応",
+      "自動通報に味方／敵フィルタ、「ランダム」理由、簡体字 ID 自動通報を追加",
+      "チャンピオン選択ダイアログと通報リストで「すべて選択」ボタン＆ Ctrl+A に対応"
     ],
     "ko-KR": [
-      "실행 디렉터리 고정·상주 프로세스 종료·UAC 승격 지원 자동 업데이트",
-      "로딩/결과 화면 차단 옵션(기본 꺼짐) 및 홈/로비/대기열 예외 처리",
-      "게임 내 F8 번체/간체 즉시 전환 및 양방향 텍스트 변환",
-      "전 채널 빠른 채팅 개방 및 기본 반복 단축키 F10 적용"
+      "'기타 기능' 탭 및 화장실 타임 예약 재접속(기본 45초·F6·지금 실행 및 카운트다운) 추가",
+      "설정을 %AppData%\\LoL-AFK2Ready\\로 분리하여 자동 마이그레이션 및 안전한 필드 병합 지원",
+      "자동 신고에 아군/적군 진영 필터, '무작위' 사유 및 간체자 ID 자동 신고 추가",
+      "챔피언 선택 창 및 신고 목록에 '전체 선택' 버튼과 Ctrl+A 지원"
     ],
     "es-ES": [
-      "Actualizador en el directorio actual con cierre de procesos y elevación UAC",
-      "Opciones para pantalla de carga y pospartida (desactivadas por defecto)",
-      "Cambio F8 en juego y conversión bidireccional tradicional/simplificado",
-      "Acceso completo a chat rápido con tecla F10 por defecto"
+      "Pestaña Otras funciones con Pausa de baño (45 s, atajo F6, Ejecutar ahora con cuenta atrás)",
+      "Configuración aislada en %AppData%\\LoL-AFK2Ready\\ con migración automática y fusión segura",
+      "Filtros de equipo Aliados/Enemigos, motivo Aleatorio y auto-reporte de IDs en chino simplificado",
+      "Botón Seleccionar todo y Ctrl+A en el selector y lista de campeones a reportar"
     ],
     "de-DE": [
-      "In-Place-Updater mit Prozessbeendigung und UAC-Erhöhung im aktuellen Ordner",
-      "Optionen für Lade- und Nachspiel-Bildschirm (standardmäßig aus)",
-      "Sofortige F8-IME-Umschaltung im Spiel und bidirektionale Konvertierung",
-      "Schnellchat in allen Kanälen mit Standard-Taste F10"
+      "Tab Weitere Funktionen mit Toilettenpause (45 s, F6-Hotkey, Jetzt ausführen mit Countdown)",
+      "Einstellungen unter %AppData%\\LoL-AFK2Ready\\ isoliert mit Migration und sicherer Zusammenführung",
+      "Auto-Report-Teamfilter (Verbündete/Gegner), Zufällig-Grund und vereinfachte chinesische IDs",
+      "Alle auswählen (Strg+A & Schaltfläche) in Champion-Auswahl und Auto-Report-Liste"
     ],
     "fr-FR": [
-      "Mise à jour dans le répertoire actuel avec arrêt des processus et élévation UAC",
-      "Options écran de chargement et après-partie (désactivées par défaut)",
-      "Bascule IME F8 instantanée en jeu et conversion bidirectionnelle",
-      "Accès complet au chat rapide avec touche F10 par défaut"
+      "Onglet Autres fonctions avec Pause toilettes (45 s, raccourci F6, Exécuter maintenant avec décompte)",
+      "Paramètres isolés sous %AppData%\\LoL-AFK2Ready\\ avec migration auto et fusion sûre",
+      "Filtres d'équipe Alliés/Ennemis, motif Aléatoire et signalement auto des IDs en chinois simplifié",
+      "Tout sélectionner (Ctrl+A & bouton) dans le sélecteur et la liste des champions à signaler"
     ]
   }
 }

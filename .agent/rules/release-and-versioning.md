@@ -13,8 +13,12 @@ trigger: always_on
 
 3. **Semantic Versioning (SemVer)**
    - **`v1.0.x` (Patch)**: Bug fixes, UI text or layout tweaks, and in-app translation improvements.
-   - **`v1.x.0` (Minor)**: New features (e.g., new LCU modules) that remain backward-compatible with existing `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+   - **`v1.x.0` (Minor)**: New features (e.g., new LCU modules) that remain backward-compatible with existing settings.
    - **`vX.0.0` (Major)**: Architectural rewrites or breaking changes to `settings.json`.
+   - **Auto-Bump Criteria on Release / Packaging**:
+     - **Minor (`X.(Y+1).0`)**: Adding new feature tabs/modules, significant new settings, changing existing behavior, or cross-module updates.
+     - **Patch (`X.Y.(Z+1)`)**: Single bug fix, text/default value tweak, build script adjustment, or minor fix that does not alter existing feature behavior.
+     - **Sync & Publish**: When bumping, always sync version constants across `.csproj` / `setup.iss`, corresponding channel manifests (`channels/*.json`), and `SHA256SUMS.txt`, rebuild `Setup.exe` with `C:\Program Files\Inno Setup 7\ISCC.exe` when available, summarize the change scope and bump reason (Minor/Patch) to the user before committing, pushing, tagging/creating the Release, and uploading with `gh release upload --clobber`.
 
 4. **Mandatory Version Sync Before Tagging**
    - When the user explicitly requests a new release (e.g., `v1.0.1`), **before** creating any Git tag:

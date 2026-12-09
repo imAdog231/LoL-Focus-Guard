@@ -16,8 +16,12 @@
 
 3. **Semantic Versioning (SemVer)**
    - **`v1.0.x` (Patch)**: Bug fixes, UI text or layout tweaks, and in-app translation improvements.
-   - **`v1.x.0` (Minor)**: New features (e.g., new LCU modules) that remain backward-compatible with existing `%LocalAppData%\LoL-Focus-Guard\settings.json`.
+   - **`v1.x.0` (Minor)**: New features (e.g., new LCU modules) that remain backward-compatible with existing settings.
    - **`vX.0.0` (Major)**: Architectural rewrites or breaking changes to `settings.json`.
+   - **Auto-Bump Criteria on Release / Packaging**:
+     - **Minor (`X.(Y+1).0`)**: Adding new feature tabs/modules, significant new settings, changing existing behavior, or cross-module updates.
+     - **Patch (`X.Y.(Z+1)`)**: Single bug fix, text/default value tweak, build script adjustment, or minor fix that does not alter existing feature behavior.
+     - **Sync & Publish**: When bumping, always sync version constants across `.csproj` / `setup.iss`, corresponding channel manifests (`channels/*.json`), and `SHA256SUMS.txt`, rebuild `Setup.exe` with `C:\Program Files\Inno Setup 7\ISCC.exe` when available, summarize the change scope and bump reason (Minor/Patch) to the user before committing, pushing, tagging/creating the Release, and uploading with `gh release upload --clobber`.
 
 4. **Mandatory Version Sync Before Tagging**
    - When the user explicitly requests a new release (e.g., `v1.0.1`), **before** creating any Git tag:
@@ -32,7 +36,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.6.6`**（`stable` 顯示 `v2.6.6`、`beta` 顯示 `v2.6.6-beta`、`dev` 顯示 `v2.6.6-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；修復一鍵摳字改採低階鍵盤勾點與 `UnicodeDirect` 分階段送鍵診斷、支援選取規則直接修改按鍵、並採僅包圍 `League of Legends.exe` 遊戲視窗之單一不搶焦點紅框提示；彈窗細項新增預設不攔截的「進遊戲讀取畫面」與「阻擋結算畫面」可選攔截開關，且於主頁面／大廳／列隊階段放行不誤觸 `BLOCK`；強化遊戲聊天框開啟時按 `F8` 繁簡切換即時生效，並將「發送前繁簡自動轉換」移至「繁簡切換」分頁支援繁轉簡與簡轉繁雙向切換；全通道開放一鍵摳字／熱鍵發話，並將預設連發熱鍵調整為 `F10`）。
+   - **`v2.7.0`**（`stable` 顯示 `v2.7.0`、`beta` 顯示 `v2.7.0-beta`、`dev` 顯示 `v2.7.0-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；新增「其他功能」分頁與「廁所環節」自動暫離／定時重連模組，設定路徑獨立至 `%AppData%\LoL-AFK2Ready\` 並採逐欄位安全合併機制，強化「自動按讚與舉報」陣營交集過濾、清單與選角彈窗全選、`隨機` 舉報原因與「遇到簡體 ID 自動檢舉」）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。
