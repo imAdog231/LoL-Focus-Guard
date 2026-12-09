@@ -2418,7 +2418,7 @@ public partial class MainWindow : Window
     private void RefreshAutoReportChampionsUi()
     {
         if (AutoReportChampionsListBox == null) return;
-        AutoReportChampionsListBox.ItemsSource = _settings.AutoReportChampionIds
+        var items = _settings.AutoReportChampionIds
             .Where(id => id > 0)
             .Distinct()
             .Select((id, i) => new WishlistItemView
@@ -2429,6 +2429,11 @@ public partial class MainWindow : Window
                 Icon = _gameDataService.GetChampionIcon(id)
             })
             .ToList();
+        AutoReportChampionsListBox.ItemsSource = items;
+        if (AutoReportSelectAllChampsButton != null)
+        {
+            AutoReportSelectAllChampsButton.IsEnabled = items.Count > 0;
+        }
     }
 
     private async void OnPickAutoReportChampionClick(object sender, RoutedEventArgs e)
@@ -2462,10 +2467,34 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnAutoReportChampionsKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && e.Key == Key.A)
+        {
+            if (AutoReportChampionsListBox.Items.Count > 0)
+            {
+                AutoReportChampionsListBox.SelectAll();
+            }
+            e.Handled = true;
+        }
+    }
+
+    private void OnSelectAllAutoReportChampionsClick(object sender, RoutedEventArgs e)
+    {
+        if (AutoReportChampionsListBox.Items.Count == 0) return;
+        AutoReportChampionsListBox.SelectAll();
+        AutoReportChampionsListBox.Focus();
+    }
+
     private void OnRemoveAutoReportChampionClick(object sender, RoutedEventArgs e)
     {
-        if (AutoReportChampionsListBox.SelectedItem is not WishlistItemView item) return;
-        _settings.AutoReportChampionIds.Remove(item.ChampionId);
+        var selectedIds = AutoReportChampionsListBox.SelectedItems
+            .OfType<WishlistItemView>()
+            .Select(x => x.ChampionId)
+            .ToHashSet();
+        if (selectedIds.Count == 0) return;
+
+        _settings.AutoReportChampionIds.RemoveAll(id => selectedIds.Contains(id));
         _settingsService.Save(_settings);
         SyncLcuHonorReportSettings();
         RefreshAutoReportChampionsUi();

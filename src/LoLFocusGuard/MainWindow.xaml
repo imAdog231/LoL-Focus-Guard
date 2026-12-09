@@ -2618,10 +2618,12 @@
                                         <ListBox x:Name="AutoReportChampionsListBox"
                                                  Grid.Column="0"
                                                  Height="88"
+                                                 SelectionMode="Extended"
                                                  Background="{DynamicResource BgInput}"
                                                  BorderBrush="{DynamicResource BorderSubtle}"
                                                  BorderThickness="1"
-                                                 Foreground="{DynamicResource TextPrimary}">
+                                                 Foreground="{DynamicResource TextPrimary}"
+                                                 PreviewKeyDown="OnAutoReportChampionsKeyDown">
                                             <ListBox.ItemContainerStyle>
                                                 <Style TargetType="ListBoxItem">
                                                     <Setter Property="Padding" Value="8,4" />
@@ -2641,6 +2643,7 @@
                                         </ListBox>
                                         <StackPanel Grid.Column="2" VerticalAlignment="Top" MinWidth="136">
                                             <Button Content="{DynamicResource Str_AutoReportPickChampBtn}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" Click="OnPickAutoReportChampionClick" />
+                                            <Button x:Name="AutoReportSelectAllChampsButton" Content="{DynamicResource Str_SelectAll}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" IsEnabled="False" Click="OnSelectAllAutoReportChampionsClick" />
                                             <Button Content="{DynamicResource Str_Remove}" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveAutoReportChampionClick" />
                                         </StackPanel>
                                     </Grid>
