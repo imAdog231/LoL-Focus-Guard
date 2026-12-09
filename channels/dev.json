@@ -5,7 +5,7 @@
   "publishedAtUtc": "2026-12-09T17:00:00Z",
   "releaseUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/tag/v2.6.6-dev",
   "zipDownloadUrl": "https://github.com/imAdog231/LoL-Focus-Guard/releases/download/v2.6.6-dev/LoL-Focus-Guard-Dev-v2.6.6-dev-Admin.zip",
-  "sha256": "f1dc602cd71852da408a6b39fe3a19860f2dfe6b173bc24c1308d929ecf64523",
+  "sha256": "cd46fa4f7b2c5d815ecae9f77e2352db15e71859f9e2f6c2f19f10ead254c63d",
   "releaseNotes": "v2.6.6 Pre-release: Hardened in-place auto-updater (targets AppContext.BaseDirectory, force-closes running instances, and elevates via UAC when needed), Loading Screen & Post-Game popup toggles, in-game F8 IME toggle with bidirectional conversion, and F10 default repeat hotkey.",
   "releaseNotesI18n": {
     "zh-TW": "v2.6.6 搶先體驗更新：強化原地自動更新器（鎖定目前執行目錄、覆蓋前強制結束常駐行程並視權限觸發 UAC）、新增預設不攔截的「進遊戲讀取畫面」與「阻擋結算畫面」開關、遊戲內 F8 繁簡即時切換與雙向轉換，以及預設 F10 連發熱鍵。",
