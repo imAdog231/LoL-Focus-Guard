@@ -764,47 +764,134 @@ public sealed class ChampSelectService
     {
         try
         {
-            string? convId = !string.IsNullOrWhiteSpace(chatRoomId) ? chatRoomId : _cachedChampSelectConvId;
-            if (string.IsNullOrWhiteSpace(convId))
+            string? lastError = null;
+            for (int attempt = 1; attempt <= 3; attempt++)
             {
-                using HttpResponseMessage convResp = await client.GetAsync("/lol-chat/v1/conversations", ct);
-                if (convResp.IsSuccessStatusCode)
+                string? convId = await ResolveChampSelectConversationIdAsync(client, chatRoomId, ct);
+                if (!string.IsNullOrWhiteSpace(convId))
                 {
-                    string convJson = await convResp.Content.ReadAsStringAsync(ct);
-                    using JsonDocument convDoc = JsonDocument.Parse(convJson);
-                    if (convDoc.RootElement.ValueKind == JsonValueKind.Array)
+                    string payload = JsonSerializer.Serialize(new
                     {
-                        foreach (JsonElement conv in convDoc.RootElement.EnumerateArray())
-                        {
-                            string cType = conv.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
-                            if (cType.Equals("championSelect", StringComparison.OrdinalIgnoreCase))
-                            {
-                                convId = conv.TryGetProperty("id", out JsonElement idEl) ? idEl.GetString() : null;
-                                break;
-                            }
-                        }
+                        body,
+                        type = "system"
+                    });
+                    using StringContent content = new(payload, Encoding.UTF8, "application/json");
+                    using HttpResponseMessage resp = await client.PostAsync(
+                        $"/lol-chat/v1/conversations/{Uri.EscapeDataString(convId)}/messages",
+                        content,
+                        ct);
+
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        _cachedChampSelectConvId = convId;
+                        LogEmitted?.Invoke(new LogEntry(
+                            LogCategory.Lcu,
+                            $"Local Champ Select notice sent (HTTP {(int)resp.StatusCode})."));
+                        return;
                     }
+
+                    string errBody = string.Empty;
+                    try
+                    {
+                        errBody = (await resp.Content.ReadAsStringAsync(ct)).Trim();
+                        if (errBody.Length > 120) errBody = errBody[..120] + "...";
+                    }
+                    catch
+                    {
+                        // Ignore error body read failures
+                    }
+
+                    lastError = $"HTTP {(int)resp.StatusCode} ({convId}): {errBody}";
+                    if ((int)resp.StatusCode == 404)
+                    {
+                        _cachedChampSelectConvId = null;
+                    }
+                }
+                else
+                {
+                    lastError = "No active championSelect conversation found";
+                }
+
+                if (attempt < 3)
+                {
+                    await Task.Delay(300, ct);
                 }
             }
 
-            if (string.IsNullOrWhiteSpace(convId)) return;
-            _cachedChampSelectConvId = convId;
-
-            string payload = JsonSerializer.Serialize(new
+            if (!string.IsNullOrWhiteSpace(lastError))
             {
-                type = "system",
-                body
-            });
-            using StringContent content = new(payload, Encoding.UTF8, "application/json");
-            using HttpResponseMessage _ = await client.PostAsync(
-                $"/lol-chat/v1/conversations/{Uri.EscapeDataString(convId)}/messages",
-                content,
-                ct);
+                LogEmitted?.Invoke(new LogEntry(
+                    LogCategory.Warn,
+                    $"Local Champ Select notice failed: {lastError}"));
+            }
         }
-        catch
+        catch (OperationCanceledException)
         {
-            // Ignore transient local chat notification errors
+            throw;
         }
+        catch (Exception ex)
+        {
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Warn,
+                $"Local Champ Select notice error: {ex.Message}"));
+        }
+    }
+
+    private async Task<string?> ResolveChampSelectConversationIdAsync(
+        HttpClient client,
+        string? chatRoomId,
+        CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(_cachedChampSelectConvId))
+            return _cachedChampSelectConvId;
+
+        string? roomPrefix = null;
+        if (!string.IsNullOrWhiteSpace(chatRoomId))
+        {
+            int atIdx = chatRoomId.IndexOf('@');
+            roomPrefix = atIdx > 0 ? chatRoomId[..atIdx] : chatRoomId;
+        }
+
+        using HttpResponseMessage convResp = await client.GetAsync("/lol-chat/v1/conversations", ct);
+        if (convResp.IsSuccessStatusCode)
+        {
+            string convJson = await convResp.Content.ReadAsStringAsync(ct);
+            using JsonDocument convDoc = JsonDocument.Parse(convJson);
+            if (convDoc.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                string? roomMatchId = null;
+                foreach (JsonElement conv in convDoc.RootElement.EnumerateArray())
+                {
+                    string cId = conv.TryGetProperty("id", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+                    string cType = conv.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                    if (string.IsNullOrWhiteSpace(cId)) continue;
+
+                    if (cType.Equals("championSelect", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _cachedChampSelectConvId = cId;
+                        return cId;
+                    }
+
+                    if (roomMatchId == null &&
+                        ((!string.IsNullOrWhiteSpace(chatRoomId) && cId.Equals(chatRoomId, StringComparison.OrdinalIgnoreCase)) ||
+                         (!string.IsNullOrWhiteSpace(roomPrefix) &&
+                          (cId.StartsWith(roomPrefix + "@", StringComparison.OrdinalIgnoreCase) ||
+                           (cId.Contains("@champ-select", StringComparison.OrdinalIgnoreCase) &&
+                            cId.Contains(roomPrefix, StringComparison.OrdinalIgnoreCase))))))
+                    {
+                        roomMatchId = cId;
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(roomMatchId))
+                {
+                    _cachedChampSelectConvId = roomMatchId;
+                    return roomMatchId;
+                }
+            }
+        }
+
+        return !string.IsNullOrWhiteSpace(chatRoomId) ? chatRoomId : null;
     }
 
     private static async Task<string> FetchGameModeAsync(HttpClient client, CancellationToken ct)
