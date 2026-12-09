@@ -23,6 +23,27 @@ public enum ListConflictStrategy
     Merge
 }
 
+public enum ProfileImportConflictMode
+{
+    Overwrite,
+    RenameNew
+}
+
+public sealed class MultiProfileTransferBundle
+{
+    public string Format { get; set; } = "LoL-AFK2Ready-MultiProfile";
+    public int SchemaVersion { get; set; } = 1;
+    public DateTime ExportedAtUtc { get; set; } = DateTime.UtcNow;
+    public List<ExportedNamedProfile> Profiles { get; set; } = new();
+}
+
+public sealed class ExportedNamedProfile
+{
+    public string Name { get; set; } = string.Empty;
+    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+    public string SettingsSnapshotJson { get; set; } = string.Empty;
+}
+
 public sealed class ConfigTransferSelection
 {
     // 1. Focus & Queue

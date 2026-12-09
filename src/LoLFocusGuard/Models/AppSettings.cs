@@ -141,6 +141,18 @@ public sealed class AppSettings
 
     public AutoReportScopeMode GetEffectiveAutoReportScope() =>
         AutoReportScope ?? (AutoReportSingleMatchOnly ? AutoReportScopeMode.SingleMatchOnly : AutoReportScopeMode.EveryMatch);
+
+    // Multi-profile management
+    public string ActiveProfileId { get; set; } = string.Empty;
+    public List<NamedProfile> Profiles { get; set; } = new();
+}
+
+public sealed class NamedProfile
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public System.DateTime UpdatedAtUtc { get; set; } = System.DateTime.UtcNow;
+    public string SettingsSnapshotJson { get; set; } = string.Empty;
 }
 
 public enum AutoReportScopeMode

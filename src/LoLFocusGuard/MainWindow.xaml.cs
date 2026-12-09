@@ -100,6 +100,7 @@ public partial class MainWindow : Window
     private int _lcuPort;
     private string _lcuPhase = string.Empty;
     private bool _isInitializing = true;
+    private bool _isSyncingProfileCombo;
     private bool _isExiting;
     private int _versionClickCount;
     private DateTime _lastVersionClickUtc = DateTime.MinValue;
@@ -204,6 +205,9 @@ public partial class MainWindow : Window
 
         SelectLanguageInCombo(activeLang);
         SelectThemeInCombo(activeTheme);
+        SettingsService.EnsureDefaultProfile(_settings, LocalizationService.Get("Str_DefaultProfileName"));
+        _settingsService.Save(_settings);
+        RefreshProfilesUi();
         ApplyPrivilegeBadge();
 
         FocusGuardToggle.IsChecked = _settings.FocusGuardEnabled;
@@ -2754,9 +2758,274 @@ public partial class MainWindow : Window
         dialog.ShowDialog();
     }
 
+    private void RefreshProfilesUi()
+    {
+        _isSyncingProfileCombo = true;
+        try
+        {
+            HeaderProfileComboBox.Items.Clear();
+            SystemProfileComboBox.Items.Clear();
+
+            int selectedIdx = 0;
+            for (int i = 0; i < _settings.Profiles.Count; i++)
+            {
+                NamedProfile p = _settings.Profiles[i];
+                HeaderProfileComboBox.Items.Add(new ComboBoxItem { Content = p.Name, Tag = p.Id });
+                SystemProfileComboBox.Items.Add(new ComboBoxItem { Content = p.Name, Tag = p.Id });
+                if (string.Equals(p.Id, _settings.ActiveProfileId, StringComparison.Ordinal))
+                {
+                    selectedIdx = i;
+                }
+            }
+
+            if (_settings.Profiles.Count > 0)
+            {
+                HeaderProfileComboBox.SelectedIndex = selectedIdx;
+                SystemProfileComboBox.SelectedIndex = selectedIdx;
+            }
+
+            DeleteProfileButton.IsEnabled = _settings.Profiles.Count > 1;
+        }
+        finally
+        {
+            _isSyncingProfileCombo = false;
+        }
+    }
+
+    private void OnHeaderProfileSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _isSyncingProfileCombo) return;
+        if (HeaderProfileComboBox.SelectedItem is ComboBoxItem item && item.Tag is string profileId)
+        {
+            SwitchToProfile(profileId);
+        }
+    }
+
+    private void OnSystemProfileSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _isSyncingProfileCombo) return;
+        if (SystemProfileComboBox.SelectedItem is ComboBoxItem item && item.Tag is string profileId)
+        {
+            SwitchToProfile(profileId);
+        }
+    }
+
+    private void SwitchToProfile(string profileId)
+    {
+        if (!SettingsService.SwitchActiveProfile(_settings, profileId))
+            return;
+
+        _settingsService.Save(_settings);
+        ApplyCurrentSettingsToUiAndServices(applyThemeAndLanguage: true);
+        RefreshProfilesUi();
+
+        string activeName = _settings.Profiles
+            .FirstOrDefault(p => string.Equals(p.Id, _settings.ActiveProfileId, StringComparison.Ordinal))?.Name ?? profileId;
+        AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Format("Str_ProfileSwitchedLog", activeName)));
+    }
+
+    private string? PromptForProfileName(string title, string promptText, string initialValue)
+    {
+        var promptWin = new Window
+        {
+            Title = title,
+            Width = 420,
+            Height = 190,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ShowInTaskbar = false,
+            Owner = this,
+            Background = (Brush)FindResource("BgWindow"),
+            Foreground = (Brush)FindResource("TextPrimary"),
+            FontFamily = FontFamily
+        };
+        promptWin.SourceInitialized += (_, _) => ThemeService.ApplyWindowChrome(promptWin);
+
+        var root = new Grid { Margin = new Thickness(18) };
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var label = new TextBlock
+        {
+            Text = promptText,
+            FontSize = 12.5,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        Grid.SetRow(label, 0);
+        root.Children.Add(label);
+
+        var textBox = new TextBox
+        {
+            Text = initialValue,
+            Height = 32,
+            Style = (Style)FindResource("DarkTextBoxStyle")
+        };
+        Grid.SetRow(textBox, 1);
+        root.Children.Add(textBox);
+
+        var btnPanel = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 14, 0, 0)
+        };
+        var cancelBtn = new Button
+        {
+            Content = LocalizationService.Get("Str_Cancel"),
+            Style = (Style)FindResource("SecondaryButtonStyle"),
+            MinWidth = 84,
+            Margin = new Thickness(0, 0, 8, 0),
+            IsCancel = true
+        };
+        cancelBtn.Click += (_, _) => { promptWin.DialogResult = false; promptWin.Close(); };
+
+        var okBtn = new Button
+        {
+            Content = LocalizationService.Get("Str_Confirm"),
+            Style = (Style)FindResource("PrimaryButtonStyle"),
+            MinWidth = 96,
+            IsDefault = true
+        };
+        okBtn.Click += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(textBox.Text)) return;
+            promptWin.DialogResult = true;
+            promptWin.Close();
+        };
+
+        btnPanel.Children.Add(cancelBtn);
+        btnPanel.Children.Add(okBtn);
+        Grid.SetRow(btnPanel, 3);
+        root.Children.Add(btnPanel);
+
+        promptWin.Content = root;
+        promptWin.Loaded += (_, _) =>
+        {
+            textBox.Focus();
+            textBox.SelectAll();
+        };
+
+        return promptWin.ShowDialog() == true ? textBox.Text.Trim() : null;
+    }
+
+    private void OnNewProfileClick(object sender, RoutedEventArgs e)
+    {
+        string? name = PromptForProfileName(
+            LocalizationService.Get("Str_ProfileNewPromptTitle"),
+            LocalizationService.Get("Str_ProfileNewPromptDesc"),
+            SettingsService.MakeUniqueProfileName(_settings, LocalizationService.Get("Str_DefaultProfileName")));
+        if (string.IsNullOrWhiteSpace(name)) return;
+
+        NamedProfile created = SettingsService.CreateProfile(_settings, name, copyCurrentSettings: false);
+        _settingsService.Save(_settings);
+        ApplyCurrentSettingsToUiAndServices(applyThemeAndLanguage: true);
+        RefreshProfilesUi();
+        AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Format("Str_ProfileSwitchedLog", created.Name)));
+    }
+
+    private void OnDuplicateProfileClick(object sender, RoutedEventArgs e)
+    {
+        NamedProfile? active = _settings.Profiles
+            .FirstOrDefault(p => string.Equals(p.Id, _settings.ActiveProfileId, StringComparison.Ordinal));
+        string seed = active != null ? $"{active.Name} Copy" : LocalizationService.Get("Str_DefaultProfileName");
+        string? name = PromptForProfileName(
+            LocalizationService.Get("Str_ProfileDuplicatePromptTitle"),
+            LocalizationService.Get("Str_ProfileNewPromptDesc"),
+            SettingsService.MakeUniqueProfileName(_settings, seed));
+        if (string.IsNullOrWhiteSpace(name) || active == null) return;
+
+        NamedProfile? copy = SettingsService.DuplicateProfile(_settings, active.Id, name);
+        if (copy == null) return;
+
+        _settingsService.Save(_settings);
+        ApplyCurrentSettingsToUiAndServices(applyThemeAndLanguage: true);
+        RefreshProfilesUi();
+        AppendLog(new LogEntry(LogCategory.Info, LocalizationService.Format("Str_ProfileSwitchedLog", copy.Name)));
+    }
+
+    private void OnRenameProfileClick(object sender, RoutedEventArgs e)
+    {
+        NamedProfile? active = _settings.Profiles
+            .FirstOrDefault(p => string.Equals(p.Id, _settings.ActiveProfileId, StringComparison.Ordinal));
+        if (active == null) return;
+
+        string? name = PromptForProfileName(
+            LocalizationService.Get("Str_ProfileRenamePromptTitle"),
+            LocalizationService.Get("Str_ProfileNewPromptDesc"),
+            active.Name);
+        if (string.IsNullOrWhiteSpace(name)) return;
+
+        if (SettingsService.RenameProfile(_settings, active.Id, name))
+        {
+            _settingsService.Save(_settings);
+            RefreshProfilesUi();
+        }
+    }
+
+    private void OnDeleteProfileClick(object sender, RoutedEventArgs e)
+    {
+        if (_settings.Profiles.Count <= 1)
+        {
+            MessageBox.Show(
+                this,
+                LocalizationService.Get("Str_ProfileDeleteLastWarn"),
+                LocalizationService.Get("Str_ProfileDeleteConfirmTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        NamedProfile? active = _settings.Profiles
+            .FirstOrDefault(p => string.Equals(p.Id, _settings.ActiveProfileId, StringComparison.Ordinal));
+        if (active == null) return;
+
+        MessageBoxResult confirm = MessageBox.Show(
+            this,
+            LocalizationService.Format("Str_ProfileDeleteConfirmBody", active.Name),
+            LocalizationService.Get("Str_ProfileDeleteConfirmTitle"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        if (SettingsService.DeleteProfile(_settings, active.Id))
+        {
+            _settingsService.Save(_settings);
+            ApplyCurrentSettingsToUiAndServices(applyThemeAndLanguage: true);
+            RefreshProfilesUi();
+        }
+    }
+
     private void OnExportProfileClick(object sender, RoutedEventArgs e)
     {
-        OpenExportDialog(ConfigModules.All);
+        SettingsService.SyncActiveProfileSnapshot(_settings);
+        MultiProfileTransferDialog dialog = MultiProfileTransferDialog.CreateExportDialog(_settings);
+        dialog.Owner = this;
+
+        bool? result = dialog.ShowDialog();
+        if (dialog.OpenLegacyModuleExportRequested)
+        {
+            OpenExportDialog(ConfigModules.All);
+            return;
+        }
+
+        if (result == true && !string.IsNullOrEmpty(dialog.ExportedFilePath))
+        {
+            string fileName = Path.GetFileName(dialog.ExportedFilePath);
+            string profileNames = string.Join(", ", dialog.SelectedExportProfiles.Select(p => p.Name));
+            AppendLog(new LogEntry(
+                LogCategory.Info,
+                LocalizationService.Format("Str_ProfileMultiExportSuccess", dialog.SelectedExportProfiles.Count, fileName)));
+
+            MessageBox.Show(
+                this,
+                LocalizationService.Format("Str_TransferExportSuccessBody", fileName, profileNames),
+                LocalizationService.Get("Str_TransferExportSuccessTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
     }
 
     private void OpenExportDialog(ConfigModules initialSelection)
@@ -2793,6 +3062,19 @@ public partial class MainWindow : Window
         if (openDialog.ShowDialog(this) != true)
             return;
 
+        if (SettingsService.TryLoadMultiProfileBundle(openDialog.FileName, out MultiProfileTransferBundle? multiBundle) &&
+            multiBundle != null)
+        {
+            string multiFileName = Path.GetFileName(openDialog.FileName);
+            MultiProfileTransferDialog multiDialog = MultiProfileTransferDialog.CreateImportDialog(_settings, multiBundle, multiFileName);
+            multiDialog.Owner = this;
+            if (multiDialog.ShowDialog() == true && multiDialog.SelectedImportProfiles.Count > 0)
+            {
+                ApplyImportedNamedProfiles(multiDialog.SelectedImportProfiles, multiDialog.ConflictMode, multiFileName);
+            }
+            return;
+        }
+
         if (!ConfigTransferService.TryLoadFromFile(
                 openDialog.FileName,
                 out ConfigTransferBundle? bundle,
@@ -2828,6 +3110,66 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ApplyImportedNamedProfiles(
+        IReadOnlyList<ExportedNamedProfile> selectedProfiles,
+        ProfileImportConflictMode conflictMode,
+        string sourceFileName)
+    {
+        bool activeProfileOverwritten = false;
+        var importedNames = new List<string>();
+
+        foreach (ExportedNamedProfile src in selectedProfiles)
+        {
+            NamedProfile? existing = _settings.Profiles.FirstOrDefault(p =>
+                string.Equals(p.Name.Trim(), src.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null && conflictMode == ProfileImportConflictMode.Overwrite)
+            {
+                existing.SettingsSnapshotJson = src.SettingsSnapshotJson;
+                existing.UpdatedAtUtc = DateTime.UtcNow;
+                importedNames.Add(existing.Name);
+                if (string.Equals(existing.Id, _settings.ActiveProfileId, StringComparison.Ordinal))
+                {
+                    SettingsService.ApplyProfileSnapshotJson(_settings, existing.SettingsSnapshotJson);
+                    activeProfileOverwritten = true;
+                }
+            }
+            else
+            {
+                string finalName = SettingsService.MakeUniqueProfileName(_settings, src.Name);
+                var added = new NamedProfile
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    Name = finalName,
+                    UpdatedAtUtc = DateTime.UtcNow,
+                    SettingsSnapshotJson = src.SettingsSnapshotJson
+                };
+                _settings.Profiles.Add(added);
+                importedNames.Add(added.Name);
+            }
+        }
+
+        _settingsService.Save(_settings);
+        if (activeProfileOverwritten)
+        {
+            ApplyCurrentSettingsToUiAndServices(applyThemeAndLanguage: true);
+        }
+        RefreshProfilesUi();
+
+        string msg = LocalizationService.Format(
+            "Str_ProfileMultiImportSuccess",
+            importedNames.Count,
+            sourceFileName,
+            string.Join(", ", importedNames));
+        AppendLog(new LogEntry(LogCategory.Info, msg));
+        MessageBox.Show(
+            this,
+            msg,
+            LocalizationService.Get("Str_TransferImportSuccessTitle"),
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
     private void ApplyImportedProfile(
         ConfigTransferBundle bundle,
         ConfigTransferSelection selection,
@@ -2840,10 +3182,37 @@ public partial class MainWindow : Window
             selection,
             strategy);
 
-        if (summary.AppliedModules.HasFlag(ConfigModules.AppearanceSystem))
+        _settingsService.Save(_settings);
+        ApplyCurrentSettingsToUiAndServices(summary.AppliedModules.HasFlag(ConfigModules.AppearanceSystem));
+
+        string moduleNames = FormatModuleList(summary.AppliedModules);
+        string strategyLabel = LocalizationService.Get(
+            strategy == ListConflictStrategy.Merge
+                ? "Str_TransferConflictMergeShort"
+                : "Str_TransferConflictOverwriteShort");
+
+        AppendLog(new LogEntry(
+            LogCategory.Info,
+            LocalizationService.Format("Log_ProfileImported", sourceFileName, moduleNames, strategyLabel)));
+
+        MessageBox.Show(
+            this,
+            LocalizationService.Format("Str_TransferImportSuccessBody", sourceFileName, moduleNames, strategyLabel),
+            LocalizationService.Get("Str_TransferImportSuccessTitle"),
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
+    private void ApplyCurrentSettingsToUiAndServices(bool applyThemeAndLanguage)
+    {
+        if (applyThemeAndLanguage)
         {
-            ThemeService.ApplyTheme(_settings.Theme);
-            LocalizationService.ApplyLanguage(_settings.Language);
+            string normalizedTheme = ThemeService.NormalizeTheme(_settings.Theme);
+            _settings.Theme = normalizedTheme;
+            ThemeService.ApplyTheme(normalizedTheme);
+            string normalizedLang = LocalizationService.NormalizeLanguage(_settings.Language);
+            _settings.Language = normalizedLang;
+            LocalizationService.ApplyLanguage(normalizedLang);
 
             if (!AutoLaunchService.ApplyAutoLaunchWithLol(
                     _settings.AutoLaunchWithLolEnabled,
@@ -2856,8 +3225,6 @@ public partial class MainWindow : Window
                     LocalizationService.Format("Log_AutoLaunchFailed", autoLaunchErr ?? "Unknown error")));
             }
         }
-
-        _settingsService.Save(_settings);
 
         _isInitializing = true;
         SelectThemeInCombo(_settings.Theme);
@@ -2944,7 +3311,13 @@ public partial class MainWindow : Window
         SyncLcuHonorReportSettings();
         RefreshAutoReportChampionsUi();
         _champSelectService.UpdateSettings(_settings);
+        if (_lcuService.CurrentPhase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
+        {
+            _champSelectService.ForceReevaluateNow();
+            _ = _lcuService.TriggerImmediateChampSelectPollAsync();
+        }
         _quickChatService.ApplyConfiguration(_settings.QuickChatEnabled, _settings.QuickChatRules);
+        ApplyFriendHotkeyServices();
         RefreshChannelUi();
         _trayService.UpdateMenuState(_settings.FocusGuardEnabled, _settings.AutoAcceptEnabled);
         _trayService.RefreshLocalization();
@@ -2966,23 +3339,6 @@ public partial class MainWindow : Window
         UpdatePostGameCountdownUi();
         RefreshUpdateBannerText();
         UpdateRepeatStatusUi(_quickChatService.IsRepeating, _quickChatService.ActiveRepeatRule);
-
-        string moduleNames = FormatModuleList(summary.AppliedModules);
-        string strategyLabel = LocalizationService.Get(
-            strategy == ListConflictStrategy.Merge
-                ? "Str_TransferConflictMergeShort"
-                : "Str_TransferConflictOverwriteShort");
-
-        AppendLog(new LogEntry(
-            LogCategory.Info,
-            LocalizationService.Format("Log_ProfileImported", sourceFileName, moduleNames, strategyLabel)));
-
-        MessageBox.Show(
-            this,
-            LocalizationService.Format("Str_TransferImportSuccessBody", sourceFileName, moduleNames, strategyLabel),
-            LocalizationService.Get("Str_TransferImportSuccessTitle"),
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
     }
 
     private static string FormatModuleList(ConfigModules modules)
