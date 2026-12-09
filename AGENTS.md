@@ -32,7 +32,7 @@
    - Release Notes must be written **in English only** so they are concise, consistent, and universally readable on GitHub Releases.
 
 6. **Current Baseline Version**
-   - **`v2.6.2`**（`stable` 顯示 `v2.6.2`、`beta` 顯示 `v2.6.2-beta`、`dev` 顯示 `v2.6.2-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒；結算自動按讚支援 5 種策略與單場最大按讚數上限；「儲存並立即套用」狀態與按鈕固定於頂部 Header 列；防止 LOL 強制彈窗全階段細項統一為正向「打勾＝攔截」語意；單中 ARAM 支援 2 選 1／3 選 1 候選卡片與板凳命中願望清單時自動選取／鎖定；防搶焦點引擎以本機時間戳即時推算 LCU 真實剩餘秒數，於剛進選角（3s）、Ban 完轉折（2s）及倒數 `<= 12s` 啟動高頻防護，平穩時段降為 400ms 低干擾，具備滑鼠低階勾點 1.5 秒主動點擊寬限期、900ms 攔截後短時間去抖動冷卻與前景還原重試機制，並於事件記錄顯示真實階段與剩餘秒數；對戰內微軟注音繁簡切換同步注入硬體掃描碼 `Ctrl+Shift+F` 即時刷新已開啟的聊天框；自訂房間選角聊天欄黃色本地系統通知具待發送重試佇列）。
+   - **`v2.6.3`**（`stable` 顯示 `v2.6.3`、`beta` 顯示 `v2.6.3-beta`、`dev` 顯示 `v2.6.3-dev`；同步於 `LoLFocusGuard.csproj`、`LoLFocusGuard.Updater.csproj`、`installer/setup.iss` 與 `channels/{beta,dev}.json`；結算自動放行持續時間預設為 `7` 秒；結算自動按讚支援 5 種策略與單場最大按讚數上限；「儲存並立即套用」狀態與按鈕固定於頂部 Header 列；防止 LOL 強制彈窗全階段細項統一為正向「打勾＝攔截」語意並附策略說明；單中 ARAM 支援 2 選 1／3 選 1 候選卡片與板凳命中願望清單時自動選取／鎖定；防搶焦點引擎以本機時間戳即時推算 LCU 真實剩餘秒數，僅於關鍵節點強化攔截且同階段成功攔截一次後即於該階段剩餘時間自動放行，平穩非關鍵時段自動放寬干擾並保留滑鼠低階勾點 1.5 秒主動點擊寬限期與前景還原重試機制；對戰內微軟注音繁簡切換同步注入硬體掃描碼 `Ctrl+Shift+F` 即時刷新已開啟的聊天框；自訂房間選角聊天欄黃色本地系統通知具待發送重試佇列）。
 
 7. **Changelog & Release Notes Channel Isolation (No Dev-Only Content)**
    - **任何公開或半公開的更新日誌、GitHub Release Notes（`docs/releases/*.md` 與線上 Release 內文）、`channels/beta.json`、`channels/dev.json` 的更新亮點清單（`channelHighlights` / `releaseNotes`），以及更新視窗的「本通道新增／解鎖功能」列表，嚴禁出現任何 `Dev` 專屬功能或 `(Dev only)`／`dev` 通道字樣**（例如 `dev.sandbox`、`dev.channel-matrix`、`dev.auto-transfer-owner`、`Channel Feature Matrix`、`Auto Transfer Ownership`）。

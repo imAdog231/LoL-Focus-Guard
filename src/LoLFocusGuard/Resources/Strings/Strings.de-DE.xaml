@@ -99,6 +99,8 @@
     <sys:String x:Key="Log_ZOrderFailed">Z-Order fehlgeschlagen (Win32 {0}). Admin-Edition für erhöhte Fenster nutzen.</sys:String>
     <sys:String x:Key="Log_PostGameAllow">LoL im Vordergrund erlaubt (Nach-Spiel-Ausnahme aktiv).</sys:String>
     <sys:String x:Key="Log_UserAllow">Manueller Wechsel zu LoL erlaubt ({0}).</sys:String>
+    <sys:String x:Key="Log_PhaseAlreadyBlockedAllow">Popup in dieser Phase bereits einmal blockiert; Restzeit erlaubt [{0}].</sys:String>
+    <sys:String x:Key="Log_NonCriticalWindowAllow">Ruhige Phase außerhalb kritischer Zeiten; Fokus erlaubt [{0}].</sys:String>
     <sys:String x:Key="Log_FocusBlocked">Fokusdiebstahl blockiert -> Fokus an [{0}], LoL hinter [{1}].</sys:String>
     <sys:String x:Key="Log_BlockFail">Blockiert, aber Z-Order-Wiederherstellung fehlgeschlagen ({0})</sys:String>
     <sys:String x:Key="Log_PostGameActivated">Nach-Spiel-Ausnahme für {0}s aktiviert ({1}).</sys:String>
@@ -477,6 +479,7 @@
     <sys:String x:Key="Str_PopupPhaseSrIntentBlock">Vorauswahl-Phase (Intent): Popups blockieren</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrBanBlock">Bann-Phase: Popups blockieren</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrPickBlock">Pick- / Lock-In-Phase: Popups blockieren</sys:String>
+    <sys:String x:Key="Str_FocusPopupPolicyHint">Hinweis: Aktiviert = verstärkte Blockierung an kritischen Punkten (Bereitschaftscheck, Einstieg, nach Bann-Phase, letzte 12s). Nach einmaligem Blockieren in derselben Phase wird die Restzeit bis zur nächsten Phase freigegeben.</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">Gelben lokalen Systemhinweis im Championauswahl-Chat bei Auto-Pick/-Tausch oder Zauberwechsel anzeigen</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">Hinweis: Der automatische Zauberwechsel ist derzeit AUS. Aktiviere oben den Hauptschalter, um Regeln anzuwenden.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Standardmodus — Schnellchat im Spiel erfordert Administratorrechte</sys:String>

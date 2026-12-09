@@ -99,6 +99,8 @@
     <sys:String x:Key="Log_ZOrderFailed">Z-order push failed (Win32 error {0}). Run Admin edition if target window is elevated.</sys:String>
     <sys:String x:Key="Log_PostGameAllow">Allowed LoL foreground (Post-Game exemption active).</sys:String>
     <sys:String x:Key="Log_UserAllow">Allowed user switch to LoL ({0}).</sys:String>
+    <sys:String x:Key="Log_PhaseAlreadyBlockedAllow">Popup already blocked once in this phase; allowing remainder [{0}].</sys:String>
+    <sys:String x:Key="Log_NonCriticalWindowAllow">Non-critical calm window; allowing focus [{0}].</sys:String>
     <sys:String x:Key="Log_FocusBlocked">Blocked LoL focus steal -> restored focus to [{0}], LoL behind [{1}].</sys:String>
     <sys:String x:Key="Log_BlockFail">Blocked focus steal but Z-order restore failed ({0})</sys:String>
     <sys:String x:Key="Log_PostGameActivated">Post-game focus exemption activated for {0}s ({1}).</sys:String>
@@ -477,6 +479,7 @@
     <sys:String x:Key="Str_PopupPhaseSrIntentBlock">Intent / Hover Phase: Block forced popups</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrBanBlock">Banning Phase: Block forced popups</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrPickBlock">Picking / Lock-in Phase: Block forced popups</sys:String>
+    <sys:String x:Key="Str_FocusPopupPolicyHint">Note: Checked = reinforce blocking at critical moments (Ready-Check, Champ Select entry, post-Ban transition, final 12s). Once a popup is blocked once in a phase, the remainder of that phase is allowed automatically until the next phase.</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">Show local yellow system notice in Champ Select chat on auto pick/swap or spell switch</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">Reminder: Auto-switch summoner spells is currently OFF. Enable the master toggle above to apply rules in Champ Select.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Running in Standard Mode — In-game Quick Chat requires Administrator privileges</sys:String>

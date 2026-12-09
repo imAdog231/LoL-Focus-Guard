@@ -99,6 +99,8 @@
     <sys:String x:Key="Log_ZOrderFailed">Z-order 復元に失敗（Win32 エラー {0}）。対象が昇格アプリの場合は管理者版を使用してください。</sys:String>
     <sys:String x:Key="Log_PostGameAllow">LoL の前面表示を許可（試合終了後の猶予中）。</sys:String>
     <sys:String x:Key="Log_UserAllow">ユーザーによる LoL への切り替えを許可（{0}）。</sys:String>
+    <sys:String x:Key="Log_PhaseAlreadyBlockedAllow">同フェーズで既に1回ブロック済みのため、残りの時間を許可します [{0}]。</sys:String>
+    <sys:String x:Key="Log_NonCriticalWindowAllow">非重要時間帯（安定期間）のため、フォーカスを一時許可します [{0}]。</sys:String>
     <sys:String x:Key="Log_FocusBlocked">LoL のフォーカス奪取をブロック -> [{0}] へ復元、LoL を [{1}] の背後に配置。</sys:String>
     <sys:String x:Key="Log_BlockFail">フォーカス奪取をブロックしましたが Z-order 復元に失敗（{0}）</sys:String>
     <sys:String x:Key="Log_PostGameActivated">試合終了後の許可ウィンドウを {0} 秒間有効化（{1}）。</sys:String>
@@ -477,6 +479,7 @@
     <sys:String x:Key="Str_PopupPhaseSrIntentBlock">プリピック／希望選択フェーズ：強制ポップアップをブロック</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrBanBlock">BANフェーズ：強制ポップアップをブロック</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrPickBlock">ピック／確定フェーズ：強制ポップアップをブロック</sys:String>
+    <sys:String x:Key="Str_FocusPopupPolicyHint">説明：チェック＝各フェーズの重要タイミング（マッチ確認、ピック入室直後、BAN完了直後、残り12秒）でブロック強化。同フェーズ内で1回ブロックした後は、次のフェーズへ進むまで自動的に許可されます。</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">自動ピック／交換やスペル切替時にピックチャット欄へローカル黄色通知を表示</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">お知らせ：サモナースペル自動切替のマスタースイッチがオフです。適用するには上のスイッチをオンにしてください。</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">標準権限モードで実行中 — 試合内チャット送信には管理者権限が必要です</sys:String>

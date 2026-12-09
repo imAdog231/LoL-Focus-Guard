@@ -45,9 +45,11 @@ public sealed class FocusGuardService : IDisposable
     private uint _lastCalmZCheckTick;
     private uint _lastFailLogTick;
     private uint _lastAllowLogTick;
+    private uint _lastPhaseAllowLogTick;
     private const uint BlockCooldownMs = 900;
     private uint _blockCooldownUntilTick;
     private IntPtr _blockCooldownHwnd = IntPtr.Zero;
+    private string _blockedPhaseKey = string.Empty;
 
     private bool _lastLolDetectedState;
     private bool _disposed;
@@ -56,6 +58,8 @@ public sealed class FocusGuardService : IDisposable
     public Func<bool>? IsPostGameExempt { get; set; }
     public Func<bool>? IsPopupAllowedNow { get; set; }
     public Func<bool>? IsCriticalWindowNow { get; set; }
+    public Func<string>? GetCurrentPhaseKey { get; set; }
+    public Func<bool>? IsRelaxedNonCriticalNow { get; set; }
     public Func<string>? GetPopupPolicyContext { get; set; }
     public Func<bool>? IsInternalFocusRefreshActive { get; set; }
 
@@ -257,6 +261,23 @@ public sealed class FocusGuardService : IDisposable
         _blockCooldownUntilTick = 0;
     }
 
+    private string GetActivePhaseKey() => GetCurrentPhaseKey?.Invoke() ?? string.Empty;
+
+    private bool IsCurrentPhaseAlreadyBlocked(out string phaseKey)
+    {
+        phaseKey = GetActivePhaseKey();
+        return !string.IsNullOrEmpty(phaseKey) &&
+               string.Equals(_blockedPhaseKey, phaseKey, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void MarkCurrentPhaseBlocked(string phaseKey)
+    {
+        if (!string.IsNullOrEmpty(phaseKey))
+        {
+            _blockedPhaseKey = phaseKey;
+        }
+    }
+
     public void NotifyLcuTransition(string transitionLabel, int guardWindowMs = 1800)
     {
         if (_disposed) return;
@@ -268,6 +289,12 @@ public sealed class FocusGuardService : IDisposable
             uint now = unchecked((uint)Environment.TickCount);
             int clampedMs = Math.Clamp(guardWindowMs, 500, 3000);
             _lcuTransitionGuardUntilTick = unchecked(now + (uint)clampedMs);
+
+            string phaseKey = GetActivePhaseKey();
+            if (!string.Equals(_blockedPhaseKey, phaseKey, StringComparison.OrdinalIgnoreCase))
+            {
+                _blockedPhaseKey = string.Empty;
+            }
 
             if (!IsWithinUserClickGrace(now) &&
                 IsPostGameExempt?.Invoke() != true &&
@@ -567,9 +594,14 @@ public sealed class FocusGuardService : IDisposable
         bool inCritical = fromCriticalTimer || guardActive || IsCriticalWindowNow?.Invoke() == true;
         if (!inCritical)
         {
+            if (IsRelaxedNonCriticalNow?.Invoke() == true)
+                return;
             if (unchecked(now - _lastCalmZCheckTick) < 400) return;
             _lastCalmZCheckTick = now;
         }
+
+        if (IsCurrentPhaseAlreadyBlocked(out string activePhaseKey))
+            return;
 
         if (_lolHwnd == IntPtr.Zero || !IsWindow(_lolHwnd))
         {
@@ -610,6 +642,7 @@ public sealed class FocusGuardService : IDisposable
             bool pushed = PushLolToOriginalLayer(_lolHwnd, restoreFocus, out IntPtr usedAnchor, out int err);
             if (pushed)
             {
+                MarkCurrentPhaseBlocked(activePhaseKey);
                 StartBlockCooldown(_lolHwnd, now);
             }
             if (unchecked(now - _lastZLogTick) >= 2000)
@@ -721,6 +754,28 @@ public sealed class FocusGuardService : IDisposable
                               : "Alt+Tab/Win switch";
                 EmitLog(LogCategory.Allow, LocalizationService.Format("Log_UserAllow", reason));
             }
+            else if (IsCurrentPhaseAlreadyBlocked(out string activePhaseKey))
+            {
+                _userAllowedLol = true;
+                _savedAnchorsAboveLol.Clear();
+                if (unchecked(now - _lastPhaseAllowLogTick) >= 2000)
+                {
+                    _lastPhaseAllowLogTick = now;
+                    string ctx = GetPopupPolicyContext?.Invoke() ?? activePhaseKey;
+                    EmitLog(LogCategory.Allow, LocalizationService.Format("Log_PhaseAlreadyBlockedAllow", ctx));
+                }
+            }
+            else if (IsRelaxedNonCriticalNow?.Invoke() == true)
+            {
+                _userAllowedLol = true;
+                _savedAnchorsAboveLol.Clear();
+                if (unchecked(now - _lastPhaseAllowLogTick) >= 2000)
+                {
+                    _lastPhaseAllowLogTick = now;
+                    string ctx = GetPopupPolicyContext?.Invoke() ?? activePhaseKey;
+                    EmitLog(LogCategory.Allow, LocalizationService.Format("Log_NonCriticalWindowAllow", ctx));
+                }
+            }
             else if (!IsWithinBlockCooldown(root, now))
             {
                 _userAllowedLol = false;
@@ -728,6 +783,7 @@ public sealed class FocusGuardService : IDisposable
                 bool pushed = PushLolToOriginalLayer(root, true, out IntPtr usedAnchor, out int err);
                 if (pushed)
                 {
+                    MarkCurrentPhaseBlocked(activePhaseKey);
                     StartBlockCooldown(root, now);
                     string fgProc = GetProcessName(_lastNormalHwnd);
                     string anchorProc = usedAnchor != IntPtr.Zero ? GetProcessName(usedAnchor) : fgProc;

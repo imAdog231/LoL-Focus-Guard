@@ -355,6 +355,8 @@ public partial class MainWindow : Window
                 DateTime.UtcNow < _postGameExemptUntilUtc,
             IsPopupAllowedNow = ShouldAllowPopupForCurrentPhase,
             IsCriticalWindowNow = IsCriticalFocusWindowNow,
+            GetCurrentPhaseKey = GetCurrentFocusPhaseKey,
+            IsRelaxedNonCriticalNow = IsRelaxedNonCriticalFocusWindowNow,
             GetPopupPolicyContext = FormatCurrentPopupPolicyContext,
             IsInternalFocusRefreshActive = () => _zhuyinService.IsFocusRefreshing
         };
@@ -1599,11 +1601,33 @@ public partial class MainWindow : Window
              phase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
              phase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase)))
         {
-            int guardMs = phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase) ? 3000
+            int guardMs = phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase) ? 2500
                         : phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ? 2500
                         : 1800;
             _focusGuard?.NotifyLcuTransition(phase, guardMs);
         }
+    }
+
+    private string GetCurrentFocusPhaseKey()
+    {
+        string phase = _lcuService.CurrentPhase;
+        if (phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase))
+            return "ReadyCheck";
+
+        if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
+        {
+            return _champSelectService.IsInEntryGuardWindow
+                ? "ChampSelect:Init"
+                : $"ChampSelect:{_champSelectService.CurrentSubPhase}";
+        }
+
+        return string.Empty;
+    }
+
+    private bool IsRelaxedNonCriticalFocusWindowNow()
+    {
+        return _lcuService.CurrentPhase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase) &&
+               !_champSelectService.IsCriticalPopupWindow;
     }
 
     private bool IsCriticalFocusWindowNow()

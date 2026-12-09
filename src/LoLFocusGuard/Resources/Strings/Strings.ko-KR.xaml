@@ -99,6 +99,8 @@
     <sys:String x:Key="Log_ZOrderFailed">Z-order 복원 실패 (Win32 오류 {0}). 대상이 관리자 창이면 Admin 버전을 사용하세요.</sys:String>
     <sys:String x:Key="Log_PostGameAllow">LoL 포그라운드 허용 (게임 종료 후 유예 활성).</sys:String>
     <sys:String x:Key="Log_UserAllow">사용자의 LoL 전환 허용 ({0}).</sys:String>
+    <sys:String x:Key="Log_PhaseAlreadyBlockedAllow">현재 단계에서 이미 1회 차단되어 남은 시간 동안 허용합니다 [{0}].</sys:String>
+    <sys:String x:Key="Log_NonCriticalWindowAllow">비핵심 구간(안정 구간)이므로 포커스를 허용합니다 [{0}].</sys:String>
     <sys:String x:Key="Log_FocusBlocked">LoL 포커스 탈취 차단 -> [{0}]로 복원, LoL을 [{1}] 뒤로 배치.</sys:String>
     <sys:String x:Key="Log_BlockFail">포커스 탈취는 차단했으나 Z-order 복원 실패 ({0})</sys:String>
     <sys:String x:Key="Log_PostGameActivated">게임 종료 후 포커스 허용 {0}초 활성화 ({1}).</sys:String>
@@ -477,6 +479,7 @@
     <sys:String x:Key="Str_PopupPhaseSrIntentBlock">선호 챔피언 선택 단계: 강제 팝업 차단</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrBanBlock">밴 단계: 강제 팝업 차단</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrPickBlock">픽 / 확정 단계: 강제 팝업 차단</sys:String>
+    <sys:String x:Key="Str_FocusPopupPolicyHint">안내: 체크 = 핵심 시점(매치 수락, 픽 진입 직후, 밴 종료 전환, 종료 12초 전)에서 집중 차단합니다. 동일 단계에서 1회 차단된 후에는 다음 단계로 넘어갈 때까지 남은 시간 동안 자동 허용됩니다.</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">자동 픽/교환 또는 스펠 변경 시 챔피언 선택 채팅창에 로컬 노란색 시스템 알림 표시</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">알림: 소환사 주문 자동 변경이 현재 꺼져 있습니다. 적용하려면 위 스위치를 켜주세요.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">일반 권한 모드로 실행 중 — 인게임 빠른 채팅은 관리자 권한이 필요합니다</sys:String>

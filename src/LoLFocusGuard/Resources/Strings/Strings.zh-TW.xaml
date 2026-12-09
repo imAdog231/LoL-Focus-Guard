@@ -99,6 +99,8 @@
     <sys:String x:Key="Log_ZOrderFailed">圖層還原失敗（Win32 錯誤碼 {0}），若目標視窗為提權程式請改用 Admin 版。</sys:String>
     <sys:String x:Key="Log_PostGameAllow">放行 LOL 前景顯示（賽後結算放行中）。</sys:String>
     <sys:String x:Key="Log_UserAllow">偵測到使用者主動切換至 LOL（{0}），已放行。</sys:String>
+    <sys:String x:Key="Log_PhaseAlreadyBlockedAllow">同階段已於關鍵節點攔截過一次彈窗，本階段剩餘時間直接放行 [{0}]。</sys:String>
+    <sys:String x:Key="Log_NonCriticalWindowAllow">非關鍵跳窗時段（平穩倒數前半段），暫時放行避免干擾 [{0}]。</sys:String>
     <sys:String x:Key="Log_FocusBlocked">攔截 LOL 搶焦點 -> 已將焦點還給 [{0}]，LOL 退回 [{1}] 後方。</sys:String>
     <sys:String x:Key="Log_BlockFail">已攔截搶焦點，但圖層還原失敗（{0}）</sys:String>
     <sys:String x:Key="Log_PostGameActivated">已啟動賽後結算放行窗口 {0} 秒（{1}）。</sys:String>
@@ -477,6 +479,7 @@
     <sys:String x:Key="Str_PopupPhaseSrIntentBlock">預選／想玩角色階段：攔截強制彈窗</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrBanBlock">Ban 角階段：攔截強制彈窗</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrPickBlock">選角鎖定階段：攔截強制彈窗</sys:String>
+    <sys:String x:Key="Str_FocusPopupPolicyHint">說明：打勾＝於該階段關鍵節點（如配對確認、剛進選角、Ban 完轉折、倒數最後 12 秒）強化攔截；同一階段成功攔截過一次彈窗後，該階段剩餘時間內將自動放行不再反覆干擾，直到進入下一階段。</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">觸發自動搶角／選角或自動換技能時，於選角聊天欄顯示本地黃色系統通知</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">提醒：目前「自動切換召喚師技能」總開關為關閉狀態，請開啟上方開關才會於選角時自動套用。</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">目前為一般權限模式 — 遊戲對戰內發話可能無法送出</sys:String>

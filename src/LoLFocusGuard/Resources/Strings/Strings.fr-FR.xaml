@@ -99,6 +99,8 @@
     <sys:String x:Key="Log_ZOrderFailed">Échec Z-order (Win32 {0}). Utilisez l'édition Admin pour les fenêtres élevées.</sys:String>
     <sys:String x:Key="Log_PostGameAllow">LoL autorisé au premier plan (exemption post-partie active).</sys:String>
     <sys:String x:Key="Log_UserAllow">Changement manuel vers LoL autorisé ({0}).</sys:String>
+    <sys:String x:Key="Log_PhaseAlreadyBlockedAllow">Pop-up déjà bloqué une fois dans cette phase ; reste autorisé [{0}].</sys:String>
+    <sys:String x:Key="Log_NonCriticalWindowAllow">Période calme non critique ; focus autorisé [{0}].</sys:String>
     <sys:String x:Key="Log_FocusBlocked">Vol de focus bloqué -> restauré vers [{0}], LoL derrière [{1}].</sys:String>
     <sys:String x:Key="Log_BlockFail">Bloqué mais échec de restauration Z-order ({0})</sys:String>
     <sys:String x:Key="Log_PostGameActivated">Exemption post-partie activée pour {0}s ({1}).</sys:String>
@@ -477,6 +479,7 @@
     <sys:String x:Key="Str_PopupPhaseSrIntentBlock">Phase de pré-sélection : bloquer les pop-ups</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrBanBlock">Phase de bannissement : bloquer les pop-ups</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrPickBlock">Phase de sélection / verrouillage : bloquer les pop-ups</sys:String>
+    <sys:String x:Key="Str_FocusPopupPolicyHint">Note : Coché = renforce le blocage aux instants clés (confirmation, entrée, transition après Ban, 12 dernières s). Une fois bloqué dans une phase, le reste de cette phase est autorisé jusqu'à la suivante.</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">Afficher une notification système jaune locale dans le chat lors d'un choix/échange ou changement de sort</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">Rappel : Le changement automatique des sorts est désactivé. Activez l'interrupteur ci-dessus pour appliquer les règles.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Mode standard — Le chat rapide en jeu nécessite les droits administrateur</sys:String>

@@ -99,6 +99,8 @@
     <sys:String x:Key="Log_ZOrderFailed">Error al restaurar Z-order (Win32 {0}). Usa la edición Admin si la ventana está elevada.</sys:String>
     <sys:String x:Key="Log_PostGameAllow">LoL permitido en primer plano (exención post-partida activa).</sys:String>
     <sys:String x:Key="Log_UserAllow">Cambio manual a LoL permitido ({0}).</sys:String>
+    <sys:String x:Key="Log_PhaseAlreadyBlockedAllow">Ventana ya bloqueada una vez en esta fase; permitiendo el resto [{0}].</sys:String>
+    <sys:String x:Key="Log_NonCriticalWindowAllow">Tramo tranquilo no crítico; permitiendo foco [{0}].</sys:String>
     <sys:String x:Key="Log_FocusBlocked">Robo de enfoque bloqueado -> restaurado a [{0}], LoL detrás de [{1}].</sys:String>
     <sys:String x:Key="Log_BlockFail">Robo bloqueado pero falló restauración Z-order ({0})</sys:String>
     <sys:String x:Key="Log_PostGameActivated">Exención post-partida activada por {0}s ({1}).</sys:String>
@@ -477,6 +479,7 @@
     <sys:String x:Key="Str_PopupPhaseSrIntentBlock">Fase de intención / preselección: bloquear ventanas</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrBanBlock">Fase de bloqueo (Ban): bloquear ventanas</sys:String>
     <sys:String x:Key="Str_PopupPhaseSrPickBlock">Fase de selección / fijado: bloquear ventanas</sys:String>
+    <sys:String x:Key="Str_FocusPopupPolicyHint">Nota: Marcado = refuerza el bloqueo en momentos clave (confirmación, entrada, transición tras Ban, últimos 12s). Tras bloquear una vez en la misma fase, se permite el resto hasta la siguiente fase.</sys:String>
     <sys:String x:Key="Str_ChampSelectLocalChatNotify">Mostrar aviso amarillo local en el chat de selección al elegir/cambiar campeón o hechizos</sys:String>
     <sys:String x:Key="Str_SpellMasterOffReminder">Aviso: El cambio automático de hechizos está desactivado. Activa el interruptor superior para aplicar reglas.</sys:String>
     <sys:String x:Key="Str_QuickChatAdminNoticeTitle">Modo estándar — El chat rápido en partida requiere permisos de administrador</sys:String>

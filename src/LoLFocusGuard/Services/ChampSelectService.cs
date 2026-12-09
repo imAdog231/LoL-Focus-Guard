@@ -82,6 +82,7 @@ public sealed class ChampSelectService
     public ChampSelectSubPhase CurrentSubPhase { get; private set; } = ChampSelectSubPhase.Unknown;
     public string CurrentTimerPhase { get; private set; } = string.Empty;
     public bool IsCriticalPopupWindow { get; private set; }
+    public bool IsInEntryGuardWindow => DateTime.UtcNow < _enteredChampSelectGuardUntilUtc;
 
     private readonly object _timerSnapshotLock = new();
     private string _timerSnapshotKey = string.Empty;
@@ -322,8 +323,8 @@ public sealed class ChampSelectService
         if (_champSelectEnteredUtc == DateTime.MinValue)
         {
             _champSelectEnteredUtc = DateTime.UtcNow;
-            _enteredChampSelectGuardUntilUtc = _champSelectEnteredUtc.AddSeconds(3.0);
-            CriticalGuardWindowTriggered?.Invoke("ChampSelect:Enter", 3000);
+            _enteredChampSelectGuardUntilUtc = _champSelectEnteredUtc.AddSeconds(2.5);
+            CriticalGuardWindowTriggered?.Invoke("ChampSelect:Enter", 2500);
         }
 
         if (string.IsNullOrEmpty(_sessionGameMode))
