@@ -44,6 +44,7 @@ public sealed class LcuService : IDisposable
     private DateTime _lobbyLeaderSeenUtc = DateTime.MinValue;
     private bool _ownershipTransferredThisLobby;
     private bool _returnedFromGameForTransfer;
+    private string _lastAutoTransferDiagKey = string.Empty;
     private long _honoredGameId;
     private long _reportedGameId;
     private readonly Random _rng = new();
@@ -256,6 +257,7 @@ public sealed class LcuService : IDisposable
         _lobbyLeaderSeenUtc = DateTime.MinValue;
         _ownershipTransferredThisLobby = false;
         _returnedFromGameForTransfer = false;
+        _lastAutoTransferDiagKey = string.Empty;
 
         if (!string.IsNullOrEmpty(reason))
         {
@@ -431,6 +433,7 @@ public sealed class LcuService : IDisposable
         {
             _lobbyLeaderSeenUtc = DateTime.MinValue;
             _ownershipTransferredThisLobby = false;
+            _lastAutoTransferDiagKey = string.Empty;
         }
 
         if (_currentPhase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase))
@@ -545,27 +548,60 @@ public sealed class LcuService : IDisposable
         }
     }
 
+    private void EmitAutoTransferDiag(string diagKey, LogCategory category, string message)
+    {
+        if (string.Equals(_lastAutoTransferDiagKey, diagKey, StringComparison.Ordinal))
+            return;
+
+        _lastAutoTransferDiagKey = diagKey;
+        EmitLog(category, message);
+    }
+
     private async Task TryAutoTransferOwnershipAsync(HttpClient client, CancellationToken ct)
     {
         try
         {
             if (AutoTransferOwnerOnlyAfterGame && !_returnedFromGameForTransfer)
+            {
+                EmitAutoTransferDiag(
+                    "skip:onlyAfterGame",
+                    LogCategory.Info,
+                    "[AutoTransfer] Lobby check skipped: OnlyAfterGame=true and not returned from a completed game yet.");
                 return;
+            }
 
             using HttpResponseMessage lobbyResp = await client.GetAsync("/lol-lobby/v2/lobby", ct);
-            if (!lobbyResp.IsSuccessStatusCode) return;
+            if (!lobbyResp.IsSuccessStatusCode)
+            {
+                string errBody = await lobbyResp.Content.ReadAsStringAsync(ct);
+                EmitAutoTransferDiag(
+                    $"skip:lobbyHttp:{(int)lobbyResp.StatusCode}",
+                    LogCategory.Warn,
+                    $"[AutoTransfer] GET /lol-lobby/v2/lobby failed: HTTP {(int)lobbyResp.StatusCode} {errBody}".Trim());
+                return;
+            }
 
             string json = await lobbyResp.Content.ReadAsStringAsync(ct);
             using JsonDocument doc = JsonDocument.Parse(json);
             JsonElement root = doc.RootElement;
 
             if (!root.TryGetProperty("localMember", out JsonElement lmEl))
+            {
+                EmitAutoTransferDiag(
+                    "skip:noLocalMember",
+                    LogCategory.Warn,
+                    "[AutoTransfer] Lobby payload missing localMember.");
                 return;
+            }
 
             bool isLeader = lmEl.TryGetProperty("isLeader", out JsonElement ilEl) && ilEl.ValueKind == JsonValueKind.True;
             if (!isLeader)
             {
                 _lobbyLeaderSeenUtc = DateTime.MinValue;
+                EmitAutoTransferDiag(
+                    "skip:notLeader",
+                    LogCategory.Info,
+                    "[AutoTransfer] Lobby check: isLeader=false, skipping.");
                 return;
             }
 
@@ -573,11 +609,13 @@ public sealed class LcuService : IDisposable
                 ? lsid
                 : 0;
 
+            int totalMembers = 0;
             var otherMembers = new List<(long SummonerId, string DisplayName, string GameName, string TagLine, string SummonerName)>();
             if (root.TryGetProperty("members", out JsonElement membersEl) && membersEl.ValueKind == JsonValueKind.Array)
             {
                 foreach (JsonElement m in membersEl.EnumerateArray())
                 {
+                    totalMembers++;
                     long sid = m.TryGetProperty("summonerId", out JsonElement sidEl) && sidEl.TryGetInt64(out long sv) ? sv : 0;
                     if (sid <= 0 || sid == localSummonerId) continue;
 
@@ -595,6 +633,10 @@ public sealed class LcuService : IDisposable
             if (otherMembers.Count == 0)
             {
                 _lobbyLeaderSeenUtc = DateTime.MinValue;
+                EmitAutoTransferDiag(
+                    $"skip:noOtherMembers:{totalMembers}",
+                    LogCategory.Info,
+                    $"[AutoTransfer] Lobby check: isLeader=true, members={totalMembers}, otherMembers=0 (localSummonerId={localSummonerId}), waiting.");
                 return;
             }
 
@@ -605,7 +647,13 @@ public sealed class LcuService : IDisposable
 
             int delaySec = Math.Clamp(AutoTransferOwnerDelaySeconds, 0, 15);
             if ((DateTime.UtcNow - _lobbyLeaderSeenUtc).TotalSeconds < delaySec)
+            {
+                EmitAutoTransferDiag(
+                    $"wait:{otherMembers.Count}:{delaySec}",
+                    LogCategory.Info,
+                    $"[AutoTransfer] Lobby check: isLeader=true, members={totalMembers}, otherMembers={otherMembers.Count}, waiting {delaySec}s before promote.");
                 return;
+            }
 
             (long SummonerId, string DisplayName, string GameName, string TagLine, string SummonerName) chosen = default;
             bool found = false;
@@ -635,7 +683,13 @@ public sealed class LcuService : IDisposable
             }
 
             if (!found || chosen.SummonerId <= 0)
+            {
+                EmitAutoTransferDiag(
+                    $"skip:noTarget:{targetQuery}:{AutoTransferOwnerFallbackFirst}",
+                    LogCategory.Warn,
+                    $"[AutoTransfer] Lobby check: isLeader=true, otherMembers={otherMembers.Count}, target='{targetQuery}' not found and fallback={AutoTransferOwnerFallbackFirst}, skipping.");
                 return;
+            }
 
             using HttpResponseMessage promoteResp = await client.PostAsync(
                 $"/lol-lobby/v2/lobby/members/{chosen.SummonerId}/promote",
@@ -649,16 +703,26 @@ public sealed class LcuService : IDisposable
             {
                 // Pause local auto-requeue so we don't conflict with the new lobby leader
                 _requeueTriggeredAfterPlayAgain = true;
-                EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoTransferOwnerSuccess", chosen.DisplayName));
+                _lastAutoTransferDiagKey = "done:success";
+                EmitLog(
+                    LogCategory.Lcu,
+                    $"{LocalizationService.Format("Log_AutoTransferOwnerSuccess", chosen.DisplayName)} (summonerId={chosen.SummonerId}, HTTP {(int)promoteResp.StatusCode})");
             }
             else
             {
-                EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoTransferOwnerFailed", (int)promoteResp.StatusCode));
+                string promoteErr = await promoteResp.Content.ReadAsStringAsync(ct);
+                _lastAutoTransferDiagKey = $"done:failed:{(int)promoteResp.StatusCode}";
+                EmitLog(
+                    LogCategory.Warn,
+                    $"{LocalizationService.Format("Log_AutoTransferOwnerFailed", (int)promoteResp.StatusCode)} (summonerId={chosen.SummonerId}) {promoteErr}".Trim());
             }
         }
-        catch
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Ignore transient lobby ownership transfer errors
+            EmitAutoTransferDiag(
+                $"err:{ex.GetType().Name}:{ex.Message}",
+                LogCategory.Warn,
+                $"[AutoTransfer] Exception during lobby transfer check: {ex.Message}");
         }
     }
 
