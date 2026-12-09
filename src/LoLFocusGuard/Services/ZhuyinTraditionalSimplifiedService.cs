@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -22,15 +23,15 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
 
     public static readonly IReadOnlyList<string> SupportedHotkeys = new[]
     {
+        "F8",
+        "F7",
+        "F9",
+        "F10",
+        "F11",
         "Ctrl+Alt+T",
         "Ctrl+Shift+T",
         "Ctrl+Alt+S",
         "Ctrl+Shift+S",
-        "F7",
-        "F8",
-        "F9",
-        "F10",
-        "F11",
         "Insert",
         "Home",
         "End",
@@ -41,17 +42,21 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _refreshTimer;
     private readonly System.Windows.Forms.Form _focusWindow;
+    private readonly LowLevelKeyboardProc _hookProc;
 
     private HwndSource? _hwndSource;
     private IntPtr _hwnd = IntPtr.Zero;
-    private bool _hotkeyRegistered;
+    private IntPtr _hookHandle = IntPtr.Zero;
+    private HotkeyModifiers _hookModifiers;
+    private uint _hookVk;
     private bool _recordingPaused;
     private bool _onlyInLol = true;
-    private string _currentHotkey = "Ctrl+Alt+T";
+    private string _currentHotkey = "F8";
     private DateTime _lastTriggerUtc = DateTime.MinValue;
     private DateTime _suppressFocusGuardUntilUtc = DateTime.MinValue;
     private IntPtr _previousWindow = IntPtr.Zero;
     private bool _pendingSimplifiedState;
+    private string _pendingTargetName = string.Empty;
     private bool _disposed;
 
     public bool IsFocusRefreshing =>
@@ -63,6 +68,7 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
     public ZhuyinTraditionalSimplifiedService(Dispatcher dispatcher)
     {
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+        _hookProc = HookCallback;
 
         _focusWindow = new System.Windows.Forms.Form
         {
@@ -122,27 +128,33 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         _recordingPaused = paused;
         if (paused)
         {
-            UnregisterHotkey();
+            UninstallHook();
         }
     }
 
     public void ApplyConfiguration(bool featureAllowed, bool enabled, string? hotkey, bool onlyInLol)
     {
-        UnregisterHotkey();
+        UninstallHook();
         _onlyInLol = onlyInLol;
         _currentHotkey = NormalizeHotkey(hotkey);
 
-        if (_recordingPaused || !featureAllowed || !enabled || _hwnd == IntPtr.Zero)
+        if (_recordingPaused || !featureAllowed || !enabled)
             return;
 
-        if (!TryParseHotkey(_currentHotkey, out uint modifiers, out uint vk))
-            return;
-
-        if (RegisterHotKey(_hwnd, HotkeyId, modifiers | MOD_NOREPEAT, vk))
+        if (!HotkeyHelper.TryParse(_currentHotkey, out HotkeyModifiers mods, out uint vk, out _) ||
+            HotkeyHelper.IsForbiddenHotkey(mods, vk))
         {
-            _hotkeyRegistered = true;
+            return;
         }
-        else
+
+        _hookModifiers = mods;
+        _hookVk = vk;
+
+        using Process curProc = Process.GetCurrentProcess();
+        using ProcessModule? curModule = curProc.MainModule;
+        IntPtr hMod = GetModuleHandle(curModule?.ModuleName);
+        _hookHandle = SetWindowsHookEx(WH_KEYBOARD_LL, _hookProc, hMod, 0);
+        if (_hookHandle == IntPtr.Zero)
         {
             int err = Marshal.GetLastWin32Error();
             LogEmitted?.Invoke(new LogEntry(
@@ -159,45 +171,58 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
             return canonical;
         }
 
-        return "Ctrl+Alt+T";
+        return "F8";
     }
 
-    private static bool TryParseHotkey(string hotkey, out uint modifiers, out uint vk)
+    private void UninstallHook()
     {
-        modifiers = 0;
-        vk = 0;
-
-        if (!HotkeyHelper.TryParse(hotkey, out HotkeyModifiers parsedMods, out vk, out _) ||
-            HotkeyHelper.IsForbiddenHotkey(parsedMods, vk))
+        if (_hookHandle != IntPtr.Zero)
         {
-            return false;
+            UnhookWindowsHookEx(_hookHandle);
+            _hookHandle = IntPtr.Zero;
         }
-
-        modifiers = (uint)parsedMods;
-        return true;
+        _hookVk = 0;
+        _hookModifiers = HotkeyModifiers.None;
     }
 
-    private void UnregisterHotkey()
+    private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
-        if (_hotkeyRegistered && _hwnd != IntPtr.Zero)
+        if (nCode >= 0 && _hookVk != 0 && !_recordingPaused)
         {
-            UnregisterHotKey(_hwnd, HotkeyId);
+            int msg = wParam.ToInt32();
+            if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN)
+            {
+                KBDLLHOOKSTRUCT kb = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
+                if (kb.vkCode == _hookVk && IsModifierStateMatch(_hookModifiers))
+                {
+                    DateTime now = DateTime.UtcNow;
+                    if ((now - _lastTriggerUtc).TotalMilliseconds >= 250)
+                    {
+                        _lastTriggerUtc = now;
+                        _dispatcher.BeginInvoke(() => ToggleNow(bypassForegroundCheck: false));
+                    }
+                }
+            }
         }
-        _hotkeyRegistered = false;
+
+        return CallNextHookEx(_hookHandle, nCode, wParam, lParam);
+    }
+
+    private static bool IsModifierStateMatch(HotkeyModifiers required)
+    {
+        bool ctrlDown = (GetAsyncKeyState(0x11) & 0x8000) != 0;  // VK_CONTROL
+        bool altDown = (GetAsyncKeyState(0x12) & 0x8000) != 0;   // VK_MENU
+        bool shiftDown = (GetAsyncKeyState(0x10) & 0x8000) != 0; // VK_SHIFT
+        bool winDown = (GetAsyncKeyState(0x5B) & 0x8000) != 0 || (GetAsyncKeyState(0x5C) & 0x8000) != 0;
+
+        return ctrlDown == required.HasFlag(HotkeyModifiers.Control) &&
+               altDown == required.HasFlag(HotkeyModifiers.Alt) &&
+               shiftDown == required.HasFlag(HotkeyModifiers.Shift) &&
+               winDown == required.HasFlag(HotkeyModifiers.Win);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WM_HOTKEY && _hotkeyRegistered && wParam.ToInt32() == HotkeyId)
-        {
-            handled = true;
-            DateTime now = DateTime.UtcNow;
-            if ((now - _lastTriggerUtc).TotalMilliseconds >= 250)
-            {
-                _lastTriggerUtc = now;
-                ToggleNow(bypassForegroundCheck: false);
-            }
-        }
         return IntPtr.Zero;
     }
 
@@ -206,7 +231,8 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         if (_disposed || _refreshTimer.IsEnabled)
             return false;
 
-        if (!bypassForegroundCheck && _onlyInLol && !IsLeagueWindowForeground())
+        (bool isLeague, bool isGameWindow, string targetProcessName) = GetForegroundWindowInfo();
+        if (!bypassForegroundCheck && _onlyInLol && !isLeague)
             return false;
 
         bool nextSimplified;
@@ -233,11 +259,17 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
             return false;
         }
 
+        IntPtr fgHwnd = GetForegroundWindow();
+        IntPtr targetFocusHwnd = ResolveFocusedWindow(fgHwnd);
+        RefreshTargetWindowIme(targetFocusHwnd);
+
         _pendingSimplifiedState = nextSimplified;
-        _previousWindow = GetForegroundWindow();
-        if (_previousWindow == IntPtr.Zero)
+        _pendingTargetName = targetProcessName;
+        _previousWindow = fgHwnd;
+
+        if (isGameWindow || _previousWindow == IntPtr.Zero)
         {
-            EmitToggleSuccess(nextSimplified, focusRestored: false);
+            EmitToggleSuccess(nextSimplified, targetProcessName);
             return true;
         }
 
@@ -248,15 +280,60 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         return true;
     }
 
+    private static IntPtr ResolveFocusedWindow(IntPtr fgHwnd)
+    {
+        if (fgHwnd == IntPtr.Zero) return IntPtr.Zero;
+        uint fgThread = GetWindowThreadProcessId(fgHwnd, out _);
+        if (fgThread == 0) return fgHwnd;
+
+        GUITHREADINFO gui = new()
+        {
+            cbSize = Marshal.SizeOf<GUITHREADINFO>()
+        };
+        if (GetGUIThreadInfo(fgThread, ref gui) && gui.hwndFocus != IntPtr.Zero)
+            return gui.hwndFocus;
+
+        return fgHwnd;
+    }
+
+    private static void RefreshTargetWindowIme(IntPtr targetHwnd)
+    {
+        try
+        {
+            if (targetHwnd != IntPtr.Zero)
+            {
+                IntPtr imeWnd = ImmGetDefaultIMEWnd(targetHwnd);
+                if (imeWnd != IntPtr.Zero)
+                {
+                    SendMessageTimeout(imeWnd, WM_IME_CONTROL, new IntPtr(IMC_GETOPENSTATUS), IntPtr.Zero, SMTO_ABORTIFHUNG, 150, out IntPtr openStatus);
+                    SendMessageTimeout(imeWnd, WM_IME_CONTROL, new IntPtr(IMC_GETCONVERSIONMODE), IntPtr.Zero, SMTO_ABORTIFHUNG, 150, out IntPtr convMode);
+
+                    if (openStatus != IntPtr.Zero)
+                    {
+                        SendMessageTimeout(imeWnd, WM_IME_CONTROL, new IntPtr(IMC_SETOPENSTATUS), IntPtr.Zero, SMTO_ABORTIFHUNG, 150, out _);
+                        SendMessageTimeout(imeWnd, WM_IME_CONTROL, new IntPtr(IMC_SETOPENSTATUS), new IntPtr(1), SMTO_ABORTIFHUNG, 150, out _);
+                    }
+
+                    SendMessageTimeout(imeWnd, WM_IME_CONTROL, new IntPtr(IMC_SETCONVERSIONMODE), convMode, SMTO_ABORTIFHUNG, 150, out _);
+                }
+            }
+
+            SendNotifyMessage(HWND_BROADCAST, WM_SETTINGCHANGE, IntPtr.Zero, "International");
+        }
+        catch
+        {
+            // Ignore transient IME control errors
+        }
+    }
+
     private void ReturnFocus()
     {
         _refreshTimer.Stop();
         _suppressFocusGuardUntilUtc = DateTime.UtcNow.AddMilliseconds(350);
 
-        bool restored = false;
         if (GetForegroundWindow() == _focusWindow.Handle && _previousWindow != IntPtr.Zero && IsWindow(_previousWindow))
         {
-            restored = SetForegroundWindow(_previousWindow);
+            bool restored = SetForegroundWindow(_previousWindow);
             if (!restored)
             {
                 uint curThread = GetCurrentThreadId();
@@ -267,7 +344,7 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
                 bool attTarget = targetThread != 0 && targetThread != curThread && targetThread != fgThread && AttachThreadInput(curThread, targetThread, true);
 
                 BringWindowToTop(_previousWindow);
-                restored = SetForegroundWindow(_previousWindow);
+                SetForegroundWindow(_previousWindow);
 
                 if (attTarget) AttachThreadInput(curThread, targetThread, false);
                 if (attFg) AttachThreadInput(curThread, fgThread, false);
@@ -275,37 +352,45 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         }
 
         _focusWindow.Hide();
-        EmitToggleSuccess(_pendingSimplifiedState, restored);
+        EmitToggleSuccess(_pendingSimplifiedState, _pendingTargetName);
     }
 
-    private void EmitToggleSuccess(bool isSimplified, bool focusRestored)
+    private void EmitToggleSuccess(bool isSimplified, string targetProcessName)
     {
         StateChanged?.Invoke(isSimplified);
 
         string modeLabel = LocalizationService.Get(
             isSimplified ? "Str_ZhuyinModeSimplified" : "Str_ZhuyinModeTraditional");
-        LogEmitted?.Invoke(new LogEntry(
-            LogCategory.Info,
-            LocalizationService.Format("Log_ZhuyinToggled", modeLabel)));
+        string message = string.IsNullOrWhiteSpace(targetProcessName)
+            ? LocalizationService.Format("Log_ZhuyinToggled", modeLabel)
+            : LocalizationService.Format("Log_ZhuyinToggledTarget", modeLabel, targetProcessName);
+        LogEmitted?.Invoke(new LogEntry(LogCategory.Info, message));
     }
 
-    private static bool IsLeagueWindowForeground()
+    private static (bool IsLeague, bool IsGameWindow, string ProcessName) GetForegroundWindowInfo()
     {
         IntPtr fg = GetForegroundWindow();
-        if (fg == IntPtr.Zero) return false;
+        if (fg == IntPtr.Zero) return (false, false, string.Empty);
+
+        var classSb = new StringBuilder(128);
+        GetClassName(fg, classSb, classSb.Capacity);
+        string className = classSb.ToString();
+        bool isRiotClass = className.Equals("RiotWindowClass", StringComparison.OrdinalIgnoreCase);
 
         GetWindowThreadProcessId(fg, out uint pid);
-        if (pid == 0) return false;
+        if (pid == 0) return (isRiotClass, isRiotClass, isRiotClass ? "League of Legends" : string.Empty);
 
         try
         {
             string procName = Process.GetProcessById((int)pid).ProcessName;
-            return procName.Equals("League of Legends", StringComparison.OrdinalIgnoreCase) ||
-                   procName.Equals("LeagueClientUx", StringComparison.OrdinalIgnoreCase);
+            bool isGame = isRiotClass || procName.Equals("League of Legends", StringComparison.OrdinalIgnoreCase);
+            bool isClient = procName.Equals("LeagueClientUx", StringComparison.OrdinalIgnoreCase) ||
+                            procName.Equals("LeagueClient", StringComparison.OrdinalIgnoreCase);
+            return (isGame || isClient, isGame, procName);
         }
         catch
         {
-            return false;
+            return (isRiotClass, isRiotClass, isRiotClass ? "League of Legends" : string.Empty);
         }
     }
 
@@ -315,7 +400,7 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         _disposed = true;
 
         _refreshTimer.Stop();
-        UnregisterHotkey();
+        UninstallHook();
         _hwndSource?.RemoveHook(WndProc);
         _hwndSource = null;
         _hwnd = IntPtr.Zero;

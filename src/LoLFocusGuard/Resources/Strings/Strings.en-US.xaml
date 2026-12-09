@@ -477,4 +477,8 @@
     <sys:String x:Key="Str_RemoveWithCount">Remove ({0})</sys:String>
     <sys:String x:Key="Str_DeleteRuleWithCount">Delete Rules ({0})</sys:String>
 
+    <sys:String x:Key="Str_ZhuyinAdminNoticeTitle">Running in Standard Mode — In-game Trad/Simp hotkey requires Administrator privileges</sys:String>
+    <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Due to Windows UIPI privilege isolation, Standard mode may not intercept hotkeys or apply Trad/Simp switching inside an elevated League of Legends game window. Please run as Administrator (Admin edition).</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggledTarget">Microsoft Bopomofo output mode switched to: {0} (Target: {1})</sys:String>
+
 </ResourceDictionary>

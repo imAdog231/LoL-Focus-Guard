@@ -477,4 +477,8 @@
     <sys:String x:Key="Str_RemoveWithCount">Retirer ({0})</sys:String>
     <sys:String x:Key="Str_DeleteRuleWithCount">Supprimer ({0})</sys:String>
 
+    <sys:String x:Key="Str_ZhuyinAdminNoticeTitle">Mode standard — Le raccourci Trad./Simp. en jeu nécessite les droits administrateur</sys:String>
+    <sys:String x:Key="Str_ZhuyinAdminNoticeBody">En raison de l'isolation UIPI de Windows, le mode standard peut ne pas intercepter les raccourcis dans la fenêtre de jeu LoL élevée. Veuillez exécuter en tant qu'administrateur (édition Admin).</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggledTarget">Mode de sortie Microsoft Bopomofo basculé vers : {0} (Cible : {1})</sys:String>
+
 </ResourceDictionary>

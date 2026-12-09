@@ -477,4 +477,8 @@
     <sys:String x:Key="Str_RemoveWithCount">削除（{0}）</sys:String>
     <sys:String x:Key="Str_DeleteRuleWithCount">ルール削除（{0}）</sys:String>
 
+    <sys:String x:Key="Str_ZhuyinAdminNoticeTitle">標準権限モードで実行中 — 試合ウィンドウ内のホットキー切替には管理者権限が必要です</sys:String>
+    <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Windows UIPI の制限により、標準権限では高権限で動作する LoL 試合ウィンドウ内でホットキーを検知・適用できない場合があります。管理者として実行（Admin 版）してください。</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggledTarget">Microsoft 注音入力モードを切り替えました：{0}（対象：{1}）</sys:String>
+
 </ResourceDictionary>

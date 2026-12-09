@@ -477,4 +477,8 @@
     <sys:String x:Key="Str_RemoveWithCount">移除（{0}）</sys:String>
     <sys:String x:Key="Str_DeleteRuleWithCount">删除规则（{0}）</sys:String>
 
+    <sys:String x:Key="Str_ZhuyinAdminNoticeTitle">当前为普通权限模式 — 对局游戏窗口内热键切换需管理员权限</sys:String>
+    <sys:String x:Key="Str_ZhuyinAdminNoticeBody">受限于 Windows UIPI 权限隔离机制，普通权限下可能无法在高权限运行的《英雄联盟》对局窗口内拦截热键并即时应用繁简切换。请以“管理员身份”运行本程序（Admin 版）。</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggledTarget">微软注音输出模式已切换为：{0}（目标窗口：{1}）</sys:String>
+
 </ResourceDictionary>

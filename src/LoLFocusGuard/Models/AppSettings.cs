@@ -106,7 +106,7 @@ public sealed class AppSettings
 
     // Dev-only Chinese features (Zhuyin Trad/Simp toggle & Quick Chat auto-convert to Simplified)
     public bool ZhuyinToggleEnabled { get; set; } = false;
-    public string ZhuyinToggleHotkey { get; set; } = "Ctrl+Alt+T";
+    public string ZhuyinToggleHotkey { get; set; } = "F8";
     public bool ZhuyinToggleOnlyInLol { get; set; } = true;
     public bool QuickChatAutoConvertSimplified { get; set; } = false;
 

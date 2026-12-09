@@ -477,4 +477,8 @@
     <sys:String x:Key="Str_RemoveWithCount">Quitar ({0})</sys:String>
     <sys:String x:Key="Str_DeleteRuleWithCount">Eliminar reglas ({0})</sys:String>
 
+    <sys:String x:Key="Str_ZhuyinAdminNoticeTitle">Modo estándar — El atajo Trad./Simp. en partida requiere permisos de administrador</sys:String>
+    <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Por el aislamiento UIPI de Windows, el modo estándar puede no interceptar atajos dentro de la ventana de LoL con privilegios elevados. Ejecuta como administrador (edición Admin).</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggledTarget">Modo de salida Microsoft Bopomofo cambiado a: {0} (Destino: {1})</sys:String>
+
 </ResourceDictionary>

@@ -517,6 +517,8 @@ public partial class MainWindow : Window
             ModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "BadgeAdminText");
             if (QuickChatAdminNoticeBanner != null)
                 QuickChatAdminNoticeBanner.Visibility = Visibility.Collapsed;
+            if (ZhuyinAdminNoticeBanner != null)
+                ZhuyinAdminNoticeBanner.Visibility = Visibility.Collapsed;
         }
         else
         {
@@ -525,6 +527,8 @@ public partial class MainWindow : Window
             ModeBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "BadgeStdText");
             if (QuickChatAdminNoticeBanner != null)
                 QuickChatAdminNoticeBanner.Visibility = Visibility.Visible;
+            if (ZhuyinAdminNoticeBanner != null)
+                ZhuyinAdminNoticeBanner.Visibility = Visibility.Visible;
         }
     }
 

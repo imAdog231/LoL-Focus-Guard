@@ -477,4 +477,8 @@
     <sys:String x:Key="Str_RemoveWithCount">Entfernen ({0})</sys:String>
     <sys:String x:Key="Str_DeleteRuleWithCount">Regeln löschen ({0})</sys:String>
 
+    <sys:String x:Key="Str_ZhuyinAdminNoticeTitle">Standardmodus — Hotkey für Trad./Vereinf. im Spiel erfordert Adminrechte</sys:String>
+    <sys:String x:Key="Str_ZhuyinAdminNoticeBody">Wegen der Windows-UIPI-Isolation kann der Standardmodus Hotkeys im erhöhten LoL-Spielfenster ggf. nicht abfangen. Bitte als Administrator ausführen (Admin-Edition).</sys:String>
+    <sys:String x:Key="Log_ZhuyinToggledTarget">Microsoft Bopomofo-Ausgabemodus gewechselt zu: {0} (Ziel: {1})</sys:String>
+
 </ResourceDictionary>
