@@ -848,25 +848,139 @@ public sealed class QuickChatService : IDisposable
 
     private async Task<bool> SetClipboardTextAsync(string text)
     {
-        for (int attempt = 0; attempt < 2; attempt++)
+        const int maxAttempts = 8;
+        int lastErr = 0;
+        string? lastExMessage = null;
+
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            bool ok = await _dispatcher.InvokeAsync(() =>
+            (bool ok, int err, string? exMsg) = await _dispatcher.InvokeAsync(() =>
             {
                 try
                 {
-                    Clipboard.SetText(text, TextDataFormat.UnicodeText);
-                    return Clipboard.ContainsText(TextDataFormat.UnicodeText);
+                    Clipboard.SetDataObject(text, true);
+                    if (Clipboard.ContainsText(TextDataFormat.UnicodeText))
+                        return (true, 0, (string?)null);
                 }
-                catch
+                catch (Exception ex)
                 {
-                    return false;
+                    lastExMessage = ex.Message;
                 }
+
+                if (TrySetClipboardWin32(text, out int win32Err))
+                    return (true, 0, (string?)null);
+
+                return (false, win32Err, lastExMessage);
             });
 
             if (ok) return true;
-            if (attempt == 0) await Task.Delay(25);
+            lastErr = err;
+            lastExMessage = exMsg;
+
+            if (attempt + 1 < maxAttempts)
+            {
+                await Task.Delay(20);
+            }
         }
+
+        string ownerDesc = DescribeOpenClipboardOwner();
+        LogEmitted?.Invoke(new LogEntry(
+            LogCategory.Warn,
+            $"[QuickChat] Clipboard write failed after {maxAttempts} attempts: err={lastErr} ex={lastExMessage ?? "none"} {ownerDesc}"));
         return false;
+    }
+
+    private bool TrySetClipboardWin32(string text, out int win32Error)
+    {
+        win32Error = 0;
+        IntPtr ownerHwnd = _hwnd;
+        if (!OpenClipboard(ownerHwnd))
+        {
+            win32Error = Marshal.GetLastWin32Error();
+            return false;
+        }
+
+        IntPtr hGlobal = IntPtr.Zero;
+        try
+        {
+            if (!EmptyClipboard())
+            {
+                win32Error = Marshal.GetLastWin32Error();
+                return false;
+            }
+
+            int byteCount = (text.Length + 1) * 2;
+            hGlobal = GlobalAlloc(GMEM_MOVEABLE, (UIntPtr)byteCount);
+            if (hGlobal == IntPtr.Zero)
+            {
+                win32Error = Marshal.GetLastWin32Error();
+                return false;
+            }
+
+            IntPtr ptr = GlobalLock(hGlobal);
+            if (ptr == IntPtr.Zero)
+            {
+                win32Error = Marshal.GetLastWin32Error();
+                GlobalFree(hGlobal);
+                hGlobal = IntPtr.Zero;
+                return false;
+            }
+
+            try
+            {
+                Marshal.Copy(text.ToCharArray(), 0, ptr, text.Length);
+                Marshal.WriteInt16(ptr, text.Length * 2, 0);
+            }
+            finally
+            {
+                GlobalUnlock(hGlobal);
+            }
+
+            if (SetClipboardData(CF_UNICODETEXT, hGlobal) == IntPtr.Zero)
+            {
+                win32Error = Marshal.GetLastWin32Error();
+                GlobalFree(hGlobal);
+                hGlobal = IntPtr.Zero;
+                return false;
+            }
+
+            // Clipboard owns hGlobal after successful SetClipboardData
+            hGlobal = IntPtr.Zero;
+            return true;
+        }
+        finally
+        {
+            CloseClipboard();
+            if (hGlobal != IntPtr.Zero)
+            {
+                GlobalFree(hGlobal);
+            }
+        }
+    }
+
+    private static string DescribeOpenClipboardOwner()
+    {
+        IntPtr owner = GetOpenClipboardWindow();
+        if (owner == IntPtr.Zero) return "clipboardOwner=0x0";
+
+        var clsSb = new StringBuilder(64);
+        GetClassName(owner, clsSb, clsSb.Capacity);
+        GetWindowThreadProcessId(owner, out uint pid);
+        string procName = "unknown";
+        if (pid != 0)
+        {
+            try
+            {
+                using Process p = Process.GetProcessById((int)pid);
+                procName = p.ProcessName;
+            }
+            catch
+            {
+                // Ignore exited process
+            }
+        }
+
+        return $"clipboardOwner=0x{owner.ToInt64():X} class={clsSb} pid={pid} proc={procName}";
     }
 
     private bool VerifyTargetForeground(ForegroundGameInfo target, string stage)
