@@ -61,6 +61,7 @@ public sealed class LcuService : IDisposable
     public int AutoTransferOwnerDelaySeconds { get; set; } = 3;
     public bool AutoHonorEnabled { get; set; }
     public AutoHonorStrategy AutoHonorStrategy { get; set; } = AutoHonorStrategy.RandomTeammate;
+    public int AutoHonorMaxCount { get; set; } = 0;
     public string AutoHonorTargetNames { get; set; } = string.Empty;
     public bool AutoReportEnabled { get; set; }
     public string AutoReportTargetNames { get; set; } = string.Empty;
@@ -417,9 +418,7 @@ public sealed class LcuService : IDisposable
 
         if (_currentPhase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase))
         {
-            if (AutoHonorEnabled &&
-                AutoHonorStrategy != AutoHonorStrategy.Off &&
-                FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+            if (AutoHonorEnabled)
             {
                 await TryAutoHonorAsync(client, ct);
             }
@@ -433,9 +432,7 @@ public sealed class LcuService : IDisposable
                 _endOfGameEnteredUtc = DateTime.UtcNow;
             }
 
-            if (AutoHonorEnabled &&
-                AutoHonorStrategy != AutoHonorStrategy.Off &&
-                FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport))
+            if (AutoHonorEnabled)
             {
                 await TryAutoHonorAsync(client, ct);
             }
@@ -702,6 +699,13 @@ public sealed class LcuService : IDisposable
             long gameId = root.TryGetProperty("gameId", out JsonElement gidEl) && gidEl.TryGetInt64(out long gid) ? gid : 0;
             if (gameId <= 0 || gameId == _honoredGameId) return;
 
+            if (AutoHonorStrategy == AutoHonorStrategy.Off)
+            {
+                _honoredGameId = gameId;
+                EmitLog(LogCategory.Lcu, LocalizationService.Get("Log_AutoHonorSkipped"));
+                return;
+            }
+
             if (!root.TryGetProperty("eligiblePlayers", out JsonElement playersEl) || playersEl.ValueKind != JsonValueKind.Array)
                 return;
 
@@ -717,61 +721,90 @@ public sealed class LcuService : IDisposable
 
             if (candidates.Count == 0) return;
 
-            (long SummonerId, string Name, bool IsPremade) chosen = default;
-            bool found = false;
+            string[] targets = ParseNameList(AutoHonorTargetNames);
+            bool IsTargetMatch((long SummonerId, string Name, bool IsPremade) c) =>
+                targets.Length > 0 && Array.Exists(targets, t =>
+                    c.Name.Equals(t, StringComparison.OrdinalIgnoreCase) ||
+                    c.Name.Contains(t, StringComparison.OrdinalIgnoreCase));
 
-            if (AutoHonorStrategy == AutoHonorStrategy.PremadeOrTargetFirst)
+            List<(long SummonerId, string Name, bool IsPremade)> ordered;
+            switch (AutoHonorStrategy)
             {
-                string[] targets = ParseNameList(AutoHonorTargetNames);
-                if (targets.Length > 0)
-                {
-                    foreach (var c in candidates)
+                case AutoHonorStrategy.PremadeOrTargetFirst:
+                    ordered = candidates
+                        .OrderByDescending(IsTargetMatch)
+                        .ThenByDescending(c => c.IsPremade)
+                        .ToList();
+                    break;
+                case AutoHonorStrategy.PremadeOrTargetOnly:
+                    ordered = candidates
+                        .Where(c => IsTargetMatch(c) || c.IsPremade)
+                        .OrderByDescending(IsTargetMatch)
+                        .ThenByDescending(c => c.IsPremade)
+                        .ToList();
+                    break;
+                case AutoHonorStrategy.AllTeammates:
+                    ordered = candidates.ToList();
+                    break;
+                case AutoHonorStrategy.RandomTeammate:
+                default:
+                    ordered = candidates.ToList();
+                    for (int i = ordered.Count - 1; i > 0; i--)
                     {
-                        if (Array.Exists(targets, t => c.Name.Equals(t, StringComparison.OrdinalIgnoreCase) || c.Name.Contains(t, StringComparison.OrdinalIgnoreCase)))
-                        {
-                            chosen = c;
-                            found = true;
-                            break;
-                        }
+                        int j = _rng.Next(i + 1);
+                        (ordered[i], ordered[j]) = (ordered[j], ordered[i]);
                     }
-                }
-
-                if (!found)
-                {
-                    foreach (var c in candidates)
-                    {
-                        if (c.IsPremade)
-                        {
-                            chosen = c;
-                            found = true;
-                            break;
-                        }
-                    }
-                }
+                    break;
             }
 
-            if (!found)
+            if (ordered.Count == 0)
             {
-                chosen = candidates[_rng.Next(candidates.Count)];
+                _honoredGameId = gameId;
+                EmitLog(LogCategory.Lcu, LocalizationService.Get("Log_AutoHonorNoMatchSkipped"));
+                return;
             }
 
-            string payload = JsonSerializer.Serialize(new
+            int maxCount = AutoHonorMaxCount <= 0 ? 4 : Math.Clamp(AutoHonorMaxCount, 1, 4);
+            List<(long SummonerId, string Name, bool IsPremade)> toHonor = ordered.Take(maxCount).ToList();
+
+            var honoredNames = new List<string>();
+            int lastFailStatus = 0;
+
+            for (int i = 0; i < toHonor.Count; i++)
             {
-                gameId,
-                honorCategory = "HEART",
-                summonerId = chosen.SummonerId
-            });
-            using StringContent content = new(payload, Encoding.UTF8, "application/json");
-            using HttpResponseMessage honorResp = await client.PostAsync("/lol-honor-v2/v1/honor-player", content, ct);
+                var chosen = toHonor[i];
+                string payload = JsonSerializer.Serialize(new
+                {
+                    gameId,
+                    honorCategory = "HEART",
+                    summonerId = chosen.SummonerId
+                });
+                using StringContent content = new(payload, Encoding.UTF8, "application/json");
+                using HttpResponseMessage honorResp = await client.PostAsync("/lol-honor-v2/v1/honor-player", content, ct);
+
+                if (honorResp.IsSuccessStatusCode)
+                {
+                    honoredNames.Add(chosen.Name);
+                }
+                else
+                {
+                    lastFailStatus = (int)honorResp.StatusCode;
+                }
+
+                if (i + 1 < toHonor.Count)
+                {
+                    await Task.Delay(180, ct);
+                }
+            }
 
             _honoredGameId = gameId;
-            if (honorResp.IsSuccessStatusCode)
+            if (honoredNames.Count > 0)
             {
-                EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoHonorSuccess", chosen.Name));
+                EmitLog(LogCategory.Lcu, LocalizationService.Format("Log_AutoHonorBatchSuccess", honoredNames.Count, string.Join(", ", honoredNames)));
             }
-            else
+            else if (lastFailStatus > 0)
             {
-                EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoHonorFailed", (int)honorResp.StatusCode));
+                EmitLog(LogCategory.Warn, LocalizationService.Format("Log_AutoHonorFailed", lastFailStatus));
             }
         }
         catch

@@ -6,7 +6,9 @@ public enum AutoHonorStrategy
 {
     Off,
     RandomTeammate,
-    PremadeOrTargetFirst
+    PremadeOrTargetFirst,
+    PremadeOrTargetOnly,
+    AllTeammates
 }
 
 public enum AutoTransferFallbackStrategy
@@ -126,6 +128,7 @@ public sealed class AppSettings
     // Beta/Dev: Post-Game Auto Honor & Auto Report
     public bool AutoHonorEnabled { get; set; } = false;
     public AutoHonorStrategy AutoHonorStrategy { get; set; } = AutoHonorStrategy.RandomTeammate;
+    public int AutoHonorMaxCount { get; set; } = 0;
     public string AutoHonorTargetNames { get; set; } = string.Empty;
     public bool AutoReportEnabled { get; set; } = false;
     public string AutoReportTargetNames { get; set; } = string.Empty;

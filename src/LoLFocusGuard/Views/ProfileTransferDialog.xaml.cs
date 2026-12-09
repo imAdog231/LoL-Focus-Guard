@@ -642,7 +642,7 @@ public partial class ProfileTransferDialog : Window
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.PostGameAndPlayAgain, Title = LocalizationService.Get("Str_TransferSubPostGame") }, true);
             if (fq.AutoTransferOwnerEnabled.HasValue || fq.AutoTransferOwnerTargetName != null || fq.AutoTransferOwnerDelaySeconds.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusAutoTransferOwner, Title = LocalizationService.Get("Str_AutoTransferOwnerTitle") }, true);
-            if (fq.AutoHonorEnabled.HasValue || fq.AutoHonorStrategy.HasValue || fq.AutoReportEnabled.HasValue)
+            if (fq.AutoHonorEnabled.HasValue || fq.AutoHonorStrategy.HasValue || fq.AutoHonorMaxCount.HasValue || fq.AutoReportEnabled.HasValue)
                 gFocus.AddChild(new TransferNodeItem { Kind = TransferNodeKind.FocusHonorReport, Title = LocalizationService.Get("Str_NavHonorReport") }, true);
         }
         gFocus.InitializeState();

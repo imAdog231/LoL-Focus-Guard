@@ -130,6 +130,7 @@ public sealed class FocusQueueSection
     public int? AutoTransferOwnerDelaySeconds { get; set; }
     public bool? AutoHonorEnabled { get; set; }
     public AutoHonorStrategy? AutoHonorStrategy { get; set; }
+    public int? AutoHonorMaxCount { get; set; }
     public string? AutoHonorTargetNames { get; set; }
     public bool? AutoReportEnabled { get; set; }
     public string? AutoReportTargetNames { get; set; }

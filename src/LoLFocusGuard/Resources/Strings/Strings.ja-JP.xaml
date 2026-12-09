@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">保存して現在のピック画面へ即時適用しました</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">ピック・スペル設定を保存して即時適用しました。</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">指定／プリメイドのみ</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">味方全員</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">1試合の最大名誉数</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">無制限（最大4人）</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">1人のみ</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">最大2人</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">最大3人</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">最大4人</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">「名誉を送らない」ポリシーによりスキップしました。</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">指定／プリメイドの味方がいないため名誉をスキップしました。</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">{0} 人の味方に自動名誉を送信しました：{1}</sys:String>
+
 </ResourceDictionary>

@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">已儲存並立即於目前選角生效</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">已儲存並立即套用搶角與技能設定。</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">僅按指定／預組隊友</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">全體隊友</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">單場最大按讚數</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">不限（最多 4 位）</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">只按 1 位</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">最多 2 位</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">最多 3 位</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">最多 4 位</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">已依「不按讚」策略略過本場結算榮譽。</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">本場無符合指定／預組條件的隊友，已略過按讚。</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">已自動送出 {0} 個結算按讚：{1}</sys:String>
+
 </ResourceDictionary>

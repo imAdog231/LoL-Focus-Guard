@@ -261,6 +261,7 @@ public partial class MainWindow : Window
 
         AutoHonorToggle.IsChecked = _settings.AutoHonorEnabled;
         SelectComboBoxByTag(AutoHonorStrategyComboBox, _settings.AutoHonorStrategy.ToString());
+        SelectComboBoxByTag(AutoHonorMaxCountComboBox, Math.Clamp(_settings.AutoHonorMaxCount, 0, 4).ToString());
         AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;
@@ -2050,6 +2051,7 @@ public partial class MainWindow : Window
         bool autoReportUnlocked = FeatureFlags.IsEnabled(FeatureFlagKeys.PostGameHonorReport);
         _lcuService.AutoHonorEnabled = _settings.AutoHonorEnabled;
         _lcuService.AutoHonorStrategy = _settings.AutoHonorStrategy;
+        _lcuService.AutoHonorMaxCount = Math.Clamp(_settings.AutoHonorMaxCount, 0, 4);
         _lcuService.AutoHonorTargetNames = _settings.AutoHonorTargetNames ?? string.Empty;
         _lcuService.AutoReportEnabled = autoReportUnlocked && _settings.AutoReportEnabled;
         _lcuService.AutoReportTargetNames = _settings.AutoReportTargetNames ?? string.Empty;
@@ -2108,6 +2110,10 @@ public partial class MainWindow : Window
         _settings.AutoHonorStrategy = Enum.TryParse<AutoHonorStrategy>(stratTag, out AutoHonorStrategy parsedStrat)
             ? parsedStrat
             : AutoHonorStrategy.RandomTeammate;
+        string maxHonorTag = (AutoHonorMaxCountComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "0";
+        _settings.AutoHonorMaxCount = int.TryParse(maxHonorTag, out int maxHonorVal)
+            ? Math.Clamp(maxHonorVal, 0, 4)
+            : 0;
         _settings.AutoHonorTargetNames = AutoHonorTargetBox.Text?.Trim() ?? string.Empty;
 
         _settings.AutoReportEnabled = AutoReportToggle.IsChecked ?? false;
@@ -2852,6 +2858,7 @@ public partial class MainWindow : Window
         ChampSelectAutoChatDelayBox.Text = Math.Clamp(_settings.ChampSelectAutoChatDelayMs, 300, 10000).ToString();
         AutoHonorToggle.IsChecked = _settings.AutoHonorEnabled;
         SelectComboBoxByTag(AutoHonorStrategyComboBox, _settings.AutoHonorStrategy.ToString());
+        SelectComboBoxByTag(AutoHonorMaxCountComboBox, Math.Clamp(_settings.AutoHonorMaxCount, 0, 4).ToString());
         AutoHonorTargetBox.Text = _settings.AutoHonorTargetNames ?? string.Empty;
         AutoReportToggle.IsChecked = _settings.AutoReportEnabled;
         AutoReportTargetBox.Text = _settings.AutoReportTargetNames ?? string.Empty;

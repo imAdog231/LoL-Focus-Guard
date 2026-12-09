@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">Enregistré et appliqué à la sélection en cours</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">Paramètres de sélection et sorts enregistrés et appliqués.</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">Cible / premade uniquement</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">Tous les coéquipiers</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">Honneurs max par partie</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">Illimité (jusqu'à 4)</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">1 coéquipier uniquement</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">Jusqu'à 2 coéquipiers</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">Jusqu'à 3 coéquipiers</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">Jusqu'à 4 coéquipiers</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">Honneur ignoré selon la stratégie « Ne pas honorer ».</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">Aucun coéquipier cible ou premade trouvé ; honneur ignoré.</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">{0} coéquipier(s) honoré(s) automatiquement : {1}</sys:String>
+
 </ResourceDictionary>

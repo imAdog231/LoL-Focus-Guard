@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">저장 및 현재 챔피언 선택 화면에 즉시 적용됨</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">챔피언 선택 및 스펠 설정을 저장하고 즉시 적용했습니다.</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">지정 / 사전 구성 팀원만</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">전체 팀원</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">판당 최대 칭찬 수</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">제한 없음 (최대 4명)</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">1명만</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">최대 2명</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">최대 3명</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">최대 4명</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">'칭찬 안 함' 정책에 따라 칭찬을 건너뛰었습니다.</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">지정 / 사전 구성 팀원이 없어 칭찬을 건너뛰었습니다.</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">팀원 {0}명에게 자동 칭찬을 보냈습니다: {1}</sys:String>
+
 </ResourceDictionary>

@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">已保存并立即在当前选人中生效</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">已保存并立即应用抢英雄与技能设置。</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">仅赞指定／开黑队友</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">全体队友</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">单场最大点赞数</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">不限（最多 4 位）</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">只赞 1 位</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">最多 2 位</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">最多 3 位</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">最多 4 位</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">已按“不点赞”策略跳过本局结算荣誉。</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">本局无符合指定／开黑条件的队友，已跳过点赞。</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">已自动送出 {0} 个结算点赞：{1}</sys:String>
+
 </ResourceDictionary>

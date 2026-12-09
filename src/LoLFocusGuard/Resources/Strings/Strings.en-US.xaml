@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">Saved and applied to active Champ Select</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">Saved and applied Champ Select &amp; Spell settings.</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">Target / Premade Only</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">All Teammates</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">Max Honors Per Match</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">Unlimited (up to 4)</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">1 teammate only</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">Up to 2 teammates</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">Up to 3 teammates</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">Up to 4 teammates</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">Skipped post-game honor per "Do Not Honor" strategy.</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">No matching target or premade teammates found; skipped honor.</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">Auto-honored {0} teammate(s): {1}</sys:String>
+
 </ResourceDictionary>

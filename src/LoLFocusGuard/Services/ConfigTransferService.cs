@@ -140,6 +140,7 @@ public static class ConfigTransferService
                                          bundle.FocusQueue.AutoTransferOwnerDelaySeconds.HasValue;
             sel.FocusHonorReport = bundle.FocusQueue.AutoHonorEnabled.HasValue ||
                                    bundle.FocusQueue.AutoHonorStrategy.HasValue ||
+                                   bundle.FocusQueue.AutoHonorMaxCount.HasValue ||
                                    bundle.FocusQueue.AutoReportEnabled.HasValue;
         }
         if (modules.HasFlag(ConfigModules.AramWishlist) && bundle.AramWishlist != null)
@@ -303,6 +304,7 @@ public static class ConfigTransferService
             {
                 fq.AutoHonorEnabled = settings.AutoHonorEnabled;
                 fq.AutoHonorStrategy = settings.AutoHonorStrategy;
+                fq.AutoHonorMaxCount = Math.Clamp(settings.AutoHonorMaxCount, 0, 4);
                 fq.AutoHonorTargetNames = settings.AutoHonorTargetNames;
                 fq.AutoReportEnabled = settings.AutoReportEnabled;
                 fq.AutoReportTargetNames = settings.AutoReportTargetNames;
@@ -685,6 +687,8 @@ public static class ConfigTransferService
                     target.AutoHonorEnabled = bundle.FocusQueue.AutoHonorEnabled.Value;
                 if (bundle.FocusQueue.AutoHonorStrategy.HasValue && Enum.IsDefined(typeof(AutoHonorStrategy), bundle.FocusQueue.AutoHonorStrategy.Value))
                     target.AutoHonorStrategy = bundle.FocusQueue.AutoHonorStrategy.Value;
+                if (bundle.FocusQueue.AutoHonorMaxCount.HasValue)
+                    target.AutoHonorMaxCount = Math.Clamp(bundle.FocusQueue.AutoHonorMaxCount.Value, 0, 4);
                 if (bundle.FocusQueue.AutoHonorTargetNames != null)
                     target.AutoHonorTargetNames = bundle.FocusQueue.AutoHonorTargetNames.Trim();
                 if (bundle.FocusQueue.AutoReportEnabled.HasValue)

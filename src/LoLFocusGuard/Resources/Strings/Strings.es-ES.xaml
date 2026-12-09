@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">Guardado y aplicado a la selección actual</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">Ajustes de selección y hechizos guardados y aplicados.</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">Solo objetivo / premade</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">Todos los aliados</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">Máximo de honores por partida</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">Sin límite (hasta 4)</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">Solo 1 aliado</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">Hasta 2 aliados</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">Hasta 3 aliados</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">Hasta 4 aliados</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">Honor omitido según la estrategia «No dar honor».</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">Sin aliados objetivo o premade coincidentes; honor omitido.</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">Honor enviado automáticamente a {0} aliado(s): {1}</sys:String>
+
 </ResourceDictionary>

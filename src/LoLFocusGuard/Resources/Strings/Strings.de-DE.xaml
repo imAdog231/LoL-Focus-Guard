@@ -496,4 +496,16 @@
     <sys:String x:Key="Str_ChampStatusAppliedInChampSelect">Gespeichert und in aktiver Championauswahl angewendet</sys:String>
     <sys:String x:Key="Log_ChampSettingsApplied">Championauswahl- &amp; Zauber-Einstellungen gespeichert und angewendet.</sys:String>
 
+    <sys:String x:Key="Str_AutoHonorStrategyPremadeOnly">Nur Ziel / Premade</sys:String>
+    <sys:String x:Key="Str_AutoHonorStrategyAll">Alle Teammitglieder</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxCountLabel">Max. Ehrungen pro Spiel</sys:String>
+    <sys:String x:Key="Str_AutoHonorMaxUnlimited">Unbegrenzt (bis zu 4)</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax1">Nur 1 Mitspieler</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax2">Bis zu 2 Mitspieler</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax3">Bis zu 3 Mitspieler</sys:String>
+    <sys:String x:Key="Str_AutoHonorMax4">Bis zu 4 Mitspieler</sys:String>
+    <sys:String x:Key="Log_AutoHonorSkipped">Ehrung gemäß Strategie „Nicht ehren“ übersprungen.</sys:String>
+    <sys:String x:Key="Log_AutoHonorNoMatchSkipped">Keine passenden Ziel- oder Premade-Mitspieler; Ehrung übersprungen.</sys:String>
+    <sys:String x:Key="Log_AutoHonorBatchSuccess">{0} Mitspieler automatisch geehrt: {1}</sys:String>
+
 </ResourceDictionary>
