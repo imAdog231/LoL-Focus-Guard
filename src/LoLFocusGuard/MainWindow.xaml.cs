@@ -1599,7 +1599,9 @@ public partial class MainWindow : Window
              phase.Equals("PreEndOfGame", StringComparison.OrdinalIgnoreCase) ||
              phase.Equals("EndOfGame", StringComparison.OrdinalIgnoreCase)))
         {
-            int guardMs = phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ? 2500 : 1800;
+            int guardMs = phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase) ? 3000
+                        : phase.Equals("ReadyCheck", StringComparison.OrdinalIgnoreCase) ? 2500
+                        : 1800;
             _focusGuard?.NotifyLcuTransition(phase, guardMs);
         }
     }
@@ -1674,8 +1676,11 @@ public partial class MainWindow : Window
         if (phase.Equals("ChampSelect", StringComparison.OrdinalIgnoreCase))
         {
             double secLeft = _champSelectService.CurrentPhaseTimeLeftSeconds;
+            string critTag = !_champSelectService.IsCriticalPopupWindow
+                ? string.Empty
+                : (secLeft >= 0 && secLeft <= 12.0 ? " <=12s" : " Init");
             string timeTag = secLeft >= 0
-                ? $" ({Math.Max(0, (int)Math.Ceiling(secLeft))}s{(_champSelectService.IsCriticalPopupWindow ? " <=10s" : string.Empty)})"
+                ? $" ({Math.Max(0, (int)Math.Ceiling(secLeft))}s{critTag})"
                 : string.Empty;
             return $"{modeLabel} | ChampSelect:{_champSelectService.CurrentSubPhase}{timeTag} | {actionLabel}";
         }

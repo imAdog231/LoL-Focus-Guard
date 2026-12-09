@@ -81,8 +81,33 @@ public sealed class ChampSelectService
 
     public ChampSelectSubPhase CurrentSubPhase { get; private set; } = ChampSelectSubPhase.Unknown;
     public string CurrentTimerPhase { get; private set; } = string.Empty;
-    public double CurrentPhaseTimeLeftSeconds { get; private set; } = -1;
     public bool IsCriticalPopupWindow { get; private set; }
+
+    private readonly object _timerSnapshotLock = new();
+    private string _timerSnapshotKey = string.Empty;
+    private long _timerSnapshotRemainingMs = -1;
+    private DateTime _timerSnapshotUtc = DateTime.MinValue;
+    private DateTime _enteredChampSelectGuardUntilUtc = DateTime.MinValue;
+    private DateTime _transitionGuardUntilUtc = DateTime.MinValue;
+
+    public double CurrentPhaseTimeLeftSeconds
+    {
+        get
+        {
+            long snapMs;
+            DateTime snapUtc;
+            lock (_timerSnapshotLock)
+            {
+                snapMs = _timerSnapshotRemainingMs;
+                snapUtc = _timerSnapshotUtc;
+            }
+            if (snapMs < 0 || snapUtc == DateTime.MinValue)
+                return -1.0;
+
+            double elapsedMs = Math.Max(0.0, (DateTime.UtcNow - snapUtc).TotalMilliseconds);
+            return Math.Max(0.0, (snapMs - elapsedMs) / 1000.0);
+        }
+    }
 
     private string _lastTimerPhase = string.Empty;
     private DateTime _lastCriticalPulseUtc = DateTime.MinValue;
@@ -201,7 +226,14 @@ public sealed class ChampSelectService
             CurrentSubPhase = ChampSelectSubPhase.Unknown;
         }
         CurrentTimerPhase = string.Empty;
-        CurrentPhaseTimeLeftSeconds = -1;
+        lock (_timerSnapshotLock)
+        {
+            _timerSnapshotKey = string.Empty;
+            _timerSnapshotRemainingMs = -1;
+            _timerSnapshotUtc = DateTime.MinValue;
+        }
+        _enteredChampSelectGuardUntilUtc = DateTime.MinValue;
+        _transitionGuardUntilUtc = DateTime.MinValue;
         IsCriticalPopupWindow = false;
         _lastTimerPhase = string.Empty;
         _lastCriticalPulseUtc = DateTime.MinValue;
@@ -290,6 +322,8 @@ public sealed class ChampSelectService
         if (_champSelectEnteredUtc == DateTime.MinValue)
         {
             _champSelectEnteredUtc = DateTime.UtcNow;
+            _enteredChampSelectGuardUntilUtc = _champSelectEnteredUtc.AddSeconds(3.0);
+            CriticalGuardWindowTriggered?.Invoke("ChampSelect:Enter", 3000);
         }
 
         if (string.IsNullOrEmpty(_sessionGameMode))
@@ -309,7 +343,8 @@ public sealed class ChampSelectService
 
         ChampSelectSubPhase newSubPhase = DetectSubPhase(root, localCellId);
         string timerPhase = string.Empty;
-        double secLeft = -1.0;
+        long rawRemainingMs = -1;
+        long internalEpochMs = 0;
         if (root.TryGetProperty("timer", out JsonElement timerInfoEl) && timerInfoEl.ValueKind == JsonValueKind.Object)
         {
             if (timerInfoEl.TryGetProperty("phase", out JsonElement tPhaseEl))
@@ -318,17 +353,48 @@ public sealed class ChampSelectService
             if (timerInfoEl.TryGetProperty("adjustedTimeLeftInPhase", out JsonElement adjMsEl) &&
                 adjMsEl.TryGetInt64(out long adjMs) && adjMs >= 0)
             {
-                secLeft = adjMs / 1000.0;
+                rawRemainingMs = adjMs;
             }
             else if (timerInfoEl.TryGetProperty("internalPhaseTimeLeft", out JsonElement intMsEl) &&
                      intMsEl.TryGetInt64(out long intMs) && intMs >= 0)
             {
-                secLeft = intMs / 1000.0;
+                rawRemainingMs = intMs;
+            }
+
+            if (timerInfoEl.TryGetProperty("internalNowInEpochMs", out JsonElement epochEl) &&
+                epochEl.TryGetInt64(out long ep) && ep > 0)
+            {
+                internalEpochMs = ep;
             }
         }
 
         CurrentTimerPhase = timerPhase;
-        CurrentPhaseTimeLeftSeconds = secLeft;
+
+        if (rawRemainingMs >= 0)
+        {
+            string snapshotKey = $"{timerPhase}|{newSubPhase}|{rawRemainingMs}|{internalEpochMs}";
+            lock (_timerSnapshotLock)
+            {
+                if (!string.Equals(snapshotKey, _timerSnapshotKey, StringComparison.Ordinal))
+                {
+                    long effectiveRemainingMs = rawRemainingMs;
+                    if (internalEpochMs > 0)
+                    {
+                        long skewMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - internalEpochMs;
+                        if (skewMs > 0 && skewMs <= rawRemainingMs)
+                        {
+                            effectiveRemainingMs = rawRemainingMs - skewMs;
+                        }
+                    }
+
+                    _timerSnapshotKey = snapshotKey;
+                    _timerSnapshotRemainingMs = effectiveRemainingMs;
+                    _timerSnapshotUtc = DateTime.UtcNow;
+                }
+            }
+        }
+
+        double secLeft = CurrentPhaseTimeLeftSeconds;
 
         bool subPhaseChanged = newSubPhase != CurrentSubPhase;
         bool timerPhaseChanged = !string.IsNullOrEmpty(timerPhase) &&
@@ -339,20 +405,30 @@ public sealed class ChampSelectService
             ChampSelectSubPhase prevSubPhase = CurrentSubPhase;
             CurrentSubPhase = newSubPhase;
             SubPhaseChanged?.Invoke(newSubPhase);
-            CriticalGuardWindowTriggered?.Invoke($"Transition:{prevSubPhase}->{newSubPhase}", 2000);
+            if (prevSubPhase == ChampSelectSubPhase.Banning ||
+                newSubPhase == ChampSelectSubPhase.Finalization ||
+                timerPhaseChanged)
+            {
+                _transitionGuardUntilUtc = DateTime.UtcNow.AddSeconds(2.0);
+                CriticalGuardWindowTriggered?.Invoke($"Transition:{prevSubPhase}->{newSubPhase}", 2000);
+            }
         }
         else if (timerPhaseChanged)
         {
+            _transitionGuardUntilUtc = DateTime.UtcNow.AddSeconds(2.0);
             CriticalGuardWindowTriggered?.Invoke($"TimerPhase:{timerPhase}", 2000);
         }
 
         _lastTimerPhase = timerPhase;
 
-        bool inFinalTenSeconds = secLeft >= 0.0 && secLeft <= 10.5;
-        IsCriticalPopupWindow = inFinalTenSeconds || subPhaseChanged || timerPhaseChanged;
-        if (inFinalTenSeconds && (DateTime.UtcNow - _lastCriticalPulseUtc).TotalMilliseconds >= 1000)
+        DateTime utcNow = DateTime.UtcNow;
+        bool inFinalTwelveSeconds = secLeft >= 0.0 && secLeft <= 12.0;
+        bool inEntryGuard = utcNow < _enteredChampSelectGuardUntilUtc;
+        bool inTransitionGuard = utcNow < _transitionGuardUntilUtc;
+        IsCriticalPopupWindow = inFinalTwelveSeconds || inEntryGuard || inTransitionGuard;
+        if (inFinalTwelveSeconds && (utcNow - _lastCriticalPulseUtc).TotalMilliseconds >= 1000)
         {
-            _lastCriticalPulseUtc = DateTime.UtcNow;
+            _lastCriticalPulseUtc = utcNow;
             CriticalGuardWindowTriggered?.Invoke($"Countdown:{CurrentSubPhase}:{Math.Max(0, (int)Math.Ceiling(secLeft))}s", 1600);
         }
 
