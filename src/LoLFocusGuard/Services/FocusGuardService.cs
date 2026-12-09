@@ -453,34 +453,52 @@ public sealed class FocusGuardService : IDisposable
         return false;
     }
 
+    private static void RestoreForegroundWithAttach(IntPtr targetHwnd, bool forceAttach)
+    {
+        if (!forceAttach &&
+            SetForegroundWindow(targetHwnd) &&
+            GetRootWindow(GetForegroundWindow()) == targetHwnd)
+        {
+            return;
+        }
+
+        uint curThread = GetCurrentThreadId();
+        uint fgThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        uint targetThread = GetWindowThreadProcessId(targetHwnd, out _);
+
+        bool attFg = fgThread != 0 && fgThread != curThread && AttachThreadInput(curThread, fgThread, true);
+        bool attTarget = targetThread != 0 && targetThread != curThread && targetThread != fgThread && AttachThreadInput(curThread, targetThread, true);
+
+        BringWindowToTop(targetHwnd);
+        SetForegroundWindow(targetHwnd);
+
+        if (attTarget) AttachThreadInput(curThread, targetThread, false);
+        if (attFg) AttachThreadInput(curThread, fgThread, false);
+    }
+
     private bool PushLolToOriginalLayer(IntPtr lolHwnd, bool restoreFocus, out IntPtr usedAnchor, out int lastErr)
     {
         lastErr = 0;
         usedAnchor = GetBestAnchorWindow();
+        IntPtr reference = usedAnchor != IntPtr.Zero ? usedAnchor : _lastNormalHwnd;
 
-        SetWindowPos(lolHwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-
-        if (restoreFocus && _lastNormalHwnd != IntPtr.Zero && IsWindow(_lastNormalHwnd) && !IsIconic(_lastNormalHwnd))
+        if (reference == IntPtr.Zero || !IsWindow(reference))
         {
-            uint curThread = GetCurrentThreadId();
-            uint fgThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
-            uint targetThread = GetWindowThreadProcessId(_lastNormalHwnd, out _);
-
-            bool attFg = false;
-            bool attTarget = false;
-            if (fgThread != 0 && fgThread != curThread) attFg = AttachThreadInput(curThread, fgThread, true);
-            if (targetThread != 0 && targetThread != curThread && targetThread != fgThread) attTarget = AttachThreadInput(curThread, targetThread, true);
-
-            BringWindowToTop(_lastNormalHwnd);
-            SetForegroundWindow(_lastNormalHwnd);
-
-            if (attTarget) AttachThreadInput(curThread, targetThread, false);
-            if (attFg) AttachThreadInput(curThread, fgThread, false);
+            SetWindowPos(lolHwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            bool okBottom = SetWindowPos(lolHwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            if (!okBottom) lastErr = Marshal.GetLastWin32Error();
+            return okBottom;
         }
 
-        IntPtr reference = usedAnchor != IntPtr.Zero ? usedAnchor : _lastNormalHwnd;
-        if (reference != IntPtr.Zero && IsWindow(reference))
+        for (int attempt = 0; attempt < 2; attempt++)
         {
+            SetWindowPos(lolHwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+            if (restoreFocus && _lastNormalHwnd != IntPtr.Zero && IsWindow(_lastNormalHwnd) && !IsIconic(_lastNormalHwnd))
+            {
+                RestoreForegroundWithAttach(_lastNormalHwnd, forceAttach: attempt > 0);
+            }
+
             bool ok = SetWindowPos(lolHwnd, reference, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             if (!ok) lastErr = Marshal.GetLastWin32Error();
 
@@ -489,7 +507,17 @@ public sealed class FocusGuardService : IDisposable
                 ok = SetWindowPos(lolHwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                 if (!ok) lastErr = Marshal.GetLastWin32Error();
             }
-            return !IsWindowAbove(lolHwnd, reference);
+
+            if (!IsWindowAbove(lolHwnd, reference))
+            {
+                lastErr = 0;
+                return true;
+            }
+
+            if (attempt == 0)
+            {
+                System.Threading.Thread.Sleep(15);
+            }
         }
 
         return false;

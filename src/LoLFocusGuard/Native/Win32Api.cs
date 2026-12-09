@@ -90,6 +90,8 @@ internal static class Win32Api
 
     internal const ushort SC_ENTER = 0x1C;
     internal const ushort SC_LCTRL = 0x1D;
+    internal const ushort SC_LSHIFT = 0x2A;
+    internal const ushort SC_F = 0x21;
     internal const ushort SC_V = 0x2F;
 
     [StructLayout(LayoutKind.Sequential)]

@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "2.5.8"
+  #define MyAppVersion "2.5.9"
 #endif
 
 #define MyAppName "LoL AFK2Ready"

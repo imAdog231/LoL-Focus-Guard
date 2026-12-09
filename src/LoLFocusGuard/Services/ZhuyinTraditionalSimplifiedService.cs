@@ -20,6 +20,7 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
     private const string ValueSimplified = "0x00000001";
 
     private const int HotkeyId = 0x4C62;
+    private static readonly IntPtr SelfInjectedExtraInfo = new(0x4C4F4C46);
 
     public static readonly IReadOnlyList<string> SupportedHotkeys = new[]
     {
@@ -57,6 +58,7 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
     private IntPtr _previousWindow = IntPtr.Zero;
     private bool _pendingSimplifiedState;
     private string _pendingTargetName = string.Empty;
+    private volatile bool _isInjectingShortcut;
     private bool _disposed;
 
     public bool IsFocusRefreshing =>
@@ -187,13 +189,15 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
 
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
-        if (nCode >= 0 && _hookVk != 0 && !_recordingPaused)
+        if (nCode >= 0 && _hookVk != 0 && !_recordingPaused && !_isInjectingShortcut)
         {
             int msg = wParam.ToInt32();
             if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN)
             {
                 KBDLLHOOKSTRUCT kb = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
-                if (kb.vkCode == _hookVk && IsModifierStateMatch(_hookModifiers))
+                if (kb.dwExtraInfo != SelfInjectedExtraInfo &&
+                    kb.vkCode == _hookVk &&
+                    IsModifierStateMatch(_hookModifiers))
                 {
                     DateTime now = DateTime.UtcNow;
                     if ((now - _lastTriggerUtc).TotalMilliseconds >= 250)
@@ -269,6 +273,10 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
 
         if (isGameWindow || _previousWindow == IntPtr.Zero)
         {
+            if (isGameWindow)
+            {
+                InjectNativeZhuyinTradSimpShortcut();
+            }
             EmitToggleSuccess(nextSimplified, targetProcessName);
             return true;
         }
@@ -278,6 +286,51 @@ public sealed class ZhuyinTraditionalSimplifiedService : IDisposable
         _focusWindow.Activate();
         _refreshTimer.Start();
         return true;
+    }
+
+    private void InjectNativeZhuyinTradSimpShortcut()
+    {
+        try
+        {
+            _isInjectingShortcut = true;
+            INPUT[] inputs = new INPUT[6];
+
+            inputs[0] = CreateScanCodeInput(SC_LCTRL, isKeyUp: false);
+            inputs[1] = CreateScanCodeInput(SC_LSHIFT, isKeyUp: false);
+            inputs[2] = CreateScanCodeInput(SC_F, isKeyUp: false);
+            inputs[3] = CreateScanCodeInput(SC_F, isKeyUp: true);
+            inputs[4] = CreateScanCodeInput(SC_LSHIFT, isKeyUp: true);
+            inputs[5] = CreateScanCodeInput(SC_LCTRL, isKeyUp: true);
+
+            SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
+        }
+        catch
+        {
+            // Ignore transient SendInput errors
+        }
+        finally
+        {
+            _isInjectingShortcut = false;
+        }
+    }
+
+    private static INPUT CreateScanCodeInput(ushort scanCode, bool isKeyUp)
+    {
+        return new INPUT
+        {
+            type = INPUT_KEYBOARD,
+            U = new InputUnion
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = 0,
+                    wScan = scanCode,
+                    dwFlags = isKeyUp ? (KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP) : KEYEVENTF_SCANCODE,
+                    time = 0,
+                    dwExtraInfo = SelfInjectedExtraInfo
+                }
+            }
+        };
     }
 
     private static IntPtr ResolveFocusedWindow(IntPtr fgHwnd)
