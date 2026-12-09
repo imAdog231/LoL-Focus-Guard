@@ -111,6 +111,13 @@
     <sys:String x:Key="Log_LcuNotConnected">No se pueden actualizar datos: LCU no conectado.</sys:String>
     <sys:String x:Key="Log_AramSwapped">Intercambiado a [{0}] desde banquillo (prioridad #{1}).</sys:String>
     <sys:String x:Key="Log_AramSwapHttp">Intercambio por [{0}] devolvió HTTP {1}.</sys:String>
+    <sys:String x:Key="Log_AramWishlistEmpty">[{0}] Actual: {1}. La lista deseada está vacía; se omite el intercambio automático.</sys:String>
+    <sys:String x:Key="Log_AramBenchDisabled">[{0}] Actual: {1}. El banquillo no está habilitado en esta sala (benchEnabled=false).</sys:String>
+    <sys:String x:Key="Log_AramBenchEmpty">[{0}] Actual: {1}. Aún no hay campeones en el banquillo.</sys:String>
+    <sys:String x:Key="Log_AramBenchNoMatch">[{0}] Actual: {1} | El banquillo [{2}] no tiene campeones deseados; se mantiene el actual.</sys:String>
+    <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] Actual [{1}] (#{2}) tiene prioridad mayor o igual que [{3}] (#{4}); se mantiene el actual.</sys:String>
+    <sys:String x:Key="Log_AramSwappedMode">[{0}] Intercambiado [{1}] -> [{2}] (prioridad #{3}).</sys:String>
+    <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Error al intercambiar por [{1}]: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_SpellApplied">Hechizos aplicados para [{0}]: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Error al configurar hechizos para [{0}] (HTTP {1}).</sys:String>
 

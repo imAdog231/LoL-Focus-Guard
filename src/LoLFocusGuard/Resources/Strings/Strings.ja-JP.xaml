@@ -111,6 +111,13 @@
     <sys:String x:Key="Log_LcuNotConnected">ゲームデータを更新できません：LCU 未接続です。</sys:String>
     <sys:String x:Key="Log_AramSwapped">ARAM ベンチから [{0}] へ交換（優先順位 #{1}）。</sys:String>
     <sys:String x:Key="Log_AramSwapHttp">[{0}] との交換で HTTP {1} が返されました。</sys:String>
+    <sys:String x:Key="Log_AramWishlistEmpty">[{0}] 現在のチャンピオン: {1}。ウィッシュリストが空のためベンチ自動交換をスキップします。</sys:String>
+    <sys:String x:Key="Log_AramBenchDisabled">[{0}] 現在のチャンピオン: {1}。このロビーではベンチ交換が無効です（benchEnabled=false）。</sys:String>
+    <sys:String x:Key="Log_AramBenchEmpty">[{0}] 現在のチャンピオン: {1}。ベンチに交換可能なチャンピオンがいません。</sys:String>
+    <sys:String x:Key="Log_AramBenchNoMatch">[{0}] 現在のチャンピオン: {1}｜ベンチ [{2}] にリスト対象がいないため維持します。</sys:String>
+    <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] 現在 [{1}]（優先 #{2}）がベンチ [{3}]（優先 #{4}）より高優先または同等のため維持します。</sys:String>
+    <sys:String x:Key="Log_AramSwappedMode">[{0}] [{1}] から [{2}]（リスト #{3}）へ自動交換しました。</sys:String>
+    <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] [{1}] との交換に失敗: HTTP {2}（{3}）。</sys:String>
     <sys:String x:Key="Log_SpellApplied">[{0}] にスペルを適用：D={1}、F={2}。</sys:String>
     <sys:String x:Key="Log_SpellFailed">[{0}] のスペル設定に失敗（HTTP {1}）。</sys:String>
 

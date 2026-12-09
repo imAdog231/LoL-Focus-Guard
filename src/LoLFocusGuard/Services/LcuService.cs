@@ -273,38 +273,44 @@ public sealed class LcuService : IDisposable
 
             string json = await resp.Content.ReadAsStringAsync(ct);
             using JsonDocument doc = JsonDocument.Parse(json);
-            if (doc.RootElement.TryGetProperty("gameData", out JsonElement gd))
+            int mapId = 0;
+            string mapMode = string.Empty;
+            if (doc.RootElement.TryGetProperty("map", out JsonElement m) && m.ValueKind == JsonValueKind.Object)
+            {
+                if (m.TryGetProperty("id", out JsonElement mIdEl))
+                    mIdEl.TryGetInt32(out mapId);
+                if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
+                    mapMode = mGmEl.GetString() ?? string.Empty;
+            }
+
+            if (doc.RootElement.TryGetProperty("gameData", out JsonElement gd) && gd.ValueKind == JsonValueKind.Object)
             {
                 bool isCustom = gd.TryGetProperty("isCustomGame", out JsonElement icEl) && icEl.ValueKind == JsonValueKind.True;
                 int queueId = 0;
                 string queueMode = string.Empty;
+                string queueGameType = string.Empty;
                 string queueType = string.Empty;
-                if (gd.TryGetProperty("queue", out JsonElement q))
+                if (gd.TryGetProperty("queue", out JsonElement q) && q.ValueKind == JsonValueKind.Object)
                 {
                     if (q.TryGetProperty("id", out JsonElement qIdEl))
                         qIdEl.TryGetInt32(out queueId);
                     if (q.TryGetProperty("gameMode", out JsonElement qGmEl))
                         queueMode = qGmEl.GetString() ?? string.Empty;
                     if (q.TryGetProperty("gameType", out JsonElement qGtEl))
-                        queueType = qGtEl.GetString() ?? string.Empty;
+                        queueGameType = qGtEl.GetString() ?? string.Empty;
+                    if (q.TryGetProperty("type", out JsonElement qTypeEl))
+                        queueType = qTypeEl.GetString() ?? string.Empty;
+                    if (mapId == 0 && q.TryGetProperty("mapId", out JsonElement qMapEl))
+                        qMapEl.TryGetInt32(out mapId);
                 }
 
-                if (queueId == 0 || queueType.Equals("CUSTOM_GAME", StringComparison.OrdinalIgnoreCase))
+                if (queueId == 0 ||
+                    queueGameType.Equals("CUSTOM_GAME", StringComparison.OrdinalIgnoreCase) ||
+                    queueType.Equals("CUSTOM_GAME", StringComparison.OrdinalIgnoreCase))
                     isCustom = true;
 
-                int mapId = 0;
-                string mapMode = string.Empty;
-                if (doc.RootElement.TryGetProperty("map", out JsonElement m))
-                {
-                    if (m.TryGetProperty("id", out JsonElement mIdEl))
-                        mIdEl.TryGetInt32(out mapId);
-                    if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
-                        mapMode = mGmEl.GetString() ?? string.Empty;
-                }
                 if (mapId == 0 && gd.TryGetProperty("mapId", out JsonElement gdMapEl))
                     gdMapEl.TryGetInt32(out mapId);
-                if (mapId == 0 && gd.TryGetProperty("queue", out JsonElement qMapObj) && qMapObj.TryGetProperty("mapId", out JsonElement qMapEl))
-                    qMapEl.TryGetInt32(out mapId);
 
                 string gameDataMode = gd.TryGetProperty("gameMode", out JsonElement gdGmEl)
                     ? gdGmEl.GetString() ?? string.Empty
@@ -327,6 +333,13 @@ public sealed class LcuService : IDisposable
                 if (!string.IsNullOrWhiteSpace(gameDataMode)) return (gameDataMode, mapId, isCustom);
                 if (isCustom) return ("CLASSIC", mapId, true);
             }
+
+            if (mapId == 12 || mapMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase))
+                return ("ARAM", mapId, false);
+            if (mapId == 11)
+                return ("CLASSIC", mapId, false);
+            if (!string.IsNullOrWhiteSpace(mapMode))
+                return (mapMode, mapId, false);
         }
         catch
         {

@@ -48,6 +48,10 @@ public sealed class ChampSelectService
     private bool _localChatNotifyEnabled = true;
 
     private string? _sessionGameMode;
+    private int _sessionMapId;
+    private int _sessionQueueId;
+    private bool _sessionIsCustom;
+    private string? _lastAramBenchLogSignature;
     private DateTime _champSelectEnteredUtc = DateTime.MinValue;
     private bool _autoChatSent;
     private int _autoChatAttempts;
@@ -148,6 +152,10 @@ public sealed class ChampSelectService
     public void ResetSessionState()
     {
         _sessionGameMode = null;
+        _sessionMapId = 0;
+        _sessionQueueId = 0;
+        _sessionIsCustom = false;
+        _lastAramBenchLogSignature = null;
         _champSelectEnteredUtc = DateTime.MinValue;
         _autoChatSent = false;
         _autoChatAttempts = 0;
@@ -185,6 +193,7 @@ public sealed class ChampSelectService
             _lastBanPatchUtc = DateTime.MinValue;
             _autoHoveredActionId = -1;
             _autoBanHoveredActionId = -1;
+            _lastAramBenchLogSignature = null;
         }
 
         bool aramEnabled;
@@ -241,7 +250,7 @@ public sealed class ChampSelectService
 
         if (string.IsNullOrEmpty(_sessionGameMode))
         {
-            _sessionGameMode = await FetchGameModeAsync(client, ct);
+            (_sessionGameMode, _sessionMapId, _sessionQueueId, _sessionIsCustom) = await FetchGameModeAsync(client, ct);
         }
 
         using HttpResponseMessage resp = await client.GetAsync("/lol-champ-select/v1/session", ct);
@@ -293,18 +302,22 @@ public sealed class ChampSelectService
         }
 
         bool benchEnabled = root.TryGetProperty("benchEnabled", out JsonElement beEl) && beEl.ValueKind == JsonValueKind.True;
+        bool isAramMode = benchEnabled ||
+                          _sessionMapId == 12 ||
+                          (_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase);
+        if (isAramMode && !(_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase))
+        {
+            _sessionGameMode = "ARAM";
+        }
 
         // 1. ARAM Bench Sniper
-        if (aramEnabled && wishlist.Count > 0)
+        if (isAramMode && aramEnabled)
         {
-            if (benchEnabled && root.TryGetProperty("benchChampions", out JsonElement benchEl) && benchEl.ValueKind == JsonValueKind.Array)
-            {
-                await TrySnipeBenchAsync(client, myChampId, wishlist, benchEl, chatRoomId, ct);
-            }
+            string aramModeLabel = _sessionIsCustom ? "Custom-ARAM" : "ARAM";
+            await EvaluateAramBenchAsync(client, aramModeLabel, myChampId, wishlist, benchEnabled, root, chatRoomId, ct);
         }
 
         // 2. Champion -> Summoner Spells Auto-Switch (ARAM vs. Summoner's Rift)
-        bool isAramMode = benchEnabled || (_sessionGameMode ?? string.Empty).Equals("ARAM", StringComparison.OrdinalIgnoreCase);
         if (isAramMode)
         {
             if (aramSpellsEnabled && (myChampId > 0 || aramDefaultEnabled))
@@ -916,120 +929,220 @@ public sealed class ChampSelectService
         return !string.IsNullOrWhiteSpace(chatRoomId) ? chatRoomId : null;
     }
 
-    private static async Task<string> FetchGameModeAsync(HttpClient client, CancellationToken ct)
+    private static async Task<(string Mode, int MapId, int QueueId, bool IsCustom)> FetchGameModeAsync(HttpClient client, CancellationToken ct)
     {
         try
         {
             using HttpResponseMessage gfResp = await client.GetAsync("/lol-gameflow/v1/session", ct);
-            if (!gfResp.IsSuccessStatusCode) return string.Empty;
+            if (!gfResp.IsSuccessStatusCode) return (string.Empty, 0, 0, false);
 
             string gfJson = await gfResp.Content.ReadAsStringAsync(ct);
             using JsonDocument gfDoc = JsonDocument.Parse(gfJson);
-            if (gfDoc.RootElement.TryGetProperty("gameData", out JsonElement gd))
+            JsonElement gfRoot = gfDoc.RootElement;
+
+            int mapId = 0;
+            string mapMode = string.Empty;
+            if (gfRoot.TryGetProperty("map", out JsonElement m) && m.ValueKind == JsonValueKind.Object)
             {
-                int queueId = 0;
-                string queueMode = string.Empty;
-                if (gd.TryGetProperty("queue", out JsonElement q))
+                if (m.TryGetProperty("id", out JsonElement mIdEl))
+                    mIdEl.TryGetInt32(out mapId);
+                if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
+                    mapMode = mGmEl.GetString() ?? string.Empty;
+            }
+
+            int queueId = 0;
+            string queueMode = string.Empty;
+            string queueGameType = string.Empty;
+            string queueType = string.Empty;
+            string gameDataMode = string.Empty;
+            bool isCustom = false;
+
+            if (gfRoot.TryGetProperty("gameData", out JsonElement gd) && gd.ValueKind == JsonValueKind.Object)
+            {
+                isCustom = gd.TryGetProperty("isCustomGame", out JsonElement icEl) && icEl.ValueKind == JsonValueKind.True;
+
+                if (gd.TryGetProperty("queue", out JsonElement q) && q.ValueKind == JsonValueKind.Object)
                 {
                     if (q.TryGetProperty("id", out JsonElement qIdEl))
                         qIdEl.TryGetInt32(out queueId);
                     if (q.TryGetProperty("gameMode", out JsonElement qGmEl))
                         queueMode = qGmEl.GetString() ?? string.Empty;
+                    if (q.TryGetProperty("gameType", out JsonElement qGtEl))
+                        queueGameType = qGtEl.GetString() ?? string.Empty;
+                    if (q.TryGetProperty("type", out JsonElement qTypeEl))
+                        queueType = qTypeEl.GetString() ?? string.Empty;
+                    if (mapId == 0 && q.TryGetProperty("mapId", out JsonElement qMapEl))
+                        qMapEl.TryGetInt32(out mapId);
                 }
 
-                int mapId = 0;
-                string mapMode = string.Empty;
-                if (gfDoc.RootElement.TryGetProperty("map", out JsonElement m))
+                if (queueId == 0 ||
+                    queueGameType.Equals("CUSTOM_GAME", StringComparison.OrdinalIgnoreCase) ||
+                    queueType.Equals("CUSTOM_GAME", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (m.TryGetProperty("id", out JsonElement mIdEl))
-                        mIdEl.TryGetInt32(out mapId);
-                    if (m.TryGetProperty("gameMode", out JsonElement mGmEl))
-                        mapMode = mGmEl.GetString() ?? string.Empty;
+                    isCustom = true;
                 }
+
                 if (mapId == 0 && gd.TryGetProperty("mapId", out JsonElement gdMapEl))
                     gdMapEl.TryGetInt32(out mapId);
-                if (mapId == 0 && gd.TryGetProperty("queue", out JsonElement qMapObj) && qMapObj.TryGetProperty("mapId", out JsonElement qMapEl))
-                    qMapEl.TryGetInt32(out mapId);
 
-                string gameDataMode = gd.TryGetProperty("gameMode", out JsonElement gdGmEl)
-                    ? gdGmEl.GetString() ?? string.Empty
-                    : string.Empty;
-
-                if (queueId == 450 ||
-                    mapId == 12 ||
-                    queueMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
-                    mapMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
-                    gameDataMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase))
-                {
-                    return "ARAM";
-                }
-
-                if (mapId == 11)
-                    return "CLASSIC";
-
-                if (!string.IsNullOrWhiteSpace(queueMode)) return queueMode;
-                if (!string.IsNullOrWhiteSpace(mapMode)) return mapMode;
-                if (!string.IsNullOrWhiteSpace(gameDataMode)) return gameDataMode;
+                if (gd.TryGetProperty("gameMode", out JsonElement gdGmEl))
+                    gameDataMode = gdGmEl.GetString() ?? string.Empty;
             }
+
+            if (queueId == 450 ||
+                mapId == 12 ||
+                queueMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                mapMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase) ||
+                gameDataMode.Equals("ARAM", StringComparison.OrdinalIgnoreCase))
+            {
+                return ("ARAM", mapId, queueId, isCustom);
+            }
+
+            if (mapId == 11)
+                return ("CLASSIC", mapId, queueId, isCustom);
+
+            if (!string.IsNullOrWhiteSpace(queueMode)) return (queueMode, mapId, queueId, isCustom);
+            if (!string.IsNullOrWhiteSpace(mapMode)) return (mapMode, mapId, queueId, isCustom);
+            if (!string.IsNullOrWhiteSpace(gameDataMode)) return (gameDataMode, mapId, queueId, isCustom);
+            if (isCustom) return ("CLASSIC", mapId, queueId, true);
         }
         catch
         {
             // Ignore transient gameflow query failures
         }
-        return string.Empty;
+        return (string.Empty, 0, 0, false);
     }
 
-    private async Task TrySnipeBenchAsync(
+    private void EmitAramBenchLogOnce(string signature, string message)
+    {
+        if (string.Equals(_lastAramBenchLogSignature, signature, StringComparison.Ordinal))
+            return;
+        _lastAramBenchLogSignature = signature;
+        LogEmitted?.Invoke(new LogEntry(LogCategory.Aram, message));
+    }
+
+    private async Task EvaluateAramBenchAsync(
         HttpClient client,
+        string modeLabel,
         int myChampId,
         List<int> wishlist,
-        JsonElement benchEl,
+        bool benchEnabled,
+        JsonElement root,
         string? chatRoomId,
         CancellationToken ct)
     {
-        DateTime now = DateTime.UtcNow;
-        if ((now - _lastSwapAttemptUtc).TotalMilliseconds < 1500) return;
+        string myChampName = myChampId > 0 ? _gameData.GetChampionName(myChampId) : "-";
 
-        int myPriority = wishlist.IndexOf(myChampId);
-        int bestBenchChampId = 0;
-        int bestBenchPriority = int.MaxValue;
+        if (wishlist.Count == 0)
+        {
+            EmitAramBenchLogOnce(
+                $"empty-wishlist|{modeLabel}|{myChampId}",
+                LocalizationService.Format("Log_AramWishlistEmpty", modeLabel, myChampName));
+            return;
+        }
+
+        if (!benchEnabled)
+        {
+            EmitAramBenchLogOnce(
+                $"bench-disabled|{modeLabel}|{myChampId}",
+                LocalizationService.Format("Log_AramBenchDisabled", modeLabel, myChampName));
+            return;
+        }
+
+        if (!root.TryGetProperty("benchChampions", out JsonElement benchEl) || benchEl.ValueKind != JsonValueKind.Array)
+        {
+            EmitAramBenchLogOnce(
+                $"bench-empty|{modeLabel}|{myChampId}",
+                LocalizationService.Format("Log_AramBenchEmpty", modeLabel, myChampName));
+            return;
+        }
+
+        DateTime now = DateTime.UtcNow;
+        var benchChampIds = new List<int>();
+        int bestOverallChampId = 0;
+        int bestOverallPriority = int.MaxValue;
+        int bestReadyChampId = 0;
+        int bestReadyPriority = int.MaxValue;
 
         foreach (JsonElement benchItem in benchEl.EnumerateArray())
         {
             int cid = benchItem.TryGetProperty("championId", out JsonElement cidEl) && cidEl.TryGetInt32(out int v) ? v : 0;
             if (cid <= 0) continue;
+            benchChampIds.Add(cid);
 
             int idx = wishlist.IndexOf(cid);
             if (idx < 0) continue;
 
+            if (idx < bestOverallPriority)
+            {
+                bestOverallPriority = idx;
+                bestOverallChampId = cid;
+            }
+
             if (_perChampSwapCooldown.TryGetValue(cid, out DateTime cdUntil) && now < cdUntil)
                 continue;
 
-            if (idx < bestBenchPriority)
+            if (idx < bestReadyPriority)
             {
-                bestBenchPriority = idx;
-                bestBenchChampId = cid;
+                bestReadyPriority = idx;
+                bestReadyChampId = cid;
             }
         }
 
-        if (bestBenchChampId == 0) return;
+        if (benchChampIds.Count == 0)
+        {
+            EmitAramBenchLogOnce(
+                $"bench-empty|{modeLabel}|{myChampId}",
+                LocalizationService.Format("Log_AramBenchEmpty", modeLabel, myChampName));
+            return;
+        }
 
-        bool shouldSwap = myPriority < 0 || bestBenchPriority < myPriority;
-        if (!shouldSwap) return;
+        string benchKey = string.Join(",", benchChampIds);
+        int myPriority = wishlist.IndexOf(myChampId);
+
+        if (bestOverallChampId == 0)
+        {
+            string benchNames = string.Join(", ", benchChampIds.Select(id => _gameData.GetChampionName(id)));
+            EmitAramBenchLogOnce(
+                $"no-match|{modeLabel}|{myChampId}|{benchKey}",
+                LocalizationService.Format("Log_AramBenchNoMatch", modeLabel, myChampName, benchNames));
+            return;
+        }
+
+        if (myPriority >= 0 && bestOverallPriority >= myPriority)
+        {
+            string bestBenchName = _gameData.GetChampionName(bestOverallChampId);
+            EmitAramBenchLogOnce(
+                $"keep-current|{modeLabel}|{myChampId}|{myPriority}|{bestOverallChampId}|{bestOverallPriority}",
+                LocalizationService.Format(
+                    "Log_AramBenchKeepCurrent",
+                    modeLabel,
+                    myChampName,
+                    myPriority + 1,
+                    bestBenchName,
+                    bestOverallPriority + 1));
+            return;
+        }
+
+        if (bestReadyChampId == 0 || (now - _lastSwapAttemptUtc).TotalMilliseconds < 1500)
+            return;
 
         _lastSwapAttemptUtc = now;
-        _perChampSwapCooldown[bestBenchChampId] = now.AddMilliseconds(2500);
+        _perChampSwapCooldown[bestReadyChampId] = now.AddMilliseconds(2500);
+        _lastAramBenchLogSignature = null;
 
         using HttpResponseMessage swapResp = await client.PostAsync(
-            $"/lol-champ-select/v1/session/bench/swap/{bestBenchChampId}",
+            $"/lol-champ-select/v1/session/bench/swap/{bestReadyChampId}",
             null,
             ct);
 
-        string targetName = _gameData.GetChampionName(bestBenchChampId);
+        string targetName = _gameData.GetChampionName(bestReadyChampId);
         if (swapResp.IsSuccessStatusCode)
         {
             ForceReapplySpells();
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Aram, LocalizationService.Format("Log_AramSwapped", targetName, bestBenchPriority + 1)));
+            LogEmitted?.Invoke(new LogEntry(
+                LogCategory.Aram,
+                LocalizationService.Format("Log_AramSwappedMode", modeLabel, myChampName, targetName, bestReadyPriority + 1)));
             if (_localChatNotifyEnabled)
             {
                 await SendLocalChampSelectSystemMessageAsync(
@@ -1041,7 +1154,21 @@ public sealed class ChampSelectService
         }
         else
         {
-            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, LocalizationService.Format("Log_AramSwapHttp", targetName, (int)swapResp.StatusCode)));
+            string respBody = string.Empty;
+            try
+            {
+                respBody = (await swapResp.Content.ReadAsStringAsync(ct)).Trim();
+                if (respBody.Length > 160) respBody = respBody[..160] + "...";
+            }
+            catch
+            {
+                // Ignore body read failures
+            }
+
+            string errMsg = string.IsNullOrWhiteSpace(respBody)
+                ? LocalizationService.Format("Log_AramSwapHttp", targetName, (int)swapResp.StatusCode)
+                : LocalizationService.Format("Log_AramSwapHttpDetail", modeLabel, targetName, (int)swapResp.StatusCode, respBody);
+            LogEmitted?.Invoke(new LogEntry(LogCategory.Warn, errMsg));
         }
     }
 

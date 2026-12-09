@@ -111,6 +111,13 @@
     <sys:String x:Key="Log_LcuNotConnected">Unable to refresh game data: LCU is not connected.</sys:String>
     <sys:String x:Key="Log_AramSwapped">Bench Sniper swapped to [{0}] (priority #{1}).</sys:String>
     <sys:String x:Key="Log_AramSwapHttp">Bench swap for [{0}] returned HTTP {1}.</sys:String>
+    <sys:String x:Key="Log_AramWishlistEmpty">[{0}] Current: {1}. Wishlist is empty; skipping bench sniper.</sys:String>
+    <sys:String x:Key="Log_AramBenchDisabled">[{0}] Current: {1}. Bench swap is not enabled in this lobby (benchEnabled=false).</sys:String>
+    <sys:String x:Key="Log_AramBenchEmpty">[{0}] Current: {1}. No champions on the bench yet.</sys:String>
+    <sys:String x:Key="Log_AramBenchNoMatch">[{0}] Current: {1} | Bench [{2}] has no wishlist champions; keeping current.</sys:String>
+    <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] Current [{1}] (priority #{2}) is higher/equal to bench [{3}] (priority #{4}); keeping current.</sys:String>
+    <sys:String x:Key="Log_AramSwappedMode">[{0}] Swapped [{1}] -> [{2}] (wishlist priority #{3}).</sys:String>
+    <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Bench swap for [{1}] failed: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_SpellApplied">Applied spells for [{0}]: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Failed to set spells for [{0}] (HTTP {1}).</sys:String>
 

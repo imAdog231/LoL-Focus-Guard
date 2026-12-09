@@ -111,6 +111,13 @@
     <sys:String x:Key="Log_LcuNotConnected">Actualisation impossible : LCU non connecté.</sys:String>
     <sys:String x:Key="Log_AramSwapped">Échangé vers [{0}] depuis le banc (priorité #{1}).</sys:String>
     <sys:String x:Key="Log_AramSwapHttp">Échange pour [{0}] a renvoyé HTTP {1}.</sys:String>
+    <sys:String x:Key="Log_AramWishlistEmpty">[{0}] Actuel : {1}. La liste de souhaits est vide ; échange automatique ignoré.</sys:String>
+    <sys:String x:Key="Log_AramBenchDisabled">[{0}] Actuel : {1}. L'échange sur le banc n'est pas activé dans ce salon (benchEnabled=false).</sys:String>
+    <sys:String x:Key="Log_AramBenchEmpty">[{0}] Actuel : {1}. Aucun champion sur le banc pour le moment.</sys:String>
+    <sys:String x:Key="Log_AramBenchNoMatch">[{0}] Actuel : {1} | Le banc [{2}] ne contient aucun champion souhaité ; champion conservé.</sys:String>
+    <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] Actuel [{1}] (#{2}) est prioritaire ou égal au banc [{3}] (#{4}) ; champion conservé.</sys:String>
+    <sys:String x:Key="Log_AramSwappedMode">[{0}] Échangé [{1}] -> [{2}] (priorité #{3}).</sys:String>
+    <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Échec de l'échange pour [{1}] : HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_SpellApplied">Sorts appliqués pour [{0}] : D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Échec des sorts pour [{0}] (HTTP {1}).</sys:String>
 

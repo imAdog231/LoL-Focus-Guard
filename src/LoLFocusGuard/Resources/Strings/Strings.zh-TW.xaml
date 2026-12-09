@@ -111,6 +111,13 @@
     <sys:String x:Key="Log_LcuNotConnected">無法重新整理遊戲資料：LCU 尚未連線。</sys:String>
     <sys:String x:Key="Log_AramSwapped">ARAM 自動搶角已換入 [{0}]（願望清單第 #{1} 順位）。</sys:String>
     <sys:String x:Key="Log_AramSwapHttp">換角 [{0}] 回傳 HTTP {1}。</sys:String>
+    <sys:String x:Key="Log_AramWishlistEmpty">[{0}] 目前英雄：{1}，願望清單為空，略過自動搶板凳。</sys:String>
+    <sys:String x:Key="Log_AramBenchDisabled">[{0}] 目前英雄：{1}，此選角房間尚未啟用板凳交換功能（benchEnabled=false）。</sys:String>
+    <sys:String x:Key="Log_AramBenchEmpty">[{0}] 目前英雄：{1}，板凳區尚無可交換英雄。</sys:String>
+    <sys:String x:Key="Log_AramBenchNoMatch">[{0}] 目前英雄：{1}｜板凳區 [{2}] 無願望清單英雄，維持原英雄。</sys:String>
+    <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] 目前英雄 [{1}]（順位 #{2}）優先權已高於或等於板凳 [{3}]（順位 #{4}），維持目前英雄。</sys:String>
+    <sys:String x:Key="Log_AramSwappedMode">[{0}] 已將 [{1}] 自動換入 [{2}]（願望清單第 #{3} 順位）。</sys:String>
+    <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] 換角 [{1}] 失敗：HTTP {2}（{3}）。</sys:String>
     <sys:String x:Key="Log_SpellApplied">已為 [{0}] 套用召喚師技能：D={1}、F={2}。</sys:String>
     <sys:String x:Key="Log_SpellFailed">為 [{0}] 套用技能失敗（HTTP {1}）。</sys:String>
 

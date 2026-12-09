@@ -111,6 +111,13 @@
     <sys:String x:Key="Log_LcuNotConnected">Aktualisierung nicht möglich: LCU nicht verbunden.</sys:String>
     <sys:String x:Key="Log_AramSwapped">Von Bank zu [{0}] gewechselt (Priorität #{1}).</sys:String>
     <sys:String x:Key="Log_AramSwapHttp">Banktausch für [{0}] ergab HTTP {1}.</sys:String>
+    <sys:String x:Key="Log_AramWishlistEmpty">[{0}] Aktuell: {1}. Wunschliste ist leer; Banktausch übersprungen.</sys:String>
+    <sys:String x:Key="Log_AramBenchDisabled">[{0}] Aktuell: {1}. Banktausch ist in dieser Lobby nicht aktiv (benchEnabled=false).</sys:String>
+    <sys:String x:Key="Log_AramBenchEmpty">[{0}] Aktuell: {1}. Noch keine Champions auf der Bank.</sys:String>
+    <sys:String x:Key="Log_AramBenchNoMatch">[{0}] Aktuell: {1} | Bank [{2}] enthält keinen Wunsch-Champion; behalte aktuellen.</sys:String>
+    <sys:String x:Key="Log_AramBenchKeepCurrent">[{0}] Aktuell [{1}] (#{2}) hat höhere/gleiche Priorität wie Bank [{3}] (#{4}); behalte aktuellen.</sys:String>
+    <sys:String x:Key="Log_AramSwappedMode">[{0}] [{1}] -> [{2}] automatisch getauscht (Priorität #{3}).</sys:String>
+    <sys:String x:Key="Log_AramSwapHttpDetail">[{0}] Banktausch für [{1}] fehlgeschlagen: HTTP {2} ({3}).</sys:String>
     <sys:String x:Key="Log_SpellApplied">Zauber für [{0}] gesetzt: D={1}, F={2}.</sys:String>
     <sys:String x:Key="Log_SpellFailed">Zauber für [{0}] fehlgeschlagen (HTTP {1}).</sys:String>
 
