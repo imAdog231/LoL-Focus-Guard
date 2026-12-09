@@ -543,6 +543,7 @@
     <sys:String x:Key="Str_PickerSelectedCountMax">{0} / {1} 体選択中</sys:String>
     <sys:String x:Key="Str_AddSelected">まとめて追加</sys:String>
     <sys:String x:Key="Str_AddSelectedWithCount">まとめて追加（{0}）</sys:String>
+    <sys:String x:Key="Str_SelectAll">すべて選択</sys:String>
     <sys:String x:Key="Str_ClearSelection">選択解除</sys:String>
 
     <sys:String x:Key="Str_SaveAndApplyNow">保存して今すぐ適用</sys:String>

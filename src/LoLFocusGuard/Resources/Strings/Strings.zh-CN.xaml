@@ -543,6 +543,7 @@
     <sys:String x:Key="Str_PickerSelectedCountMax">已选取 {0} / {1} 位英雄</sys:String>
     <sys:String x:Key="Str_AddSelected">一键加入</sys:String>
     <sys:String x:Key="Str_AddSelectedWithCount">一键加入（{0}）</sys:String>
+    <sys:String x:Key="Str_SelectAll">全选</sys:String>
     <sys:String x:Key="Str_ClearSelection">清除选取</sys:String>
 
     <sys:String x:Key="Str_SaveAndApplyNow">保存并立即应用</sys:String>

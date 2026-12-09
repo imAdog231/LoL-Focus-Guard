@@ -543,6 +543,7 @@
     <sys:String x:Key="Str_PickerSelectedCountMax">{0} / {1}명 선택됨</sys:String>
     <sys:String x:Key="Str_AddSelected">선택 항목 추가</sys:String>
     <sys:String x:Key="Str_AddSelectedWithCount">한번에 추가 ({0})</sys:String>
+    <sys:String x:Key="Str_SelectAll">전체 선택</sys:String>
     <sys:String x:Key="Str_ClearSelection">선택 해제</sys:String>
 
     <sys:String x:Key="Str_SaveAndApplyNow">저장 및 즉시 적용</sys:String>

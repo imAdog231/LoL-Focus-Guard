@@ -238,6 +238,8 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                     <TextBlock x:Name="SelectionStatusText"
@@ -251,19 +253,25 @@
                                TextWrapping="Wrap"
                                Margin="0,2,0,0" />
                 </StackPanel>
-                <Button x:Name="ClearSelectionButton"
+                <Button x:Name="SelectAllButton"
                         Grid.Column="1"
+                        Content="{DynamicResource Str_SelectAll}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        IsEnabled="False"
+                        Click="OnSelectAllClick" />
+                <Button x:Name="ClearSelectionButton"
+                        Grid.Column="3"
                         Content="{DynamicResource Str_ClearSelection}"
                         Style="{StaticResource SecondaryButtonStyle}"
                         IsEnabled="False"
                         Click="OnClearSelectionClick" />
                 <Button x:Name="CancelMultiButton"
-                        Grid.Column="3"
+                        Grid.Column="5"
                         Content="{DynamicResource Str_Cancel}"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Click="OnCloseClick" />
                 <Button x:Name="ConfirmAddButton"
-                        Grid.Column="5"
+                        Grid.Column="7"
                         Content="{DynamicResource Str_AddSelected}"
                         Style="{StaticResource PrimaryButtonStyle}"
                         IsEnabled="False"

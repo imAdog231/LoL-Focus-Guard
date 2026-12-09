@@ -543,6 +543,7 @@
     <sys:String x:Key="Str_PickerSelectedCountMax">Seleccionados: {0} / {1}</sys:String>
     <sys:String x:Key="Str_AddSelected">Añadir selección</sys:String>
     <sys:String x:Key="Str_AddSelectedWithCount">Añadir ({0})</sys:String>
+    <sys:String x:Key="Str_SelectAll">Seleccionar todo</sys:String>
     <sys:String x:Key="Str_ClearSelection">Limpiar selección</sys:String>
 
     <sys:String x:Key="Str_SaveAndApplyNow">Guardar y aplicar ahora</sys:String>

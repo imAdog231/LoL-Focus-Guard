@@ -144,6 +144,7 @@ public partial class ChampionPickerDialog : Window
         ChampionGrid.ItemsSource = null;
         ChampionGrid.ItemsSource = _currentTiles;
         EmptyStateText.Visibility = _currentTiles.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        RefreshMultiSelectFooter();
     }
 
     private void OnChampionTileClick(object sender, RoutedEventArgs e)
@@ -225,11 +226,34 @@ public partial class ChampionPickerDialog : Window
             ? LocalizationService.Format("Str_PickerSelectedCountMax", count, _maxSelectionCount.Value)
             : LocalizationService.Format("Str_PickerSelectedCount", count);
 
+        bool canSelectMore = !_maxSelectionCount.HasValue || count < _maxSelectionCount.Value;
+        bool hasUnselectedVisible = canSelectMore && _currentTiles.Any(t =>
+            !t.IsAlreadyAdded && !_selectedChampionIds.Contains(t.Champion.Id));
+        SelectAllButton.IsEnabled = hasUnselectedVisible;
         ClearSelectionButton.IsEnabled = count > 0;
         ConfirmAddButton.IsEnabled = count > 0;
         ConfirmAddButton.Content = count > 0
             ? LocalizationService.Format("Str_AddSelectedWithCount", count)
             : LocalizationService.Get("Str_AddSelected");
+    }
+
+    private void OnSelectAllClick(object sender, RoutedEventArgs e)
+    {
+        if (!_multiSelect) return;
+
+        foreach (ChampionTileItem tile in _currentTiles)
+        {
+            if (tile.IsAlreadyAdded || _selectedChampionIds.Contains(tile.Champion.Id))
+                continue;
+            if (_maxSelectionCount.HasValue && _selectedChampionsInOrder.Count >= _maxSelectionCount.Value)
+                break;
+
+            _selectedChampionIds.Add(tile.Champion.Id);
+            _selectedChampionsInOrder.Add(tile.Champion);
+            tile.IsSelected = true;
+        }
+
+        RefreshMultiSelectFooter();
     }
 
     private void OnClearSelectionClick(object sender, RoutedEventArgs e)
