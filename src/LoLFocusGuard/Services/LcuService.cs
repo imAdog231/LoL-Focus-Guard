@@ -76,6 +76,7 @@ public sealed class LcuService : IDisposable
 
     public event Action? AutoReportSingleMatchConsumed;
     public event Action<string>? GameflowPhasePolled;
+    public event Action<string, string>? SystemNotificationRequested;
 
     public bool IsConnected => _httpClient != null && _port > 0;
     public string CurrentPhase => _currentPhase;
@@ -387,6 +388,13 @@ public sealed class LcuService : IDisposable
                 _isCustomGame = false;
             }
             ConnectionStateChanged?.Invoke(true, _port, _currentPhase);
+            if (_currentPhase.Equals("Lobby", StringComparison.OrdinalIgnoreCase) &&
+                (FeatureFlags.IsEnabled(FeatureFlagKeys.AutoTransferLobbyOwner) || AutoTransferOwnerEnabled))
+            {
+                EmitLog(
+                    LogCategory.Info,
+                    $"[AutoTransfer] Entered Lobby (enabled={AutoTransferOwnerEnabled}, onlyAfterGame={AutoTransferOwnerOnlyAfterGame}, returnedFromGame={_returnedFromGameForTransfer}, transferred={_ownershipTransferredThisLobby}, delay={AutoTransferOwnerDelaySeconds}s)");
+            }
         }
 
         GameflowPhasePolled?.Invoke(_currentPhase);
@@ -574,6 +582,13 @@ public sealed class LcuService : IDisposable
         }
     }
 
+    public void ResetAutoTransferStateForLobby()
+    {
+        _ownershipTransferredThisLobby = false;
+        _lastAutoTransferDiagKey = string.Empty;
+        _lobbyLeaderSeenUtc = DateTime.MinValue;
+    }
+
     private void EmitAutoTransferDiag(string diagKey, LogCategory category, string message)
     {
         if (string.Equals(_lastAutoTransferDiagKey, diagKey, StringComparison.Ordinal))
@@ -730,9 +745,16 @@ public sealed class LcuService : IDisposable
                 // Pause local auto-requeue so we don't conflict with the new lobby leader
                 _requeueTriggeredAfterPlayAgain = true;
                 _lastAutoTransferDiagKey = "done:success";
+                string successText = LocalizationService.Format("Log_AutoTransferOwnerSuccess", chosen.DisplayName);
                 EmitLog(
                     LogCategory.Lcu,
-                    $"{LocalizationService.Format("Log_AutoTransferOwnerSuccess", chosen.DisplayName)} (summonerId={chosen.SummonerId}, HTTP {(int)promoteResp.StatusCode})");
+                    $"{successText} (summonerId={chosen.SummonerId}, HTTP {(int)promoteResp.StatusCode})");
+
+                SystemNotificationRequested?.Invoke(
+                    LocalizationService.Get("Str_AppTitle"),
+                    successText);
+
+                await TrySendLobbySystemNoticeAsync(client, root, $"[LoL AFK2Ready] {successText}", ct);
             }
             else
             {
@@ -749,6 +771,84 @@ public sealed class LcuService : IDisposable
                 $"err:{ex.GetType().Name}:{ex.Message}",
                 LogCategory.Warn,
                 $"[AutoTransfer] Exception during lobby transfer check: {ex.Message}");
+        }
+    }
+
+    private async Task TrySendLobbySystemNoticeAsync(HttpClient client, JsonElement lobbyRoot, string body, CancellationToken ct)
+    {
+        try
+        {
+            string? chatRoomId = lobbyRoot.TryGetProperty("chatRoomId", out JsonElement crEl)
+                ? crEl.GetString()
+                : null;
+            string? channelClaim = null;
+            if (lobbyRoot.TryGetProperty("mucJwtDto", out JsonElement mucEl) &&
+                mucEl.ValueKind == JsonValueKind.Object &&
+                mucEl.TryGetProperty("channelClaim", out JsonElement ccEl))
+            {
+                channelClaim = ccEl.GetString();
+            }
+
+            string? convId = null;
+            using HttpResponseMessage convResp = await client.GetAsync("/lol-chat/v1/conversations", ct);
+            if (convResp.IsSuccessStatusCode)
+            {
+                string convJson = await convResp.Content.ReadAsStringAsync(ct);
+                using JsonDocument convDoc = JsonDocument.Parse(convJson);
+                if (convDoc.RootElement.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (JsonElement conv in convDoc.RootElement.EnumerateArray())
+                    {
+                        string cId = conv.TryGetProperty("id", out JsonElement idEl) ? idEl.GetString() ?? string.Empty : string.Empty;
+                        string cType = conv.TryGetProperty("type", out JsonElement tEl) ? tEl.GetString() ?? string.Empty : string.Empty;
+                        if (string.IsNullOrWhiteSpace(cId)) continue;
+
+                        if ((!string.IsNullOrWhiteSpace(chatRoomId) && cId.Equals(chatRoomId, StringComparison.OrdinalIgnoreCase)) ||
+                            (!string.IsNullOrWhiteSpace(channelClaim) && cId.Contains(channelClaim, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            convId = cId;
+                            break;
+                        }
+
+                        if (convId == null &&
+                            (cType.Equals("lobby", StringComparison.OrdinalIgnoreCase) ||
+                             cType.Equals("customGame", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            convId = cId;
+                        }
+                    }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(convId))
+            {
+                EmitLog(LogCategory.Info, "[AutoTransfer] Lobby yellow system chat skipped: no matching lobby conversation found.");
+                return;
+            }
+
+            string payload = JsonSerializer.Serialize(new
+            {
+                body,
+                type = "system"
+            });
+            using StringContent content = new(payload, Encoding.UTF8, "application/json");
+            using HttpResponseMessage msgResp = await client.PostAsync(
+                $"/lol-chat/v1/conversations/{Uri.EscapeDataString(convId)}/messages",
+                content,
+                ct);
+
+            if (msgResp.IsSuccessStatusCode)
+            {
+                EmitLog(LogCategory.Lcu, $"[AutoTransfer] Lobby yellow system notice sent (HTTP {(int)msgResp.StatusCode}).");
+            }
+            else
+            {
+                EmitLog(LogCategory.Warn, $"[AutoTransfer] Lobby yellow system notice failed (HTTP {(int)msgResp.StatusCode}).");
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            EmitLog(LogCategory.Warn, $"[AutoTransfer] Lobby yellow system notice error: {ex.Message}");
         }
     }
 

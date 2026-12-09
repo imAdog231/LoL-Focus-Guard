@@ -343,6 +343,8 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(() => ActivatePostGameExemption($"LCU [{phase}]"));
         _lcuService.AutoReportSingleMatchConsumed += () =>
             Dispatcher.BeginInvoke(OnAutoReportSingleMatchConsumed);
+        _lcuService.SystemNotificationRequested += (title, msg) =>
+            Dispatcher.BeginInvoke(() => _trayService?.ShowBalloon(title, msg));
 
         _bathroomBreakService = new BathroomBreakService(ct => _lcuService.PostReconnectAsync(ct));
         _bathroomBreakService.LogEmitted += OnLogReceived;
@@ -2524,6 +2526,10 @@ public partial class MainWindow : Window
         _lcuService.AutoTransferOwnerFallbackStrategy = _settings.AutoTransferOwnerFallbackStrategy;
         _lcuService.AutoTransferOwnerOnlyAfterGame = _settings.AutoTransferOwnerOnlyAfterGame;
         _lcuService.AutoTransferOwnerDelaySeconds = Math.Clamp(_settings.AutoTransferOwnerDelaySeconds, 0, 15);
+        if (_lcuService.AutoTransferOwnerEnabled)
+        {
+            _lcuService.ResetAutoTransferStateForLobby();
+        }
     }
 
     private void OnAutoTransferConfigChanged(object sender, RoutedEventArgs e)
